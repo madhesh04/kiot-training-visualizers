@@ -4,34 +4,347 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Day 1 · FN — C Programming Basics | KIOT Training</title>
-<link rel="stylesheet" href="../assets/css/site.css">
+<style>
+/* KIOT Training Visualizers — shared styles (v2: spacing & rhythm pass)
+   Projector-first: big type, high contrast, generous whitespace. Dark default + light toggle. */
+:root{
+  --bg:#0b1210; --bg2:#0e1714; --card:#121c18; --card2:#18251f; --line:#25362e; --line2:#1c2a24;
+  --ink:#ecf4ee; --ink2:#b3c4ba; --ink3:#7f9389;
+  --brand:#34d399; --brand-ink:#04130c; --brand2:#a3e635; --accent:#67e8f9; --ok:#4ade80; --warn:#fbbf24; --bad:#f87171; --pink:#f0abfc;
+  --grad:linear-gradient(135deg,#10b981 0%,#34d399 45%,#a3e635 100%);
+  --c-kw:#c4b5fd; --c-type:#67e8f9; --c-num:#fcd34d; --c-str:#bef264; --c-com:#6b8379; --c-fn:#93c5fd;
+  --radius:16px; --radius-sm:10px; --shadow:0 12px 32px rgba(0,0,0,.3);
+  --mono:"JetBrains Mono","Cascadia Code",Consolas,"Courier New",monospace;
+  --sans:"Inter","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  --s1:6px; --s2:10px; --s3:14px; --s4:20px; --s5:28px; --s6:40px; --s7:64px; --s8:96px;
+  --bar:64px; --read:1120px;
+}
+html[data-theme="light"]{
+  --bg:#f4f8f5; --bg2:#eaf2ec; --card:#ffffff; --card2:#f1f7f3; --line:#d3e2d8; --line2:#e3ede6;
+  --ink:#10201a; --ink2:#3f5a4c; --ink3:#6f8679;
+  --brand:#059669; --brand-ink:#ffffff; --brand2:#65a30d; --accent:#0e7490;
+  --c-kw:#6d28d9; --c-type:#0e7490; --c-num:#b45309; --c-str:#3f6212; --c-com:#94a3b8; --c-fn:#1d4ed8;
+  --shadow:0 8px 24px rgba(16,32,26,.07);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--bar) + 20px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--brand2)}
+p{margin:0 0 var(--s3)}
+ul{margin:0;padding-left:1.2em} li+li{margin-top:6px}
+code,kbd,pre{font-family:var(--mono)}
+:not(pre)>code{background:var(--card2);border:1px solid var(--line);padding:.08em .42em;border-radius:6px;font-size:.88em;white-space:nowrap}
+kbd{display:inline-block;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:0 6px;font-size:.85em;background:var(--card2)}
+
+/* ---------- top bar ---------- */
+.topbar{position:sticky;top:0;z-index:50;height:var(--bar);display:flex;align-items:center;gap:var(--s3);padding:0 var(--s5);
+  background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line2)}
+.brand{display:flex;align-items:center;gap:var(--s2);font-weight:800;letter-spacing:.2px;text-decoration:none;color:var(--ink);white-space:nowrap}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--grad);display:grid;place-items:center;color:#04130c;font:800 14px var(--mono);flex:none}
+.crumb{color:var(--ink3);font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:var(--s3);border-left:1px solid var(--line)}
+.spacer{flex:1}
+.topbar .btn{white-space:nowrap}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 16px;border-radius:var(--radius-sm);
+  cursor:pointer;font:600 .92rem var(--sans);text-decoration:none;transition:border-color .15s,transform .15s,background .15s;line-height:1.2}
+.btn:hover{border-color:var(--brand);transform:translateY(-1px)}
+.btn.primary{background:var(--grad);border-color:transparent;color:#04130c;font-weight:700}
+.btn.sm{padding:7px 13px;font-size:.86rem}
+.btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
+.btn.on{background:color-mix(in srgb,var(--brand) 22%,var(--card));color:var(--ink);border-color:var(--brand)}
+.btn.icon{width:38px;justify-content:center;padding-left:0;padding-right:0}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:272px minmax(0,1fr);max-width:1520px;margin:0 auto}
+.toc{position:sticky;top:var(--bar);height:calc(100vh - var(--bar));overflow:auto;padding:var(--s6) var(--s4) var(--s6) var(--s5);border-right:1px solid var(--line2)}
+.toc h4{margin:0 0 var(--s3);font-size:.72rem;text-transform:uppercase;letter-spacing:1.6px;color:var(--ink3)}
+.toc h4:not(:first-child){margin-top:var(--s6)}
+.toc a{display:block;padding:8px 12px;margin:2px 0;border-radius:8px;color:var(--ink2);text-decoration:none;font-size:.92rem;line-height:1.4;border-left:3px solid transparent}
+.toc a:hover{background:var(--card)}
+.toc a.active{color:var(--ink);background:var(--card);border-left-color:var(--brand);font-weight:600}
+main{width:100%;max-width:calc(var(--read) + 2*var(--s7));margin:0 auto;padding:var(--s6) var(--s7) 160px;min-width:0}
+@media (max-width:1100px){main{padding:var(--s6) var(--s5) 120px}}
+@media (max-width:980px){.layout{grid-template-columns:1fr}.toc{display:none}}
+@media (max-width:700px){
+  :root{--bar:56px}
+  body{font-size:16px}
+  .topbar{padding:0 var(--s3);gap:var(--s2)}
+  .crumb,.brand .txt{display:none}
+  main{padding:var(--s5) var(--s3) 100px}
+}
+
+/* ---------- hero ---------- */
+.hero{position:relative;isolation:isolate;overflow:hidden;padding:var(--s6) var(--s6) var(--s5);border-radius:24px;background:
+  radial-gradient(700px 320px at 95% 0%,color-mix(in srgb,var(--brand) 30%,transparent),transparent 70%),
+  radial-gradient(600px 280px at 0% 120%,color-mix(in srgb,var(--brand2) 16%,transparent),transparent 70%),var(--card);
+  border:1px solid color-mix(in srgb,var(--brand) 30%,var(--line));margin-bottom:var(--s6);box-shadow:var(--shadow)}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background-image:linear-gradient(color-mix(in srgb,var(--brand) 9%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--brand) 9%,transparent) 1px,transparent 1px);
+  background-size:24px 24px;-webkit-mask-image:linear-gradient(90deg,transparent 35%,#000);mask-image:linear-gradient(90deg,transparent 35%,#000)}
+.hero h1 .g,.grad-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .tag{display:inline-block;font:700 .74rem var(--mono);letter-spacing:1.4px;text-transform:uppercase;color:var(--brand);margin-bottom:var(--s3)}
+.hero h1{margin:0 0 var(--s3);font-size:2.6rem;line-height:1.15;letter-spacing:-.5px}
+.hero p{margin:0;color:var(--ink2);max-width:68ch;font-size:1.06rem}
+.chips{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s5)}
+.chip{font:600 .8rem var(--mono);padding:5px 12px;border-radius:999px;background:var(--card2);border:1px solid var(--line);color:var(--ink2)}
+@media (max-width:700px){.hero{padding:var(--s5) var(--s4)}.hero h1{font-size:1.9rem}}
+
+/* ---------- sections & vertical rhythm ---------- */
+section.topic{margin:0;padding:var(--s7) 0 var(--s4);border-top:1px solid var(--line2)}
+section.topic:first-of-type{border-top:0;padding-top:0}
+.topic>h2{font-size:1.9rem;line-height:1.25;margin:0 0 var(--s3);display:flex;align-items:center;gap:var(--s3);letter-spacing:-.3px}
+.num{font:800 .95rem var(--mono);background:var(--grad);color:#04130c;border-radius:10px;padding:5px 11px;flex:none}
+.lead{color:var(--ink2);margin:0 0 var(--s2);font-size:1.08rem;max-width:72ch}
+h3{font-size:1.18rem;line-height:1.35;margin:var(--s6) 0 0;display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap}
+/* every block inside a topic gets the same top gap */
+.topic>:is(.card,.stage,.tbl-wrap,.grid2,.grid3,.callout,.analogy,.predict,pre,.codewrap,details,.anat,.ladder,p:not(.lead)){margin-top:var(--s4)}
+.topic>details+details{margin-top:var(--s2)}
+.topic>:is(.callout,.analogy)+:is(.callout,.analogy,.predict){margin-top:var(--s3)}
+.topic>p{max-width:78ch;color:var(--ink2)}
+
+.lbl{font:700 .68rem var(--mono);text-transform:uppercase;letter-spacing:1.2px;padding:4px 9px;border-radius:6px}
+.lbl.concept{background:color-mix(in srgb,var(--c-kw) 18%,transparent);color:var(--c-kw)}
+.lbl.tech{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.lbl.real{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.lbl.anim{background:color-mix(in srgb,var(--pink) 18%,transparent);color:var(--pink)}
+.lbl.ex{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+html[data-theme="light"] .lbl.real{color:#047857}
+html[data-theme="light"] .lbl.ex{color:#b45309}
+html[data-theme="light"] .lbl.concept{color:#6d28d9}
+html[data-theme="light"] .lbl.tech{color:#0e7490}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:var(--s4) var(--s5);box-shadow:var(--shadow)}
+.card>b:first-child{display:block;margin-bottom:var(--s2);font-size:1.02rem}
+.card p{color:var(--ink2)}
+.card>:last-child{margin-bottom:0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s4)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s4)}
+.grid2>pre,.grid3>pre,.grid2>.codewrap{margin:0}
+@media (max-width:900px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+
+.callout{border-left:4px solid var(--brand);background:var(--card2);padding:var(--s3) var(--s4);border-radius:0 var(--radius-sm) var(--radius-sm) 0;color:var(--ink2)}
+.callout.warn{border-color:var(--warn)} .callout.bad{border-color:var(--bad)} .callout.ok{border-color:var(--ok)}
+.callout>b:first-child{display:block;margin-bottom:4px;color:var(--ink)}
+.analogy{display:flex;gap:var(--s4);align-items:flex-start;background:linear-gradient(90deg,color-mix(in srgb,var(--ok) 10%,transparent),transparent 80%);
+  border:1px solid color-mix(in srgb,var(--ok) 30%,var(--line));border-radius:var(--radius);padding:var(--s4) var(--s5);color:var(--ink2)}
+.analogy b{color:var(--ink)}
+.analogy .ico{font-size:1.8rem;line-height:1;flex:none;margin-top:2px}
+
+/* ---------- tables ---------- */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--card)}
+table.t{width:100%;border-collapse:collapse;font-size:.95rem}
+table.t th{background:var(--card2);text-align:left;font-weight:700;color:var(--ink3);font-size:.74rem;text-transform:uppercase;letter-spacing:1px;white-space:nowrap}
+table.t th,table.t td{padding:13px 18px;border-bottom:1px solid var(--line2);vertical-align:top}
+table.t tr:last-child td{border-bottom:0}
+table.t tbody tr:hover td,table.t tr:hover td{background:color-mix(in srgb,var(--brand) 6%,transparent)}
+table.t td:first-child{white-space:nowrap}
+
+/* ---------- code ---------- */
+pre.code{background:#08100d;color:#e6e9f5;border:1px solid var(--line);border-radius:var(--radius);padding:var(--s4) var(--s4);overflow:auto;font-size:.92rem;line-height:1.75;margin:0;position:relative;tab-size:4}
+html[data-theme="light"] pre.code{background:#0d1a15}
+pre.code .ln{display:block;padding:0 10px;margin:0 -10px;border-radius:6px;transition:background .25s}
+pre.code .ln.hl{background:rgba(52,211,153,.18);box-shadow:inset 3px 0 0 var(--brand)}
+.tk-kw{color:#c4b5fd}.tk-ty{color:#67e8f9}.tk-num{color:#fcd34d}.tk-str{color:#bef264}.tk-com{color:#6b8379;font-style:italic}.tk-fn{color:#93c5fd}.tk-pp{color:#f0abfc}
+.out{background:#050b08;color:#a7f3c0;border-radius:var(--radius-sm);padding:12px 16px;font:.92rem/1.7 var(--mono);border:1px solid #1d2f27;white-space:pre-wrap;min-height:2.6em}
+.out::before{content:"OUTPUT";display:block;font:700 .66rem var(--mono);letter-spacing:1.4px;color:#475569;margin-bottom:4px}
+.grid2 .out{align-self:start}
+.note{color:var(--ink3);font-size:.92rem;margin-top:var(--s3)}
+
+/* ---------- animation stage & player ---------- */
+.stage{background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:var(--s5);position:relative;overflow:hidden}
+.stage>*+*{margin-top:var(--s4)}
+.stage>.ctrls+*{margin-top:var(--s4)}
+@media (max-width:700px){.stage{padding:var(--s4)}}
+.player{margin-top:var(--s5)!important;padding-top:var(--s4);border-top:1px dashed var(--line)}
+.player .cap{font-size:1rem;line-height:1.6;color:var(--ink);background:var(--card);border:1px solid var(--line);border-left:4px solid var(--brand);border-radius:var(--radius-sm);padding:12px 16px;min-height:52px}
+.player .pctl{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap;margin-top:var(--s3)}
+.player .cnt{font:600 .82rem var(--mono);color:var(--ink3);margin-left:var(--s2)}
+.dots{display:flex;gap:6px;margin-left:auto}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--line);transition:.2s}
+.dots i.on{background:var(--brand)}
+.ctrls{display:flex;flex-wrap:wrap;gap:var(--s3);align-items:center}
+.ctrls label{font-size:.9rem;color:var(--ink2)}
+.ctrls .muted{font-size:.88rem}
+input[type=number],input[type=text],select{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius-sm);padding:8px 12px;font:.95rem var(--mono);min-height:40px}
+input:focus,select:focus,.btn:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+input[type=range]{accent-color:var(--brand)}
+
+/* ---------- predict quiz ---------- */
+.predict{background:linear-gradient(135deg,color-mix(in srgb,var(--warn) 9%,var(--card)),var(--card));border:1px solid color-mix(in srgb,var(--warn) 35%,var(--line));border-radius:var(--radius);padding:var(--s4) var(--s5)}
+.predict .q{font-weight:600;line-height:1.6}
+.predict .q::before{content:"🤔 Predict  ";color:var(--warn);font-weight:800}
+.opts{display:flex;flex-wrap:wrap;gap:var(--s3);margin-top:var(--s4)}
+.opts button{font:600 .98rem var(--mono);padding:10px 20px;min-width:72px;border-radius:var(--radius-sm);border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;transition:.15s}
+.opts button:hover{border-color:var(--warn);transform:translateY(-1px)}
+.opts button.right{background:color-mix(in srgb,var(--ok) 25%,var(--card));border-color:var(--ok)}
+.opts button.wrong{background:color-mix(in srgb,var(--bad) 22%,var(--card));border-color:var(--bad);animation:shake .35s}
+.predict .why{display:none;margin-top:var(--s4);padding:var(--s3) var(--s4);border-radius:var(--radius-sm);background:var(--card2);border:1px dashed var(--line);color:var(--ink2)}
+.predict.done .why{display:block;animation:fade .4s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--brand) 55%,transparent)}50%{box-shadow:0 0 0 8px transparent}}
+
+/* ---------- Q&A ---------- */
+details.qa{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-sm);padding:0 var(--s4);transition:border-color .2s}
+details.qa[open]{border-color:color-mix(in srgb,var(--brand) 45%,var(--line))}
+details.qa summary{cursor:pointer;padding:var(--s3) 0;font-weight:600;list-style:none;display:flex;gap:var(--s2);align-items:baseline}
+details.qa summary::-webkit-details-marker{display:none}
+details.qa summary::before{content:"Q";font:800 .8rem var(--mono);color:var(--brand2);flex:none;width:18px}
+details.qa summary::after{content:"+";margin-left:auto;color:var(--ink3);font:700 1.1rem var(--mono);flex:none;padding-left:var(--s3)}
+details.qa[open] summary::after{content:"–"}
+details.qa[open] summary{border-bottom:1px dashed var(--line)}
+details.qa>div{padding:var(--s3) 0 var(--s4);color:var(--ink2)}
+details.qa>div>pre{margin:var(--s2) 0 var(--s3)}
+details.qa>div>p:last-child{margin-bottom:0}
+
+/* ---------- reveal on scroll ---------- */
+.rv{opacity:0;transform:translateY(14px);transition:opacity .55s,transform .55s}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}*{animation-duration:.01ms!important}}
+
+/* ---------- index page ---------- */
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:var(--s4)}
+.day{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:var(--s4) var(--s4) var(--s4);text-decoration:none;color:var(--ink);transition:.2s;display:flex;flex-direction:column;gap:var(--s2);min-height:210px}
+.day:not(.locked):hover{transform:translateY(-3px);border-color:var(--brand);box-shadow:var(--shadow)}
+.day .d{font:800 .78rem var(--mono);color:var(--brand2);letter-spacing:1.2px}
+.day h3{margin:0 0 var(--s1);font-size:1.12rem;line-height:1.35}
+.day .s{font-size:.86rem;color:var(--ink2);line-height:1.5;display:grid;grid-template-columns:28px 1fr;gap:6px}
+.day .s b{color:var(--ink);font:700 .78rem var(--mono);padding-top:2px}
+.day .st{position:absolute;top:var(--s4);right:var(--s4);font:700 .64rem var(--mono);padding:4px 9px;border-radius:999px;text-transform:uppercase;letter-spacing:.8px}
+.st.live{background:color-mix(in srgb,var(--ok) 20%,transparent);color:var(--ok)}
+.st.soon{background:var(--card2);color:var(--ink3)}
+.st.test{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn)}
+.day.locked{opacity:.6}
+.day.live{border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
+.day .links{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2);margin-top:auto;padding-top:var(--s3)}
+.day .links .btn{justify-content:center}
+.track{margin:var(--s7) 0 var(--s4);display:flex;align-items:center;gap:var(--s3);font-size:1.25rem}
+.track .bar{flex:1;height:1px;background:var(--line)}
+footer{color:var(--ink3);font-size:.88rem;text-align:center;padding:var(--s7) 0 var(--s5);line-height:1.9}
+
+/* pager */
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:var(--s4);margin-top:var(--s7)}
+.pager a{text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:var(--s4);color:var(--ink);font-weight:600;transition:.15s}
+.pager a:hover{border-color:var(--brand);transform:translateY(-2px)}
+.pager small{display:block;color:var(--ink3);font-weight:500;margin-bottom:2px}
+
+.progress{position:fixed;top:0;left:0;height:3px;background:var(--grad);z-index:60;width:0}
+.totop{position:fixed;right:24px;bottom:24px;z-index:40;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:1.1rem;cursor:pointer;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.25s}
+.totop.show{opacity:1;pointer-events:auto}
+.mono{font-family:var(--mono)}
+.muted{color:var(--ink3)}
+.hide{display:none!important}
+
+/* ===================== v2 components ===================== */
+.skip{position:absolute;left:12px;top:-80px;z-index:100;padding:10px 14px;border-radius:8px;background:var(--card);border:1px solid var(--brand);color:var(--ink)}
+.skip:focus{top:10px}
+
+/* one-topic-at-a-time mode */
+body.one-topic section.topic:not(.current){display:none}
+body.one-topic section.topic{border-top:0;padding-top:0;animation:fade .35s}
+body.one-topic .hero{margin-bottom:var(--s6)}
+body.one-topic:not(.first-topic) .hero{display:none}
+.lesson-eyebrow{display:none;font:700 .74rem var(--mono);letter-spacing:1.4px;text-transform:uppercase;color:var(--brand);margin:0 0 var(--s3)}
+body.one-topic .lesson-eyebrow{display:block}
+.topic-nav{display:grid;grid-template-columns:1fr 1fr;gap:var(--s4);margin-top:var(--s7);padding-top:var(--s5);border-top:1px solid var(--line2)}
+.topic-nav a{display:block;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:var(--s4);color:var(--ink);font-weight:600;transition:.15s}
+.topic-nav a:hover{border-color:var(--brand);transform:translateY(-2px)}
+.topic-nav a.next{text-align:right}
+.topic-nav small{display:block;color:var(--ink3);font-weight:500;margin-bottom:2px}
+body:not(.one-topic) .topic-nav{display:none}
+.toc .num-i{display:inline-block;min-width:24px;font:700 .75rem var(--mono);color:var(--ink3)}
+.toc a.active .num-i{color:var(--brand)}
+.msel{display:none;width:100%;margin-bottom:var(--s5)}
+@media (max-width:980px){.msel{display:block}}
+.viewtoggle .lbl-all{display:none} body:not(.one-topic) .viewtoggle .lbl-all{display:inline} body:not(.one-topic) .viewtoggle .lbl-one{display:none}
+@media (max-width:700px){.viewtoggle{display:none}}
+
+/* step chips inside a player */
+.schips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:var(--s3);scrollbar-width:thin}
+.schips button{flex:none;display:inline-flex;align-items:center;gap:7px;font:600 .8rem var(--mono);padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink2);cursor:pointer;transition:.15s}
+.schips button i{font-style:normal;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--card2);color:var(--ink3);font-size:.72rem}
+.schips button:hover{border-color:var(--brand)}
+.schips button.seen{color:var(--ink)} .schips button.seen i{background:color-mix(in srgb,var(--brand) 25%,var(--card2));color:var(--brand)}
+.schips button.cur{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 14%,var(--card));color:var(--ink)}
+.schips button.cur i{background:var(--grad);color:#04130c}
+
+/* code: line numbers + copy */
+.codewrap{position:relative}
+.codewrap>pre.code{margin:0}
+pre.code.nums{counter-reset:ln;padding-left:0}
+pre.code.nums .ln{counter-increment:ln;padding-left:52px;margin-left:0;position:relative}
+pre.code.nums .ln::before{content:counter(ln);position:absolute;left:0;width:36px;text-align:right;color:#4d6359;user-select:none}
+.copy{position:absolute;top:10px;right:10px;z-index:2;font:600 .74rem var(--sans);padding:5px 10px;border-radius:8px;border:1px solid #2b4238;background:#0f1b16;color:#b3c4ba;cursor:pointer;opacity:0;transition:.15s}
+.codewrap:hover .copy,.copy:focus-visible{opacity:1}
+.copy.done{color:var(--brand);border-color:var(--brand)}
+
+/* collapsible reference block */
+details.fold{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:0 var(--s4)}
+details.fold>summary{cursor:pointer;list-style:none;padding:var(--s3) 0;font-weight:700;display:flex;align-items:center;gap:var(--s2)}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::before{content:"▸";color:var(--brand);transition:transform .2s;display:inline-block}
+details.fold[open]>summary::before{transform:rotate(90deg)}
+details.fold>summary .muted{font-weight:500;font-size:.86rem;margin-left:auto}
+details.fold[open]>summary{border-bottom:1px solid var(--line2)}
+details.fold>.body{padding:var(--s4) 0}
+details.fold .tbl-wrap{border:0;border-radius:0;background:none}
+.kwgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px}
+.kwgrid code{display:block;text-align:center;padding:8px 6px!important;font-size:.88rem!important;color:var(--c-kw)}
+
+/* definition / example pair */
+.defs{display:grid;gap:var(--s3);margin:0}
+.defs dt{font-weight:700;color:var(--ink)}
+.defs dd{margin:2px 0 0;color:var(--ink2)}
+
+/* print: show everything */
+@media print{
+  body{background:#fff;color:#111}
+  .topbar,.toc,.player,.ctrls,.predict .opts,.totop,.progress,.topic-nav,.msel,.copy{display:none!important}
+  .layout{display:block} main{max-width:none;padding:0}
+  body.one-topic section.topic{display:block!important}
+  .hero,.card,.stage,.callout,.analogy,.predict,details,.tbl-wrap{background:#fff!important;color:#111;border-color:#bbb;box-shadow:none}
+  details>*{display:block}
+}
+body.one-topic:not(.first-topic) .intro{display:none}
+@media (max-width:700px){
+  .topic>h2{font-size:1.45rem;align-items:flex-start}
+  .topic>h2 .num{margin-top:3px;font-size:.85rem}
+  details.fold>summary .muted{display:none}
+  .topic-nav{grid-template-columns:1fr}
+  .topic-nav a.next{text-align:left}
+  .analogy{flex-direction:column;gap:var(--s2)}
+}
+</style>
 <style>
 /* ---- pipeline ---- */
-.pipe{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;align-items:stretch}
+.pipe{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--s4);align-items:stretch}
 .stg{position:relative;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 10px;text-align:center;transition:.35s}
 .stg .i{font-size:1.7rem}
 .stg b{display:block;font-size:.95rem}
 .stg small{color:var(--ink3);font:.75rem var(--mono)}
 .stg.done{border-color:color-mix(in srgb,var(--ok) 60%,var(--line))}
 .stg.act{border-color:var(--brand);transform:translateY(-4px);animation:pulse 1.4s infinite;background:color-mix(in srgb,var(--brand) 14%,var(--card))}
-.stg:not(:last-child)::after{content:"➜";position:absolute;right:-14px;top:50%;transform:translateY(-50%);color:var(--ink3);font-size:1rem;z-index:2}
+.stg:not(:last-child)::after{content:"➜";position:absolute;right:-17px;top:50%;transform:translateY(-50%);color:var(--ink3);font-size:1rem;z-index:2}
 .stg.done:not(:last-child)::after{color:var(--ok)}
 @media(max-width:900px){.pipe{grid-template-columns:repeat(3,1fr)}.stg::after{display:none}}
-.pane{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pane{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s4)}
 @media(max-width:900px){.pane{grid-template-columns:1fr}}
 .pane pre{margin:0;min-height:210px;animation:fade .4s}
-.pane .cmd{font:.9rem var(--mono);background:#05070d;color:#fbbf24;border-radius:10px;padding:8px 12px;margin-bottom:8px}
+.pane .cmd{font:.9rem var(--mono);background:#050b08;color:#fcd34d;border-radius:10px;padding:10px 14px;margin-bottom:10px}
 .pane .cmd::before{content:"$ ";color:#64748b}
 
 /* ---- anatomy ---- */
-.anat{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;align-items:center}
+.anat{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:var(--s5);align-items:start}
 @media(max-width:900px){.anat{grid-template-columns:1fr}}
-.anat-list div{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:10px;cursor:pointer;border:1px solid transparent;transition:.2s}
+.anat-list{display:grid;gap:4px}
+.anat-list div{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:10px;cursor:pointer;border:1px solid transparent;transition:.2s}
 .anat-list div:hover,.anat-list div.on{background:var(--card2);border-color:var(--line)}
 .anat-list i{font-style:normal;font:800 .8rem var(--mono);min-width:26px;height:26px;border-radius:8px;display:grid;place-items:center;color:#fff}
 
 /* ---- tokens ---- */
-.toks{display:flex;flex-wrap:wrap;gap:8px;min-height:64px;margin-top:12px}
+.toks{display:flex;flex-wrap:wrap;gap:10px;min-height:64px}
 .tok{font:700 1.05rem var(--mono);padding:8px 12px;border-radius:10px;border:2px solid;animation:pop .45s both;display:flex;flex-direction:column;align-items:center;gap:2px}
 .tok small{font:600 .62rem var(--sans);text-transform:uppercase;letter-spacing:.6px;opacity:.85}
 .k-keyword{border-color:var(--c-kw);color:var(--c-kw)}
@@ -41,16 +354,16 @@
 .k-operator{border-color:var(--pink);color:var(--pink)}
 .k-punctuator{border-color:var(--ink3);color:var(--ink2)}
 .k-error{border-color:var(--bad);color:var(--bad);border-style:dashed}
-.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.82rem;color:var(--ink2);margin-top:10px}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:.84rem;color:var(--ink2)}
 .legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:currentColor}
 
 /* ---- memory ---- */
-.mem{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin-top:8px}
-.cell{aspect-ratio:1/1.05;border:1px dashed var(--line);border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:600 .62rem var(--mono);color:var(--ink3);transition:.35s;position:relative}
-.cell .a{position:absolute;top:2px;left:4px;font-size:.55rem;opacity:.7}
-.cell.f{border-style:solid;color:#fff;animation:pop .4s both}
-.vars{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
-.vbox{border:2px solid;border-radius:12px;padding:8px 12px;min-width:130px;animation:pop .4s both;background:var(--card)}
+.mem{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;margin-top:10px}
+.cell{height:62px;border:1px dashed var(--line);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:600 .74rem var(--mono);color:var(--ink3);transition:.35s;position:relative}
+.cell .a{position:absolute;top:4px;left:6px;font-size:.6rem;opacity:.75}
+.cell.f{border-style:solid;color:#08110d;font-weight:800;animation:pop .4s both}
+.vars{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.vbox{border:2px solid;border-radius:12px;padding:12px 14px;animation:pop .4s both;background:var(--card)}
 .vbox .n{font:700 1rem var(--mono)}
 .vbox .v{font:800 1.3rem var(--mono)}
 .vbox .m{font-size:.75rem;color:var(--ink3)}
@@ -59,19 +372,19 @@
 @media(max-width:700px){.mem{grid-template-columns:repeat(8,1fr)}}
 
 /* ---- format lab ---- */
-.fmt{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:12px}
-.fmt div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.fmt{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.fmt div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
 .fmt code{background:none;border:0;padding:0;color:var(--brand2);font-weight:700}
 .fmt b{display:block;font:800 1.35rem var(--mono);margin-top:2px;word-break:break-all}
 .fmt small{color:var(--ink3);font-size:.75rem}
 .bits{display:flex;gap:4px;margin-top:10px;flex-wrap:wrap}
 .bit{width:34px;height:40px;border-radius:8px;display:grid;place-items:center;font:800 1.05rem var(--mono);border:1px solid var(--line);background:var(--card);transition:.25s}
-.bit.one{background:var(--brand);color:#fff;border-color:var(--brand)}
+.bit.one{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
 
 /* ---- scanf flow ---- */
-.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;align-items:center}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s4);align-items:stretch}
 @media(max-width:900px){.flow{grid-template-columns:1fr 1fr}}
-.node{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px;text-align:center;min-height:118px;transition:.35s}
+.node{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:16px 12px;text-align:center;min-height:136px;transition:.35s}
 .node.act{border-color:var(--brand2);box-shadow:0 0 0 4px color-mix(in srgb,var(--brand2) 25%,transparent)}
 .node.err{border-color:var(--bad);box-shadow:0 0 0 4px color-mix(in srgb,var(--bad) 25%,transparent)}
 .node .h{font-size:.75rem;text-transform:uppercase;letter-spacing:1px;color:var(--ink3)}
@@ -80,12 +393,12 @@
 .kbd{display:inline-block;border:1px solid var(--line);border-bottom-width:3px;border-radius:7px;padding:2px 9px;margin:1px;font:700 .95rem var(--mono);background:var(--card2);animation:pop .3s both}
 
 /* ---- promotion ladder ---- */
-.ladder{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0}
+.ladder{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .rung{padding:7px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font:700 .9rem var(--mono);transition:.3s}
-.rung.on{background:var(--brand);color:#fff;border-color:var(--brand);transform:scale(1.08)}
+.rung.on{background:var(--grad);color:#04130c;border-color:transparent;transform:scale(1.06)}
 .ladder .ar{color:var(--ink3)}
 .evals{display:flex;flex-direction:column;gap:8px;margin-top:10px}
-.ev{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;animation:fade .4s both}
+.ev{display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;animation:fade .4s both}
 .ev .e{font:700 1.15rem var(--mono);min-width:230px}
 .ev .why{color:var(--ink2);font-size:.92rem}
 .ev.final{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--card))}
@@ -93,13 +406,15 @@
 .ev.trap{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--card))}
 </style>
 </head>
-<body>
+<body data-lesson="Day 1 · Forenoon" data-next="an.html" data-next-title="Day 1 · Afternoon: C Operators">
+<a class="skip" href="#main">Skip to lesson</a>
 <header class="topbar">
-  <a class="brand" href="../index.html"><span class="logo">{ }</span> KIOT Visualizers</a>
-  <span class="crumb">Day 1 · FN · C Programming Basics</span>
+  <a class="brand" href="../index.html"><span class="logo">{ }</span><span class="txt">KIOT Visualizers</span></a>
+  <span class="crumb">Day 1 · Forenoon · C Programming Basics</span>
   <span class="spacer"></span>
+  <button class="btn sm viewtoggle" data-view-toggle title="Switch between one topic at a time and all topics on one page"><span class="lbl-one">☰ Show all topics</span><span class="lbl-all">▣ One topic at a time</span></button>
   <a class="btn sm" href="an.html">AN: Operators ▶</a>
-  <button class="btn sm" data-theme-toggle>◐</button>
+  <button class="btn sm icon" data-theme-toggle title="Light / dark theme" aria-label="Toggle theme">◐</button>
 </header>
 
 <div class="layout">
@@ -117,10 +432,10 @@
   <a href="../index.html">All days</a>
 </nav>
 
-<main>
+<main id="main">
 <div class="hero rv">
   <div class="tag">Day 01 · Forenoon · 9:00 AM – 12:15 PM</div>
-  <h1>C Programming — Basics</h1>
+  <h1>C Programming — <span class="g">Basics</span></h1>
   <p>How a C file becomes a running program, how the compiler reads your code, how values sit in memory, and how they move in and out through <code>printf</code> and <code>scanf</code>. C is the language your microcontrollers speak, so everything here carries straight into embedded systems.</p>
   <div class="chips"><span class="chip">structure</span><span class="chip">compilation</span><span class="chip">tokens</span><span class="chip">data types</span><span class="chip">printf / scanf</span><span class="chip">casting</span></div>
 </div>
@@ -133,16 +448,16 @@
   <h3><span class="lbl concept">Concept</span> Anatomy of a C program</h3>
   <div class="anat card rv">
     <pre class="code" id="anatCode">
-#include &lt;stdio.h&gt;          // 1. preprocessor directive
+#include &lt;stdio.h&gt;      // 1 header
 
-#define PI 3.14            // 2. macro / symbolic constant
+#define PI 3.14        // 2 macro
 
-int main()                 // 3. main function: execution starts here
-{                          // 4. body begins
-    float r = 2.0;         // 5. declaration statement
-    printf("%f", PI*r*r);  // 6. executable statement
-    return 0;              // 7. return status to the OS
-}                          // body ends
+int main(void)         // 3 entry point
+{
+    float r = 2.0;     // 5 declaration
+    printf("%f", PI*r*r); // 6 statement
+    return 0;          // 7 exit status
+}
 </pre>
     <div class="anat-list" id="anatList">
       <div data-l="0"><i style="background:var(--pink)">1</i><span><b>Header include.</b> Copies the declarations of <code>printf</code>/<code>scanf</code> into your file before compiling.</span></div>
@@ -175,7 +490,7 @@ int main()                 // 3. main function: execution starts here
       <div class="stg"><div class="i">🚀</div><b>Run</b><small>RAM / CPU</small></div>
     </div>
     <div class="pane">
-      <div><div class="cmd" id="pipeCmd"></div><pre class="code" id="pipeOut"></pre></div>
+      <div><div class="cmd" id="pipeCmd"></div><pre class="code" id="pipeOut" data-plain></pre></div>
       <div class="card" id="pipeTxt" style="min-height:210px"></div>
     </div>
     <div id="pipePlayer"></div>
@@ -240,13 +555,7 @@ int main()                 // 3. main function: execution starts here
     </div>
   </div>
 
-  <h3><span class="lbl tech">Reference</span> The 32 keywords of C (C89)</h3>
-  <div class="tbl-wrap rv"><table class="t mono" style="font-size:.9rem">
-    <tr><td>auto</td><td>break</td><td>case</td><td>char</td><td>const</td><td>continue</td><td>default</td><td>do</td></tr>
-    <tr><td>double</td><td>else</td><td>enum</td><td>extern</td><td>float</td><td>for</td><td>goto</td><td>if</td></tr>
-    <tr><td>int</td><td>long</td><td>register</td><td>return</td><td>short</td><td>signed</td><td>sizeof</td><td>static</td></tr>
-    <tr><td>struct</td><td>switch</td><td>typedef</td><td>union</td><td>unsigned</td><td>void</td><td>volatile</td><td>while</td></tr>
-  </table></div>
+  <details class="fold rv"><summary>📚 The 32 keywords of C (C89) <span class="muted">click to expand</span></summary><div class="body"><div class="kwgrid"><code>auto</code><code>break</code><code>case</code><code>char</code><code>const</code><code>continue</code><code>default</code><code>do</code><code>double</code><code>else</code><code>enum</code><code>extern</code><code>float</code><code>for</code><code>goto</code><code>if</code><code>int</code><code>long</code><code>register</code><code>return</code><code>short</code><code>signed</code><code>sizeof</code><code>static</code><code>struct</code><code>switch</code><code>typedef</code><code>union</code><code>unsigned</code><code>void</code><code>volatile</code><code>while</code></div><p class="note">C99 added 5 more (<code>inline</code>, <code>restrict</code>, <code>_Bool</code>, <code>_Complex</code>, <code>_Imaginary</code>). None of them can be used as variable names.</p></div></details>
   <div class="callout rv"><b>ECE note: <code>volatile</code></b>This keyword tells the compiler "this value can change outside my code", for example a hardware register or a variable changed by an interrupt. Without it, the optimiser may cache the value and your program never sees the sensor update.</div>
 
   <div class="predict rv" data-answer="7">
@@ -277,8 +586,7 @@ int main()                 // 3. main function: execution starts here
 
   <h3><span class="lbl anim">Animation</span> Watch variables get their memory</h3>
   <div class="stage rv">
-    <div class="grid2" style="align-items:start">
-      <pre class="code" id="memCode">
+    <pre class="code" id="memCode">
 char   grade = 'A';
 int    marks = 92;
 float  volt  = 3.3f;
@@ -286,10 +594,9 @@ double pi    = 3.14159265;
 int    count;            // not initialised!
 const int MAX = 100;     // read-only
 </pre>
-      <div>
-        <div class="muted" style="font-size:.8rem">RAM: each square is 1 byte (addresses are illustrative)</div>
-        <div class="mem" id="mem"></div>
-      </div>
+    <div>
+      <div class="muted" style="font-size:.84rem">RAM: each square is 1 byte (addresses are illustrative)</div>
+      <div class="mem" id="mem"></div>
     </div>
     <div class="vars" id="vars"></div>
     <div id="memPlayer"></div>
@@ -335,7 +642,7 @@ long   : 4   ← Windows (8 on Linux)</div>
   <p class="lead"><code>printf</code> sends data <b>out</b> to the screen, and <code>scanf</code> brings data <b>in</b> from the keyboard. The <b>format specifier</b> tells C how to interpret the bits.</p>
 
   <h3><span class="lbl tech">Technical</span> Format specifiers &amp; escape sequences</h3>
-  <div class="grid2 rv">
+  <details class="fold rv" open><summary>📋 Quick reference tables <span class="muted">click to collapse</span></summary><div class="body"><div class="grid2">
     <div class="tbl-wrap"><table class="t">
       <tr><th>Specifier</th><th>Type</th><th>Example → output</th></tr>
       <tr><td><code>%d</code> / <code>%i</code></td><td>int</td><td><code>65</code> → 65</td></tr>
@@ -366,7 +673,7 @@ long   : 4   ← Windows (8 on Linux)</div>
       <tr><td><code>%05d</code></td><td>Pad with zeros → 00042</td></tr>
       <tr><td><code>%8.3f</code></td><td>Width 8, 3 decimals</td></tr>
     </table></div>
-  </div>
+  </div></div></details>
 
   <h3><span class="lbl anim">Interactive</span> Same bits, different specifier</h3>
   <div class="stage rv">
@@ -398,6 +705,7 @@ scanf("%d", age);      // BUG: no &amp;
     <div id="scPlayer"></div>
   </div>
 
+  <div class="callout ok rv"><b>Good habit: check what scanf returns</b><code>scanf</code> returns how many values it stored. <code>if (scanf("%d %lf", &amp;ch, &amp;v) != 2) { puts("Invalid input"); return 1; }</code> catches a user typing letters instead of numbers. Without the check, the variables keep garbage.</div>
   <div class="callout bad rv"><b>The <code>%c</code> leftover-newline bug</b><code>scanf("%d",&amp;n); scanf("%c",&amp;ch);</code> reads the leftover <code>'\n'</code> from the Enter key into <code>ch</code>. Fix it with a space before the specifier: <code>scanf(" %c",&amp;ch);</code>. The space tells scanf to skip any whitespace first.</div>
 
   <h3><span class="lbl ex">Example</span> Sensor report with formatting</h3>
@@ -585,15 +893,239 @@ int main() {
   <details class="qa"><summary>What happens if I store 300 in an unsigned char?</summary><div>It wraps around: 300 − 256 = 44. Unsigned types wrap modulo 2<sup>n</sup>. That's why 8-bit counters roll from 255 back to 0, the same way a timer register overflows.</div></details>
   <details class="qa"><summary>Is C compiled or interpreted? How is it different from Python?</summary><div>C is compiled ahead of time into native machine code, so it runs very fast and has no interpreter at runtime. That's why firmware, OS kernels and device drivers are written in C. Python is interpreted line by line at runtime.</div></details>
 
-  <div class="pager">
-    <a href="../index.html"><small>← Back</small>All days</a>
-    <a href="an.html" style="text-align:right"><small>Next →</small>Day 1 · AN — Operators</a>
-  </div>
 </section>
 </main>
 </div>
 
-<script src="../assets/js/site.js"></script>
+<script>
+/* KIOT Training Visualizers — shared behaviour */
+(function () {
+  const root = document.documentElement;
+
+  /* ---------- theme ---------- */
+  let saved = null;
+  try { saved = localStorage.getItem("kiot-theme"); } catch (e) {}
+  if (saved) root.dataset.theme = saved;
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-theme-toggle]");
+    if (!b) return;
+    root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
+    try { localStorage.setItem("kiot-theme", root.dataset.theme); } catch (e) {}
+  });
+
+  /* ---------- C syntax highlighter ---------- */
+  const KW = new Set("auto break case const continue default do else enum extern for goto if register return signed sizeof static struct switch typedef union unsigned volatile while".split(" "));
+  const TY = new Set("int char float double long short void FILE size_t".split(" "));
+  const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  function hlLine(line) {
+    if (/^\s*#/.test(line)) return `<span class="tk-pp">${esc(line)}</span>`;
+    const re = /(\/\/.*$|\/\*.*?\*\/)|("(?:\\.|[^"\\])*")|('(?:\\.|[^'\\])*')|(\b\d+(?:\.\d+)?[fFuUlL]*\b|\b0x[0-9a-fA-F]+\b)|([A-Za-z_]\w*)(?=\s*\()|([A-Za-z_]\w*)/g;
+    let out = "", last = 0, m;
+    while ((m = re.exec(line))) {
+      out += esc(line.slice(last, m.index));
+      const t = m[0];
+      if (m[1]) out += `<span class="tk-com">${esc(t)}</span>`;
+      else if (m[2] || m[3]) out += `<span class="tk-str">${esc(t)}</span>`;
+      else if (m[4]) out += `<span class="tk-num">${esc(t)}</span>`;
+      else if (m[5]) out += KW.has(t) ? `<span class="tk-kw">${t}</span>` : TY.has(t) ? `<span class="tk-ty">${t}</span>` : `<span class="tk-fn">${t}</span>`;
+      else out += KW.has(t) ? `<span class="tk-kw">${t}</span>` : TY.has(t) ? `<span class="tk-ty">${t}</span>` : t;
+      last = re.lastIndex;
+    }
+    return out + esc(line.slice(last));
+  }
+  function highlight(pre) {
+    const src = pre.textContent.replace(/^\n/, "").replace(/\s+$/, "");
+    pre.innerHTML = src.split("\n").map((l) => `<span class="ln">${hlLine(l) || " "}</span>`).join("");
+  }
+  window.KIOT = window.KIOT || {};
+  KIOT.highlight = highlight;
+  KIOT.hlLine = hlLine;
+  KIOT.esc = esc;
+
+  /* ---------- Step player ----------
+     KIOT.player(container, {steps:[{cap, hl:[lineIdx]}], render(i), code: preEl, auto:ms}) */
+  KIOT.player = function (host, opt) {
+    const steps = opt.steps;
+    host.classList.add("player");
+    host.innerHTML = `
+      <div class="schips" role="group" aria-label="Animation steps">${steps.map((st, k) => `<button type="button" data-k="${k}"><i>${k + 1}</i>${st.label || "Step " + (k + 1)}</button>`).join("")}</div>
+      <div class="cap" aria-live="polite"></div>
+      <div class="pctl">
+        <button class="btn sm icon" data-a="reset" title="Restart" aria-label="Restart">⏮</button>
+        <button class="btn sm" data-a="prev" title="Previous step (←)">◀ Back</button>
+        <button class="btn sm primary" data-a="next" title="Next step (→)">Next ▶</button>
+        <button class="btn sm" data-a="play" title="Auto-play">⏯ Auto-play</button>
+        <span class="cnt"></span>
+      </div>`;
+    const cap = host.querySelector(".cap"), cnt = host.querySelector(".cnt"), chips = [...host.querySelectorAll(".schips button")];
+    let i = 0, timer = null;
+    function go(n) {
+      i = Math.max(0, Math.min(steps.length - 1, n));
+      const s = steps[i];
+      cap.innerHTML = s.cap;
+      cnt.textContent = `Step ${i + 1} of ${steps.length}`;
+      chips.forEach((c, k) => { c.classList.toggle("seen", k < i); c.classList.toggle("cur", k === i); });
+      const cc = chips[i]; if (cc && cc.parentElement.scrollWidth > cc.parentElement.clientWidth) cc.parentElement.scrollTo({ left: cc.offsetLeft - 40, behavior: "smooth" });
+      if (opt.code) {
+        const lines = opt.code.querySelectorAll(".ln");
+        lines.forEach((l, k) => l.classList.toggle("hl", (s.hl || []).includes(k)));
+      }
+      host.querySelector('[data-a="prev"]').disabled = i === 0;
+      host.querySelector('[data-a="next"]').disabled = i === steps.length - 1;
+      opt.render(i, s);
+    }
+    function stop() { clearInterval(timer); timer = null; host.querySelector('[data-a="play"]').classList.remove("on"); }
+    host.addEventListener("click", (e) => {
+      const chip = e.target.closest(".schips button"); if (chip) { stop(); go(+chip.dataset.k); return; }
+      const a = e.target.closest("[data-a]"); if (!a) return;
+      const act = a.dataset.a;
+      if (act === "reset") { stop(); go(0); }
+      if (act === "prev") { stop(); go(i - 1); }
+      if (act === "next") { stop(); go(i + 1); }
+      if (act === "play") {
+        if (timer) return stop();
+        if (i === steps.length - 1) go(0);
+        a.classList.add("on");
+        timer = setInterval(() => { if (i >= steps.length - 1) stop(); else go(i + 1); }, opt.auto || 2200);
+      }
+    });
+    go(0);
+    return { go, get i() { return i; } };
+  };
+
+  /* ---------- predict-then-reveal ---------- */
+  function wirePredict(p) {
+    const ans = p.dataset.answer;
+    p.querySelectorAll(".opts button").forEach((b) => {
+      b.addEventListener("click", () => {
+        if (b.textContent.trim() === ans) {
+          b.classList.add("right");
+          p.querySelectorAll(".opts button").forEach((x) => { if (x.textContent.trim() === ans) x.classList.add("right"); });
+          p.classList.add("done");
+        } else {
+          b.classList.add("wrong");
+          setTimeout(() => b.classList.remove("wrong"), 400);
+          p.dataset.tries = (+p.dataset.tries || 0) + 1;
+          if (+p.dataset.tries >= 2) { p.querySelectorAll(".opts button").forEach((x) => { if (x.textContent.trim() === ans) x.classList.add("right"); }); p.classList.add("done"); }
+        }
+      });
+    });
+  }
+
+  /* ---------- one-topic-at-a-time lessons ---------- */
+  function setupLessons() {
+    const secs = [...document.querySelectorAll("main section.topic[id]")];
+    const toc = document.querySelector(".toc");
+    if (!secs.length || !toc) return;
+    const title = (sec) => sec.querySelector("h2").textContent.replace(/^\s*\d+\s*/, "").trim();
+    let pref = "one"; try { pref = localStorage.getItem("kiot-view") || "one"; } catch (e) {}
+    document.body.classList.toggle("one-topic", pref === "one");
+    secs.forEach((sec, k) => {
+      const eb = document.createElement("div"); eb.className = "lesson-eyebrow";
+      eb.textContent = `${document.body.dataset.lesson || "Lesson"} · Topic ${k + 1} of ${secs.length}`;
+      sec.prepend(eb);
+      const prev = secs[k - 1], next = secs[k + 1];
+      const nav = document.createElement("nav"); nav.className = "topic-nav"; nav.setAttribute("aria-label", "Previous and next topic");
+      nav.innerHTML = (prev ? `<a href="#${prev.id}"><small>← Previous</small>${title(prev)}</a>` : `<span></span>`) +
+        (next ? `<a class="next" href="#${next.id}"><small>Next →</small>${title(next)}</a>` : (document.body.dataset.next ? `<a class="next" href="${document.body.dataset.next}"><small>Up next →</small>${document.body.dataset.nextTitle || "Next session"}</a>` : `<span></span>`));
+      sec.appendChild(nav);
+    });
+    const tocLinks = [...toc.querySelectorAll("a[href^='#']")];
+    tocLinks.forEach((a) => { const k = secs.findIndex((x) => "#" + x.id === a.getAttribute("href")); if (k >= 0 && !a.querySelector(".num-i")) a.innerHTML = `<span class="num-i">${String(k + 1).padStart(2, "0")}</span>` + a.textContent.replace(/^\s*\d+\s*·\s*/, ""); });
+    const main = document.querySelector("main");
+    const sel = document.createElement("select"); sel.className = "msel"; sel.setAttribute("aria-label", "Choose topic");
+    sel.innerHTML = secs.map((x, k) => `<option value="${x.id}">${k + 1}. ${title(x)}</option>`).join("");
+    sel.onchange = () => { location.hash = sel.value; };
+    main.prepend(sel);
+    function show(scroll) {
+      const id = location.hash.slice(1);
+      let k = secs.findIndex((x) => x.id === id);
+      if (k < 0) {
+        if (id && document.getElementById(id) && document.body.classList.contains("one-topic")) { // deep link inside a section
+          const host = document.getElementById(id).closest("section.topic"); k = secs.indexOf(host);
+        }
+        if (k < 0) k = 0;
+      }
+      secs.forEach((x, j) => x.classList.toggle("current", j === k));
+      document.body.classList.toggle("first-topic", k === 0);
+      tocLinks.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#" + secs[k].id));
+      sel.value = secs[k].id;
+      if (scroll && document.body.classList.contains("one-topic")) scrollTo({ top: 0, behavior: "auto" });
+      else if (scroll) secs[k].scrollIntoView();
+      document.querySelectorAll("section.topic.current .rv").forEach((el) => el.classList.add("in"));
+    }
+    addEventListener("hashchange", () => show(true));
+    show(false);
+    document.querySelectorAll("[data-view-toggle]").forEach((b) => b.addEventListener("click", () => {
+      const one = !document.body.classList.contains("one-topic");
+      document.body.classList.toggle("one-topic", one);
+      try { localStorage.setItem("kiot-view", one ? "one" : "all"); } catch (e) {}
+      show(true);
+    }));
+    KIOT.lessonMode = () => document.body.classList.contains("one-topic");
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll("pre.code").forEach((pre) => {
+      highlight(pre);
+      if (pre.hasAttribute("data-plain")) return;
+      pre.classList.add("nums");
+      const raw = pre.innerText;
+      const w = document.createElement("div"); w.className = "codewrap";
+      pre.replaceWith(w); w.appendChild(pre);
+      const b = document.createElement("button"); b.type = "button"; b.className = "copy"; b.textContent = "Copy";
+      b.onclick = async () => {
+        try { await navigator.clipboard.writeText(raw); }
+        catch (e) { const r = document.createRange(); r.selectNodeContents(pre); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }
+        b.textContent = "Copied ✓"; b.classList.add("done"); setTimeout(() => { b.textContent = "Copy"; b.classList.remove("done"); }, 1500);
+      };
+      w.appendChild(b);
+    });
+    setupLessons();
+    document.querySelectorAll(".predict").forEach(wirePredict);
+
+    /* reading progress */
+    const bar = document.createElement("div"); bar.className = "progress"; document.body.appendChild(bar);
+    const onScroll = () => {
+      const h = document.documentElement.scrollHeight - innerHeight;
+      bar.style.width = (h > 0 ? (scrollY / h) * 100 : 0) + "%";
+    };
+    const top = document.createElement("button"); top.className = "totop"; top.title = "Back to top"; top.setAttribute("aria-label", "Back to top"); top.textContent = "↑";
+    top.onclick = () => scrollTo({ top: 0, behavior: "smooth" }); document.body.appendChild(top);
+    addEventListener("scroll", () => { onScroll(); top.classList.toggle("show", scrollY > 900); }, { passive: true }); onScroll();
+
+    /* TOC scroll-spy */
+    const links = [...document.querySelectorAll(".toc a[href^='#']")];
+    if (links.length && "IntersectionObserver" in window) {
+      const map = new Map(links.map((a) => [a.getAttribute("href").slice(1), a]));
+      const io = new IntersectionObserver((ents) => {
+        ents.forEach((en) => {
+          if (en.isIntersecting && !document.body.classList.contains("one-topic")) { links.forEach((l) => l.classList.remove("active")); const a = map.get(en.target.id); if (a) a.classList.add("active"); }
+        });
+      }, { rootMargin: "-30% 0px -60% 0px" });
+      map.forEach((_, id) => { const s = document.getElementById(id); if (s) io.observe(s); });
+    }
+
+    /* reveal on scroll */
+    if ("IntersectionObserver" in window) {
+      const rio = new IntersectionObserver((ents) => ents.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("in"); rio.unobserve(en.target); } }), { threshold: 0.08 });
+      document.querySelectorAll(".rv").forEach((el) => rio.observe(el));
+    } else document.querySelectorAll(".rv").forEach((el) => el.classList.add("in"));
+
+    /* keyboard: → / ← drive the player nearest the viewport centre */
+    addEventListener("keydown", (e) => {
+      if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      const ps = [...document.querySelectorAll(".player")];
+      let best = null, bd = 1e9;
+      ps.forEach((p) => { const r = p.getBoundingClientRect(); const d = Math.abs(r.top + r.height / 2 - innerHeight / 2); if (r.bottom > 0 && r.top < innerHeight && d < bd) { bd = d; best = p; } });
+      if (!best) return;
+      e.preventDefault();
+      best.querySelector(e.key === "ArrowRight" ? '[data-a="next"]' : '[data-a="prev"]').click();
+    });
+  });
+})();
+</script>
 <script>
 document.addEventListener("DOMContentLoaded", () => {
 const $ = (s) => document.querySelector(s);
@@ -654,7 +1186,7 @@ hello.exe   ~16 KB, runnable`, txt:"<b>Linker.</b> Finds <code>printf</code>'s r
 ];
 const stg = [...document.querySelectorAll("#pipe .stg")];
 KIOT.player($("#pipePlayer"), {
-  steps: P.map((p,i)=>({cap:["Start: we have <code>hello.c</code>","Stage 1: Preprocessing","Stage 2: Compilation","Stage 3: Assembly","Stage 4: Linking","Run it!"][i]})),
+  steps: P.map((p,i)=>({label:["Source","Preprocess","Compile","Assemble","Link","Run"][i], cap:["Start: we have <code>hello.c</code>","Stage 1: Preprocessing","Stage 2: Compilation","Stage 3: Assembly","Stage 4: Linking","Run it!"][i]})),
   auto: 3200,
   render(i){
     stg.forEach((s,k)=>{s.classList.toggle("act",k===i);s.classList.toggle("done",k<i);});
@@ -702,7 +1234,7 @@ const BASE = 0x1000, N = 24;
 mem.innerHTML = Array.from({length:N},(_,k)=>`<div class="cell"><span class="a">${(BASE+k).toString(16)}</span>?</div>`).join("");
 const cells = [...mem.children];
 const V = [
-  {n:"grade", t:"char",   sz:1, v:"'A'",       m:"stored as 65 → 01000001", col:"#c084fc", at:0},
+  {n:"grade", t:"char",   sz:1, v:"'A'",       m:"65 → 01000001", col:"#c084fc", at:0},
   {n:"marks", t:"int",    sz:4, v:"92",        m:"%d",           col:"#22d3ee", at:4},
   {n:"volt",  t:"float",  sz:4, v:"3.3",       m:"IEEE-754 · ~7 digits",   col:"#fbbf24", at:8},
   {n:"pi",    t:"double", sz:8, v:"3.14159265",m:"~15 digits",   col:"#34d399", at:12},
@@ -712,13 +1244,13 @@ const V = [
 KIOT.player($("#memPlayer"), {
   code: $("#memCode"),
   steps: [
-    {cap:"RAM before declaring anything: just bytes with unknown contents.", hl:[]},
-    {cap:"<code>char grade = 'A';</code> takes <b>1 byte</b>. 'A' is stored as the number 65.", hl:[0]},
-    {cap:"<code>int marks = 92;</code> takes <b>4 bytes</b>. (Gaps can appear because of <i>alignment</i>: ints like addresses that are multiples of 4.)", hl:[1]},
-    {cap:"<code>float volt = 3.3f;</code> takes <b>4 bytes</b>, stored in IEEE-754 sign/exponent/mantissa form. The <code>f</code> suffix makes the constant a float.", hl:[2]},
-    {cap:"<code>double pi</code> takes <b>8 bytes</b>, twice the precision of float.", hl:[3]},
-    {cap:"<code>int count;</code> gets memory but <b>no value</b>. It holds whatever bits were already there: <span style='color:var(--bad)'>garbage</span>.", hl:[4]},
-    {cap:"<code>const int MAX = 100;</code> is a variable you cannot change. <code>MAX = 5;</code> is a compile-time error.", hl:[5]},
+    {label:"Empty RAM", cap:"RAM before declaring anything: just bytes with unknown contents.", hl:[]},
+    {label:"char", cap:"<code>char grade = 'A';</code> takes <b>1 byte</b>. 'A' is stored as the number 65.", hl:[0]},
+    {label:"int", cap:"<code>int marks = 92;</code> takes <b>4 bytes</b>. (Gaps can appear because of <i>alignment</i>: ints like addresses that are multiples of 4.)", hl:[1]},
+    {label:"float", cap:"<code>float volt = 3.3f;</code> takes <b>4 bytes</b>, stored in IEEE-754 sign/exponent/mantissa form. The <code>f</code> suffix makes the constant a float.", hl:[2]},
+    {label:"double", cap:"<code>double pi</code> takes <b>8 bytes</b>, twice the precision of float.", hl:[3]},
+    {label:"Uninitialised", cap:"<code>int count;</code> gets memory but <b>no value</b>. It holds whatever bits were already there: <span style='color:var(--bad)'>garbage</span>.", hl:[4]},
+    {label:"const", cap:"<code>const int MAX = 100;</code> is a variable you cannot change. <code>MAX = 5;</code> is a compile-time error.", hl:[5]},
   ],
   auto: 2600,
   render(i){
@@ -754,12 +1286,12 @@ fmtRender(65);
 /* ---------- scanf flow ---------- */
 const nodes = ["#n1","#n2","#n3","#n4"].map(s=>$(s));
 const SC = [
-  {cap:"The program reaches <code>scanf</code> and <b>waits</b>. Nothing happens until the user presses Enter.", hl:[2], a:-1, v:["","","",""], s4:"age @ 0x2000"},
-  {cap:"The user types <kbd>2</kbd> <kbd>1</kbd> <kbd>Enter</kbd>.", hl:[2], a:0, v:['<span class="kbd">2</span><span class="kbd">1</span><span class="kbd">⏎</span>',"","",""]},
-  {cap:"The keys arrive in the input buffer as <b>characters</b>: '2' (ASCII 50), '1' (49), '\\n' (10). They are <b>not yet the number 21</b>.", hl:[2], a:1, v:["","'2' '1' '\\n'","",""]},
-  {cap:"<code>%d</code> tells scanf to read digit characters and build an int: 2×10 + 1 = <b>21</b>. It stops at '\\n' and <b>leaves it in the buffer</b> (remember this for the %c bug!).", hl:[2], a:2, v:["","'\\n' left","21",""]},
-  {cap:"<code>&amp;age</code> gives scanf the <b>address</b> 0x2000, so it knows <i>where</i> to write. 21 is stored in age. ✅", hl:[2], a:3, v:["","'\\n'","21 → 0x2000","age = 21"]},
-  {cap:"<b>Bug version:</b> <code>scanf(\"%d\", age)</code> passes the <i>value</i> of age (garbage, say 4198400) as if it were an address. scanf writes to that random location → <b style='color:var(--bad)'>crash / segmentation fault</b>.", hl:[3], a:3, err:true, v:["","","21 → 0x401000 ?!","💥 Segfault"], s4:"writes to a random address"},
+  {label:"Wait", cap:"The program reaches <code>scanf</code> and <b>waits</b>. Nothing happens until the user presses Enter.", hl:[2], a:-1, v:["","","",""], s4:"age @ 0x2000"},
+  {label:"Type 21", cap:"The user types <kbd>2</kbd> <kbd>1</kbd> <kbd>Enter</kbd>.", hl:[2], a:0, v:['<span class="kbd">2</span><span class="kbd">1</span><span class="kbd">⏎</span>',"","",""]},
+  {label:"Buffer", cap:"The keys arrive in the input buffer as <b>characters</b>: '2' (ASCII 50), '1' (49), '\\n' (10). They are <b>not yet the number 21</b>.", hl:[2], a:1, v:["","'2' '1' '\\n'","",""]},
+  {label:"Convert", cap:"<code>%d</code> tells scanf to read digit characters and build an int: 2×10 + 1 = <b>21</b>. It stops at '\\n' and <b>leaves it in the buffer</b> (remember this for the %c bug!).", hl:[2], a:2, v:["","'\\n' left","21",""]},
+  {label:"Store", cap:"<code>&amp;age</code> gives scanf the <b>address</b> 0x2000, so it knows <i>where</i> to write. 21 is stored in age. ✅", hl:[2], a:3, v:["","'\\n'","21 → 0x2000","age = 21"]},
+  {label:"Bug: no &amp;", cap:"<b>Bug version:</b> <code>scanf(\"%d\", age)</code> passes the <i>value</i> of age (garbage, say 4198400) as if it were an address. scanf writes to that random location → <b style='color:var(--bad)'>crash / segmentation fault</b>.", hl:[3], a:3, err:true, v:["","","21 → 0x401000 ?!","💥 Segfault"], s4:"writes to a random address"},
 ];
 KIOT.player($("#scPlayer"), {
   code: $("#scCode"), steps: SC, auto: 3000,
