@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 1 · FN — C Programming Basics | KIOT Training</title>
+<link rel="stylesheet" href="../assets/css/site.css">
+<style>
+/* ---- pipeline ---- */
+.pipe{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;align-items:stretch}
+.stg{position:relative;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 10px;text-align:center;transition:.35s}
+.stg .i{font-size:1.7rem}
+.stg b{display:block;font-size:.95rem}
+.stg small{color:var(--ink3);font:.75rem var(--mono)}
+.stg.done{border-color:color-mix(in srgb,var(--ok) 60%,var(--line))}
+.stg.act{border-color:var(--brand);transform:translateY(-4px);animation:pulse 1.4s infinite;background:color-mix(in srgb,var(--brand) 14%,var(--card))}
+.stg:not(:last-child)::after{content:"➜";position:absolute;right:-14px;top:50%;transform:translateY(-50%);color:var(--ink3);font-size:1rem;z-index:2}
+.stg.done:not(:last-child)::after{color:var(--ok)}
+@media(max-width:900px){.pipe{grid-template-columns:repeat(3,1fr)}.stg::after{display:none}}
+.pane{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:900px){.pane{grid-template-columns:1fr}}
+.pane pre{margin:0;min-height:210px;animation:fade .4s}
+.pane .cmd{font:.9rem var(--mono);background:#05070d;color:#fbbf24;border-radius:10px;padding:8px 12px;margin-bottom:8px}
+.pane .cmd::before{content:"$ ";color:#64748b}
+
+/* ---- anatomy ---- */
+.anat{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;align-items:center}
+@media(max-width:900px){.anat{grid-template-columns:1fr}}
+.anat-list div{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:10px;cursor:pointer;border:1px solid transparent;transition:.2s}
+.anat-list div:hover,.anat-list div.on{background:var(--card2);border-color:var(--line)}
+.anat-list i{font-style:normal;font:800 .8rem var(--mono);min-width:26px;height:26px;border-radius:8px;display:grid;place-items:center;color:#fff}
+
+/* ---- tokens ---- */
+.toks{display:flex;flex-wrap:wrap;gap:8px;min-height:64px;margin-top:12px}
+.tok{font:700 1.05rem var(--mono);padding:8px 12px;border-radius:10px;border:2px solid;animation:pop .45s both;display:flex;flex-direction:column;align-items:center;gap:2px}
+.tok small{font:600 .62rem var(--sans);text-transform:uppercase;letter-spacing:.6px;opacity:.85}
+.k-keyword{border-color:var(--c-kw);color:var(--c-kw)}
+.k-identifier{border-color:var(--c-fn);color:var(--c-fn)}
+.k-constant{border-color:var(--c-num);color:var(--c-num)}
+.k-string{border-color:var(--c-str);color:var(--c-str)}
+.k-operator{border-color:var(--pink);color:var(--pink)}
+.k-punctuator{border-color:var(--ink3);color:var(--ink2)}
+.k-error{border-color:var(--bad);color:var(--bad);border-style:dashed}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.82rem;color:var(--ink2);margin-top:10px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:currentColor}
+
+/* ---- memory ---- */
+.mem{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin-top:8px}
+.cell{aspect-ratio:1/1.05;border:1px dashed var(--line);border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:600 .62rem var(--mono);color:var(--ink3);transition:.35s;position:relative}
+.cell .a{position:absolute;top:2px;left:4px;font-size:.55rem;opacity:.7}
+.cell.f{border-style:solid;color:#fff;animation:pop .4s both}
+.vars{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.vbox{border:2px solid;border-radius:12px;padding:8px 12px;min-width:130px;animation:pop .4s both;background:var(--card)}
+.vbox .n{font:700 1rem var(--mono)}
+.vbox .v{font:800 1.3rem var(--mono)}
+.vbox .m{font-size:.75rem;color:var(--ink3)}
+.vbox.garbage .v{color:var(--bad);animation:flick .25s infinite}
+@keyframes flick{50%{opacity:.55}}
+@media(max-width:700px){.mem{grid-template-columns:repeat(8,1fr)}}
+
+/* ---- format lab ---- */
+.fmt{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:12px}
+.fmt div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.fmt code{background:none;border:0;padding:0;color:var(--brand2);font-weight:700}
+.fmt b{display:block;font:800 1.35rem var(--mono);margin-top:2px;word-break:break-all}
+.fmt small{color:var(--ink3);font-size:.75rem}
+.bits{display:flex;gap:4px;margin-top:10px;flex-wrap:wrap}
+.bit{width:34px;height:40px;border-radius:8px;display:grid;place-items:center;font:800 1.05rem var(--mono);border:1px solid var(--line);background:var(--card);transition:.25s}
+.bit.one{background:var(--brand);color:#fff;border-color:var(--brand)}
+
+/* ---- scanf flow ---- */
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;align-items:center}
+@media(max-width:900px){.flow{grid-template-columns:1fr 1fr}}
+.node{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px;text-align:center;min-height:118px;transition:.35s}
+.node.act{border-color:var(--brand2);box-shadow:0 0 0 4px color-mix(in srgb,var(--brand2) 25%,transparent)}
+.node.err{border-color:var(--bad);box-shadow:0 0 0 4px color-mix(in srgb,var(--bad) 25%,transparent)}
+.node .h{font-size:.75rem;text-transform:uppercase;letter-spacing:1px;color:var(--ink3)}
+.node .big{font:800 1.4rem var(--mono);margin-top:6px;min-height:1.5em}
+.node .sub{font:.78rem var(--mono);color:var(--ink2)}
+.kbd{display:inline-block;border:1px solid var(--line);border-bottom-width:3px;border-radius:7px;padding:2px 9px;margin:1px;font:700 .95rem var(--mono);background:var(--card2);animation:pop .3s both}
+
+/* ---- promotion ladder ---- */
+.ladder{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0}
+.rung{padding:7px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font:700 .9rem var(--mono);transition:.3s}
+.rung.on{background:var(--brand);color:#fff;border-color:var(--brand);transform:scale(1.08)}
+.ladder .ar{color:var(--ink3)}
+.evals{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.ev{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;animation:fade .4s both}
+.ev .e{font:700 1.15rem var(--mono);min-width:230px}
+.ev .why{color:var(--ink2);font-size:.92rem}
+.ev.final{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--card))}
+.ev.final .e{color:var(--ok)}
+.ev.trap{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--card))}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="logo">{ }</span> KIOT Visualizers</a>
+  <span class="crumb">Day 1 · FN · C Programming Basics</span>
+  <span class="spacer"></span>
+  <a class="btn sm" href="an.html">AN: Operators ▶</a>
+  <button class="btn sm" data-theme-toggle>◐</button>
+</header>
+
+<div class="layout">
+<nav class="toc">
+  <h4>Day 1 · Forenoon</h4>
+  <a href="#t1">1 · Program structure &amp; compilation</a>
+  <a href="#t2">2 · Tokens, keywords, identifiers</a>
+  <a href="#t3">3 · Data types, variables, constants</a>
+  <a href="#t4">4 · printf / scanf &amp; format specifiers</a>
+  <a href="#t5">5 · Type conversion &amp; casting</a>
+  <a href="#prob">6 · Problems</a>
+  <a href="#qa">7 · Questions students ask</a>
+  <h4 style="margin-top:22px">Jump</h4>
+  <a href="an.html">Day 1 · AN — Operators →</a>
+  <a href="../index.html">All days</a>
+</nav>
+
+<main>
+<div class="hero rv">
+  <div class="tag">Day 01 · Forenoon · 9:00 AM – 12:15 PM</div>
+  <h1>C Programming — Basics</h1>
+  <p>How a C file becomes a running program, how the compiler reads your code, how values sit in memory, and how they move in and out through <code>printf</code> and <code>scanf</code>. C is the language your microcontrollers speak, so everything here carries straight into embedded systems.</p>
+  <div class="chips"><span class="chip">structure</span><span class="chip">compilation</span><span class="chip">tokens</span><span class="chip">data types</span><span class="chip">printf / scanf</span><span class="chip">casting</span></div>
+</div>
+
+<!-- ===================================================== 1 -->
+<section class="topic" id="t1">
+  <h2><span class="num">01</span> Structure of a C program &amp; compilation</h2>
+  <p class="lead">A C program is plain text. Before the CPU can run it, the text goes through four translation stages.</p>
+
+  <h3><span class="lbl concept">Concept</span> Anatomy of a C program</h3>
+  <div class="anat card rv">
+    <pre class="code" id="anatCode">
+#include &lt;stdio.h&gt;          // 1. preprocessor directive
+
+#define PI 3.14            // 2. macro / symbolic constant
+
+int main()                 // 3. main function: execution starts here
+{                          // 4. body begins
+    float r = 2.0;         // 5. declaration statement
+    printf("%f", PI*r*r);  // 6. executable statement
+    return 0;              // 7. return status to the OS
+}                          // body ends
+</pre>
+    <div class="anat-list" id="anatList">
+      <div data-l="0"><i style="background:var(--pink)">1</i><span><b>Header include.</b> Copies the declarations of <code>printf</code>/<code>scanf</code> into your file before compiling.</span></div>
+      <div data-l="2"><i style="background:var(--pink)">2</i><span><b>Macro.</b> Find-and-replace: every <code>PI</code> becomes <code>3.14</code>. It uses no memory.</span></div>
+      <div data-l="4"><i style="background:var(--brand)">3</i><span><b>main().</b> Every C program has exactly one. The OS calls it.</span></div>
+      <div data-l="6"><i style="background:var(--brand2)">5</i><span><b>Declarations.</b> Reserve memory for a variable.</span></div>
+      <div data-l="7"><i style="background:var(--brand2)">6</i><span><b>Statements.</b> Each one ends with <code>;</code>.</span></div>
+      <div data-l="8"><i style="background:var(--ok)">7</i><span><b>return 0.</b> Tells the OS "finished successfully". A non-zero value means an error.</span></div>
+    </div>
+  </div>
+
+  <h3><span class="lbl tech">Technical</span> The four stages (GCC)</h3>
+  <div class="tbl-wrap rv"><table class="t">
+    <tr><th>Stage</th><th>Tool</th><th>Input → Output</th><th>Command</th><th>What happens</th></tr>
+    <tr><td>1. Preprocessing</td><td>cpp</td><td><code>.c</code> → <code>.i</code></td><td><code>gcc -E hello.c</code></td><td>Expands <code>#include</code> and <code>#define</code>, removes comments</td></tr>
+    <tr><td>2. Compilation</td><td>cc1</td><td><code>.i</code> → <code>.s</code></td><td><code>gcc -S hello.c</code></td><td>Checks syntax and types, produces assembly</td></tr>
+    <tr><td>3. Assembly</td><td>as</td><td><code>.s</code> → <code>.o</code></td><td><code>gcc -c hello.c</code></td><td>Assembly → machine code (object file)</td></tr>
+    <tr><td>4. Linking</td><td>ld</td><td><code>.o</code> + libs → <code>.exe</code></td><td><code>gcc hello.o -o hello</code></td><td>Joins in library code such as <code>printf</code></td></tr>
+    <tr><td>5. Loading</td><td>OS loader</td><td><code>.exe</code> → RAM</td><td><code>./hello</code></td><td>Copies the program into memory and jumps to <code>main</code></td></tr>
+  </table></div>
+
+  <h3><span class="lbl anim">Animation</span> Follow <code>hello.c</code> through the pipeline</h3>
+  <div class="stage rv">
+    <div class="pipe" id="pipe">
+      <div class="stg"><div class="i">📄</div><b>hello.c</b><small>source</small></div>
+      <div class="stg"><div class="i">🧹</div><b>Preprocessor</b><small>.i</small></div>
+      <div class="stg"><div class="i">🧠</div><b>Compiler</b><small>.s</small></div>
+      <div class="stg"><div class="i">🔩</div><b>Assembler</b><small>.o</small></div>
+      <div class="stg"><div class="i">🔗</div><b>Linker</b><small>.exe</small></div>
+      <div class="stg"><div class="i">🚀</div><b>Run</b><small>RAM / CPU</small></div>
+    </div>
+    <div class="pane">
+      <div><div class="cmd" id="pipeCmd"></div><pre class="code" id="pipeOut"></pre></div>
+      <div class="card" id="pipeTxt" style="min-height:210px"></div>
+    </div>
+    <div id="pipePlayer"></div>
+  </div>
+
+  <div class="analogy rv"><span class="ico">🏭</span><div><b>Real-world analogy: building a PCB.</b> Your <code>.c</code> file is the schematic. The <b>preprocessor</b> pulls in the standard part libraries. The <b>compiler</b> turns the design into Gerber files. The <b>assembler</b> fabricates the bare board (the <code>.o</code>). The <b>linker</b> solders on the ready-made ICs (library functions like <code>printf</code>). <b>Loading</b> is plugging the finished board in and powering it up.</div></div>
+
+  <div class="callout warn rv"><b>Compile error vs link error</b>Misspelling <code>printf</code> as <code>printff</code> compiles with a warning, because the compiler trusts that the function exists somewhere. It then fails at the <b>linker</b>: <code>undefined reference to 'printff'</code>. Missing a <code>;</code> fails at the <b>compiler</b>.</div>
+
+  <div class="predict rv" data-answer="Linker">
+    <div class="q">You wrote <code>int main(){ sqroot(4); }</code>, a function that doesn't exist anywhere. Which stage finally reports the error?</div>
+    <div class="opts"><button>Preprocessor</button><button>Compiler</button><button>Linker</button><button>Loader</button></div>
+    <div class="why">The compiler only warns ("implicit declaration"). The <b>linker</b> is the stage that goes looking for the function's actual machine code, can't find it, and fails with <code>undefined reference to `sqroot'</code>.</div>
+  </div>
+</section>
+
+<!-- ===================================================== 2 -->
+<section class="topic" id="t2">
+  <h2><span class="num">02</span> Tokens, keywords &amp; identifiers</h2>
+  <p class="lead">Before the compiler understands anything, it chops your code into <b>tokens</b>, the smallest units that mean something. Like splitting a sentence into words.</p>
+
+  <h3><span class="lbl concept">Concept</span> Six kinds of tokens</h3>
+  <div class="tbl-wrap rv"><table class="t">
+    <tr><th>Token type</th><th>What it is</th><th>Examples</th></tr>
+    <tr><td><b style="color:var(--c-kw)">Keyword</b></td><td>Reserved word with fixed meaning (32 in C89)</td><td><code>int</code> <code>return</code> <code>if</code> <code>while</code></td></tr>
+    <tr><td><b style="color:var(--c-fn)">Identifier</b></td><td>Name you invent for a variable or function</td><td><code>marks</code> <code>sensorVal</code> <code>_count</code></td></tr>
+    <tr><td><b style="color:var(--c-num)">Constant</b></td><td>Fixed literal value</td><td><code>100</code> <code>3.3</code> <code>'A'</code> <code>0xFF</code></td></tr>
+    <tr><td><b style="color:var(--c-str)">String literal</b></td><td>Characters in double quotes</td><td><code>"Hello"</code> <code>"%d\n"</code></td></tr>
+    <tr><td><b style="color:var(--pink)">Operator</b></td><td>Performs an operation</td><td><code>+</code> <code>=</code> <code>&amp;&amp;</code> <code>&lt;&lt;</code></td></tr>
+    <tr><td><b style="color:var(--ink2)">Punctuator</b></td><td>Special symbol that structures code</td><td><code>;</code> <code>{ }</code> <code>( )</code> <code>,</code></td></tr>
+  </table></div>
+
+  <h3><span class="lbl anim">Animation</span> Live tokenizer: type any C statement</h3>
+  <div class="stage rv">
+    <div class="ctrls">
+      <input type="text" id="tokIn" style="flex:1;min-width:260px" value='int total = price * 2 + 10;'>
+      <button class="btn primary sm" id="tokGo">Tokenize ▶</button>
+      <select id="tokPreset">
+        <option value="">— presets —</option>
+        <option>int total = price * 2 + 10;</option>
+        <option>printf("Volt = %.2f\n", v);</option>
+        <option>float 2ndValue = 3.3;</option>
+        <option>char grade='A'; int int = 5;</option>
+        <option>if(adc>=512) led=1;</option>
+      </select>
+    </div>
+    <div class="toks" id="toks"></div>
+    <div class="legend"><span style="color:var(--c-kw)">keyword</span><span style="color:var(--c-fn)">identifier</span><span style="color:var(--c-num)">constant</span><span style="color:var(--c-str)">string</span><span style="color:var(--pink)">operator</span><span style="color:var(--ink3)">punctuator</span><span style="color:var(--bad)">invalid</span></div>
+    <p class="muted" id="tokSum" style="margin:8px 0 0"></p>
+  </div>
+
+  <h3><span class="lbl tech">Technical</span> Identifier rules</h3>
+  <div class="grid2 rv">
+    <div class="card">
+      <b style="color:var(--ok)">✔ Valid</b>
+      <ul class="mono" style="margin:6px 0 0;padding-left:20px"><li>voltage</li><li>_temp</li><li>adc_value2</li><li>MAX_SPEED</li></ul>
+      <p class="muted" style="margin:8px 0 0">Letters, digits and <code>_</code> only. It must start with a letter or <code>_</code>. Names are case-sensitive.</p>
+    </div>
+    <div class="card">
+      <b style="color:var(--bad)">✘ Invalid</b>
+      <ul class="mono" style="margin:6px 0 0;padding-left:20px"><li>2ndValue <span class="muted">— starts with a digit</span></li><li>int <span class="muted">— keyword</span></li><li>my-var <span class="muted">— <code>-</code> is an operator</span></li><li>total marks <span class="muted">— contains a space</span></li></ul>
+    </div>
+  </div>
+
+  <h3><span class="lbl tech">Reference</span> The 32 keywords of C (C89)</h3>
+  <div class="tbl-wrap rv"><table class="t mono" style="font-size:.9rem">
+    <tr><td>auto</td><td>break</td><td>case</td><td>char</td><td>const</td><td>continue</td><td>default</td><td>do</td></tr>
+    <tr><td>double</td><td>else</td><td>enum</td><td>extern</td><td>float</td><td>for</td><td>goto</td><td>if</td></tr>
+    <tr><td>int</td><td>long</td><td>register</td><td>return</td><td>short</td><td>signed</td><td>sizeof</td><td>static</td></tr>
+    <tr><td>struct</td><td>switch</td><td>typedef</td><td>union</td><td>unsigned</td><td>void</td><td>volatile</td><td>while</td></tr>
+  </table></div>
+  <div class="callout rv"><b>ECE note: <code>volatile</code></b>This keyword tells the compiler "this value can change outside my code", for example a hardware register or a variable changed by an interrupt. Without it, the optimiser may cache the value and your program never sees the sensor update.</div>
+
+  <div class="predict rv" data-answer="7">
+    <div class="q">How many tokens are in <code>int sum = a + b;</code>?</div>
+    <div class="opts"><button>5</button><button>6</button><button>7</button><button>8</button></div>
+    <div class="why"><code>int</code> · <code>sum</code> · <code>=</code> · <code>a</code> · <code>+</code> · <code>b</code> · <code>;</code> makes <b>7</b>. Spaces are never tokens. Paste the line into the tokenizer above to check.</div>
+  </div>
+</section>
+
+<!-- ===================================================== 3 -->
+<section class="topic" id="t3">
+  <h2><span class="num">03</span> Data types, variables &amp; constants</h2>
+  <p class="lead">A <b>variable</b> is a named box in RAM. Its <b>data type</b> decides the box size, which values fit inside, and how the bits are read.</p>
+
+  <h3><span class="lbl tech">Technical</span> Basic data types (typical 32/64-bit GCC)</h3>
+  <div class="tbl-wrap rv"><table class="t">
+    <tr><th>Type</th><th>Size</th><th>Range / precision</th><th>Format</th><th>ECE/EEE use</th></tr>
+    <tr><td><code>char</code></td><td>1 byte</td><td>−128 … 127</td><td><code>%c</code> / <code>%d</code></td><td>ASCII char, 8-bit register</td></tr>
+    <tr><td><code>unsigned char</code></td><td>1 byte</td><td>0 … 255</td><td><code>%u</code></td><td>8-bit port value (PORTB)</td></tr>
+    <tr><td><code>short</code></td><td>2 bytes</td><td>−32,768 … 32,767</td><td><code>%hd</code></td><td>16-bit timer count</td></tr>
+    <tr><td><code>int</code></td><td>4 bytes</td><td>≈ −2.1 billion … 2.1 billion</td><td><code>%d</code></td><td>ADC reading, counters</td></tr>
+    <tr><td><code>unsigned int</code></td><td>4 bytes</td><td>0 … 4,294,967,295</td><td><code>%u</code></td><td>Millisecond timestamps</td></tr>
+    <tr><td><code>long long</code></td><td>8 bytes</td><td>≈ ±9.2 × 10¹⁸</td><td><code>%lld</code></td><td>Energy meter totals</td></tr>
+    <tr><td><code>float</code></td><td>4 bytes</td><td>~6–7 significant digits</td><td><code>%f</code></td><td>Voltage, temperature</td></tr>
+    <tr><td><code>double</code></td><td>8 bytes</td><td>~15–16 significant digits</td><td><code>%lf</code> (scanf)</td><td>Precise calculations</td></tr>
+  </table></div>
+  <div class="callout warn rv"><b>Sizes are not fixed by the C standard</b>The standard only guarantees <code>char ≤ short ≤ int ≤ long ≤ long long</code>. On an 8-bit AVR (Arduino Uno), <code>int</code> is <b>2 bytes</b>. On Windows, <code>long</code> is 4 bytes, while on 64-bit Linux it's 8. Always check with <code>sizeof</code>.</div>
+
+  <h3><span class="lbl anim">Animation</span> Watch variables get their memory</h3>
+  <div class="stage rv">
+    <div class="grid2" style="align-items:start">
+      <pre class="code" id="memCode">
+char   grade = 'A';
+int    marks = 92;
+float  volt  = 3.3f;
+double pi    = 3.14159265;
+int    count;            // not initialised!
+const int MAX = 100;     // read-only
+</pre>
+      <div>
+        <div class="muted" style="font-size:.8rem">RAM: each square is 1 byte (addresses are illustrative)</div>
+        <div class="mem" id="mem"></div>
+      </div>
+    </div>
+    <div class="vars" id="vars"></div>
+    <div id="memPlayer"></div>
+  </div>
+
+  <h3><span class="lbl tech">Technical</span> Two ways to make a constant</h3>
+  <div class="grid2 rv">
+    <div class="card"><b><code>#define PI 3.14</code></b><ul style="margin:6px 0 0;padding-left:18px"><li>Preprocessor text replacement</li><li>No type, no memory, no <code>;</code></li><li>Convention: UPPER_CASE</li></ul></div>
+    <div class="card"><b><code>const float PI = 3.14;</code></b><ul style="margin:6px 0 0;padding-left:18px"><li>A real variable that is read-only</li><li>Has a type, so the compiler checks it</li><li><code>PI = 5;</code> → compile error</li></ul></div>
+  </div>
+
+  <h3><span class="lbl ex">Example</span> Check sizes on your own machine</h3>
+  <div class="grid2 rv">
+    <pre class="code">
+#include &lt;stdio.h&gt;
+int main() {
+    printf("char   : %zu\n", sizeof(char));
+    printf("int    : %zu\n", sizeof(int));
+    printf("float  : %zu\n", sizeof(float));
+    printf("double : %zu\n", sizeof(double));
+    printf("long   : %zu\n", sizeof(long));
+    return 0;
+}
+</pre>
+    <div><div class="out">char   : 1
+int    : 4
+float  : 4
+double : 8
+long   : 4   ← Windows (8 on Linux)</div>
+    <p class="muted"><code>sizeof</code> is an <b>operator</b>, not a function. <code>%zu</code> is the specifier for its result type, <code>size_t</code>.</p></div>
+  </div>
+
+  <div class="predict rv" data-answer="Garbage (unpredictable)">
+    <div class="q">What does <code>int count; printf("%d", count);</code> print, if <code>count</code> is a local variable?</div>
+    <div class="opts"><button>0</button><button>Garbage (unpredictable)</button><button>Compile error</button><button>NULL</button></div>
+    <div class="why">A local variable gets whatever bits were left in that memory location. It might print 0 one day and 32767 the next. <b>Always initialise.</b> (Global and <code>static</code> variables, unlike locals, start at 0.)</div>
+  </div>
+</section>
+
+<!-- ===================================================== 4 -->
+<section class="topic" id="t4">
+  <h2><span class="num">04</span> printf / scanf &amp; format specifiers</h2>
+  <p class="lead"><code>printf</code> sends data <b>out</b> to the screen, and <code>scanf</code> brings data <b>in</b> from the keyboard. The <b>format specifier</b> tells C how to interpret the bits.</p>
+
+  <h3><span class="lbl tech">Technical</span> Format specifiers &amp; escape sequences</h3>
+  <div class="grid2 rv">
+    <div class="tbl-wrap"><table class="t">
+      <tr><th>Specifier</th><th>Type</th><th>Example → output</th></tr>
+      <tr><td><code>%d</code> / <code>%i</code></td><td>int</td><td><code>65</code> → 65</td></tr>
+      <tr><td><code>%u</code></td><td>unsigned int</td><td><code>65</code> → 65</td></tr>
+      <tr><td><code>%c</code></td><td>char</td><td><code>65</code> → A</td></tr>
+      <tr><td><code>%f</code></td><td>float / double</td><td><code>3.3</code> → 3.300000</td></tr>
+      <tr><td><code>%.2f</code></td><td>2 decimals</td><td><code>3.14159</code> → 3.14</td></tr>
+      <tr><td><code>%e</code></td><td>scientific</td><td><code>1500.0</code> → 1.500000e+03</td></tr>
+      <tr><td><code>%x</code> / <code>%X</code></td><td>hex</td><td><code>255</code> → ff / FF</td></tr>
+      <tr><td><code>%o</code></td><td>octal</td><td><code>8</code> → 10</td></tr>
+      <tr><td><code>%s</code></td><td>string</td><td><code>"KIOT"</code> → KIOT</td></tr>
+      <tr><td><code>%p</code></td><td>address</td><td><code>&amp;x</code> → 0x7ffe…</td></tr>
+      <tr><td><code>%%</code></td><td>literal %</td><td>→ %</td></tr>
+    </table></div>
+    <div class="tbl-wrap"><table class="t">
+      <tr><th>Escape</th><th>Meaning</th></tr>
+      <tr><td><code>\n</code></td><td>New line</td></tr>
+      <tr><td><code>\t</code></td><td>Horizontal tab</td></tr>
+      <tr><td><code>\\</code></td><td>Backslash</td></tr>
+      <tr><td><code>\"</code></td><td>Double quote</td></tr>
+      <tr><td><code>\'</code></td><td>Single quote</td></tr>
+      <tr><td><code>\r</code></td><td>Carriage return (used in UART "\r\n")</td></tr>
+      <tr><td><code>\0</code></td><td>Null character (ends a string)</td></tr>
+      <tr><td><code>\a</code></td><td>Bell / beep</td></tr>
+      <tr><th colspan="2">Width &amp; flags</th></tr>
+      <tr><td><code>%5d</code></td><td>Right-align in 5 columns</td></tr>
+      <tr><td><code>%-5d</code></td><td>Left-align</td></tr>
+      <tr><td><code>%05d</code></td><td>Pad with zeros → 00042</td></tr>
+      <tr><td><code>%8.3f</code></td><td>Width 8, 3 decimals</td></tr>
+    </table></div>
+  </div>
+
+  <h3><span class="lbl anim">Interactive</span> Same bits, different specifier</h3>
+  <div class="stage rv">
+    <div class="ctrls">
+      <label>Value stored in memory (0–255):</label>
+      <input type="range" id="fmtR" min="0" max="255" value="65" style="width:220px">
+      <input type="number" id="fmtN" min="0" max="255" value="65" style="width:80px">
+      <span class="muted">Try 65, 97, 48, 10, 255</span>
+    </div>
+    <div class="bits" id="fmtBits"></div>
+    <div class="fmt" id="fmtOut"></div>
+    <p class="muted" style="margin:10px 0 0">The memory holds <b>only bits</b>. <code>%d</code>, <code>%c</code> and <code>%x</code> are just different glasses to look at the same bits through.</p>
+  </div>
+
+  <h3><span class="lbl anim">Animation</span> How <code>scanf("%d", &amp;age)</code> really works</h3>
+  <div class="stage rv">
+    <pre class="code" id="scCode">
+int age;
+printf("Enter age: ");
+scanf("%d", &amp;age);     // correct
+scanf("%d", age);      // BUG: no &amp;
+</pre>
+    <div class="flow">
+      <div class="node" id="n1"><div class="h">⌨ Keyboard</div><div class="big" id="n1v"></div><div class="sub">user types</div></div>
+      <div class="node" id="n2"><div class="h">📥 Input buffer (stdin)</div><div class="big" id="n2v"></div><div class="sub">characters, not numbers</div></div>
+      <div class="node" id="n3"><div class="h">🔄 scanf "%d"</div><div class="big" id="n3v"></div><div class="sub" id="n3s">converts text → int</div></div>
+      <div class="node" id="n4"><div class="h">🧠 RAM</div><div class="big" id="n4v"></div><div class="sub" id="n4s">age @ 0x2000</div></div>
+    </div>
+    <div id="scPlayer"></div>
+  </div>
+
+  <div class="callout bad rv"><b>The <code>%c</code> leftover-newline bug</b><code>scanf("%d",&amp;n); scanf("%c",&amp;ch);</code> reads the leftover <code>'\n'</code> from the Enter key into <code>ch</code>. Fix it with a space before the specifier: <code>scanf(" %c",&amp;ch);</code>. The space tells scanf to skip any whitespace first.</div>
+
+  <h3><span class="lbl ex">Example</span> Sensor report with formatting</h3>
+  <div class="grid2 rv">
+    <pre class="code">
+#include &lt;stdio.h&gt;
+int main() {
+    int   id   = 7;
+    float temp = 36.678;
+    char  unit = 'C';
+    printf("Sensor #%03d\n", id);
+    printf("Temp  : %.1f %c\n", temp, unit);
+    printf("Hex ID: 0x%X\n", 255);
+    printf("Load  : 85%%\n");
+    return 0;
+}
+</pre>
+    <div class="out">Sensor #007
+Temp  : 36.7 C
+Hex ID: 0xFF
+Load  : 85%</div>
+  </div>
+
+  <div class="predict rv" data-answer="A 66">
+    <div class="q">What does <code>printf("%c %d", 65, 'B');</code> print?</div>
+    <div class="opts"><button>65 B</button><button>A 66</button><button>A B</button><button>Error</button></div>
+    <div class="why">65 viewed as a character is <b>A</b>. <code>'B'</code> is stored as 66, and <code>%d</code> shows that number. A char in C is just a small integer.</div>
+  </div>
+</section>
+
+<!-- ===================================================== 5 -->
+<section class="topic" id="t5">
+  <h2><span class="num">05</span> Type conversion &amp; casting</h2>
+  <p class="lead">When different types meet in one expression, C converts them to a common type first. Sometimes it does this for you (<b>implicit</b>); sometimes you force it (<b>explicit cast</b>).</p>
+
+  <h3><span class="lbl concept">Concept</span> The promotion ladder: smaller types climb up</h3>
+  <div class="ladder rv" id="ladder">
+    <span class="rung" data-r="char">char / short</span><span class="ar">→</span>
+    <span class="rung" data-r="int">int</span><span class="ar">→</span>
+    <span class="rung" data-r="unsigned">unsigned</span><span class="ar">→</span>
+    <span class="rung" data-r="long">long</span><span class="ar">→</span>
+    <span class="rung" data-r="float">float</span><span class="ar">→</span>
+    <span class="rung" data-r="double">double</span><span class="ar">→</span>
+    <span class="rung" data-r="ldouble">long double</span>
+  </div>
+  <div class="grid2 rv">
+    <div class="card"><b>Implicit (automatic)</b><p style="margin:6px 0">The compiler promotes the "smaller" operand to the "bigger" type. The data is kept, so it's safe.</p><code>int + double → double</code></div>
+    <div class="card"><b>Explicit (cast)</b><p style="margin:6px 0">You write <code>(type)</code> before a value. Going down the ladder can lose data.</p><code>(int)9.99 → 9</code> <span class="muted">(truncates, doesn't round)</span></div>
+  </div>
+
+  <h3><span class="lbl anim">Animation</span> Expression evaluator: step by step</h3>
+  <div class="stage rv">
+    <div class="ctrls">
+      <label>Pick an expression:</label>
+      <select id="castSel"></select>
+      <button class="btn primary sm" id="castGo">Evaluate ▶</button>
+    </div>
+    <div class="evals" id="evals"></div>
+  </div>
+
+  <div class="analogy rv"><span class="ico">🔌</span><div><b>Real world: ADC to voltage (the most common embedded bug).</b> A 10-bit ADC returns 0–1023 for 0–5 V. With <code>adc = 512</code>, the line <code>volt = adc * 5 / 1023;</code> gives <b>2</b>, because all the values are ints. The fix is <code>adc * 5.0 / 1023</code>, which gives <b>2.502 V</b>. One missing <code>.0</code> ruins a whole calibration.</div></div>
+
+  <h3><span class="lbl ex">Example</span> Average of three marks</h3>
+  <div class="grid2 rv">
+    <pre class="code">
+#include &lt;stdio.h&gt;
+int main() {
+    int a = 85, b = 90, c = 92;
+    float avg1 = (a + b + c) / 3;         // int division!
+    float avg2 = (a + b + c) / 3.0;       // promotion
+    float avg3 = (float)(a + b + c) / 3;  // cast
+    printf("%.2f %.2f %.2f\n", avg1, avg2, avg3);
+    return 0;
+}
+</pre>
+    <div><div class="out">89.00 89.00 89.00</div>
+    <p class="muted">Hmm, the same answer. The sum is 267, and 267 / 3 is exactly 89, so the bug stays hidden. Change <code>c</code> to 93 and run it again: you get <code>89.00 89.33 89.33</code>. <b>Test with values that don't divide evenly.</b></p></div>
+  </div>
+
+  <div class="predict rv" data-answer="2.000000">
+    <div class="q">What does <code>printf("%f", (float)(7 / 3));</code> print?</div>
+    <div class="opts"><button>2.333333</button><button>2.000000</button><button>2</button><button>Error</button></div>
+    <div class="why">The brackets run first: <code>7/3</code> is int division, which gives <b>2</b>. Only then is 2 cast to <code>2.0</code>. The cast is too late to save the fraction. Write <code>(float)7/3</code> instead.</div>
+  </div>
+</section>
+
+<!-- ===================================================== problems -->
+<section class="topic" id="prob">
+  <h2><span class="num">06</span> Problems</h2>
+  <p class="lead">Solve each one yourself first, then open the solution.</p>
+
+  <h3><span class="lbl ex">In session</span></h3>
+  <details class="qa rv"><summary>P1 · Celsius → Fahrenheit. Read °C as float and print °F to 2 decimals. Formula: F = C × 9/5 + 32</summary><div>
+    <pre class="code">
+#include &lt;stdio.h&gt;
+int main() {
+    float c;
+    scanf("%f", &amp;c);
+    float f = c * 9 / 5 + 32;      // safe: c is float, so the whole chain is float
+    printf("%.2f\n", f);
+    return 0;
+}
+</pre>
+    <p><b>Input</b> 37 → <b>Output</b> 98.60. <b>Trap:</b> writing <code>9/5*c + 32</code> evaluates <code>9/5</code> first as int division, which gives 1, so 37 → 69.00 ✘.</p></div></details>
+
+  <details class="qa rv"><summary>P2 · ADC → Voltage. Read a 10-bit ADC value (0–1023) and print the voltage for a 5 V reference, to 3 decimals.</summary><div>
+    <pre class="code">
+#include &lt;stdio.h&gt;
+int main() {
+    int adc;
+    scanf("%d", &amp;adc);
+    float v = adc * 5.0f / 1023;
+    printf("Voltage = %.3f V\n", v);
+    return 0;
+}
+</pre>
+    <p><b>Input</b> 512 → <b>Output</b> Voltage = 2.502 V. Ask students to try <code>adc * 5 / 1023</code> and watch it collapse to 2.000.</p></div></details>
+
+  <details class="qa rv"><summary>P3 · ASCII explorer. Read a character and print its ASCII code, the next character, and its uppercase version (assume a lowercase input).</summary><div>
+    <pre class="code">
+#include &lt;stdio.h&gt;
+int main() {
+    char ch;
+    scanf(" %c", &amp;ch);
+    printf("ASCII : %d\n", ch);
+    printf("Next  : %c\n", ch + 1);
+    printf("Upper : %c\n", ch - 32);     // 'a'(97) - 32 = 'A'(65)
+    return 0;
+}
+</pre>
+    <p><b>Input</b> m → 109, n, M. Key idea: <code>char</code> is a 1-byte integer, so arithmetic on it works.</p></div></details>
+
+  <h3><span class="lbl ex">Practice</span></h3>
+  <details class="qa rv"><summary>P4 · Ohm's law: read current I (A) and resistance R (Ω), then print V = I·R and P = V·I, aligned in a table.</summary><div>
+    <pre class="code">
+#include &lt;stdio.h&gt;
+int main() {
+    float i, r;
+    scanf("%f %f", &amp;i, &amp;r);
+    float v = i * r, p = v * i;
+    printf("%-10s %8.2f V\n", "Voltage", v);
+    printf("%-10s %8.2f W\n", "Power",   p);
+    return 0;
+}
+</pre>
+    <p><b>Input</b> 0.5 220 → Voltage 110.00 V, Power 55.00 W. This practises the width and alignment flags.</p></div></details>
+
+  <details class="qa rv"><summary>P5 · Seconds → hh:mm:ss. Read total seconds (int) and print in 02-digit format.</summary><div>
+    <pre class="code">
+#include &lt;stdio.h&gt;
+int main() {
+    int t;
+    scanf("%d", &amp;t);
+    int h = t / 3600, m = (t % 3600) / 60, s = t % 60;
+    printf("%02d:%02d:%02d\n", h, m, s);
+    return 0;
+}
+</pre>
+    <p><b>Input</b> 3725 → 01:02:05. Here integer division is the <i>feature</i>, not the bug. This one also previews <code>%</code> from the afternoon session.</p></div></details>
+
+  <details class="qa rv"><summary>P6 · Size report: print the size and range of char, unsigned char, int, float, double using sizeof and &lt;limits.h&gt;.</summary><div>
+    <pre class="code">
+#include &lt;stdio.h&gt;
+#include &lt;limits.h&gt;
+int main() {
+    printf("char  %zu  %d..%d\n", sizeof(char), CHAR_MIN, CHAR_MAX);
+    printf("uchar %zu  0..%d\n",  sizeof(unsigned char), UCHAR_MAX);
+    printf("int   %zu  %d..%d\n", sizeof(int), INT_MIN, INT_MAX);
+    printf("float %zu\ndouble %zu\n", sizeof(float), sizeof(double));
+    return 0;
+}
+</pre></div></details>
+</section>
+
+<!-- ===================================================== Q&A -->
+<section class="topic" id="qa">
+  <h2><span class="num">07</span> Questions students usually ask</h2>
+  <details class="qa"><summary>Why does main return int? Can I write void main()?</summary><div>The return value goes to the OS (or a script) as the exit status: 0 means success. The C standard defines <code>int main</code>. <code>void main</code> is accepted only by some compilers (old Turbo C), so it's not portable. Use <code>int main</code> and <code>return 0;</code>.</div></details>
+  <details class="qa"><summary>What's the difference between a header file and a library?</summary><div>A header (<code>stdio.h</code>) holds only <b>declarations</b>: the "menu" of what exists. The library (libc) holds the compiled <b>machine code</b>: the "kitchen". The preprocessor pastes in the header, and the linker joins in the library.</div></details>
+  <details class="qa"><summary>Why is 'A' + 1 equal to 66?</summary><div>Characters are stored as their ASCII numbers. <code>'A'</code> is 65, so +1 gives 66. Printed with <code>%c</code>, 66 shows as 'B'. The ASCII codes to remember are 'A'=65, 'a'=97, '0'=48 and space=32.</div></details>
+  <details class="qa"><summary>Why does float 0.1 + 0.2 not print exactly 0.3?</summary><div>Floats are stored in binary (IEEE-754), and 0.1 has no exact binary form, just as 1/3 has no exact decimal form. Printing with <code>%.20f</code> shows the tiny error. So never compare floats with <code>==</code>. Check <code>fabs(a-b) &lt; 1e-6</code> instead.</div></details>
+  <details class="qa"><summary>Why do I need &amp; in scanf but not in printf?</summary><div><code>printf</code> only needs a <b>copy of the value</b> to display it. <code>scanf</code> must <b>write into</b> your variable, so it needs to know <i>where</i> the variable lives: its address, <code>&amp;x</code>. (Strings in <code>%s</code> are the exception: an array name already is an address. That comes on Day 4.)</div></details>
+  <details class="qa"><summary>Is a char signed or unsigned?</summary><div>It depends on the compiler and platform: signed on x86 GCC, unsigned on ARM GCC. For raw bytes from hardware, always write <code>unsigned char</code> (or <code>uint8_t</code>) explicitly.</div></details>
+  <details class="qa"><summary>What's the difference between #define and const?</summary><div><code>#define</code> is a blind text substitution done before compiling: it has no type and no memory. <code>const</code> is a typed, read-only variable that the compiler checks and the debugger can show. Prefer <code>const</code> for typed values, and use <code>#define</code> for things like pin numbers and conditional compilation.</div></details>
+  <details class="qa"><summary>What happens if I store 300 in an unsigned char?</summary><div>It wraps around: 300 − 256 = 44. Unsigned types wrap modulo 2<sup>n</sup>. That's why 8-bit counters roll from 255 back to 0, the same way a timer register overflows.</div></details>
+  <details class="qa"><summary>Is C compiled or interpreted? How is it different from Python?</summary><div>C is compiled ahead of time into native machine code, so it runs very fast and has no interpreter at runtime. That's why firmware, OS kernels and device drivers are written in C. Python is interpreted line by line at runtime.</div></details>
+
+  <div class="pager">
+    <a href="../index.html"><small>← Back</small>All days</a>
+    <a href="an.html" style="text-align:right"><small>Next →</small>Day 1 · AN — Operators</a>
+  </div>
+</section>
+</main>
+</div>
+
+<script src="../assets/js/site.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+const $ = (s) => document.querySelector(s);
+
+/* ---------- anatomy hover ---------- */
+const anat = $("#anatCode");
+document.querySelectorAll("#anatList div").forEach((d) => {
+  d.addEventListener("mouseenter", () => {
+    document.querySelectorAll("#anatList div").forEach(x=>x.classList.remove("on")); d.classList.add("on");
+    anat.querySelectorAll(".ln").forEach((l,k)=>l.classList.toggle("hl", k===+d.dataset.l));
+  });
+});
+
+/* ---------- compile pipeline ---------- */
+const P = [
+  {cmd:"notepad hello.c", code:`#include <stdio.h>
+#define PI 3.14
+int main() {
+    // print area
+    printf("%f", PI*2*2);
+    return 0;
+}`, txt:"<b>Source file.</b> Human-readable text. The CPU cannot run this. It needs translating into 0s and 1s."},
+  {cmd:"gcc -E hello.c -o hello.i", code:`/* ~800 lines pasted from stdio.h */
+int printf(const char *fmt, ...);
+int scanf(const char *fmt, ...);
+...
+int main() {
+
+    printf("%f", 3.14*2*2);
+    return 0;
+}`, txt:"<b>Preprocessor.</b> <code>#include</code> is replaced by the contents of <code>stdio.h</code>. <code>PI</code> becomes <code>3.14</code> everywhere. The comment is gone. It's still C, just bigger."},
+  {cmd:"gcc -S hello.c   →  hello.s", code:`main:
+    push   rbp
+    mov    rbp, rsp
+    movsd  xmm0, QWORD PTR .LC0
+    mov    edi, OFFSET .LC1
+    mov    eax, 1
+    call   printf
+    mov    eax, 0
+    pop    rbp
+    ret`, txt:"<b>Compiler.</b> Checks the grammar (missing <code>;</code>? wrong type?) and translates the C into <b>assembly</b>, the CPU's own instruction names. Notice <code>call printf</code>: the compiler doesn't know where printf lives yet."},
+  {cmd:"gcc -c hello.c   →  hello.o", code:`55                      push rbp
+48 89 e5                mov  rbp,rsp
+f2 0f 10 05 00 00 00 00 movsd xmm0,...
+bf 00 00 00 00          mov  edi,...
+b8 01 00 00 00          mov  eax,1
+e8 00 00 00 00          call ???   ← unresolved
+b8 00 00 00 00          mov  eax,0
+5d c3                   pop rbp; ret`, txt:"<b>Assembler.</b> Each instruction becomes <b>machine code bytes</b> (shown in hex). The address of <code>printf</code> is still <code>00 00 00 00</code>, a hole for the linker to fill."},
+  {cmd:"gcc hello.o -o hello.exe", code:`hello.o   (your code)
+   +
+libc      (printf, scanf, ...)
+   +
+crt0      (startup code that calls main)
+   ↓
+hello.exe   ~16 KB, runnable`, txt:"<b>Linker.</b> Finds <code>printf</code>'s real machine code in the C library and patches its address into the hole. It also adds startup code that calls <code>main()</code>. If a function can't be found, you get <b>undefined reference</b>."},
+  {cmd:"./hello.exe", code:`50.240000`, txt:"<b>Loader + CPU.</b> The OS copies the program into RAM, the CPU starts executing at <code>main</code>, printf writes to the screen, and <code>return 0</code> hands the exit status back to the OS. 🎉"}
+];
+const stg = [...document.querySelectorAll("#pipe .stg")];
+KIOT.player($("#pipePlayer"), {
+  steps: P.map((p,i)=>({cap:["Start: we have <code>hello.c</code>","Stage 1: Preprocessing","Stage 2: Compilation","Stage 3: Assembly","Stage 4: Linking","Run it!"][i]})),
+  auto: 3200,
+  render(i){
+    stg.forEach((s,k)=>{s.classList.toggle("act",k===i);s.classList.toggle("done",k<i);});
+    $("#pipeCmd").textContent = P[i].cmd;
+    const pre = $("#pipeOut"); pre.textContent = P[i].code; KIOT.highlight(pre);
+    pre.style.animation="none"; void pre.offsetWidth; pre.style.animation="";
+    $("#pipeTxt").innerHTML = P[i].txt;
+  }
+});
+
+/* ---------- tokenizer ---------- */
+const KW = new Set("auto break case char const continue default do double else enum extern float for goto if int long register return short signed sizeof static struct switch typedef union unsigned void volatile while".split(" "));
+function tokenize(s){
+  const out=[]; const re=/\s*(?:("(?:\\.|[^"\\])*")|('(?:\\.|[^'\\])*')|(\d+(?![xX][0-9a-fA-F])(?![uUlLfF]\b)[A-Za-z_]\w*)|(0x[0-9a-fA-F]+|\d+\.?\d*[fFuUlL]?)|([A-Za-z_]\w*)|(<<=|>>=|\+\+|--|->|&&|\|\||==|!=|<=|>=|<<|>>|[+\-*/%=&|^~!<>?:]=?)|([;,(){}\[\].#])|(\S))/y;
+  let m; re.lastIndex=0;
+  while(re.lastIndex<s.length && (m=re.exec(s))){
+    if(m[1]) out.push([m[1],"string"]);
+    else if(m[2]) out.push([m[2],"constant"]);
+    else if(m[3]) out.push([m[3],"error","invalid identifier"]);
+    else if(m[4]) out.push([m[4],"constant"]);
+    else if(m[5]) out.push([m[5], KW.has(m[5])?"keyword":"identifier"]);
+    else if(m[6]) out.push([m[6],"operator"]);
+    else if(m[7]) out.push([m[7],"punctuator"]);
+    else if(m[8]) out.push([m[8],"error","unknown"]);
+    else break;
+  }
+  return out;
+}
+function runTok(){
+  const t = tokenize($("#tokIn").value);
+  // detect keyword misused as variable name: keyword followed by '=' after a type keyword
+  t.forEach((x,i)=>{ if(x[1]==="keyword" && i>0 && t[i-1][1]==="keyword" && /^(int|char|float|double)$/.test(t[i-1][0]) && t[i+1] && t[i+1][0]==="=") { x[1]="error"; x[2]="keyword as name"; }});
+  $("#toks").innerHTML = t.map((x,i)=>`<div class="tok k-${x[1]}" style="animation-delay:${i*90}ms">${KIOT.esc(x[0])}<small>${x[2]||x[1]}</small></div>`).join("");
+  const errs = t.filter(x=>x[1]==="error").length;
+  $("#tokSum").innerHTML = `<b>${t.length}</b> tokens. Spaces are not tokens.` + (errs?` <span style="color:var(--bad)">⚠ ${errs} invalid token(s): this line will not compile.</span>`:"");
+}
+$("#tokGo").onclick = runTok;
+$("#tokIn").addEventListener("keydown",e=>{if(e.key==="Enter")runTok();});
+$("#tokPreset").onchange = (e)=>{ if(e.target.value){ $("#tokIn").value=e.target.value; runTok(); } };
+runTok();
+
+/* ---------- memory ---------- */
+const mem = $("#mem");
+const BASE = 0x1000, N = 24;
+mem.innerHTML = Array.from({length:N},(_,k)=>`<div class="cell"><span class="a">${(BASE+k).toString(16)}</span>?</div>`).join("");
+const cells = [...mem.children];
+const V = [
+  {n:"grade", t:"char",   sz:1, v:"'A'",       m:"stored as 65 → 01000001", col:"#c084fc", at:0},
+  {n:"marks", t:"int",    sz:4, v:"92",        m:"%d",           col:"#22d3ee", at:4},
+  {n:"volt",  t:"float",  sz:4, v:"3.3",       m:"IEEE-754 · ~7 digits",   col:"#fbbf24", at:8},
+  {n:"pi",    t:"double", sz:8, v:"3.14159265",m:"~15 digits",   col:"#34d399", at:12},
+  {n:"count", t:"int",    sz:4, v:"-858993460",m:"GARBAGE: leftover bits", col:"#f87171", at:20, g:true},
+  {n:"MAX",   t:"const int", sz:0, v:"100",    m:"read-only · MAX=5 → error", col:"#f472b6"}
+];
+KIOT.player($("#memPlayer"), {
+  code: $("#memCode"),
+  steps: [
+    {cap:"RAM before declaring anything: just bytes with unknown contents.", hl:[]},
+    {cap:"<code>char grade = 'A';</code> takes <b>1 byte</b>. 'A' is stored as the number 65.", hl:[0]},
+    {cap:"<code>int marks = 92;</code> takes <b>4 bytes</b>. (Gaps can appear because of <i>alignment</i>: ints like addresses that are multiples of 4.)", hl:[1]},
+    {cap:"<code>float volt = 3.3f;</code> takes <b>4 bytes</b>, stored in IEEE-754 sign/exponent/mantissa form. The <code>f</code> suffix makes the constant a float.", hl:[2]},
+    {cap:"<code>double pi</code> takes <b>8 bytes</b>, twice the precision of float.", hl:[3]},
+    {cap:"<code>int count;</code> gets memory but <b>no value</b>. It holds whatever bits were already there: <span style='color:var(--bad)'>garbage</span>.", hl:[4]},
+    {cap:"<code>const int MAX = 100;</code> is a variable you cannot change. <code>MAX = 5;</code> is a compile-time error.", hl:[5]},
+  ],
+  auto: 2600,
+  render(i){
+    cells.forEach((c,k)=>{c.className="cell"; c.style.background=""; c.innerHTML=`<span class="a">${(BASE+k).toString(16)}</span>?`;});
+    const shown = V.slice(0, i);
+    shown.forEach(v=>{ for(let b=0;b<v.sz;b++){ const c=cells[v.at+b]; if(!c) continue; c.className="cell f"; c.style.background=v.col; c.style.animationDelay=(b*60)+"ms"; c.innerHTML=`<span class="a">${(BASE+v.at+b).toString(16)}</span>${b===0?v.n:""}`; } });
+    $("#vars").innerHTML = shown.map((v,k)=>`<div class="vbox ${v.g?"garbage":""}" style="border-color:${v.col};animation-delay:${k===i-1?0:0}ms"><div class="n" style="color:${v.col}">${v.t} ${v.n}</div><div class="v">${v.v}</div><div class="m">${v.sz?v.sz+" byte"+(v.sz>1?"s":"")+" · ":""}${v.m}</div></div>`).join("");
+  }
+});
+
+/* ---------- format lab ---------- */
+function fmtRender(n){
+  n = Math.max(0,Math.min(255, n|0));
+  $("#fmtR").value=n; $("#fmtN").value=n;
+  const b = n.toString(2).padStart(8,"0");
+  $("#fmtBits").innerHTML = [...b].map((x,k)=>`<div class="bit ${x==="1"?"one":""}" title="bit ${7-k}">${x}</div>`).join("") + `<span class="muted" style="align-self:center;margin-left:8px">bits stored in RAM</span>`;
+  const ch = n<32||n===127 ? ({0:"\\0",9:"\\t",10:"\\n",13:"\\r",32:"␠"}[n]||"(control)") : n>126 ? "(extended)" : String.fromCharCode(n);
+  const sc = n>127 ? n-256 : n;
+  $("#fmtOut").innerHTML = [
+    ["%d", n, "as unsigned char → int"],
+    ["%c", ch, "as an ASCII character"],
+    ["%x", n.toString(16), "hexadecimal"],
+    ["%#X", "0X"+n.toString(16).toUpperCase(), "hex with prefix"],
+    ["%o", n.toString(8), "octal"],
+    ["%05d", String(n).padStart(5,"0"), "zero-padded width 5"],
+    ["(signed char)", sc, n>127?"bit 7 = 1 → negative!":"bit 7 = 0 → same value"],
+  ].map(r=>`<div><code>${r[0]}</code><b>${KIOT.esc(String(r[1]))}</b><small>${r[2]}</small></div>`).join("");
+}
+$("#fmtR").oninput = e=>fmtRender(+e.target.value);
+$("#fmtN").oninput = e=>fmtRender(+e.target.value);
+fmtRender(65);
+
+/* ---------- scanf flow ---------- */
+const nodes = ["#n1","#n2","#n3","#n4"].map(s=>$(s));
+const SC = [
+  {cap:"The program reaches <code>scanf</code> and <b>waits</b>. Nothing happens until the user presses Enter.", hl:[2], a:-1, v:["","","",""], s4:"age @ 0x2000"},
+  {cap:"The user types <kbd>2</kbd> <kbd>1</kbd> <kbd>Enter</kbd>.", hl:[2], a:0, v:['<span class="kbd">2</span><span class="kbd">1</span><span class="kbd">⏎</span>',"","",""]},
+  {cap:"The keys arrive in the input buffer as <b>characters</b>: '2' (ASCII 50), '1' (49), '\\n' (10). They are <b>not yet the number 21</b>.", hl:[2], a:1, v:["","'2' '1' '\\n'","",""]},
+  {cap:"<code>%d</code> tells scanf to read digit characters and build an int: 2×10 + 1 = <b>21</b>. It stops at '\\n' and <b>leaves it in the buffer</b> (remember this for the %c bug!).", hl:[2], a:2, v:["","'\\n' left","21",""]},
+  {cap:"<code>&amp;age</code> gives scanf the <b>address</b> 0x2000, so it knows <i>where</i> to write. 21 is stored in age. ✅", hl:[2], a:3, v:["","'\\n'","21 → 0x2000","age = 21"]},
+  {cap:"<b>Bug version:</b> <code>scanf(\"%d\", age)</code> passes the <i>value</i> of age (garbage, say 4198400) as if it were an address. scanf writes to that random location → <b style='color:var(--bad)'>crash / segmentation fault</b>.", hl:[3], a:3, err:true, v:["","","21 → 0x401000 ?!","💥 Segfault"], s4:"writes to a random address"},
+];
+KIOT.player($("#scPlayer"), {
+  code: $("#scCode"), steps: SC, auto: 3000,
+  render(i,s){
+    nodes.forEach((n,k)=>{ n.classList.toggle("act", k===s.a && !s.err); n.classList.toggle("err", !!s.err && k>=2); });
+    ["#n1v","#n2v","#n3v","#n4v"].forEach((q,k)=>{ $(q).innerHTML = s.v[k]; });
+    $("#n4s").textContent = s.s4 || "age @ 0x2000";
+  }
+});
+
+/* ---------- casting evaluator ---------- */
+const EX = [
+  {e:"5 / 2", steps:[["5 / 2","int / int → integer division","int"],["2","the fraction .5 is thrown away (truncated toward 0)","int",1]]},
+  {e:"5 / 2.0", steps:[["5 / 2.0","int / double → the int gets promoted","double"],["5.0 / 2.0","5 becomes 5.0 automatically (implicit)","double"],["2.5","real division","double",1]]},
+  {e:"(float)5 / 2", steps:[["(float)5 / 2","cast binds tighter than /","float"],["5.0f / 2","5 is cast to float first","float"],["5.0f / 2.0f","2 is promoted to match","float"],["2.5","✔ correct","float",1]]},
+  {e:"(float)(5 / 2)", steps:[["(float)(5 / 2)","brackets evaluate first","int"],["(float)(2)","5/2 is int division → 2. The .5 is already lost!","int",0,1],["2.0","the cast comes too late","float",1]]},
+  {e:"'A' + 1", steps:[["'A' + 1","char + int","int"],["65 + 1","char promoted to int (its ASCII code)","int"],["66","print with %c to see 'B'","int",1]]},
+  {e:"(int)9.99", steps:[["(int)9.99","explicit cast: double → int","int"],["9","truncation, NOT rounding. Use round() from math.h to round.","int",1]]},
+  {e:"int x = -7.8;", steps:[["x = -7.8","implicit narrowing on assignment","int"],["x = -7","truncates toward zero (not floor −8)","int",1]]},
+  {e:"adc * 5 / 1023   (adc = 512)", steps:[["512 * 5 / 1023","all ints; left-to-right","int"],["2560 / 1023","multiply first","int"],["2","int division → 2 V ✘ (should be 2.502)","int",1,1]]},
+  {e:"adc * 5.0 / 1023   (adc = 512)", steps:[["512 * 5.0 / 1023","5.0 is a double, so it promotes the chain","double"],["2560.0 / 1023","512 promoted to 512.0","double"],["2.502443…","✔ correct voltage","double",1]]},
+  {e:"unsigned char u = 300;", steps:[["u = 300","300 needs 9 bits; u holds 8","int"],["300 mod 256","extra bits are cut off","unsigned"],["u = 44","wrap-around, like an overflowing 8-bit register","char",1,1]]},
+];
+const sel = $("#castSel");
+sel.innerHTML = EX.map((x,i)=>`<option value="${i}">${KIOT.esc(x.e)}</option>`).join("");
+let castTimer = [];
+function rungOn(r){ document.querySelectorAll("#ladder .rung").forEach(x=>x.classList.toggle("on", x.dataset.r===r)); }
+function runCast(){
+  castTimer.forEach(clearTimeout); castTimer=[];
+  const ex = EX[+sel.value]; $("#evals").innerHTML="";
+  ex.steps.forEach((s,k)=>{
+    castTimer.push(setTimeout(()=>{
+      const d=document.createElement("div");
+      d.className="ev"+(s[3]?" final":"")+(s[4]?" trap":"");
+      d.innerHTML=`<span class="e">${k?"= ":""}${KIOT.esc(s[0])}</span><span class="why">${s[1]} <span class="chip">${s[2]}</span></span>`;
+      $("#evals").appendChild(d); rungOn(s[2]);
+    }, k*1100));
+  });
+}
+$("#castGo").onclick = runCast; sel.onchange = runCast;
+runCast();
+});
+</script>
+</body>
+</html>

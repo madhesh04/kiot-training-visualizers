@@ -1,0 +1,13 @@
+# KIOT Training Visualizers
+
+Animated, interactive learning pages for the **Knowledge Institute of Technology, Salem**: C & Java training, Batch 2028 (iamneo, Dec 2026).
+
+Each topic follows the same flow: **Concept → Technical → Real-world (ECE/EEE) → Animation → Example → Predict-the-output**.
+
+| Day | Forenoon | Afternoon |
+|---|---|---|
+| [Day 1](day-01/) | [C Basics](day-01/fn.html) | [Operators](day-01/an.html) |
+
+Open `index.html` in any browser. Plain HTML/CSS/JS with no build step, and it works offline. Use ← / → to step through the animation on screen.
+
+Trainer: Madhesh P

@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 1 · AN — C Operators | KIOT Training</title>
+<link rel="stylesheet" href="../assets/css/site.css">
+<style>
+/* division lab */
+.divlab{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}
+@media(max-width:900px){.divlab{grid-template-columns:1fr 1fr}}
+.res{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.res code{background:none;border:0;padding:0;color:var(--brand2);font-weight:700}
+.res b{display:block;font:800 1.6rem var(--mono)}
+.res small{color:var(--ink3)}
+.apples{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;min-height:40px}
+.grp{display:flex;gap:2px;padding:4px 6px;border:2px solid var(--brand);border-radius:10px;animation:pop .35s both}
+.grp.rem{border-color:var(--warn);border-style:dashed}
+.ap{width:14px;height:14px;border-radius:50%;background:var(--ok)}
+.grp.rem .ap{background:var(--warn)}
+
+/* digit extraction */
+.digits{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.dg{width:54px;height:64px;border-radius:12px;display:grid;place-items:center;font:800 1.8rem var(--mono);background:var(--card);border:2px solid var(--line);transition:.4s}
+.dg.cut{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 18%,var(--card));transform:translateY(16px) rotate(6deg);opacity:.5}
+.dg.gone{opacity:.12;transform:scale(.8)}
+.regs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.reg{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.reg span{font-size:.78rem;color:var(--ink3)} .reg b{display:block;font:800 1.5rem var(--mono)}
+
+/* truth / short circuit */
+.sc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:700 1.3rem var(--mono);margin:12px 0}
+.part{padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--card);transition:.35s;position:relative}
+.part.eval{border-color:var(--brand2);box-shadow:0 0 0 4px color-mix(in srgb,var(--brand2) 22%,transparent)}
+.part.t{border-color:var(--ok)} .part.f{border-color:var(--bad)}
+.part.skip{opacity:.3;text-decoration:line-through;border-style:dashed}
+.part .tagv{position:absolute;top:-12px;right:-6px;font:800 .7rem var(--mono);padding:2px 6px;border-radius:6px;color:#fff}
+.tagv.T{background:var(--ok)} .tagv.F{background:var(--bad)} .tagv.S{background:var(--ink3)}
+
+/* bit lab */
+.reg8{display:flex;align-items:center;gap:6px;margin:6px 0;flex-wrap:wrap}
+.reg8 .nm{width:90px;font:700 .95rem var(--mono);color:var(--ink2)}
+.reg8 .dec{min-width:120px;font:700 .95rem var(--mono);color:var(--ink2)}
+.b{width:40px;height:44px;border-radius:9px;display:grid;place-items:center;font:800 1.1rem var(--mono);border:1px solid var(--line);background:var(--card);cursor:pointer;transition:.25s;user-select:none;position:relative}
+.b.one{background:var(--brand);border-color:var(--brand);color:#fff}
+.b.r.one{background:var(--ok);border-color:var(--ok)}
+.b.chg{animation:pop .45s}
+.b.mask{outline:3px solid var(--warn);outline-offset:2px}
+.bidx{display:flex;gap:6px;margin-left:96px}
+.bidx span{width:40px;text-align:center;font:.7rem var(--mono);color:var(--ink3)}
+.ops{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.sep{height:2px;background:var(--line);margin:6px 0 6px 96px;max-width:360px}
+
+/* LEDs */
+.leds{display:flex;gap:14px;flex-wrap:wrap;margin:14px 0;align-items:flex-end}
+.led{display:flex;flex-direction:column;align-items:center;gap:4px;font:.7rem var(--mono);color:var(--ink3)}
+.led i{width:34px;height:34px;border-radius:50%;background:#3a1d1d;border:2px solid #552a2a;transition:.3s}
+.led.on i{background:#ff4d4d;border-color:#ff8080;box-shadow:0 0 18px 4px rgba(255,77,77,.7)}
+.led.hit i{outline:3px dashed var(--warn);outline-offset:4px}
+
+/* shift */
+.shiftrow{display:flex;gap:6px;align-items:center;position:relative;overflow:visible;padding:6px 0}
+.shiftrow .b{transition:transform .6s ease,opacity .6s}
+.fell{opacity:0!important}
+
+/* inc/dec timeline */
+.tl{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.box{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px;text-align:center;transition:.35s}
+.box.act{border-color:var(--brand);transform:translateY(-3px)}
+.box .n{font:700 .9rem var(--mono);color:var(--ink3)}
+.box .v{font:800 2.2rem var(--mono)}
+.box .v.bump{animation:pop .5s}
+.phase{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.phase span{padding:6px 12px;border-radius:999px;border:1px solid var(--line);font:600 .85rem var(--mono);color:var(--ink3);transition:.3s}
+.phase span.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+
+/* ternary flow */
+.tern{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center;margin:12px 0}
+.dia{width:150px;height:150px;transform:rotate(45deg);border:2px solid var(--brand2);border-radius:14px;display:grid;place-items:center;background:var(--card);transition:.3s}
+.dia div{transform:rotate(-45deg);font:700 .95rem var(--mono);text-align:center}
+.brs{display:flex;flex-direction:column;gap:14px}
+.br{padding:10px 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);font:700 1rem var(--mono);transition:.3s;min-width:200px}
+.br.on{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,var(--card))}
+.br.off{opacity:.3}
+
+/* tree */
+#tree{width:100%;height:340px}
+#tree .edge{stroke:var(--line);stroke-width:2}
+#tree .nd circle{fill:var(--card);stroke:var(--line);stroke-width:2;transition:.3s}
+#tree .nd.op circle{stroke:var(--pink)}
+#tree .nd.cur circle{stroke:var(--brand2);stroke-width:4;fill:color-mix(in srgb,var(--brand2) 18%,var(--card))}
+#tree .nd.done circle{stroke:var(--ok)}
+#tree text{fill:var(--ink);font:700 15px var(--mono);text-anchor:middle;dominant-baseline:central}
+#tree .val rect{fill:var(--ok);rx:7}
+#tree .val text{fill:#04130c;font-size:13px}
+#tree .val{transition:opacity .3s}
+.exprline{font:800 1.5rem var(--mono);text-align:center;margin:6px 0 2px}
+#scMsg b{display:inline;margin:0}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="logo">{ }</span> KIOT Visualizers</a>
+  <span class="crumb">Day 1 · AN · C Operators</span>
+  <span class="spacer"></span>
+  <a class="btn sm" href="fn.html">◀ FN: Basics</a>
+  <button class="btn sm" data-theme-toggle>◐</button>
+</header>
+
+<div class="layout">
+<nav class="toc">
+  <h4>Day 1 · Afternoon</h4>
+  <a href="#t1">1 · Arithmetic</a>
+  <a href="#t2">2 · Relational &amp; logical</a>
+  <a href="#t3">3 · Bitwise operators</a>
+  <a href="#t4">4 · Shift operators</a>
+  <a href="#t5">5 · Increment / decrement</a>
+  <a href="#t6">6 · Ternary &amp; assignment</a>
+  <a href="#t7">7 · Precedence &amp; associativity</a>
+  <a href="#prob">8 · Problems</a>
+  <a href="#qa">9 · Questions students ask</a>
+  <h4 style="margin-top:22px">Jump</h4>
+  <a href="fn.html">← Day 1 · FN — Basics</a>
+  <a href="../index.html">All days</a>
+</nav>
+
+<main>
+<div class="hero rv">
+  <div class="tag">Day 01 · Afternoon · 1:15 PM – 4:30 PM</div>
+  <h1>C Programming — Operators</h1>
+  <p>Operators are the gates of your program. For ECE/EEE students they are especially familiar: <code>&amp;</code>, <code>|</code>, <code>^</code>, <code>~</code> are the AND, OR, XOR and NOT gates from digital electronics, applied to all 8 or 32 bits at once.</p>
+  <div class="chips"><span class="chip">+ − * / %</span><span class="chip">== != &lt; &gt;</span><span class="chip">&amp;&amp; || !</span><span class="chip">&amp; | ^ ~</span><span class="chip">&lt;&lt; &gt;&gt;</span><span class="chip">++ --</span><span class="chip">?:</span><span class="chip">precedence</span></div>
+</div>
+
+<div class="tbl-wrap rv" style="margin-bottom:40px"><table class="t">
+  <tr><th>Category</th><th>Operators</th><th>Result</th><th>Digital-electronics twin</th></tr>
+  <tr><td>Arithmetic</td><td><code>+ - * / %</code></td><td>number</td><td>Adder / ALU</td></tr>
+  <tr><td>Relational</td><td><code>== != &lt; &gt; &lt;= &gt;=</code></td><td>1 or 0</td><td>Comparator</td></tr>
+  <tr><td>Logical</td><td><code>&amp;&amp; || !</code></td><td>1 or 0</td><td>Gates on whole values</td></tr>
+  <tr><td>Bitwise</td><td><code>&amp; | ^ ~</code></td><td>number</td><td>Gates on every bit</td></tr>
+  <tr><td>Shift</td><td><code>&lt;&lt; &gt;&gt;</code></td><td>number</td><td>Shift register</td></tr>
+  <tr><td>Inc / Dec</td><td><code>++ --</code></td><td>number</td><td>Counter</td></tr>
+  <tr><td>Conditional</td><td><code>?:</code></td><td>value</td><td>2:1 Multiplexer</td></tr>
+  <tr><td>Assignment</td><td><code>= += -= *= /= %= &amp;= |= ^= &lt;&lt;= &gt;&gt;=</code></td><td>value</td><td>Latch / register write</td></tr>
+</table></div>
+
+<!-- ===================================================== 1 -->
+<section class="topic" id="t1">
+  <h2><span class="num">01</span> Arithmetic operators</h2>
+  <p class="lead"><code>+ - *</code> behave as you expect. <code>/</code> and <code>%</code> are where the surprises live.</p>
+
+  <h3><span class="lbl tech">Technical</span> The division rules</h3>
+  <div class="grid2 rv">
+    <div class="card"><ul style="margin:0;padding-left:18px">
+      <li><code>int / int</code> → int. The fraction is <b>truncated toward zero</b>: <code>7/2 = 3</code>, <code>-7/2 = -3</code></li>
+      <li><code>%</code> is the remainder, for <b>integers only</b>. <code>7.5 % 2</code> is a compile error (use <code>fmod()</code>)</li>
+      <li>The sign of <code>%</code> follows the <b>left</b> operand: <code>-7 % 3 = -1</code>, <code>7 % -3 = 1</code></li>
+      <li>Identity: <code>a == (a/b)*b + a%b</code>, always</li>
+      <li>Dividing by 0 with ints → crash (undefined behaviour)</li>
+    </ul></div>
+    <div class="card"><b>Where <code>%</code> shows up in real code</b><ul style="margin:6px 0 0;padding-left:18px">
+      <li><code>n % 2 == 0</code>: even/odd</li>
+      <li><code>n % 10</code>: last digit (7-segment displays!)</li>
+      <li><code>(i + 1) % N</code>: circular buffer index (UART ring buffer)</li>
+      <li><code>sec % 60</code>: clock and timer rollover</li>
+    </ul></div>
+  </div>
+
+  <h3><span class="lbl anim">Interactive</span> Division &amp; modulus lab</h3>
+  <div class="stage rv">
+    <div class="ctrls">
+      <label>a</label><input type="number" id="da" value="17" style="width:90px">
+      <label>b</label><input type="number" id="db" value="5" style="width:90px">
+      <span class="muted">Try 17/5, −17/5, 17/−5, 3/7</span>
+    </div>
+    <div class="divlab" id="divOut"></div>
+    <div class="apples" id="apples"></div>
+    <p class="muted" id="divNote" style="margin:8px 0 0"></p>
+  </div>
+
+  <h3><span class="lbl anim">Animation</span> Extract the digits of a number: <code>% 10</code> and <code>/ 10</code></h3>
+  <div class="stage rv">
+    <div class="grid2" style="align-items:start">
+      <pre class="code" id="digCode">
+int n = 4729, sum = 0, d;
+d = n % 10;   sum += d;   n = n / 10;
+d = n % 10;   sum += d;   n = n / 10;
+d = n % 10;   sum += d;   n = n / 10;
+d = n % 10;   sum += d;   n = n / 10;
+printf("%d", sum);   // 22
+</pre>
+      <div>
+        <div class="digits" id="digs"></div>
+        <div class="regs"><div class="reg"><span>n</span><b id="rn">4729</b></div><div class="reg"><span>d = n % 10</span><b id="rd">–</b></div><div class="reg"><span>sum</span><b id="rs">0</b></div></div>
+      </div>
+    </div>
+    <div id="digPlayer"></div>
+  </div>
+  <div class="analogy rv"><span class="ico">🔢</span><div><b>Real world: driving a 4-digit 7-segment display.</b> A microcontroller has to show the number 4729, but each segment block shows only one digit. The firmware does exactly this: <code>n % 10</code> picks a digit, <code>n / 10</code> drops it, and the loop repeats for each display.</div></div>
+
+  <div class="predict rv" data-answer="-1">
+    <div class="q"><code>printf("%d", -7 % 3);</code></div>
+    <div class="opts"><button>2</button><button>-1</button><button>1</button><button>-2</button></div>
+    <div class="why">Since C99, <code>/</code> truncates toward zero: −7/3 = −2. Then −7 − (−2×3) = <b>−1</b>. The remainder takes the sign of the <b>left</b> operand. (In Python, <code>-7 % 3</code> is 2: a classic interview question.)</div>
+  </div>
+</section>
+
+<!-- ===================================================== 2 -->
+<section class="topic" id="t2">
+  <h2><span class="num">02</span> Relational &amp; logical operators</h2>
+  <p class="lead">C has no built-in <code>true</code>/<code>false</code> (without <code>stdbool.h</code>). Relational operators give <b>1</b> for true and <b>0</b> for false, and <b>any non-zero value</b> counts as true.</p>
+
+  <h3><span class="lbl tech">Technical</span> Truth tables</h3>
+  <div class="grid3 rv">
+    <div class="tbl-wrap"><table class="t mono"><tr><th>A</th><th>B</th><th>A &amp;&amp; B</th></tr><tr><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>0</td></tr><tr><td>1</td><td>0</td><td>0</td></tr><tr><td>1</td><td>1</td><td><b style="color:var(--ok)">1</b></td></tr></table></div>
+    <div class="tbl-wrap"><table class="t mono"><tr><th>A</th><th>B</th><th>A || B</th></tr><tr><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td><b style="color:var(--ok)">1</b></td></tr><tr><td>1</td><td>0</td><td><b style="color:var(--ok)">1</b></td></tr><tr><td>1</td><td>1</td><td><b style="color:var(--ok)">1</b></td></tr></table></div>
+    <div class="tbl-wrap"><table class="t mono"><tr><th>Expression</th><th>Value</th></tr><tr><td>!0</td><td>1</td></tr><tr><td>!5</td><td>0</td></tr><tr><td>!!5</td><td>1</td></tr><tr><td>5 &amp;&amp; -3</td><td>1</td></tr><tr><td>3 == 3.0</td><td>1</td></tr></table></div>
+  </div>
+
+  <div class="callout bad rv"><b>Trap 1: <code>=</code> vs <code>==</code></b><code>if (x = 5)</code> <i>assigns</i> 5 to x, and the expression's value is 5, which is non-zero, so the condition is always true. Defensive style: write <code>if (5 == x)</code>. A typo there (<code>5 = x</code>) won't compile.</div>
+  <div class="callout bad rv"><b>Trap 2: chained comparison</b><code>if (0 &lt; v &lt; 5)</code> with v = 10 is evaluated as <code>(0 &lt; 10) &lt; 5</code> → <code>1 &lt; 5</code> → <b>true</b> ✘. The correct form is <code>0 &lt; v &amp;&amp; v &lt; 5</code>.</div>
+
+  <h3><span class="lbl anim">Animation</span> Short-circuit evaluation</h3>
+  <p>For <code>&amp;&amp;</code>: if the left side is false, the result is already false, so <b>the right side is never executed</b>. For <code>||</code>: if the left side is true, the right side is skipped. This is a <b>safety feature</b>, not just an optimisation.</p>
+  <div class="stage rv">
+    <div class="ctrls">
+      <label>Expression:</label>
+      <select id="scSel">
+        <option value="0">x != 0 &amp;&amp; 10 / x &gt; 2</option>
+        <option value="1">temp &gt; 80 || fanOn()</option>
+        <option value="2">i &lt; n &amp;&amp; arr[i] == key</option>
+      </select>
+      <label>value:</label>
+      <select id="scVal"></select>
+      <button class="btn primary sm" id="scGo">Evaluate ▶</button>
+    </div>
+    <div class="sc" id="scExpr"></div>
+    <div class="callout" id="scMsg" style="min-height:48px"></div>
+  </div>
+
+  <div class="predict rv" data-answer="0 5">
+    <div class="q"><code>int a = 0, b = 5; if (a &amp;&amp; ++b) {} printf("%d %d", a, b);</code></div>
+    <div class="opts"><button>0 6</button><button>0 5</button><button>1 6</button><button>1 5</button></div>
+    <div class="why"><code>a</code> is 0, which is false, so <code>&amp;&amp;</code> stops right there. <code>++b</code> <b>never runs</b>, and b stays 5. This is one of the most frequently asked placement output questions.</div>
+  </div>
+</section>
+
+<!-- ===================================================== 3 -->
+<section class="topic" id="t3">
+  <h2><span class="num">03</span> Bitwise operators</h2>
+  <p class="lead">Logical operators look at a value as a whole (zero or non-zero). Bitwise operators work on <b>each bit separately</b>, like a row of logic gates.</p>
+
+  <h3><span class="lbl tech">Technical</span> The four bitwise operators</h3>
+  <div class="tbl-wrap rv"><table class="t">
+    <tr><th>Op</th><th>Name</th><th>Rule per bit</th><th>12 op 10<br><span class="muted">1100 op 1010</span></th><th>Typical use</th></tr>
+    <tr><td><code>&amp;</code></td><td>AND</td><td>1 only if both are 1</td><td class="mono">1000 = 8</td><td>Clear or <b>test</b> bits (masking)</td></tr>
+    <tr><td><code>|</code></td><td>OR</td><td>1 if either is 1</td><td class="mono">1110 = 14</td><td><b>Set</b> bits</td></tr>
+    <tr><td><code>^</code></td><td>XOR</td><td>1 if the bits differ</td><td class="mono">0110 = 6</td><td><b>Toggle</b> bits, parity, swap</td></tr>
+    <tr><td><code>~</code></td><td>NOT</td><td>Flip every bit</td><td class="mono">~12 = −13</td><td>Build "all except" masks</td></tr>
+  </table></div>
+  <div class="callout rv"><b>Why is <code>~12</code> equal to −13?</b><code>int</code> is 32 bits, so <code>~</code> flips all 32, including the sign bit. In two's complement, <code>~x == -(x+1)</code>. On an <code>unsigned char</code>, <code>~12</code> stored back gives 243.</div>
+
+  <h3><span class="lbl anim">Interactive</span> 8-bit ALU: click the bits</h3>
+  <div class="stage rv">
+    <div class="bidx"><span>b7</span><span>b6</span><span>b5</span><span>b4</span><span>b3</span><span>b2</span><span>b1</span><span>b0</span></div>
+    <div class="reg8" id="rA"></div>
+    <div class="reg8" id="rB"></div>
+    <div class="ops" id="aluOps">
+      <button class="btn on" data-op="&">A &amp; B</button><button class="btn" data-op="|">A | B</button><button class="btn" data-op="^">A ^ B</button><button class="btn" data-op="~">~A</button>
+    </div>
+    <div class="sep"></div>
+    <div class="reg8" id="rR"></div>
+    <p class="muted" id="aluNote" style="margin:8px 0 0"></p>
+  </div>
+
+  <h3><span class="lbl real">Real world</span> Controlling LEDs on a microcontroller port</h3>
+  <p>A microcontroller pin register such as <code>PORTB</code> is one byte, and each bit drives one physical pin. You must change <b>one pin without disturbing the others</b>. These four patterns are the ones every embedded programmer uses daily:</p>
+  <div class="tbl-wrap rv"><table class="t">
+    <tr><th>Goal</th><th>Code</th><th>Why it works</th></tr>
+    <tr><td>Set bit k (LED on)</td><td><code>PORTB |= (1 &lt;&lt; k);</code></td><td>OR with 1 forces a 1, OR with 0 changes nothing</td></tr>
+    <tr><td>Clear bit k (LED off)</td><td><code>PORTB &amp;= ~(1 &lt;&lt; k);</code></td><td>The mask is all 1s except bit k; AND with 0 forces 0</td></tr>
+    <tr><td>Toggle bit k (blink)</td><td><code>PORTB ^= (1 &lt;&lt; k);</code></td><td>XOR with 1 flips the bit, XOR with 0 keeps it</td></tr>
+    <tr><td>Test bit k (button pressed?)</td><td><code>if (PINB &amp; (1 &lt;&lt; k))</code></td><td>The result is non-zero only if bit k is 1</td></tr>
+  </table></div>
+  <div class="stage rv">
+    <div class="leds" id="leds"></div>
+    <div class="ctrls">
+      <label>bit k =</label><select id="ledK"></select>
+      <button class="btn sm" data-led="set">SET |=</button>
+      <button class="btn sm" data-led="clr">CLEAR &amp;= ~</button>
+      <button class="btn sm" data-led="tog">TOGGLE ^=</button>
+      <button class="btn sm" data-led="test">TEST &amp;</button>
+      <button class="btn sm" data-led="reset">PORTB = 0</button>
+    </div>
+    <div class="reg8" id="ledMask"></div>
+    <div class="reg8" id="ledReg"></div>
+    <div class="out" id="ledOut">PORTB = 0x00</div>
+  </div>
+
+  <div class="predict rv" data-answer="Power of 2">
+    <div class="q">What does <code>(n &amp; (n - 1)) == 0</code> check for n &gt; 0?</div>
+    <div class="opts"><button>Even number</button><button>Power of 2</button><button>Prime</button><button>n is 0</button></div>
+    <div class="why">A power of 2 has exactly one 1 bit: 8 = 1000. Subtracting 1 flips everything below it: 7 = 0111. AND-ing them gives 0. Any other number keeps at least one 1 bit. (Even/odd is <code>n &amp; 1</code>.)</div>
+  </div>
+</section>
+
+<!-- ===================================================== 4 -->
+<section class="topic" id="t4">
+  <h2><span class="num">04</span> Shift operators</h2>
+  <p class="lead"><code>x &lt;&lt; n</code> slides the bits left by n places, filling with 0. <code>x &gt;&gt; n</code> slides them right. Each left shift multiplies by 2, and each right shift divides by 2.</p>
+
+  <h3><span class="lbl anim">Animation</span> Watch the bits slide</h3>
+  <div class="stage rv">
+    <div class="ctrls">
+      <label>x =</label><input type="number" id="shX" value="13" min="0" max="255" style="width:80px">
+      <button class="btn sm" id="shL">x &lt;&lt; 1</button>
+      <button class="btn sm" id="shR">x &gt;&gt; 1</button>
+      <button class="btn sm" id="shReset">reset</button>
+    </div>
+    <div class="bidx" style="margin-left:0"><span>b7</span><span>b6</span><span>b5</span><span>b4</span><span>b3</span><span>b2</span><span>b1</span><span>b0</span></div>
+    <div class="shiftrow" id="shRow"></div>
+    <div class="out" id="shOut"></div>
+  </div>
+
+  <div class="grid2 rv">
+    <div class="card"><b>Rules to remember</b><ul style="margin:6px 0 0;padding-left:18px">
+      <li><code>x &lt;&lt; n</code> = x × 2ⁿ (while no bits fall off)</li>
+      <li><code>x &gt;&gt; n</code> = x ÷ 2ⁿ (integer, for non-negative x)</li>
+      <li><code>1 &lt;&lt; k</code> builds a mask with only bit k set</li>
+      <li>Shifting by ≥ the bit-width (e.g. <code>1 &lt;&lt; 32</code> on an int) → <b>undefined</b></li>
+    </ul></div>
+    <div class="card"><b>Signed right shift</b><p style="margin:6px 0">For a negative signed int, <code>&gt;&gt;</code> is <b>implementation-defined</b>. Most compilers copy the sign bit (arithmetic shift), so <code>-8 &gt;&gt; 1 = -4</code>. For raw hardware bits, use <code>unsigned</code> types so the fill is always 0 (logical shift).</p></div>
+  </div>
+  <div class="analogy rv"><span class="ico">📡</span><div><b>Real world: assembling sensor data.</b> A 12-bit sensor sends its value as two bytes over I²C/SPI: <code>hi = 0x0A</code> and <code>lo = 0x3C</code>. Joining them is a shift plus an OR: <code>value = (hi &lt;&lt; 8) | lo;</code> gives <code>0x0A3C</code> = 2620. Extracting the upper nibble of a byte: <code>(b &gt;&gt; 4) &amp; 0x0F</code>.</div></div>
+
+  <div class="predict rv" data-answer="8">
+    <div class="q"><code>printf("%d", 1 &lt;&lt; 2 + 1);</code></div>
+    <div class="opts"><button>5</button><button>8</button><button>6</button><button>3</button></div>
+    <div class="why"><code>+</code> has <b>higher</b> precedence than <code>&lt;&lt;</code>, so this is <code>1 &lt;&lt; (2+1)</code> = <code>1 &lt;&lt; 3</code> = <b>8</b>. You can check it in the precedence tree below.</div>
+  </div>
+</section>
+
+<!-- ===================================================== 5 -->
+<section class="topic" id="t5">
+  <h2><span class="num">05</span> Increment &amp; decrement (pre vs post)</h2>
+  <p class="lead">Both add 1. The only difference is <b>which value the expression hands back</b>: the old one (post) or the new one (pre).</p>
+
+  <div class="grid2 rv">
+    <div class="card"><b>Post-increment <code>i++</code></b><p style="margin:6px 0">"Use, then increment." The expression's value is the <b>old</b> i.</p><code>i=5; a = i++;</code> → a = 5, i = 6</div>
+    <div class="card"><b>Pre-increment <code>++i</code></b><p style="margin:6px 0">"Increment, then use." The expression's value is the <b>new</b> i.</p><code>i=5; a = ++i;</code> → a = 6, i = 6</div>
+  </div>
+
+  <h3><span class="lbl anim">Animation</span> Step through it</h3>
+  <div class="stage rv">
+    <pre class="code" id="incCode">
+int i = 5, a, b;
+a = i++;      // post
+b = ++i;      // pre
+printf("%d %d %d", i, a, b);
+</pre>
+    <div class="tl">
+      <div class="box" id="bi"><div class="n">i</div><div class="v">–</div></div>
+      <div class="box" id="ba"><div class="n">a</div><div class="v">–</div></div>
+      <div class="box" id="bb"><div class="n">b</div><div class="v">–</div></div>
+    </div>
+    <div class="phase" id="phase"><span>① read value</span><span>② increment i</span><span>③ assign</span></div>
+    <div id="incPlayer"></div>
+  </div>
+
+  <div class="callout bad rv"><b>Undefined behaviour: don't teach "the answer" to these</b><code>i = i++ + ++i;</code> and <code>printf("%d %d", i++, ++i);</code> modify <code>i</code> twice with no sequence point in between. The C standard says the result is <b>undefined</b>: GCC, Clang and Turbo C give different outputs. The correct answer in an interview is "undefined behaviour".</div>
+
+  <div class="predict rv" data-answer="6 5 4">
+    <div class="q"><code>int x = 5; int y = x--; int z = --x; printf("%d %d %d", y + 1, y, z + 1);</code></div>
+    <div class="opts"><button>6 5 4</button><button>5 4 3</button><button>6 5 3</button><button>5 5 4</button></div>
+    <div class="why">y = x-- → y gets 5, x becomes 4. z = --x → x becomes 3, z gets 3. So y+1 = 6, y = 5, z+1 = <b>4</b>.</div>
+  </div>
+</section>
+
+<!-- ===================================================== 6 -->
+<section class="topic" id="t6">
+  <h2><span class="num">06</span> Ternary &amp; assignment operators</h2>
+  <p class="lead"><code>condition ? valueIfTrue : valueIfFalse</code> is the only operator in C that takes three operands. In hardware terms it's a <b>2:1 multiplexer</b>: the condition is the select line.</p>
+
+  <h3><span class="lbl anim">Animation</span> The ternary as a multiplexer</h3>
+  <div class="stage rv">
+    <div class="ctrls">
+      <label>a =</label><input type="number" id="ta" value="12" style="width:80px">
+      <label>b =</label><input type="number" id="tb" value="30" style="width:80px">
+    </div>
+    <div class="exprline">max = (a &gt; b) ? a : b;</div>
+    <div class="tern">
+      <div class="dia" id="tdia"><div id="tcond">12 &gt; 30 ?</div></div>
+      <div class="brs"><div class="br" id="tT">true → a</div><div class="br" id="tF">false → b</div></div>
+      <div class="br" id="tRes" style="border-color:var(--brand)">max = ?</div>
+    </div>
+  </div>
+
+  <h3><span class="lbl ex">Example</span> Handy ternary idioms</h3>
+  <div class="grid2 rv">
+    <pre class="code">
+int max3   = (a &gt; b) ? (a &gt; c ? a : c) : (b &gt; c ? b : c);
+char *type = (n % 2 == 0) ? "Even" : "Odd";
+int absval = (x &lt; 0) ? -x : x;
+led        = (temp &gt; 75) ? 1 : 0;      // threshold switch
+printf("%d item%s", n, n == 1 ? "" : "s");
+</pre>
+    <div class="tbl-wrap"><table class="t">
+      <tr><th>Compound</th><th>Same as</th></tr>
+      <tr><td><code>x += 5</code></td><td><code>x = x + 5</code></td></tr>
+      <tr><td><code>x -= 2</code></td><td><code>x = x - 2</code></td></tr>
+      <tr><td><code>x *= 3</code></td><td><code>x = x * 3</code></td></tr>
+      <tr><td><code>x /= 2</code></td><td><code>x = x / 2</code></td></tr>
+      <tr><td><code>x %= 10</code></td><td><code>x = x % 10</code></td></tr>
+      <tr><td><code>x &amp;= m</code> / <code>x |= m</code></td><td>clear / set bits</td></tr>
+      <tr><td><code>x &lt;&lt;= 1</code></td><td><code>x = x &lt;&lt; 1</code></td></tr>
+    </table></div>
+  </div>
+  <div class="callout warn rv"><b><code>x *= 2 + 3</code> means <code>x = x * (2 + 3)</code></b>The whole right-hand side is evaluated first, because compound assignment has very low precedence. It is <b>not</b> <code>x = x * 2 + 3</code>.</div>
+</section>
+
+<!-- ===================================================== 7 -->
+<section class="topic" id="t7">
+  <h2><span class="num">07</span> Precedence &amp; associativity</h2>
+  <p class="lead"><b>Precedence</b> decides which operator binds first, like BODMAS. <b>Associativity</b> breaks ties between operators of the same level: left-to-right or right-to-left.</p>
+
+  <h3><span class="lbl tech">Technical</span> Precedence table (high → low)</h3>
+  <div class="tbl-wrap rv"><table class="t">
+    <tr><th>#</th><th>Operators</th><th>Description</th><th>Assoc.</th></tr>
+    <tr><td>1</td><td><code>() [] -&gt; .</code> <code>x++ x--</code></td><td>Postfix</td><td>L → R</td></tr>
+    <tr><td>2</td><td><code>++x --x + - ! ~ (type) * &amp; sizeof</code></td><td>Unary</td><td><b>R → L</b></td></tr>
+    <tr><td>3</td><td><code>* / %</code></td><td>Multiplicative</td><td>L → R</td></tr>
+    <tr><td>4</td><td><code>+ -</code></td><td>Additive</td><td>L → R</td></tr>
+    <tr><td>5</td><td><code>&lt;&lt; &gt;&gt;</code></td><td>Shift</td><td>L → R</td></tr>
+    <tr><td>6</td><td><code>&lt; &lt;= &gt; &gt;=</code></td><td>Relational</td><td>L → R</td></tr>
+    <tr><td>7</td><td><code>== !=</code></td><td>Equality</td><td>L → R</td></tr>
+    <tr style="background:color-mix(in srgb,var(--bad) 10%,transparent)"><td>8</td><td><code>&amp;</code></td><td>Bitwise AND ⚠ <b>below</b> ==</td><td>L → R</td></tr>
+    <tr style="background:color-mix(in srgb,var(--bad) 10%,transparent)"><td>9</td><td><code>^</code></td><td>Bitwise XOR</td><td>L → R</td></tr>
+    <tr style="background:color-mix(in srgb,var(--bad) 10%,transparent)"><td>10</td><td><code>|</code></td><td>Bitwise OR</td><td>L → R</td></tr>
+    <tr><td>11</td><td><code>&amp;&amp;</code></td><td>Logical AND</td><td>L → R</td></tr>
+    <tr><td>12</td><td><code>||</code></td><td>Logical OR</td><td>L → R</td></tr>
+    <tr><td>13</td><td><code>?:</code></td><td>Conditional</td><td><b>R → L</b></td></tr>
+    <tr><td>14</td><td><code>= += -= *= /= %= &amp;= ^= |= &lt;&lt;= &gt;&gt;=</code></td><td>Assignment</td><td><b>R → L</b></td></tr>
+    <tr><td>15</td><td><code>,</code></td><td>Comma</td><td>L → R</td></tr>
+  </table></div>
+  <div class="callout rv"><b>Memory hook: Unary → Arithmetic → Shift → Relational → Equality → Bitwise → Logical → Ternary → Assignment</b>The usual mnemonic is "<b>U</b>nder <b>A</b>rmy <b>S</b>oldiers <b>R</b>un <b>E</b>very <b>B</b>attle <b>L</b>ike <b>T</b>rue <b>A</b>thletes". When in doubt, <b>add brackets</b>: they cost nothing at runtime.</div>
+
+  <h3><span class="lbl anim">Animation</span> Expression tree: see how C groups the expression</h3>
+  <div class="stage rv">
+    <div class="ctrls">
+      <label>Expression:</label><select id="trSel"></select>
+      <span class="muted" id="trVars"></span>
+    </div>
+    <div class="exprline" id="trExpr"></div>
+    <svg id="tree" viewBox="0 0 800 340" preserveAspectRatio="xMidYMid meet"></svg>
+    <div id="trPlayer"></div>
+  </div>
+
+  <div class="predict rv" data-answer="0">
+    <div class="q"><code>int n = 4; printf("%d", n &amp; 1 == 0);</code> (Is 4 even? We expect 1.)</div>
+    <div class="opts"><button>1</button><button>0</button><button>4</button><button>Error</button></div>
+    <div class="why"><code>==</code> binds tighter than <code>&amp;</code>, so this is <code>n &amp; (1 == 0)</code> → <code>4 &amp; 0</code> → <b>0</b>. Pick this expression in the tree above to watch it happen. The fix is <code>(n &amp; 1) == 0</code>.</div>
+  </div>
+</section>
+
+<!-- ===================================================== problems -->
+<section class="topic" id="prob">
+  <h2><span class="num">08</span> Problems</h2>
+  <h3><span class="lbl ex">In session</span></h3>
+  <details class="qa rv"><summary>P1 · Sum of digits of a 4-digit number using only / and % (no loops yet).</summary><div>
+    <pre class="code">
+int n, s = 0;
+scanf("%d", &amp;n);
+s += n % 10; n /= 10;
+s += n % 10; n /= 10;
+s += n % 10; n /= 10;
+s += n % 10;
+printf("%d\n", s);
+</pre><p>4729 → 22. Tomorrow's loops will remove the repetition.</p></div></details>
+  <details class="qa rv"><summary>P2 · Bit report: read n and k, then print bit k of n, n with bit k set, cleared and toggled.</summary><div>
+    <pre class="code">
+int n, k;
+scanf("%d %d", &amp;n, &amp;k);
+printf("bit     : %d\n", (n &gt;&gt; k) &amp; 1);
+printf("set     : %d\n", n |  (1 &lt;&lt; k));
+printf("clear   : %d\n", n &amp; ~(1 &lt;&lt; k));
+printf("toggle  : %d\n", n ^  (1 &lt;&lt; k));
+</pre><p>n=10 (1010), k=1 → bit 1, set 10, clear 8, toggle 8. n=10, k=2 → bit 0, set 14, clear 10, toggle 14.</p></div></details>
+  <details class="qa rv"><summary>P3 · Largest of three numbers using only the ternary operator; also print Even/Odd of the result.</summary><div>
+    <pre class="code">
+int a, b, c;
+scanf("%d %d %d", &amp;a, &amp;b, &amp;c);
+int m = (a &gt; b) ? (a &gt; c ? a : c) : (b &gt; c ? b : c);
+printf("%d is %s\n", m, (m &amp; 1) ? "Odd" : "Even");
+</pre></div></details>
+
+  <h3><span class="lbl ex">Practice</span></h3>
+  <details class="qa rv"><summary>P4 · Swap two numbers without a third variable using XOR.</summary><div>
+    <pre class="code">
+a = a ^ b;
+b = a ^ b;   // (a^b)^b = a
+a = a ^ b;   // (a^b)^a = b
+</pre><p>Works because x ^ x = 0 and x ^ 0 = x. Fails if a and b are the <i>same variable</i> (e.g. swapping arr[i] with arr[i]): it zeroes it.</p></div></details>
+  <details class="qa rv"><summary>P5 · Leap year check in one expression.</summary><div>
+    <pre class="code">
+int y;  scanf("%d", &amp;y);
+int leap = (y % 4 == 0 &amp;&amp; y % 100 != 0) || (y % 400 == 0);
+printf("%s\n", leap ? "Leap" : "Not leap");
+</pre><p>2024 → Leap, 1900 → Not leap, 2000 → Leap.</p></div></details>
+</section>
+
+<!-- ===================================================== Q&A -->
+<section class="topic" id="qa">
+  <h2><span class="num">09</span> Questions students usually ask</h2>
+  <details class="qa"><summary>What's the difference between &amp; and &amp;&amp;?</summary><div><code>&amp;&amp;</code> is logical: it treats each side as true or false, gives 1 or 0, and short-circuits. <code>&amp;</code> is bitwise: it ANDs every bit pair and always evaluates both sides. <code>2 &amp;&amp; 1</code> = 1, but <code>2 &amp; 1</code> = 0 (10 &amp; 01).</div></details>
+  <details class="qa"><summary>Is i++ faster than i = i + 1?</summary><div>Not with modern compilers: all of them generate the same instruction (often <code>inc</code> or <code>add</code>). Choose for readability. <code>++i</code> vs <code>i++</code> only matters in C++ for objects, not for C ints.</div></details>
+  <details class="qa"><summary>Is x &lt;&lt; 1 faster than x * 2?</summary><div>The compiler already turns <code>x * 2</code> into a shift. Write <code>* 2</code> when you mean arithmetic and <code>&lt;&lt;</code> when you mean bit positions. On very old or tiny MCUs without optimisation, the shift could be faster.</div></details>
+  <details class="qa"><summary>Why does 5 / 0 crash but 5.0 / 0 print inf?</summary><div>Integer division by zero has no representable answer, and the CPU raises an exception. Floating-point (IEEE-754) defines special values: <code>5.0/0 = inf</code> and <code>0.0/0 = nan</code>.</div></details>
+  <details class="qa"><summary>What does the comma operator do?</summary><div>It evaluates the left side, throws that away, and the result is the right side: <code>x = (3, 7);</code> sets x = 7. It's mostly seen in for loops: <code>for(i=0, j=n-1; i&lt;j; i++, j--)</code>. Note that <code>x = 3, 7;</code> sets x = 3, because <code>=</code> binds tighter than the comma.</div></details>
+  <details class="qa"><summary>Can % be used with float?</summary><div>No, it's a compile error. Use <code>fmod(7.5, 2)</code> from <code>math.h</code>, which gives 1.5.</div></details>
+  <details class="qa"><summary>What's the result of a relational operator: bool or int?</summary><div>In C it's an <code>int</code> with value 0 or 1. That's why <code>sum += (x &gt; 5);</code> is a valid way to count matches.</div></details>
+  <details class="qa"><summary>Why do we use unsigned for bit manipulation?</summary><div>Right-shifting a negative signed number can drag in 1s, and shifting a 1 into the sign bit is undefined. With unsigned types every bit is just a bit, so the behaviour is predictable. That's why hardware registers are declared <code>uint8_t</code>/<code>uint32_t</code>.</div></details>
+
+  <div class="pager">
+    <a href="fn.html"><small>← Previous</small>Day 1 · FN — Basics</a>
+    <a href="../index.html" style="text-align:right"><small>Next →</small>All days (Day 2 coming)</a>
+  </div>
+</section>
+</main>
+</div>
+
+<script src="../assets/js/site.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+const $ = (s) => document.querySelector(s);
+const bin8 = (n) => ((n & 255) >>> 0).toString(2).padStart(8, "0");
+const cdiv = (a,b) => Math.trunc(a/b);
+
+/* ---------- division lab ---------- */
+function divRender(){
+  const a = parseInt($("#da").value)||0, b = parseInt($("#db").value)||0;
+  if (b === 0) { $("#divOut").innerHTML = `<div class="res" style="grid-column:1/-1;border-color:var(--bad)"><code>a / 0</code><b style="color:var(--bad)">💥 runtime crash</b><small>integer division by zero is undefined behaviour</small></div>`; $("#apples").innerHTML=""; $("#divNote").textContent=""; return; }
+  const q = cdiv(a,b), r = a - q*b;
+  $("#divOut").innerHTML = [
+    ["a / b", q, "int ÷ int → truncated"],
+    ["a % b", r, "remainder (sign of a)"],
+    ["(float)a / b", (a/b).toFixed(4).replace(/0+$/,"").replace(/\.$/,".0"), "real division"],
+    ["(a/b)*b + a%b", q*b + r, q*b+r===a?"✔ equals a, always":"?"],
+  ].map(x=>`<div class="res"><code>${x[0]}</code><b>${x[1]}</b><small>${x[2]}</small></div>`).join("");
+  const A=Math.abs(a), B=Math.abs(b);
+  if (A <= 60 && B>0 && B<=20) {
+    const g = Math.floor(A/B), rr = A%B; let h="";
+    for(let i=0;i<g;i++) h+=`<div class="grp" style="animation-delay:${i*70}ms">${'<i class="ap"></i>'.repeat(B)}</div>`;
+    if(rr) h+=`<div class="grp rem" style="animation-delay:${g*70}ms">${'<i class="ap"></i>'.repeat(rr)}</div>`;
+    $("#apples").innerHTML = h;
+    $("#divNote").innerHTML = `${A} items into groups of ${B} → <b>${g}</b> full groups (quotient) + <b>${rr}</b> left over (remainder)` + ((a<0)!==(b<0)?` · signs differ, so the quotient is <b>negative</b> (truncated toward 0)`:"") + (a<0?` · a is negative, so the remainder is <b>negative</b>`:"");
+  } else { $("#apples").innerHTML=""; $("#divNote").textContent="(The picture is shown for |a| ≤ 60 and |b| ≤ 20.)"; }
+}
+["#da","#db"].forEach(s=>$(s).addEventListener("input",divRender)); divRender();
+
+/* ---------- digits ---------- */
+const N0 = "4729";
+$("#digs").innerHTML = [...N0].map(d=>`<div class="dg">${d}</div>`).join("");
+const dgs = [...document.querySelectorAll("#digs .dg")];
+const DS = [{cap:"Start: n = 4729, sum = 0.",hl:[0],k:0}];
+let n=4729,s=0;
+for(let k=1;k<=4;k++){ const d=n%10; DS.push({cap:`<code>n % 10</code> → <b>${d}</b>: the remainder after dividing by 10 is the <b>last digit</b>. sum = ${s} + ${d} = ${s+d}.`, hl:[k], k, ph:"mod", n, d, s:s+d}); s+=d; const nn=Math.trunc(n/10); DS.push({cap:`<code>n / 10</code> → ${n} / 10 = <b>${nn}</b>: integer division <b>drops the last digit</b>.`, hl:[k], k, ph:"div", n:nn, d, s}); n=nn; }
+DS.push({cap:`n is now 0, so all digits are processed. <b>sum = ${s}</b>. 🎯`, hl:[5], k:5, n:0, d:"–", s});
+KIOT.player($("#digPlayer"), { code: $("#digCode"), steps: DS, auto: 1900,
+  render(i, st){
+    const cutCount = i===0?0:Math.ceil(i/2) - (st.ph==="mod"?1:0);
+    dgs.forEach((g,idx)=>{ const fromRight = 3-idx; g.className="dg"+(fromRight<cutCount?" gone":"")+(st.ph==="mod"&&fromRight===cutCount?" cut":""); });
+    $("#rn").textContent = i===0?4729:st.n; $("#rd").textContent = i===0?"–":st.d; $("#rs").textContent = i===0?0:st.s;
+  }});
+
+/* ---------- short circuit ---------- */
+const SCX = [
+  {parts:["x != 0","&&","10 / x > 2"], op:"&&", vals:[["x = 0",0],["x = 2",2],["x = 4",4]],
+   ev:(v)=>[v!==0, v!==0 && Math.trunc(10/v)>2], msg:(v,l,r)=>!l?`x is 0, so the left side is <b>false</b>. <code>&&</code> already knows the answer is false and <b>skips 10/x</b>. Short-circuit just prevented a divide-by-zero crash. 🛡️`:`Left side is true, so C must check the right side: 10/${v} = ${Math.trunc(10/v)} → ${Math.trunc(10/v)>2?"> 2 true":"> 2 false"}. Result: <b>${r?1:0}</b>.`},
+  {parts:["temp > 80","||","fanOn()"], op:"||", vals:[["temp = 95",95],["temp = 60",60]],
+   ev:(v)=>[v>80, true], msg:(v,l)=>l?`temp is ${v} > 80, so the left side is <b>true</b>. <code>||</code> is already true, so <b>fanOn() is never called</b>. Careful: if fanOn() had an important side effect, it would be skipped!`:`temp is ${v}, so the left side is false. C must evaluate the right side, so <b>fanOn() runs</b> (assume it returns 1). Result: 1.`},
+  {parts:["i < n","&&","arr[i] == key"], op:"&&", vals:[["i = 5, n = 5",5],["i = 2, n = 5",2]],
+   ev:(v)=>[v<5, v<5], msg:(v,l)=>!l?`i == n, so the left side is <b>false</b>, and <code>arr[5]</code> (out of bounds!) is <b>never read</b>. This order is exactly how safe search loops are written.`:`i < n is true, so it's safe to read arr[${v}] and compare it with key.`},
+];
+function scFill(){ const x=SCX[+$("#scSel").value]; $("#scVal").innerHTML = x.vals.map((v,i)=>`<option value="${i}">${v[0]}</option>`).join(""); scRun(); }
+let scT=[];
+function scRun(){
+  scT.forEach(clearTimeout); scT=[];
+  const x=SCX[+$("#scSel").value], v=x.vals[+$("#scVal").value][1];
+  const [l,r]=x.ev(v);
+  $("#scExpr").innerHTML = `<span class="part" id="p0">${KIOT.esc(x.parts[0])}</span><span class="part" style="border:0;background:none">${x.parts[1]}</span><span class="part" id="p2">${KIOT.esc(x.parts[2])}</span>`;
+  $("#scMsg").innerHTML = "Evaluating left to right…";
+  const p0=$("#p0"), p2=$("#p2");
+  scT.push(setTimeout(()=>{p0.classList.add("eval");},300));
+  scT.push(setTimeout(()=>{p0.classList.remove("eval");p0.classList.add(l?"t":"f");p0.insertAdjacentHTML("beforeend",`<span class="tagv ${l?"T":"F"}">${l?1:0}</span>`);},1200));
+  const skip = (x.op==="&&" && !l) || (x.op==="||" && l);
+  scT.push(setTimeout(()=>{
+    if(skip){p2.classList.add("skip");p2.insertAdjacentHTML("beforeend",`<span class="tagv S">skipped</span>`);}
+    else {p2.classList.add("eval");}
+  },2000));
+  scT.push(setTimeout(()=>{
+    if(!skip){p2.classList.remove("eval");p2.classList.add(r?"t":"f");p2.insertAdjacentHTML("beforeend",`<span class="tagv ${r?"T":"F"}">${r?1:0}</span>`);}
+    $("#scMsg").innerHTML = x.msg(v,l,r);
+  },2800));
+}
+$("#scSel").onchange=scFill; $("#scVal").onchange=scRun; $("#scGo").onclick=scRun; scFill();
+
+/* ---------- 8-bit ALU ---------- */
+let A=0b11001010, B=0b10101100, OP="&";
+function row(el, name, val, cls, clickable, prev){
+  const bits=bin8(val);
+  el.innerHTML = `<span class="nm">${name}</span>` + [...bits].map((x,k)=>`<div class="b ${cls} ${x==="1"?"one":""} ${prev!==undefined && bin8(prev)[k]!==x?"chg":""}" data-k="${7-k}">${x}</div>`).join("") + `<span class="dec">= ${val&255} · 0x${(val&255).toString(16).toUpperCase().padStart(2,"0")}</span>`;
+  if(clickable) el.querySelectorAll(".b").forEach(b=>b.onclick=()=>clickable(+b.dataset.k));
+}
+let lastR;
+function alu(){
+  const R = OP==="&"?A&B : OP==="|"?A|B : OP==="^"?A^B : (~A)&255;
+  row($("#rA"),"A",A,"",(k)=>{A^=1<<k;alu();});
+  if(OP==="~"){ $("#rB").style.opacity=.3; } else $("#rB").style.opacity=1;
+  row($("#rB"),"B",B,"",(k)=>{B^=1<<k;alu();});
+  row($("#rR"),OP==="~"?"~A":"A "+OP+" B",R,"r",null,lastR); lastR=R;
+  const notes={"&":"AND: a 1 survives only where <b>both</b> A and B have 1. Think of B as a filter (mask).","|":"OR: any 1 in A <b>or</b> B gives 1. Used to <b>switch bits on</b>.","^":"XOR: 1 where A and B <b>differ</b>. XOR-ing with the same B twice gets A back (encryption, toggling).","~":"NOT: every bit of A flipped (shown as 8 bits, as if stored in an unsigned char)."};
+  $("#aluNote").innerHTML = notes[OP] + " <i>Click any bit of A or B to change it.</i>";
+}
+document.querySelectorAll("#aluOps button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#aluOps button").forEach(x=>x.classList.remove("on"));b.classList.add("on");OP=b.dataset.op;lastR=undefined;alu();});
+alu();
+
+/* ---------- LEDs / PORTB ---------- */
+let PORT=0; let lastMask=null, lastPort;
+$("#ledK").innerHTML = [0,1,2,3,4,5,6,7].map(k=>`<option ${k===3?"selected":""}>${k}</option>`).join("");
+function leds(hit, op){
+  $("#leds").innerHTML = [7,6,5,4,3,2,1,0].map(k=>`<div class="led ${PORT>>k&1?"on":""} ${hit===k?"hit":""}"><i></i>PB${k}</div>`).join("");
+  if(lastMask!==null) row($("#ledMask"), op==="clr"?"~(1<<k)":"1<<k", lastMask, "", null); else $("#ledMask").innerHTML="";
+  row($("#ledReg"),"PORTB",PORT,"r",null,lastPort); lastPort=PORT;
+}
+document.querySelectorAll("[data-led]").forEach(b=>b.onclick=()=>{
+  const k=+$("#ledK").value, m=1<<k, op=b.dataset.led; let out;
+  if(op==="set"){PORT|=m; lastMask=m; out=`PORTB |= (1 << ${k});   // PB${k} ON  → PORTB = 0x${PORT.toString(16).toUpperCase().padStart(2,"0")}`;}
+  if(op==="clr"){PORT&=~m&255; lastMask=~m&255; out=`PORTB &= ~(1 << ${k});  // PB${k} OFF → PORTB = 0x${PORT.toString(16).toUpperCase().padStart(2,"0")}`;}
+  if(op==="tog"){PORT^=m; lastMask=m; out=`PORTB ^= (1 << ${k});   // PB${k} flipped → PORTB = 0x${PORT.toString(16).toUpperCase().padStart(2,"0")}`;}
+  if(op==="test"){lastMask=m; const r=PORT&m; out=`PORTB & (1 << ${k}) = ${r}  → bit ${k} is ${r?"1 (ON) → condition TRUE":"0 (OFF) → condition FALSE"}`;}
+  if(op==="reset"){PORT=0; lastMask=null; out="PORTB = 0x00;   // all LEDs off";}
+  $("#ledOut").textContent = out; leds(op==="reset"?-1:k, op);
+});
+leds(-1);
+
+/* ---------- shift ---------- */
+let SX = 13;
+function shRender(note){
+  $("#shRow").innerHTML = [...bin8(SX)].map((x,k)=>`<div class="b ${x==="1"?"one":""}">${x}</div>`).join("");
+  $("#shOut").textContent = note || `x = ${SX}  (binary ${bin8(SX)})`;
+}
+function shift(dir){
+  const bits=[...$("#shRow").children], px = 46*(dir==="L"?-1:1);
+  bits.forEach((b,k)=>{ b.style.transform=`translateX(${px}px)`; if((dir==="L"&&k===0)||(dir==="R"&&k===7)) b.classList.add("fell"); });
+  const old=SX; SX = dir==="L" ? (SX<<1)&255 : SX>>1;
+  const lost = dir==="L" ? (old>>7)&1 : old&1;
+  setTimeout(()=>shRender(`${old} ${dir==="L"?"<<":">>"} 1 = ${SX}   ${dir==="L"?(lost?"⚠ a 1 fell off the left edge: overflow in 8 bits":"(×2)"):(lost?"(÷2, the remainder bit 1 fell off)":"(÷2)")}   binary ${bin8(SX)}`),620);
+}
+$("#shL").onclick=()=>shift("L"); $("#shR").onclick=()=>shift("R");
+$("#shReset").onclick=()=>{SX=Math.max(0,Math.min(255,parseInt($("#shX").value)||0));shRender();};
+$("#shX").oninput=()=>{SX=Math.max(0,Math.min(255,parseInt($("#shX").value)||0));shRender();};
+shRender();
+
+/* ---------- inc / dec ---------- */
+const bi=$("#bi .v"), ba=$("#ba .v"), bb=$("#bb .v"), ph=[...document.querySelectorAll("#phase span")];
+const INC = [
+  {cap:"<code>int i = 5;</code> a and b hold garbage for now.", hl:[0], v:[5,"?","?"], act:"bi", p:-1},
+  {cap:"<code>a = i++;</code> ① The expression <code>i++</code> <b>reads the current value: 5</b> and keeps it as the result.", hl:[1], v:[5,"?","?"], act:"bi", p:0},
+  {cap:"② Then i is incremented: <b>i = 6</b>. (This side effect happens after the value was taken.)", hl:[1], v:[6,"?","?"], act:"bi", p:1, bump:"bi"},
+  {cap:"③ The saved old value 5 is assigned: <b>a = 5</b>. Post-increment means <b>use, then increment</b>.", hl:[1], v:[6,5,"?"], act:"ba", p:2, bump:"ba"},
+  {cap:"<code>b = ++i;</code> ② This time i is incremented <b>first</b>: <b>i = 7</b>.", hl:[2], v:[7,5,"?"], act:"bi", p:1, bump:"bi"},
+  {cap:"① …then the <b>new</b> value 7 is read, and ③ assigned: <b>b = 7</b>. Pre-increment means <b>increment, then use</b>.", hl:[2], v:[7,5,7], act:"bb", p:2, bump:"bb"},
+  {cap:"Output: <code>7 5 7</code> ✅  Notice that i moved by 2, but a and b got different values.", hl:[3], v:[7,5,7], act:null, p:-1},
+];
+KIOT.player($("#incPlayer"), { code:$("#incCode"), steps:INC, auto:2400,
+  render(i,s){
+    [bi,ba,bb].forEach((el,k)=>{el.textContent=s.v[k];el.classList.remove("bump");});
+    ["#bi","#ba","#bb"].forEach(q=>$(q).classList.toggle("act", q.slice(1)===s.act));
+    if(s.bump){ const el=$("#"+s.bump+" .v"); void el.offsetWidth; el.classList.add("bump"); }
+    ph.forEach((p,k)=>p.classList.toggle("on",k===s.p));
+  }});
+
+/* ---------- ternary ---------- */
+let tT=[];
+function tern(){
+  tT.forEach(clearTimeout); tT=[];
+  const a=parseInt($("#ta").value)||0, b=parseInt($("#tb").value)||0, c=a>b;
+  $("#tcond").textContent = `${a} > ${b} ?`;
+  ["#tT","#tF"].forEach(q=>$(q).className="br"); $("#tRes").textContent="max = ?";
+  $("#tdia").style.borderColor="var(--brand2)";
+  tT.push(setTimeout(()=>{ $("#tdia").style.borderColor = c?"var(--ok)":"var(--bad)"; $("#tcond").textContent = `${a} > ${b} → ${c?1:0}`; },500));
+  tT.push(setTimeout(()=>{ $("#tT").classList.add(c?"on":"off"); $("#tF").classList.add(c?"off":"on"); $("#tT").textContent=`true → a (${a})`; $("#tF").textContent=`false → b (${b})`; },1200));
+  tT.push(setTimeout(()=>{ $("#tRes").textContent=`max = ${c?a:b}`; },1900));
+}
+["#ta","#tb"].forEach(s=>$(s).addEventListener("input",tern)); tern();
+
+/* ---------- expression tree ---------- */
+// node: [op, left, right] | leaf string/number
+const TR = [
+  {e:"2 + 3 * 4", t:["+",2,["*",3,4]], note:"<code>*</code> is above <code>+</code>, so 3*4 is grouped first."},
+  {e:"(2 + 3) * 4", t:["*",["+",2,3],4], note:"Brackets override precedence."},
+  {e:"10 - 4 - 3", t:["-",["-",10,4],3], note:"Same level, <b>left-to-right</b>: (10-4)-3 = 3, not 10-(4-3) = 9."},
+  {e:"n & 1 == 0", t:["&","n",["==",1,0]], vars:{n:4}, note:"⚠ <code>==</code> binds tighter than <code>&amp;</code>! The result is 0 even though 4 is even."},
+  {e:"(n & 1) == 0", t:["==",["&","n",1],0], vars:{n:4}, note:"✔ Brackets fix it: 4 is even → 1."},
+  {e:"1 << 2 + 1", t:["<<",1,["+",2,1]], note:"<code>+</code> is above <code>&lt;&lt;</code>, so this is 1 &lt;&lt; 3 = 8."},
+  {e:"5 > 3 > 1", t:[">",[">",5,3],1], note:"⚠ Left-to-right: (5&gt;3) is 1, then 1 &gt; 1 is <b>0</b>. Not what maths would say!"},
+  {e:"x > 5 && y < 3 || z", t:["||",["&&",[">","x",5],["<","y",3]],"z"], vars:{x:7,y:1,z:0}, note:"Relational → <code>&amp;&amp;</code> → <code>||</code>. <code>&amp;&amp;</code> binds tighter than <code>||</code>."},
+  {e:"a = b = 5", t:["=","a",["=","b",5]], vars:{a:0,b:0}, note:"Assignment is <b>right-to-left</b>: b = 5 first, then a = (value of b = 5)."},
+  {e:"-8 / 2 * 3 % 5", t:["%",["*",["/",-8,2],3],5], note:"/ * % are the same level, so they go left-to-right: ((-8/2)*3)%5 = (-12)%5 = -2."},
+];
+const OPF = {"+":(a,b)=>a+b,"-":(a,b)=>a-b,"*":(a,b)=>a*b,"/":(a,b)=>Math.trunc(a/b),"%":(a,b)=>a-Math.trunc(a/b)*b,"&":(a,b)=>a&b,"|":(a,b)=>a|b,"^":(a,b)=>a^b,"<<":(a,b)=>a<<b,">>":(a,b)=>a>>b,"==":(a,b)=>+(a===b),"!=":(a,b)=>+(a!==b),">":(a,b)=>+(a>b),"<":(a,b)=>+(a<b),"&&":(a,b)=>+(!!a&&!!b),"||":(a,b)=>+(!!a||!!b),"=":(a,b)=>b};
+function build(t, vars){
+  // returns nodes in post-order + layout
+  let leafX=0; const nodes=[], edges=[];
+  function walk(t, d){
+    if(!Array.isArray(t)){ const n={label:String(t), leaf:true, d, x:leafX++, val: typeof t==="number"?t:(vars[t]??0)}; nodes.push(n); return n; }
+    const l=walk(t[1],d+1), r=walk(t[2],d+1);
+    const n={label:t[0], op:t[0], d, x:(l.x+r.x)/2, l, r};
+    n.val = OPF[t[0]](l.val, r.val);
+    edges.push([n,l],[n,r]); nodes.push(n); return n;
+  }
+  const root=walk(t,0);
+  return {nodes, edges, root, leaves:leafX};
+}
+const svg=$("#tree"); const NS="http://www.w3.org/2000/svg";
+let TREE;
+function drawTree(ix){
+  const T=TR[ix]; const vars=T.vars||{};
+  TREE=build(T.t, vars);
+  const maxD=Math.max(...TREE.nodes.map(n=>n.d));
+  const W=800, H=340, padX=60, gx=(W-2*padX)/Math.max(1,TREE.leaves-1), gy=(H-80)/Math.max(1,maxD);
+  TREE.nodes.forEach(n=>{ n.px = TREE.leaves===1?W/2:padX+n.x*gx; n.py = 40+n.d*gy; });
+  svg.innerHTML="";
+  TREE.edges.forEach(([a,b])=>{ const ln=document.createElementNS(NS,"line"); ln.setAttribute("class","edge"); ln.setAttribute("x1",a.px); ln.setAttribute("y1",a.py); ln.setAttribute("x2",b.px); ln.setAttribute("y2",b.py); svg.appendChild(ln); });
+  TREE.nodes.forEach((n,k)=>{
+    const g=document.createElementNS(NS,"g"); g.setAttribute("class","nd"+(n.op?" op":"")); g.setAttribute("transform",`translate(${n.px},${n.py})`);
+    g.innerHTML = `<circle r="25"></circle><text>${KIOT.esc(n.label)}</text><g class="val" opacity="0"><rect x="-26" y="30" width="52" height="22"></rect><text y="41">${n.val}</text></g>`;
+    n.g=g; svg.appendChild(g);
+  });
+  $("#trExpr").textContent = T.e;
+  $("#trVars").textContent = Object.keys(vars).length? "with " + Object.entries(vars).map(([k,v])=>`${k} = ${v}`).join(", ") : "";
+  const ops = TREE.nodes.filter(n=>n.op);
+  const steps=[{cap:`C first <b>parses</b> the expression into a tree using precedence and associativity. ${T.note}`}];
+  ops.forEach(n=>steps.push({cap:`Evaluate <code>${KIOT.esc(String(n.l.val))} ${KIOT.esc(n.op)} ${KIOT.esc(String(n.r.val))}</code> → <b>${n.val}</b>`, n}));
+  steps[steps.length-1].cap += ` &nbsp;🎯 Final result of <code>${KIOT.esc(T.e)}</code> = <b>${TREE.root.val}</b>`;
+  const old = $("#trPlayer"), host = document.createElement("div"); host.id = "trPlayer"; old.replaceWith(host);
+  KIOT.player(host, { steps, auto:1700,
+    render(i){
+      const doneOps = new Set(ops.slice(0,i));
+      TREE.nodes.forEach(n=>{
+        const shown = n.leaf || doneOps.has(n);
+        n.g.querySelector(".val").setAttribute("opacity", shown && (n.leaf? (n.label!==String(n.val)) : true) ? 1 : 0);
+        n.g.classList.toggle("done", !n.leaf && doneOps.has(n) && steps[i].n!==n);
+        n.g.classList.toggle("cur", steps[i].n===n);
+      });
+    }});
+}
+$("#trSel").innerHTML = TR.map((t,i)=>`<option value="${i}">${KIOT.esc(t.e)}</option>`).join("");
+$("#trSel").onchange = e=>drawTree(+e.target.value);
+drawTree(0);
+});
+</script>
+</body>
+</html>

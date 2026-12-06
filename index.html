@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KIOT Training Visualizers — C &amp; Java</title>
+<meta name="description" content="Animated, interactive learning visualizers for the KIOT Salem Batch 2028 C and Java training.">
+<link rel="stylesheet" href="assets/css/site.css">
+<style>
+  main{max-width:1240px;margin:0 auto}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:20px}
+  .stat{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .stat b{display:block;font:800 1.6rem var(--mono)}
+  .stat span{font-size:.82rem;color:var(--ink3)}
+  @media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .how{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:14px}
+  .how div{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:.85rem;text-align:center}
+  .how div b{display:block;font-size:1.3rem}
+  @media(max-width:900px){.how{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html"><span class="logo">{ }</span> KIOT Training Visualizers</a>
+  <span class="crumb">Batch 2028 · C &amp; Java · iamneo</span>
+  <span class="spacer"></span>
+  <button class="btn sm" data-theme-toggle>◐ Theme</button>
+</header>
+
+<main>
+  <div class="hero rv">
+    <div class="tag">Knowledge Institute of Technology, Salem · CDT</div>
+    <h1>Learn C &amp; Java by <em>watching the machine think</em></h1>
+    <p>Every topic on this site comes as a short story: the idea in plain words, the technical rule, a real ECE/EEE example, an animation of the logic, and a worked program. Before an animation plays, try to <b>predict</b> the output first.</p>
+    <div class="stats">
+      <div class="stat"><b>15</b><span>training days</span></div>
+      <div class="stat"><b>30</b><span>sessions (FN + AN)</span></div>
+      <div class="stat"><b>234</b><span>planned problems</span></div>
+      <div class="stat"><b>2</b><span>cumulative assessments</span></div>
+    </div>
+    <div class="how">
+      <div><b>💡</b>Concept</div><div><b>⚙️</b>Technical</div><div><b>🔌</b>Real world</div>
+      <div><b>🎞️</b>Animation</div><div><b>🧪</b>Example</div><div><b>🤔</b>Predict</div>
+    </div>
+  </div>
+
+  <div class="track">🧱 <b>Track 1 — C Programming</b><span class="bar"></span><span class="muted mono">Day 1–7</span></div>
+  <div class="days" id="cTrack"></div>
+
+  <div class="track">☕ <b>Track 2 — Java Programming</b><span class="bar"></span><span class="muted mono">Day 7–15</span></div>
+  <div class="days" id="jTrack"></div>
+
+  <footer>Built for the KIOT Salem C &amp; Java training (Dec 2026) · Trainer: Madhesh P · iamneo<br>
+    Tip: use <kbd>←</kbd> <kbd>→</kbd> to step through the animation on screen.</footer>
+</main>
+
+<script src="assets/js/site.js"></script>
+<script>
+/* status: live | soon | test — flip to "live" and add the folder as each day is pushed */
+const DAYS = [
+  {d:1, track:"c", st:"live", fn:"C Basics", an:"Operators", path:"day-01/"},
+  {d:2, track:"c", st:"soon", fn:"Decision Making", an:"Control Structures (loops)"},
+  {d:3, track:"c", st:"soon", fn:"Arrays", an:"Functions"},
+  {d:4, track:"c", st:"soon", fn:"Strings", an:"Pointers"},
+  {d:5, track:"c", st:"soon", fn:"Structures", an:"File Handling"},
+  {d:6, track:"c", st:"soon", fn:"Searching & Sorting", an:"Refresh + Placement-pattern output prediction"},
+  {d:7, track:"j", st:"soon", fn:"Java Fundamentals, Control Flow & Methods", an:"C Cumulative Assessment", test:true},
+  {d:8, track:"j", st:"soon", fn:"Arrays in Java", an:"Arrays — Problem Solving"},
+  {d:9, track:"j", st:"soon", fn:"Strings in Java", an:"Strings — Problem Solving"},
+  {d:10,track:"j", st:"soon", fn:"OOPs — Classes & Objects", an:"Constructors & Encapsulation"},
+  {d:11,track:"j", st:"soon", fn:"Inheritance", an:"Polymorphism"},
+  {d:12,track:"j", st:"soon", fn:"Abstraction", an:"Interface"},
+  {d:13,track:"j", st:"soon", fn:"Exception Handling", an:"Custom Exceptions & Wrapper Classes"},
+  {d:14,track:"j", st:"soon", fn:"Collections — List & Set", an:"Collections — HashMap"},
+  {d:15,track:"j", st:"soon", fn:"Refresh, Missouts & Interview Qs", an:"Java Cumulative Assessment", test:true},
+];
+function card(x){
+  const live = x.st === "live";
+  const tag = live ? `<span class="st live">● Live</span>` : x.test ? `<span class="st test">Assessment</span>` : `<span class="st soon">Coming soon</span>`;
+  const inner = `${tag}<div class="d">DAY ${String(x.d).padStart(2,"0")}</div>
+    <h3>${x.fn}</h3>
+    <div class="s"><b>FN</b> · 9:00–12:15 · ${x.fn}</div>
+    <div class="s"><b>AN</b> · 1:15–4:30 · ${x.an}</div>
+    ${live ? `<div class="links"><a class="btn sm primary" href="${x.path}fn.html">FN ▶</a><a class="btn sm" href="${x.path}an.html">AN ▶</a></div>` : ""}`;
+  return live ? `<div class="day rv">${inner}</div>` : `<div class="day locked rv">${inner}</div>`;
+}
+document.getElementById("cTrack").innerHTML = DAYS.filter(x=>x.d<=6).map(card).join("");
+document.getElementById("jTrack").innerHTML = DAYS.filter(x=>x.d>=7).map(card).join("");
+</script>
+</body>
+</html>
