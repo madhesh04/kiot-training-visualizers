@@ -341,6 +341,26 @@ body.one-topic:not(.first-topic) .intro{display:none}
 @media (max-width:900px){.try{grid-template-columns:minmax(0,1fr)}.defcard dl.defs{grid-template-columns:1fr}.defcard dl.defs dd{margin-bottom:var(--s2)}}
 .topic>:is(.defcard,.facts,.try,.w3list){margin-top:var(--s4)}
 @media print{.defcard{background:#fff!important}}
+
+/* ===================== scrollbars ===================== */
+/* Firefox */
+html{scrollbar-color:color-mix(in srgb,var(--brand) 55%,var(--line)) var(--bg);scrollbar-width:thin}
+.toc,.tbl-wrap,pre.code,.schips,.reg8,.out{scrollbar-color:color-mix(in srgb,var(--brand) 45%,var(--line)) transparent;scrollbar-width:thin}
+/* Chromium / Edge / Safari */
+::-webkit-scrollbar{width:12px;height:10px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#10b981,#34d399 55%,#a3e635);border-radius:999px;border:3px solid var(--bg)}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#34d399,#a3e635);border-width:2px}
+::-webkit-scrollbar-corner{background:transparent}
+/* inner scroll areas: slimmer, track blends into the surface */
+:is(.toc,.tbl-wrap,pre.code,.schips,.reg8,.out)::-webkit-scrollbar{width:8px;height:8px}
+:is(.toc,.tbl-wrap,pre.code,.schips,.reg8,.out)::-webkit-scrollbar-track{background:transparent}
+:is(.toc,.tbl-wrap,pre.code,.schips,.reg8,.out)::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--brand) 45%,var(--line));border:2px solid transparent;background-clip:padding-box}
+:is(.toc,.tbl-wrap,pre.code,.schips,.reg8,.out)::-webkit-scrollbar-thumb:hover{background:var(--brand);background-clip:padding-box}
+pre.code::-webkit-scrollbar-thumb{background:#2f5a47;background-clip:padding-box}
+pre.code::-webkit-scrollbar-thumb:hover{background:#34d399;background-clip:padding-box}
+html[data-theme="light"] ::-webkit-scrollbar-thumb{border-color:var(--bg)}
+::selection{background:color-mix(in srgb,var(--brand) 35%,transparent)}
 </style>
 <style>
 /* ---- pipeline ---- */
