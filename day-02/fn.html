@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 2 · FN — C Decision Making | KIOT Training</title>
+<style>
+/* KIOT Training Visualizers — shared styles (v2: spacing & rhythm pass)
+   Projector-first: big type, high contrast, generous whitespace. Dark default + light toggle. */
+:root{
+  --bg:#0b1210; --bg2:#0e1714; --card:#121c18; --card2:#18251f; --line:#25362e; --line2:#1c2a24;
+  --ink:#ecf4ee; --ink2:#b3c4ba; --ink3:#7f9389;
+  --brand:#34d399; --brand-ink:#04130c; --brand2:#a3e635; --accent:#67e8f9; --ok:#4ade80; --warn:#fbbf24; --bad:#f87171; --pink:#f0abfc;
+  --grad:linear-gradient(135deg,#10b981 0%,#34d399 45%,#a3e635 100%);
+  --c-kw:#c4b5fd; --c-type:#67e8f9; --c-num:#fcd34d; --c-str:#bef264; --c-com:#6b8379; --c-fn:#93c5fd;
+  --radius:16px; --radius-sm:10px; --shadow:0 12px 32px rgba(0,0,0,.3);
+  --mono:"JetBrains Mono","Cascadia Code",Consolas,"Courier New",monospace;
+  --sans:"Inter","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  --s1:6px; --s2:10px; --s3:14px; --s4:20px; --s5:28px; --s6:40px; --s7:64px; --s8:96px;
+  --bar:64px; --read:1120px;
+}
+html[data-theme="light"]{
+  --bg:#f4f8f5; --bg2:#eaf2ec; --card:#ffffff; --card2:#f1f7f3; --line:#d3e2d8; --line2:#e3ede6;
+  --ink:#10201a; --ink2:#3f5a4c; --ink3:#6f8679;
+  --brand:#059669; --brand-ink:#ffffff; --brand2:#65a30d; --accent:#0e7490;
+  --c-kw:#6d28d9; --c-type:#0e7490; --c-num:#b45309; --c-str:#3f6212; --c-com:#94a3b8; --c-fn:#1d4ed8;
+  --shadow:0 8px 24px rgba(16,32,26,.07);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--bar) + 20px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--brand2)}
+p{margin:0 0 var(--s3)}
+ul{margin:0;padding-left:1.2em} li+li{margin-top:6px}
+code,kbd,pre{font-family:var(--mono)}
+:not(pre)>code{background:var(--card2);border:1px solid var(--line);padding:.08em .42em;border-radius:6px;font-size:.88em;white-space:nowrap}
+kbd{display:inline-block;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:0 6px;font-size:.85em;background:var(--card2)}
+
+/* ---------- top bar ---------- */
+.topbar{position:sticky;top:0;z-index:50;height:var(--bar);display:flex;align-items:center;gap:var(--s3);padding:0 var(--s5);
+  background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line2)}
+.brand{display:flex;align-items:center;gap:var(--s2);font-weight:800;letter-spacing:.2px;text-decoration:none;color:var(--ink);white-space:nowrap}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--grad);display:grid;place-items:center;color:#04130c;font:800 14px var(--mono);flex:none}
+.crumb{color:var(--ink3);font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:var(--s3);border-left:1px solid var(--line)}
+.spacer{flex:1}
+.topbar .btn{white-space:nowrap}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 16px;border-radius:var(--radius-sm);
+  cursor:pointer;font:600 .92rem var(--sans);text-decoration:none;transition:border-color .15s,transform .15s,background .15s;line-height:1.2}
+.btn:hover{border-color:var(--brand);transform:translateY(-1px)}
+.btn.primary{background:var(--grad);border-color:transparent;color:#04130c;font-weight:700}
+.btn.sm{padding:7px 13px;font-size:.86rem}
+.btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
+.btn.on{background:color-mix(in srgb,var(--brand) 22%,var(--card));color:var(--ink);border-color:var(--brand)}
+.btn.icon{width:38px;justify-content:center;padding-left:0;padding-right:0}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:272px minmax(0,1fr);max-width:1520px;margin:0 auto}
+.toc{position:sticky;top:var(--bar);height:calc(100vh - var(--bar));overflow:auto;padding:var(--s6) var(--s4) var(--s6) var(--s5);border-right:1px solid var(--line2)}
+.toc h4{margin:0 0 var(--s3);font-size:.72rem;text-transform:uppercase;letter-spacing:1.6px;color:var(--ink3)}
+.toc h4:not(:first-child){margin-top:var(--s6)}
+.toc a{display:block;padding:8px 12px;margin:2px 0;border-radius:8px;color:var(--ink2);text-decoration:none;font-size:.92rem;line-height:1.4;border-left:3px solid transparent}
+.toc a:hover{background:var(--card)}
+.toc a.active{color:var(--ink);background:var(--card);border-left-color:var(--brand);font-weight:600}
+main{width:100%;max-width:calc(var(--read) + 2*var(--s7));margin:0 auto;padding:var(--s6) var(--s7) 160px;min-width:0}
+@media (max-width:1100px){main{padding:var(--s6) var(--s5) 120px}}
+@media (max-width:980px){.layout{grid-template-columns:1fr}.toc{display:none}}
+@media (max-width:700px){
+  :root{--bar:56px}
+  body{font-size:16px}
+  .topbar{padding:0 var(--s3);gap:var(--s2)}
+  .crumb,.brand .txt{display:none}
+  main{padding:var(--s5) var(--s3) 100px}
+}
+
+/* ---------- hero ---------- */
+.hero{position:relative;isolation:isolate;overflow:hidden;padding:var(--s6) var(--s6) var(--s5);border-radius:24px;background:
+  radial-gradient(700px 320px at 95% 0%,color-mix(in srgb,var(--brand) 30%,transparent),transparent 70%),
+  radial-gradient(600px 280px at 0% 120%,color-mix(in srgb,var(--brand2) 16%,transparent),transparent 70%),var(--card);
+  border:1px solid color-mix(in srgb,var(--brand) 30%,var(--line));margin-bottom:var(--s6);box-shadow:var(--shadow)}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background-image:linear-gradient(color-mix(in srgb,var(--brand) 9%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--brand) 9%,transparent) 1px,transparent 1px);
+  background-size:24px 24px;-webkit-mask-image:linear-gradient(90deg,transparent 35%,#000);mask-image:linear-gradient(90deg,transparent 35%,#000)}
+.hero h1 .g,.grad-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .tag{display:inline-block;font:700 .74rem var(--mono);letter-spacing:1.4px;text-transform:uppercase;color:var(--brand);margin-bottom:var(--s3)}
+.hero h1{margin:0 0 var(--s3);font-size:2.6rem;line-height:1.15;letter-spacing:-.5px}
+.hero p{margin:0;color:var(--ink2);max-width:68ch;font-size:1.06rem}
+.chips{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s5)}
+.chip{font:600 .8rem var(--mono);padding:5px 12px;border-radius:999px;background:var(--card2);border:1px solid var(--line);color:var(--ink2)}
+@media (max-width:700px){.hero{padding:var(--s5) var(--s4)}.hero h1{font-size:1.9rem}}
+
+/* ---------- sections & vertical rhythm ---------- */
+section.topic{margin:0;padding:var(--s7) 0 var(--s4);border-top:1px solid var(--line2)}
+section.topic:first-of-type{border-top:0;padding-top:0}
+.topic>h2{font-size:1.9rem;line-height:1.25;margin:0 0 var(--s3);display:flex;align-items:center;gap:var(--s3);letter-spacing:-.3px}
+.num{font:800 .95rem var(--mono);background:var(--grad);color:#04130c;border-radius:10px;padding:5px 11px;flex:none}
+.lead{color:var(--ink2);margin:0 0 var(--s2);font-size:1.08rem;max-width:72ch}
+h3{font-size:1.18rem;line-height:1.35;margin:var(--s6) 0 0;display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap}
+/* every block inside a topic gets the same top gap */
+.topic>:is(.card,.stage,.tbl-wrap,.grid2,.grid3,.callout,.analogy,.predict,pre,.codewrap,details,.anat,.ladder,p:not(.lead)){margin-top:var(--s4)}
+.topic>details+details{margin-top:var(--s2)}
+.topic>:is(.callout,.analogy)+:is(.callout,.analogy,.predict){margin-top:var(--s3)}
+.topic>p{max-width:78ch;color:var(--ink2)}
+
+.lbl{font:700 .68rem var(--mono);text-transform:uppercase;letter-spacing:1.2px;padding:4px 9px;border-radius:6px}
+.lbl.concept{background:color-mix(in srgb,var(--c-kw) 18%,transparent);color:var(--c-kw)}
+.lbl.tech{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.lbl.real{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.lbl.anim{background:color-mix(in srgb,var(--pink) 18%,transparent);color:var(--pink)}
+.lbl.ex{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+html[data-theme="light"] .lbl.real{color:#047857}
+html[data-theme="light"] .lbl.ex{color:#b45309}
+html[data-theme="light"] .lbl.concept{color:#6d28d9}
+html[data-theme="light"] .lbl.tech{color:#0e7490}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:var(--s4) var(--s5);box-shadow:var(--shadow)}
+.card>b:first-child{display:block;margin-bottom:var(--s2);font-size:1.02rem}
+.card p{color:var(--ink2)}
+.card>:last-child{margin-bottom:0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s4)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s4)}
+.grid2>pre,.grid3>pre,.grid2>.codewrap{margin:0}
+@media (max-width:900px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+
+.callout{border-left:4px solid var(--brand);background:var(--card2);padding:var(--s3) var(--s4);border-radius:0 var(--radius-sm) var(--radius-sm) 0;color:var(--ink2)}
+.callout.warn{border-color:var(--warn)} .callout.bad{border-color:var(--bad)} .callout.ok{border-color:var(--ok)}
+.callout>b:first-child{display:block;margin-bottom:4px;color:var(--ink)}
+.analogy{display:flex;gap:var(--s4);align-items:flex-start;background:linear-gradient(90deg,color-mix(in srgb,var(--ok) 10%,transparent),transparent 80%);
+  border:1px solid color-mix(in srgb,var(--ok) 30%,var(--line));border-radius:var(--radius);padding:var(--s4) var(--s5);color:var(--ink2)}
+.analogy b{color:var(--ink)}
+.analogy .ico{font-size:1.8rem;line-height:1;flex:none;margin-top:2px}
+
+/* ---------- tables ---------- */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--card)}
+table.t{width:100%;border-collapse:collapse;font-size:.95rem}
+table.t th{background:var(--card2);text-align:left;font-weight:700;color:var(--ink3);font-size:.74rem;text-transform:uppercase;letter-spacing:1px;white-space:nowrap}
+table.t th,table.t td{padding:13px 18px;border-bottom:1px solid var(--line2);vertical-align:top}
+table.t tr:last-child td{border-bottom:0}
+table.t tbody tr:hover td,table.t tr:hover td{background:color-mix(in srgb,var(--brand) 6%,transparent)}
+table.t td:first-child{white-space:nowrap}
+
+/* ---------- code ---------- */
+pre.code{background:#08100d;color:#e6e9f5;border:1px solid var(--line);border-radius:var(--radius);padding:var(--s4) var(--s4);overflow:auto;font-size:.92rem;line-height:1.75;margin:0;position:relative;tab-size:4}
+html[data-theme="light"] pre.code{background:#0d1a15}
+pre.code .ln{display:block;padding:0 10px;margin:0 -10px;border-radius:6px;transition:background .25s}
+pre.code .ln.hl{background:rgba(52,211,153,.18);box-shadow:inset 3px 0 0 var(--brand)}
+.tk-kw{color:#c4b5fd}.tk-ty{color:#67e8f9}.tk-num{color:#fcd34d}.tk-str{color:#bef264}.tk-com{color:#6b8379;font-style:italic}.tk-fn{color:#93c5fd}.tk-pp{color:#f0abfc}
+.out{background:#050b08;color:#a7f3c0;border-radius:var(--radius-sm);padding:12px 16px;font:.92rem/1.7 var(--mono);border:1px solid #1d2f27;white-space:pre-wrap;min-height:2.6em}
+.out::before{content:"OUTPUT";display:block;font:700 .66rem var(--mono);letter-spacing:1.4px;color:#475569;margin-bottom:4px}
+.grid2 .out{align-self:start}
+.note{color:var(--ink3);font-size:.92rem;margin-top:var(--s3)}
+
+/* ---------- animation stage & player ---------- */
+.stage{background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:var(--s5);position:relative;overflow:hidden}
+.stage>*+*{margin-top:var(--s4)}
+.stage>.ctrls+*{margin-top:var(--s4)}
+@media (max-width:700px){.stage{padding:var(--s4)}}
+.player{margin-top:var(--s5)!important;padding-top:var(--s4);border-top:1px dashed var(--line)}
+.player .cap{font-size:1rem;line-height:1.6;color:var(--ink);background:var(--card);border:1px solid var(--line);border-left:4px solid var(--brand);border-radius:var(--radius-sm);padding:12px 16px;min-height:52px}
+.player .pctl{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap;margin-top:var(--s3)}
+.player .cnt{font:600 .82rem var(--mono);color:var(--ink3);margin-left:var(--s2)}
+.dots{display:flex;gap:6px;margin-left:auto}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--line);transition:.2s}
+.dots i.on{background:var(--brand)}
+.ctrls{display:flex;flex-wrap:wrap;gap:var(--s3);align-items:center}
+.ctrls label{font-size:.9rem;color:var(--ink2)}
+.ctrls .muted{font-size:.88rem}
+input[type=number],input[type=text],select{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius-sm);padding:8px 12px;font:.95rem var(--mono);min-height:40px}
+input:focus,select:focus,.btn:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+input[type=range]{accent-color:var(--brand)}
+
+/* ---------- predict quiz ---------- */
+.predict{background:linear-gradient(135deg,color-mix(in srgb,var(--warn) 9%,var(--card)),var(--card));border:1px solid color-mix(in srgb,var(--warn) 35%,var(--line));border-radius:var(--radius);padding:var(--s4) var(--s5)}
+.predict .q{font-weight:600;line-height:1.6}
+.predict .q::before{content:"🤔 Predict  ";color:var(--warn);font-weight:800}
+.opts{display:flex;flex-wrap:wrap;gap:var(--s3);margin-top:var(--s4)}
+.opts button{font:600 .98rem var(--mono);padding:10px 20px;min-width:72px;border-radius:var(--radius-sm);border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;transition:.15s}
+.opts button:hover{border-color:var(--warn);transform:translateY(-1px)}
+.opts button.right{background:color-mix(in srgb,var(--ok) 25%,var(--card));border-color:var(--ok)}
+.opts button.wrong{background:color-mix(in srgb,var(--bad) 22%,var(--card));border-color:var(--bad);animation:shake .35s}
+.predict .why{display:none;margin-top:var(--s4);padding:var(--s3) var(--s4);border-radius:var(--radius-sm);background:var(--card2);border:1px dashed var(--line);color:var(--ink2)}
+.predict.done .why{display:block;animation:fade .4s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--brand) 55%,transparent)}50%{box-shadow:0 0 0 8px transparent}}
+
+/* ---------- Q&A ---------- */
+details.qa{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-sm);padding:0 var(--s4);transition:border-color .2s}
+details.qa[open]{border-color:color-mix(in srgb,var(--brand) 45%,var(--line))}
+details.qa summary{cursor:pointer;padding:var(--s3) 0;font-weight:600;list-style:none;display:flex;gap:var(--s2);align-items:baseline}
+details.qa summary::-webkit-details-marker{display:none}
+details.qa summary::before{content:"Q";font:800 .8rem var(--mono);color:var(--brand2);flex:none;width:18px}
+details.qa summary::after{content:"+";margin-left:auto;color:var(--ink3);font:700 1.1rem var(--mono);flex:none;padding-left:var(--s3)}
+details.qa[open] summary::after{content:"–"}
+details.qa[open] summary{border-bottom:1px dashed var(--line)}
+details.qa>div{padding:var(--s3) 0 var(--s4);color:var(--ink2)}
+details.qa>div>pre{margin:var(--s2) 0 var(--s3)}
+details.qa>div>p:last-child{margin-bottom:0}
+
+/* ---------- reveal on scroll ---------- */
+.rv{opacity:0;transform:translateY(14px);transition:opacity .55s,transform .55s}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}*{animation-duration:.01ms!important}}
+
+/* ---------- index page ---------- */
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:var(--s4)}
+.day{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:var(--s4) var(--s4) var(--s4);text-decoration:none;color:var(--ink);transition:.2s;display:flex;flex-direction:column;gap:var(--s2);min-height:210px}
+.day:not(.locked):hover{transform:translateY(-3px);border-color:var(--brand);box-shadow:var(--shadow)}
+.day .d{font:800 .78rem var(--mono);color:var(--brand2);letter-spacing:1.2px}
+.day h3{margin:0 0 var(--s1);font-size:1.12rem;line-height:1.35}
+.day .s{font-size:.86rem;color:var(--ink2);line-height:1.5;display:grid;grid-template-columns:28px 1fr;gap:6px}
+.day .s b{color:var(--ink);font:700 .78rem var(--mono);padding-top:2px}
+.day .st{position:absolute;top:var(--s4);right:var(--s4);font:700 .64rem var(--mono);padding:4px 9px;border-radius:999px;text-transform:uppercase;letter-spacing:.8px}
+.st.live{background:color-mix(in srgb,var(--ok) 20%,transparent);color:var(--ok)}
+.st.soon{background:var(--card2);color:var(--ink3)}
+.st.test{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn)}
+.day.locked{opacity:.6}
+.day.live{border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
+.day .links{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2);margin-top:auto;padding-top:var(--s3)}
+.day .links .btn{justify-content:center}
+.track{margin:var(--s7) 0 var(--s4);display:flex;align-items:center;gap:var(--s3);font-size:1.25rem}
+.track .bar{flex:1;height:1px;background:var(--line)}
+footer{color:var(--ink3);font-size:.88rem;text-align:center;padding:var(--s7) 0 var(--s5);line-height:1.9}
+
+/* pager */
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:var(--s4);margin-top:var(--s7)}
+.pager a{text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:var(--s4);color:var(--ink);font-weight:600;transition:.15s}
+.pager a:hover{border-color:var(--brand);transform:translateY(-2px)}
+.pager small{display:block;color:var(--ink3);font-weight:500;margin-bottom:2px}
+
+.progress{position:fixed;top:0;left:0;height:3px;background:var(--grad);z-index:60;width:0}
+.totop{position:fixed;right:24px;bottom:24px;z-index:40;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:1.1rem;cursor:pointer;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.25s}
+.totop.show{opacity:1;pointer-events:auto}
+.mono{font-family:var(--mono)}
+.muted{color:var(--ink3)}
+.hide{display:none!important}
+
+/* ===================== v2 components ===================== */
+.skip{position:absolute;left:12px;top:-80px;z-index:100;padding:10px 14px;border-radius:8px;background:var(--card);border:1px solid var(--brand);color:var(--ink)}
+.skip:focus{top:10px}
+
+/* one-topic-at-a-time mode */
+body.one-topic section.topic:not(.current){display:none}
+body.one-topic section.topic{border-top:0;padding-top:0;animation:fade .35s}
+body.one-topic .hero{margin-bottom:var(--s6)}
+body.one-topic:not(.first-topic) .hero{display:none}
+.lesson-eyebrow{display:none;font:700 .74rem var(--mono);letter-spacing:1.4px;text-transform:uppercase;color:var(--brand);margin:0 0 var(--s3)}
+body.one-topic .lesson-eyebrow{display:block}
+.topic-nav{display:grid;grid-template-columns:1fr 1fr;gap:var(--s4);margin-top:var(--s7);padding-top:var(--s5);border-top:1px solid var(--line2)}
+.topic-nav a{display:block;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:var(--s4);color:var(--ink);font-weight:600;transition:.15s}
+.topic-nav a:hover{border-color:var(--brand);transform:translateY(-2px)}
+.topic-nav a.next{text-align:right}
+.topic-nav small{display:block;color:var(--ink3);font-weight:500;margin-bottom:2px}
+body:not(.one-topic) .topic-nav{display:none}
+.toc .num-i{display:inline-block;min-width:24px;font:700 .75rem var(--mono);color:var(--ink3)}
+.toc a.active .num-i{color:var(--brand)}
+.msel{display:none;width:100%;margin-bottom:var(--s5)}
+@media (max-width:980px){.msel{display:block}}
+.viewtoggle .lbl-all{display:none} body:not(.one-topic) .viewtoggle .lbl-all{display:inline} body:not(.one-topic) .viewtoggle .lbl-one{display:none}
+@media (max-width:700px){.viewtoggle{display:none}}
+
+/* step chips inside a player */
+.schips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:var(--s3);scrollbar-width:thin}
+.schips button{flex:none;display:inline-flex;align-items:center;gap:7px;font:600 .8rem var(--mono);padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink2);cursor:pointer;transition:.15s}
+.schips button i{font-style:normal;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--card2);color:var(--ink3);font-size:.72rem}
+.schips button:hover{border-color:var(--brand)}
+.schips button.seen{color:var(--ink)} .schips button.seen i{background:color-mix(in srgb,var(--brand) 25%,var(--card2));color:var(--brand)}
+.schips button.cur{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 14%,var(--card));color:var(--ink)}
+.schips button.cur i{background:var(--grad);color:#04130c}
+
+/* code: line numbers + copy */
+.codewrap{position:relative}
+.codewrap>pre.code{margin:0}
+pre.code.nums{counter-reset:ln;padding-left:0}
+pre.code.nums .ln{counter-increment:ln;padding-left:52px;margin-left:0;position:relative}
+pre.code.nums .ln::before{content:counter(ln);position:absolute;left:0;width:36px;text-align:right;color:#4d6359;user-select:none}
+.copy{position:absolute;top:10px;right:10px;z-index:2;font:600 .74rem var(--sans);padding:5px 10px;border-radius:8px;border:1px solid #2b4238;background:#0f1b16;color:#b3c4ba;cursor:pointer;opacity:0;transition:.15s}
+.codewrap:hover .copy,.copy:focus-visible{opacity:1}
+.copy.done{color:var(--brand);border-color:var(--brand)}
+
+/* collapsible reference block */
+details.fold{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:0 var(--s4)}
+details.fold>summary{cursor:pointer;list-style:none;padding:var(--s3) 0;font-weight:700;display:flex;align-items:center;gap:var(--s2)}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::before{content:"▸";color:var(--brand);transition:transform .2s;display:inline-block}
+details.fold[open]>summary::before{transform:rotate(90deg)}
+details.fold>summary .muted{font-weight:500;font-size:.86rem;margin-left:auto}
+details.fold[open]>summary{border-bottom:1px solid var(--line2)}
+details.fold>.body{padding:var(--s4) 0}
+details.fold .tbl-wrap{border:0;border-radius:0;background:none}
+.kwgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px}
+.kwgrid code{display:block;text-align:center;padding:8px 6px!important;font-size:.88rem!important;color:var(--c-kw)}
+
+/* definition / example pair */
+.defs{display:grid;gap:var(--s3);margin:0}
+.defs dt{font-weight:700;color:var(--ink)}
+.defs dd{margin:2px 0 0;color:var(--ink2)}
+
+/* print: show everything */
+@media print{
+  body{background:#fff;color:#111}
+  .topbar,.toc,.player,.ctrls,.predict .opts,.totop,.progress,.topic-nav,.msel,.copy{display:none!important}
+  .layout{display:block} main{max-width:none;padding:0}
+  body.one-topic section.topic{display:block!important}
+  .hero,.card,.stage,.callout,.analogy,.predict,details,.tbl-wrap{background:#fff!important;color:#111;border-color:#bbb;box-shadow:none}
+  details>*{display:block}
+}
+body.one-topic:not(.first-topic) .intro{display:none}
+@media (max-width:700px){
+  .topic>h2{font-size:1.45rem;align-items:flex-start}
+  .topic>h2 .num{margin-top:3px;font-size:.85rem}
+  details.fold>summary .muted{display:none}
+  .topic-nav{grid-template-columns:1fr}
+  .topic-nav a.next{text-align:left}
+  .analogy{flex-direction:column;gap:var(--s2)}
+}
+
+/* ===================== v3: definition cards (W3Schools-aligned) ===================== */
+.defcard{position:relative;background:linear-gradient(135deg,color-mix(in srgb,var(--brand) 10%,var(--card)),var(--card) 60%);border:1px solid color-mix(in srgb,var(--brand) 35%,var(--line));border-radius:var(--radius);padding:var(--s4) var(--s5);box-shadow:var(--shadow)}
+.defcard .dh{display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap;margin-bottom:var(--s2)}
+.defcard .dh>span{font:800 .72rem var(--mono);letter-spacing:1.4px;text-transform:uppercase;color:var(--brand)}
+.defcard>p{font-size:1.06rem;line-height:1.75;color:var(--ink);margin:0;max-width:80ch}
+.defcard>p+p{margin-top:var(--s2)}
+.defcard dl.defs{margin-top:var(--s4);padding-top:var(--s4);border-top:1px dashed var(--line);grid-template-columns:minmax(120px,max-content) 1fr;column-gap:var(--s4);row-gap:var(--s2)}
+.defcard dl.defs dt{font:700 .9rem var(--mono);color:var(--brand)}
+.defcard dl.defs dd{margin:0}
+.w3{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font:600 .8rem var(--sans);padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--ink2);text-decoration:none;white-space:nowrap;transition:.15s}
+.w3:hover{border-color:var(--brand);color:var(--ink)}
+.w3 b{font:800 .7rem var(--mono);color:#04130c;background:var(--grad);border-radius:5px;padding:1px 5px}
+.w3list{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s3)}
+.w3list .w3{margin-left:0}
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:var(--s3)}
+.fact{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-sm);padding:var(--s3) var(--s4)}
+.fact small{display:block;font:700 .68rem var(--mono);letter-spacing:1.2px;text-transform:uppercase;color:var(--ink3);margin-bottom:4px}
+.fact b{display:block;font-size:1.05rem;line-height:1.4}
+.fact span{color:var(--ink2);font-size:.9rem}
+.try{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:var(--s4);align-items:start}
+.try .out{margin:0}
+@media (max-width:900px){.try{grid-template-columns:minmax(0,1fr)}.defcard dl.defs{grid-template-columns:1fr}.defcard dl.defs dd{margin-bottom:var(--s2)}}
+.topic>:is(.defcard,.facts,.try,.w3list){margin-top:var(--s4)}
+@media print{.defcard{background:#fff!important}}
+
+/* ===================== scrollbars ===================== */
+/* Firefox */
+html{scrollbar-color:color-mix(in srgb,var(--brand) 55%,var(--line)) var(--bg);scrollbar-width:thin}
+.toc,.tbl-wrap,pre.code,.schips,.reg8,.out{scrollbar-color:color-mix(in srgb,var(--brand) 45%,var(--line)) transparent;scrollbar-width:thin}
+/* Chromium / Edge / Safari */
+::-webkit-scrollbar{width:12px;height:10px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#10b981,#34d399 55%,#a3e635);border-radius:999px;border:3px solid var(--bg)}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#34d399,#a3e635);border-width:2px}
+::-webkit-scrollbar-corner{background:transparent}
+/* inner scroll areas: slimmer, track blends into the surface */
+:is(.toc,.tbl-wrap,pre.code,.schips,.reg8,.out)::-webkit-scrollbar{width:8px;height:8px}
+:is(.toc,.tbl-wrap,pre.code,.schips,.reg8,.out)::-webkit-scrollbar-track{background:transparent}
+:is(.toc,.tbl-wrap,pre.code,.schips,.reg8,.out)::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--brand) 45%,var(--line));border:2px solid transparent;background-clip:padding-box}
+:is(.toc,.tbl-wrap,pre.code,.schips,.reg8,.out)::-webkit-scrollbar-thumb:hover{background:var(--brand);background-clip:padding-box}
+pre.code::-webkit-scrollbar-thumb{background:#2f5a47;background-clip:padding-box}
+pre.code::-webkit-scrollbar-thumb:hover{background:#34d399;background-clip:padding-box}
+html[data-theme="light"] ::-webkit-scrollbar-thumb{border-color:var(--bg)}
+::selection{background:color-mix(in srgb,var(--brand) 35%,transparent)}
+.defcard .dh .w3 + .w3{margin-left:0}
+.predict .q code{white-space:normal;word-break:break-word}
+</style>
+<style>
+
+/* flowchart */
+.fcwrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:var(--s4);align-items:start}
+@media(max-width:900px){.fcwrap{grid-template-columns:minmax(0,1fr)}}
+svg.fc{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--line);border-radius:14px}
+svg.fc text{fill:var(--ink);font:600 13px var(--mono);text-anchor:middle;dominant-baseline:central}
+svg.fc .lab{fill:var(--ink3);font:700 11px var(--sans)}
+svg.fc .edge{stroke:var(--line);stroke-width:2;fill:none;transition:stroke .3s}
+svg.fc .edge.on{stroke:var(--brand);stroke-width:3}
+svg.fc .edge.off{stroke-dasharray:5 5;opacity:.45}
+svg.fc .shape{fill:var(--card2);stroke:var(--line);stroke-width:2;transition:.3s}
+svg.fc g.cur .shape{stroke:var(--accent);stroke-width:3;fill:color-mix(in srgb,var(--accent) 16%,var(--card2))}
+svg.fc g.t .shape{stroke:var(--ok);stroke-width:3;fill:color-mix(in srgb,var(--ok) 18%,var(--card2))}
+svg.fc g.f .shape{stroke:var(--bad);stroke-width:2.5}
+svg.fc g.run .shape{stroke:var(--brand);stroke-width:3;fill:color-mix(in srgb,var(--brand) 22%,var(--card2))}
+svg.fc g.skip{opacity:.35}
+svg.fc .badge{font:800 11px var(--mono)}
+.fcside{display:flex;flex-direction:column;gap:var(--s3)}
+.bigval{font:800 2.2rem var(--mono);color:var(--brand)}
+/* method */
+.steps7{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:var(--s3)}
+.st7{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:var(--s3) var(--s4);position:relative}
+.st7 i{font-style:normal;position:absolute;top:12px;right:14px;font:800 1.5rem var(--mono);color:color-mix(in srgb,var(--brand) 40%,transparent)}
+.st7 b{display:block;margin-bottom:4px}
+.st7 span{color:var(--ink2);font-size:.92rem}
+.shapes{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:var(--s3)}
+.shp{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:var(--s3);text-align:center}
+.shp svg{width:110px;height:56px;display:block;margin:0 auto 6px}
+.shp svg *{fill:var(--card2);stroke:var(--brand);stroke-width:2}
+.shp b{display:block} .shp span{font-size:.86rem;color:var(--ink2)}
+/* switch + menu */
+.term{background:#050b08;border:1px solid #1d2f27;border-radius:12px;padding:12px 16px;font:.92rem/1.65 var(--mono);color:#a7f3c0;min-height:240px;max-height:320px;overflow:auto;white-space:pre-wrap}
+.term .in{color:#fcd34d}.term .dim{color:#5b7a6c}
+.keys{display:flex;flex-wrap:wrap;gap:8px}
+.keys .btn{min-width:54px;justify-content:center;font-family:var(--mono)}
+.toggle{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.toggle button{border:0;background:var(--card);color:var(--ink2);padding:8px 14px;font:600 .86rem var(--sans);cursor:pointer}
+.toggle button.on{background:color-mix(in srgb,var(--brand) 22%,var(--card));color:var(--ink)}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s4)}
+@media(max-width:900px){.cmp{grid-template-columns:minmax(0,1fr)}}
+
+</style>
+</head>
+<body data-lesson="Day 2 · Forenoon" data-next="an.html" data-next-title="Day 2 · Afternoon: Loops &amp; Patterns">
+<a class="skip" href="#main">Skip to lesson</a>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="logo">{ }</span><span class="txt">KIOT Visualizers</span></a>
+  <span class="crumb">Day 2 · Forenoon · C Decision Making</span>
+  <span class="spacer"></span>
+  <button class="btn sm viewtoggle" data-view-toggle title="Switch between one topic at a time and all topics on one page"><span class="lbl-one">☰ Show all topics</span><span class="lbl-all">▣ One topic at a time</span></button>
+  <a class="btn sm" href="an.html">AN: Loops &amp; Patterns ▶</a>
+  <button class="btn sm icon" data-theme-toggle title="Light / dark theme" aria-label="Toggle theme">◐</button>
+</header>
+
+<div class="layout">
+<nav class="toc">
+  <h4>Day 2 · Forenoon</h4>
+  <a href="#think">1 · Think like a programmer</a>
+  <a href="#if">2 · The if statement</a>
+  <a href="#ladder">3 · if-else &amp; the else-if ladder</a>
+  <a href="#nested">4 · Nested if</a>
+  <a href="#switch">5 · switch-case &amp; fall-through</a>
+  <a href="#menu">6 · Menu-driven programs</a>
+  <a href="#prob">7 · Problems</a>
+  <a href="#qa">8 · Questions students usually ask</a>
+  <h4>Jump</h4>
+  <a href="an.html">Day 2 · AN — Loops &amp; Patterns →</a>
+  <a href="../day-01/an.html">← Day 1 · AN — Operators</a>
+  <a href="../index.html">All days</a>
+</nav>
+
+<main id="main">
+<div class="hero rv">
+  <div class="tag">Day 02 · Forenoon · 9:00 AM – 12:15 PM</div>
+  <h1>C Programming — <span class="g">Decision Making</span></h1>
+  <p>Until now every program ran straight from top to bottom. Today it learns to <b>choose</b>: switch a fan on only when it's hot, pick a grade from marks, run a menu option the user selects. We start with how to <b>think</b> before coding, because good logic comes before good syntax.</p>
+  <div class="chips"><span class="chip">think like a programmer</span><span class="chip">if</span><span class="chip">if-else</span><span class="chip">else-if ladder</span><span class="chip">nested if</span><span class="chip">switch</span><span class="chip">fall-through</span><span class="chip">menu-driven</span></div>
+</div>
+
+
+<!-- ===================================================== think -->
+<section class="topic" id="think">
+  <h2><span class="num">01</span> Think like a programmer</h2>
+  <p class="lead">Before writing a single <code>if</code>, learn the 7-step routine every good programmer follows. It turns "I don't know where to start" into a checklist.</p>
+  <div class="defcard rv">
+    <div class="dh"><span>📘 Definition</span></div>
+    <p>An <b>algorithm</b> is a finite, ordered list of unambiguous steps that solves a problem. A <b>flowchart</b> draws that algorithm with standard shapes so the logic can be checked before coding. A <b>dry run</b> means executing the steps by hand with sample values, writing each variable's value in a table, to prove the logic works.</p>
+    <dl class="defs">
+      <dt>Decision</dt><dd>A point where the program asks a yes/no question and takes a different path for each answer. That's today's topic.</dd>
+      <dt>Edge case</dt><dd>An input at the boundary, such as 0, a negative number, exactly 50 or the maximum value. Most bugs live here.</dd>
+    </dl>
+  </div>
+
+  <h3><span class="lbl concept">Concept</span> The 7-step problem-solving routine</h3>
+  <div class="steps7 rv">
+    <div class="st7"><i>1</i><b>Understand</b><span>Restate the problem in one sentence of your own.</span></div>
+    <div class="st7"><i>2</i><b>Inputs &amp; outputs</b><span>What comes in (types, range)? What must come out, and in what format?</span></div>
+    <div class="st7"><i>3</i><b>Solve one by hand</b><span>Take a real example and get the answer on paper, without code.</span></div>
+    <div class="st7"><i>4</i><b>Flowchart / steps</b><span>Write the steps you just did. Mark every decision as a diamond.</span></div>
+    <div class="st7"><i>5</i><b>Dry run</b><span>Trace the steps with 2–3 inputs in a variable table.</span></div>
+    <div class="st7"><i>6</i><b>Code</b><span>Translate each step into C, one step at a time.</span></div>
+    <div class="st7"><i>7</i><b>Test edges</b><span>Try 0, negatives, boundaries (exactly 50) and invalid input.</span></div>
+  </div>
+
+  <h3><span class="lbl tech">Technical</span> Flowchart symbols</h3>
+  <div class="shapes rv">
+    <div class="shp"><svg viewBox="0 0 110 56"><rect x="4" y="8" width="102" height="40" rx="20"/></svg><b>Terminal</b><span>Start / End</span></div>
+    <div class="shp"><svg viewBox="0 0 110 56"><polygon points="20,8 106,8 90,48 4,48"/></svg><b>Input / Output</b><span>scanf, printf</span></div>
+    <div class="shp"><svg viewBox="0 0 110 56"><rect x="6" y="8" width="98" height="40" rx="4"/></svg><b>Process</b><span>calculation, assignment</span></div>
+    <div class="shp"><svg viewBox="0 0 110 56"><polygon points="55,3 106,28 55,53 4,28"/></svg><b>Decision</b><span>yes / no question</span></div>
+  </div>
+
+  <h3><span class="lbl ex">Worked example</span> "Warn when the battery is low"</h3>
+  <div class="grid2 rv">
+    <div class="card">
+      <ol style="margin:0;padding-left:1.2em;color:var(--ink2)">
+        <li><b>Understand:</b> read a battery %, warn if it's below 20.</li>
+        <li><b>I/O:</b> in: int 0–100 · out: "LOW BATTERY" or "OK".</li>
+        <li><b>By hand:</b> 15 → LOW · 64 → OK · 20 → ? (decide: 20 counts as OK).</li>
+        <li><b>Steps:</b> read pct → is pct &lt; 20? → yes: warn / no: OK.</li>
+        <li><b>Dry run:</b> pct=15 → 15&lt;20 true → LOW ✔</li>
+        <li><b>Code:</b> see right →</li>
+        <li><b>Edges:</b> 0, 19, 20, 100, −5 (invalid!)</li>
+      </ol>
+    </div>
+    <pre class="code">
+#include &lt;stdio.h&gt;
+int main(void) {
+    int pct;
+    scanf("%d", &amp;pct);
+    if (pct &lt; 20)
+        printf("LOW BATTERY\n");
+    else
+        printf("OK\n");
+    return 0;
+}
+</pre>
+  </div>
+  <div class="callout warn rv"><b>Step 7 found a bug</b>For −5 the program prints "LOW BATTERY", but −5 is not a valid percentage. Testing edges forces you to add a validity check first: <code>if (pct &lt; 0 || pct &gt; 100) printf("Invalid");</code>. You'll write that as an else-if ladder in topic 3.</div>
+  <div class="predict rv" data-answer="Exactly 20">
+    <div class="q">For <code>if (pct &lt; 20)</code>, which input is the most important edge case to test?</div>
+    <div class="opts"><button>50</button><button>Exactly 20</button><button>99</button><button>10</button></div>
+    <div class="why">The boundary value. 20 decides whether you meant <code>&lt;</code> or <code>&lt;=</code>. Off-by-one mistakes at boundaries are the most common logic bug in placement tests.</div>
+  </div>
+</section>
+
+<!-- ===================================================== if -->
+<section class="topic" id="if">
+  <h2><span class="num">02</span> The if statement</h2>
+  <p class="lead">Run a block of code only when a condition is true, and skip it otherwise.</p>
+  <div class="defcard rv">
+    <div class="dh"><span>📘 Definition</span><a class="w3" href="https://www.w3schools.com/c/c_conditions.php" target="_blank" rel="noopener"><b>W3</b> C If…Else ↗</a></div>
+    <p>The <b><code>if</code> statement</b> evaluates a condition in brackets. If the result is <b>non-zero (true)</b>, the statement or block that follows runs. If it's <b>zero (false)</b>, that block is skipped and execution continues after it. Conditions are usually built from comparison and logical operators (Day 1 AN).</p>
+    <dl class="defs">
+      <dt>Syntax</dt><dd><code>if (condition) { statements; }</code></dd>
+      <dt>Block</dt><dd>Curly braces group several statements. Without them, only the <b>first</b> statement belongs to the if.</dd>
+    </dl>
+  </div>
+
+  <h3><span class="lbl anim">Animation</span> Live flowchart: fan controller</h3>
+  <div class="stage rv">
+    <div class="ctrls"><label>temp =</label><input type="range" id="ifT" min="0" max="100" value="82" style="width:220px"><b class="mono" id="ifTv">82</b><span class="muted">°C · threshold 75</span></div>
+    <div class="fcwrap">
+      <svg class="fc" id="ifSvg"></svg>
+      <div class="fcside"><pre class="code" id="ifCode" data-plain></pre><div class="out" id="ifOut"></div></div>
+    </div>
+  </div>
+
+  <h3><span class="lbl tech">Technical</span> Two classic if traps</h3>
+  <div class="grid2 rv">
+    <div class="card"><b>The stray semicolon</b><pre class="code">
+if (temp &gt; 75);          // ← empty statement!
+    printf("Fan ON\n");  // always runs
+</pre><p class="note">The <code>;</code> ends the if right there, so the printf is no longer controlled by it.</p></div>
+    <div class="card"><b>Missing braces</b><pre class="code">
+if (temp &gt; 75)
+    printf("Fan ON\n");
+    fanSpeed = 3;        // NOT inside the if
+</pre><p class="note">Indentation means nothing to C. Always use <code>{ }</code>, even for one line.</p></div>
+  </div>
+  <div class="predict rv" data-answer="Hot Done">
+    <div class="q"><code>int t = 0; if (t = 90) printf("Hot "); printf("Done");</code></div>
+    <div class="opts"><button>Done</button><button>Hot Done</button><button>Compile error</button><button>Hot</button></div>
+    <div class="why"><code>t = 90</code> is an <b>assignment</b>, not a comparison. Its value is 90, which is non-zero, so the condition is true. Use <code>==</code> to compare. Turning on GCC warnings (<code>-Wall</code>) catches this.</div>
+  </div>
+</section>
+
+<!-- ===================================================== ladder -->
+<section class="topic" id="ladder">
+  <h2><span class="num">03</span> if-else &amp; the else-if ladder</h2>
+  <p class="lead">Choose between two paths with <code>else</code>, or between many paths with an else-if ladder, checked top to bottom.</p>
+  <div class="defcard rv">
+    <div class="dh"><span>📘 Definition</span><a class="w3" href="https://www.w3schools.com/c/c_conditions_else.php" target="_blank" rel="noopener"><b>W3</b> Else ↗</a><a class="w3" href="https://www.w3schools.com/c/c_conditions_elseif.php" target="_blank" rel="noopener"><b>W3</b> Else If ↗</a></div>
+    <p><b><code>else</code></b> gives the code to run when the if's condition is false, so exactly one of the two blocks always runs. An <b>else-if ladder</b> chains several conditions: C tests them <b>in order</b>, runs the block of the <b>first</b> true one, and skips all the rest. The final <code>else</code> catches everything that matched nothing.</p>
+  </div>
+
+  <h3><span class="lbl anim">Animation</span> The ladder: watch C test conditions top-down</h3>
+  <div class="stage rv">
+    <div class="ctrls">
+      <select id="ldSel"><option value="grade">Grade from marks</option><option value="batt">Battery LED colour</option></select>
+      <label id="ldLab">marks =</label><input type="range" id="ldV" min="0" max="100" value="73" style="width:220px"><b class="mono" id="ldVv">73</b>
+      <div class="toggle" id="ldOrder"><button class="on" data-o="ok">Correct order</button><button data-o="bad">Wrong order ✘</button></div>
+    </div>
+    <div class="fcwrap">
+      <svg class="fc" id="ldSvg"></svg>
+      <div class="fcside"><pre class="code" id="ldCode" data-plain></pre><div class="out" id="ldOut"></div><p class="note" id="ldNote"></p></div>
+    </div>
+  </div>
+  <div class="callout bad rv"><b>Order matters</b>Switch to <b>Wrong order</b>: checking <code>marks &gt;= 50</code> first means 95 also gets "C", because the first true condition wins and the rest are never tested. In a ladder of <code>&gt;=</code> conditions, go from the <b>highest</b> threshold down.</div>
+
+  <h3><span class="lbl real">Real world</span> Shorthand: the ternary for a 2-way choice</h3>
+  <div class="try rv">
+    <pre class="code">
+int adc = 612;
+char *state = (adc &gt; 512) ? "HIGH" : "LOW";   // if-else in one line
+printf("Pin is %s\n", state);
+</pre>
+    <div><div class="out">Pin is HIGH</div><p class="note">Use <code>?:</code> only for <b>simple value choices</b>. For actions or more than two branches, an if-else reads better. <a class="w3" href="https://www.w3schools.com/c/c_conditions_short_hand.php" target="_blank" rel="noopener"><b>W3</b> Short Hand If ↗</a></p></div>
+  </div>
+  <div class="predict rv" data-answer="B">
+    <div class="q"><code>int m = 85; if (m &gt;= 50) puts("C"); else if (m &gt;= 80) puts("B"); else puts("F");</code>, but with the <b>order fixed</b> (80 first). What prints?</div>
+    <div class="opts"><button>C</button><button>B</button><button>B and C</button><button>F</button></div>
+    <div class="why">With 80 tested first, 85 ≥ 80 → "B", and the ladder stops. Only <b>one</b> branch of a ladder ever runs.</div>
+  </div>
+</section>
+
+<!-- ===================================================== nested -->
+<section class="topic" id="nested">
+  <h2><span class="num">04</span> Nested if</h2>
+  <p class="lead">An if inside another if: the inner question is only asked when the outer answer was "yes".</p>
+  <div class="defcard rv">
+    <div class="dh"><span>📘 Definition</span><a class="w3" href="https://www.w3schools.com/c/c_conditions_nested.php" target="_blank" rel="noopener"><b>W3</b> Nested If ↗</a><a class="w3" href="https://www.w3schools.com/c/c_conditions_logical.php" target="_blank" rel="noopener"><b>W3</b> Logical Operators in Conditions ↗</a></div>
+    <p>A <b>nested if</b> places one if (or if-else) statement inside the block of another. It models decisions that depend on an earlier decision, like a <b>decision tree</b>. Many nested ifs can be flattened into one condition with <code>&amp;&amp;</code> and <code>||</code>, but nesting is clearer when each level has its own <code>else</code> action.</p>
+  </div>
+
+  <h3><span class="lbl anim">Animation</span> Decision tree: is it a leap year?</h3>
+  <div class="stage rv">
+    <div class="ctrls"><label>year =</label><input type="number" id="lyY" value="1900" style="width:110px"><span class="keys"><button class="btn sm" data-y="2024">2024</button><button class="btn sm" data-y="1900">1900</button><button class="btn sm" data-y="2000">2000</button><button class="btn sm" data-y="2026">2026</button></span></div>
+    <svg class="fc" id="lySvg" viewBox="0 0 860 430"></svg>
+    <div class="out" id="lyOut"></div>
+  </div>
+  <div class="grid2 rv">
+    <pre class="code">
+if (y % 4 == 0) {
+    if (y % 100 == 0) {
+        if (y % 400 == 0) printf("Leap");
+        else              printf("Not leap");
+    } else printf("Leap");
+} else printf("Not leap");
+</pre>
+    <pre class="code">
+// same logic, flattened with &amp;&amp; and ||
+if ((y % 4 == 0 &amp;&amp; y % 100 != 0) || y % 400 == 0)
+    printf("Leap");
+else
+    printf("Not leap");
+</pre>
+  </div>
+  <div class="callout warn rv"><b>The dangling else</b>An <code>else</code> always pairs with the <b>nearest unmatched if</b>, whatever the indentation says. In <code>if (a) if (b) x(); else y();</code> the else belongs to <code>if (b)</code>. Braces remove the doubt.</div>
+  <div class="predict rv" data-answer="Nothing">
+    <div class="q"><code>int a = 0, b = 1; if (a) if (b) printf("X"); else printf("Y");</code> prints…</div>
+    <div class="opts"><button>X</button><button>Y</button><button>Nothing</button><button>XY</button></div>
+    <div class="why">The else belongs to <code>if (b)</code>, which is inside <code>if (a)</code>. a is 0, so the whole inner statement, else included, is skipped. <b>Nothing</b> prints.</div>
+  </div>
+</section>
+
+<!-- ===================================================== switch -->
+<section class="topic" id="switch">
+  <h2><span class="num">05</span> switch-case &amp; fall-through</h2>
+  <p class="lead">Jump straight to the matching option when one integer or character value decides many paths.</p>
+  <div class="defcard rv">
+    <div class="dh"><span>📘 Definition</span><a class="w3" href="https://www.w3schools.com/c/c_switch.php" target="_blank" rel="noopener"><b>W3</b> C Switch ↗</a></div>
+    <p>A <b><code>switch</code></b> evaluates an <b>integer or character expression once</b>, then jumps to the <code>case</code> label with the same constant value. Execution continues from there until a <b><code>break</code></b> exits the switch. Without a break, it <b>falls through</b> into the next case. The optional <code>default</code> runs when no case matches.</p>
+    <dl class="defs">
+      <dt>case labels</dt><dd>Must be <b>constants</b> (<code>case 3:</code>, <code>case 'a':</code>), unique, and not variables, ranges, floats or strings.</dd>
+      <dt>break</dt><dd>Jumps out of the switch. Forgetting it is the #1 switch bug, unless the fall-through is intended.</dd>
+    </dl>
+  </div>
+
+  <h3><span class="lbl anim">Animation</span> Step through a switch, with and without break</h3>
+  <div class="stage rv">
+    <div class="ctrls"><label>day =</label><input type="number" id="swD" value="3" min="0" max="9" style="width:80px">
+      <div class="toggle" id="swBrk"><button class="on" data-b="1">with break</button><button data-b="0">break removed</button></div>
+      <button class="btn primary sm" id="swGo">Run ▶</button></div>
+    <div class="fcwrap"><pre class="code" id="swCode" data-plain></pre><div class="fcside"><div class="out" id="swOut"></div><p class="note" id="swNote"></p></div></div>
+  </div>
+
+  <h3><span class="lbl real">Real world</span> Intentional fall-through: grouping cases</h3>
+  <div class="grid2 rv">
+    <pre class="code">
+switch (month) {              // days in a month
+    case 4: case 6:
+    case 9: case 11:
+        days = 30; break;
+    case 2:
+        days = 28; break;
+    default:
+        days = 31;
+}
+</pre>
+    <pre class="code">
+switch (state) {              // traffic light FSM
+    case RED:    led(R); next = GREEN;  break;
+    case GREEN:  led(G); next = YELLOW; break;
+    case YELLOW: led(Y); next = RED;    break;
+    default:     led(R);   /* fail safe */
+}
+</pre>
+  </div>
+  <div class="tbl-wrap rv"><table class="t">
+    <tr><th>Use…</th><th>When</th></tr>
+    <tr><td><b>switch</b></td><td>One variable compared against many <b>exact constant</b> values: menu choice, command byte, state</td></tr>
+    <tr><td><b>else-if ladder</b></td><td><b>Ranges</b> (<code>marks &gt;= 90</code>), floats, strings, or conditions on different variables</td></tr>
+  </table></div>
+  <div class="predict rv" data-answer="23">
+    <div class="q"><code>int x = 2; switch (x) { case 1: printf("1"); case 2: printf("2"); case 3: printf("3"); break; case 4: printf("4"); }</code></div>
+    <div class="opts"><button>2</button><button>23</button><button>234</button><button>123</button></div>
+    <div class="why">Jump to <code>case 2</code> → prints 2 → no break, so it falls into <code>case 3</code> → prints 3 → <code>break</code>. Output <b>23</b>.</div>
+  </div>
+</section>
+
+<!-- ===================================================== menu -->
+<section class="topic" id="menu">
+  <h2><span class="num">06</span> Menu-driven programs</h2>
+  <p class="lead">Put a switch inside a loop and you get every ATM, vending machine and serial-console firmware ever written.</p>
+  <div class="defcard rv">
+    <div class="dh"><span>📘 Definition</span></div>
+    <p>A <b>menu-driven program</b> repeatedly shows a list of options, reads the user's choice, performs the matching action through a <code>switch</code>, and loops until the user picks "Exit". The repetition uses a <b><code>do-while</code></b> loop, because the menu must appear at least once. You'll study loops in detail this afternoon.</p>
+  </div>
+  <h3><span class="lbl anim">Simulator</span> Run the calculator: press a menu key</h3>
+  <div class="stage rv">
+    <div class="ctrls"><label>a =</label><input type="number" id="mnA" value="12" style="width:80px"><label>b =</label><input type="number" id="mnB" value="4" style="width:80px">
+      <span class="keys" id="mnKeys"><button class="btn sm" data-c="1">1 Add</button><button class="btn sm" data-c="2">2 Sub</button><button class="btn sm" data-c="3">3 Mul</button><button class="btn sm" data-c="4">4 Div</button><button class="btn sm" data-c="9">9 ?</button><button class="btn sm" data-c="5">5 Exit</button><button class="btn sm primary" id="mnReset">↺ Restart</button></span></div>
+    <div class="fcwrap"><pre class="code" id="mnCode" data-plain></pre><div class="term" id="mnTerm"></div></div>
+  </div>
+  <div class="analogy rv"><span class="ico">📟</span><div><b>Real world: a UART command console.</b> Microcontroller firmware often reads a command character from the serial port: <code>'L'</code> toggles the LED, <code>'T'</code> reports the temperature, <code>'R'</code> resets. That's exactly this pattern: <code>do { c = getchar(); switch (c) { … } } while (c != 'Q');</code></div></div>
+</section>
+
+<!-- ===================================================== problems -->
+<section class="topic" id="prob">
+  <h2><span class="num">07</span> Problems</h2>
+  <p class="lead">For each one: write the inputs, outputs and edge cases <b>before</b> opening the solution.</p>
+  <h3><span class="lbl ex">In session</span></h3>
+  <details class="qa rv"><summary>P1 · Largest of three numbers using if-else (handle equal values).</summary><div>
+    <p><b>Edges:</b> all equal · two equal and largest · negatives.</p>
+    <pre class="code">
+int a, b, c;
+scanf("%d %d %d", &amp;a, &amp;b, &amp;c);
+if (a &gt;= b &amp;&amp; a &gt;= c)      printf("%d\n", a);
+else if (b &gt;= c)            printf("%d\n", b);
+else                        printf("%d\n", c);
+</pre><p>3 7 7 → 7 · −1 −5 −3 → −1. Using <code>&gt;=</code> (not <code>&gt;</code>) is what handles ties correctly.</p></div></details>
+  <details class="qa rv"><summary>P2 · Grade calculator: 90+ O, 80+ A+, 70+ A, 60+ B, 50+ C, else RA; reject marks outside 0–100.</summary><div>
+    <pre class="code">
+int m;
+scanf("%d", &amp;m);
+if (m &lt; 0 || m &gt; 100)  printf("Invalid\n");
+else if (m &gt;= 90)       printf("O\n");
+else if (m &gt;= 80)       printf("A+\n");
+else if (m &gt;= 70)       printf("A\n");
+else if (m &gt;= 60)       printf("B\n");
+else if (m &gt;= 50)       printf("C\n");
+else                    printf("RA\n");
+</pre><p>Test 100, 90, 89, 50, 49, 0, 101, −3. Validation goes <b>first</b>.</p></div></details>
+  <details class="qa rv"><summary>P3 · EB bill (TN-style slabs): first 100 units free, 101–200 ₹2.25/unit, 201–500 ₹4.50/unit, above 500 ₹6/unit. Print the bill.</summary><div>
+    <pre class="code">
+int u;  float bill = 0;
+scanf("%d", &amp;u);
+if (u &lt;= 100)        bill = 0;
+else if (u &lt;= 200)   bill = (u - 100) * 2.25;
+else if (u &lt;= 500)   bill = 100 * 2.25 + (u - 200) * 4.50;
+else                 bill = 100 * 2.25 + 300 * 4.50 + (u - 500) * 6;
+printf("Bill = Rs %.2f\n", bill);
+</pre><p>150 → 112.50 · 350 → 900.00 · 600 → 2175.00. Slab rates here are illustrative. Dry-run each slab boundary: 100, 200, 500.</p></div></details>
+
+  <h3><span class="lbl ex">Practice</span></h3>
+  <details class="qa rv"><summary>P4 · Leap year: nested-if version and single-condition version.</summary><div><p>See the decision tree in topic 4. Test 1900 (no), 2000 (yes), 2024 (yes), 2026 (no).</p></div></details>
+  <details class="qa rv"><summary>P5 · Triangle type from three sides: invalid / equilateral / isosceles / scalene.</summary><div>
+    <pre class="code">
+int a, b, c;
+scanf("%d %d %d", &amp;a, &amp;b, &amp;c);
+if (a + b &lt;= c || b + c &lt;= a || a + c &lt;= b) printf("Invalid\n");
+else if (a == b &amp;&amp; b == c)                 printf("Equilateral\n");
+else if (a == b || b == c || a == c)       printf("Isosceles\n");
+else                                       printf("Scalene\n");
+</pre></div></details>
+  <details class="qa rv"><summary>P6 · Vowel or consonant using switch with grouped (fall-through) cases; handle uppercase and non-letters.</summary><div>
+    <pre class="code">
+char ch;
+scanf(" %c", &amp;ch);
+switch (ch) {
+    case 'a': case 'e': case 'i': case 'o': case 'u':
+    case 'A': case 'E': case 'I': case 'O': case 'U':
+        printf("Vowel\n"); break;
+    default:
+        if ((ch &gt;= 'a' &amp;&amp; ch &lt;= 'z') || (ch &gt;= 'A' &amp;&amp; ch &lt;= 'Z'))
+            printf("Consonant\n");
+        else
+            printf("Not a letter\n");
+}
+</pre></div></details>
+</section>
+
+<!-- ===================================================== qa -->
+<section class="topic" id="qa">
+  <h2><span class="num">08</span> Questions students usually ask</h2>
+  <details class="qa"><summary>Is switch faster than an else-if ladder?</summary><div>Often, yes, for many dense cases: compilers can turn a switch into a <b>jump table</b> that goes straight to the right case in one step, while a ladder tests conditions one by one. For 3–4 branches there's no practical difference. Choose based on readability.</div></details>
+  <details class="qa"><summary>Can I use a float or a string in switch?</summary><div>No. The switch expression and case labels must be integer types (int, char, enum). For strings, use <code>strcmp</code> in an if-else ladder (Day 4). For floats, use ranges in a ladder.</div></details>
+  <details class="qa"><summary>Can a case have a range like 1 to 5?</summary><div>Not in standard C. GCC supports <code>case 1 ... 5:</code> as an extension, but it isn't portable. Use stacked labels (<code>case 1: case 2: …</code>) or an else-if ladder.</div></details>
+  <details class="qa"><summary>Does default have to be last?</summary><div>No, it can appear anywhere, and it still only runs when no case matches. Putting it last is the convention, and if it isn't last it needs its own <code>break</code>.</div></details>
+  <details class="qa"><summary>Should I use nested if or &amp;&amp;?</summary><div>Use <code>&amp;&amp;</code> when the combined condition has just one action. Use nesting when the inner levels have <b>different else actions</b> (like the leap-year tree) or when the inner check is only safe after the outer one passes.</div></details>
+  <details class="qa"><summary>Why does if (x = 5) compile at all?</summary><div>An assignment is an expression with a value (5), and any non-zero value counts as true, so it's legal C, just almost never what you meant. Compile with <code>-Wall</code> and GCC warns: "suggest parentheses around assignment used as truth value".</div></details>
+  <details class="qa"><summary>Can I declare a variable inside a case?</summary><div>Wrap the case body in braces: <code>case 1: { int t = 5; … break; }</code>. Without braces, jumping past the initialisation is an error or warning, depending on the compiler.</div></details>
+  <details class="qa"><summary>Is if (x) the same as if (x != 0)?</summary><div>Yes, exactly. In C any non-zero value is true. Likewise <code>if (!x)</code> is the same as <code>if (x == 0)</code>.</div></details>
+</section>
+
+</main>
+</div>
+
+<script>
+/* KIOT Training Visualizers — shared behaviour */
+(function () {
+  const root = document.documentElement;
+
+  /* ---------- theme ---------- */
+  let saved = null;
+  try { saved = localStorage.getItem("kiot-theme"); } catch (e) {}
+  if (saved) root.dataset.theme = saved;
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-theme-toggle]");
+    if (!b) return;
+    root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
+    try { localStorage.setItem("kiot-theme", root.dataset.theme); } catch (e) {}
+  });
+
+  /* ---------- C syntax highlighter ---------- */
+  const KW = new Set("auto break case const continue default do else enum extern for goto if register return signed sizeof static struct switch typedef union unsigned volatile while".split(" "));
+  const TY = new Set("int char float double long short void FILE size_t".split(" "));
+  const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  function hlLine(line) {
+    if (/^\s*#/.test(line)) return `<span class="tk-pp">${esc(line)}</span>`;
+    const re = /(\/\/.*$|\/\*.*?\*\/)|("(?:\\.|[^"\\])*")|('(?:\\.|[^'\\])*')|(\b\d+(?:\.\d+)?[fFuUlL]*\b|\b0x[0-9a-fA-F]+\b)|([A-Za-z_]\w*)(?=\s*\()|([A-Za-z_]\w*)/g;
+    let out = "", last = 0, m;
+    while ((m = re.exec(line))) {
+      out += esc(line.slice(last, m.index));
+      const t = m[0];
+      if (m[1]) out += `<span class="tk-com">${esc(t)}</span>`;
+      else if (m[2] || m[3]) out += `<span class="tk-str">${esc(t)}</span>`;
+      else if (m[4]) out += `<span class="tk-num">${esc(t)}</span>`;
+      else if (m[5]) out += KW.has(t) ? `<span class="tk-kw">${t}</span>` : TY.has(t) ? `<span class="tk-ty">${t}</span>` : `<span class="tk-fn">${t}</span>`;
+      else out += KW.has(t) ? `<span class="tk-kw">${t}</span>` : TY.has(t) ? `<span class="tk-ty">${t}</span>` : t;
+      last = re.lastIndex;
+    }
+    return out + esc(line.slice(last));
+  }
+  function highlight(pre) {
+    const src = pre.textContent.replace(/^\n/, "").replace(/\s+$/, "");
+    pre.innerHTML = src.split("\n").map((l) => `<span class="ln">${hlLine(l) || " "}</span>`).join("");
+  }
+  window.KIOT = window.KIOT || {};
+  KIOT.highlight = highlight;
+  KIOT.hlLine = hlLine;
+  KIOT.esc = esc;
+
+  /* ---------- Step player ----------
+     KIOT.player(container, {steps:[{cap, hl:[lineIdx]}], render(i), code: preEl, auto:ms}) */
+  KIOT.player = function (host, opt) {
+    const steps = opt.steps;
+    host.classList.add("player");
+    host.innerHTML = `
+      <div class="schips" role="group" aria-label="Animation steps">${steps.map((st, k) => `<button type="button" data-k="${k}"><i>${k + 1}</i>${st.label || "Step " + (k + 1)}</button>`).join("")}</div>
+      <div class="cap" aria-live="polite"></div>
+      <div class="pctl">
+        <button class="btn sm icon" data-a="reset" title="Restart" aria-label="Restart">⏮</button>
+        <button class="btn sm" data-a="prev" title="Previous step (←)">◀ Back</button>
+        <button class="btn sm primary" data-a="next" title="Next step (→)">Next ▶</button>
+        <button class="btn sm" data-a="play" title="Auto-play">⏯ Auto-play</button>
+        <span class="cnt"></span>
+      </div>`;
+    const cap = host.querySelector(".cap"), cnt = host.querySelector(".cnt"), chips = [...host.querySelectorAll(".schips button")];
+    let i = 0, timer = null;
+    function go(n) {
+      i = Math.max(0, Math.min(steps.length - 1, n));
+      const s = steps[i];
+      cap.innerHTML = s.cap;
+      cnt.textContent = `Step ${i + 1} of ${steps.length}`;
+      chips.forEach((c, k) => { c.classList.toggle("seen", k < i); c.classList.toggle("cur", k === i); });
+      const cc = chips[i]; if (cc && cc.parentElement.scrollWidth > cc.parentElement.clientWidth) cc.parentElement.scrollTo({ left: cc.offsetLeft - 40, behavior: "smooth" });
+      if (opt.code) {
+        const lines = opt.code.querySelectorAll(".ln");
+        lines.forEach((l, k) => l.classList.toggle("hl", (s.hl || []).includes(k)));
+      }
+      host.querySelector('[data-a="prev"]').disabled = i === 0;
+      host.querySelector('[data-a="next"]').disabled = i === steps.length - 1;
+      opt.render(i, s);
+    }
+    function stop() { clearInterval(timer); timer = null; host.querySelector('[data-a="play"]').classList.remove("on"); }
+    host.addEventListener("click", (e) => {
+      const chip = e.target.closest(".schips button"); if (chip) { stop(); go(+chip.dataset.k); return; }
+      const a = e.target.closest("[data-a]"); if (!a) return;
+      const act = a.dataset.a;
+      if (act === "reset") { stop(); go(0); }
+      if (act === "prev") { stop(); go(i - 1); }
+      if (act === "next") { stop(); go(i + 1); }
+      if (act === "play") {
+        if (timer) return stop();
+        if (i === steps.length - 1) go(0);
+        a.classList.add("on");
+        timer = setInterval(() => { if (i >= steps.length - 1) stop(); else go(i + 1); }, opt.auto || 2200);
+      }
+    });
+    go(0);
+    return { go, get i() { return i; } };
+  };
+
+  /* ---------- predict-then-reveal ---------- */
+  function wirePredict(p) {
+    const ans = p.dataset.answer;
+    p.querySelectorAll(".opts button").forEach((b) => {
+      b.addEventListener("click", () => {
+        if (b.textContent.trim() === ans) {
+          b.classList.add("right");
+          p.querySelectorAll(".opts button").forEach((x) => { if (x.textContent.trim() === ans) x.classList.add("right"); });
+          p.classList.add("done");
+        } else {
+          b.classList.add("wrong");
+          setTimeout(() => b.classList.remove("wrong"), 400);
+          p.dataset.tries = (+p.dataset.tries || 0) + 1;
+          if (+p.dataset.tries >= 2) { p.querySelectorAll(".opts button").forEach((x) => { if (x.textContent.trim() === ans) x.classList.add("right"); }); p.classList.add("done"); }
+        }
+      });
+    });
+  }
+
+  /* ---------- one-topic-at-a-time lessons ---------- */
+  function setupLessons() {
+    const secs = [...document.querySelectorAll("main section.topic[id]")];
+    const toc = document.querySelector(".toc");
+    if (!secs.length || !toc) return;
+    const title = (sec) => sec.querySelector("h2").textContent.replace(/^\s*\d+\s*/, "").trim();
+    let pref = "one"; try { pref = localStorage.getItem("kiot-view") || "one"; } catch (e) {}
+    document.body.classList.toggle("one-topic", pref === "one");
+    secs.forEach((sec, k) => {
+      const eb = document.createElement("div"); eb.className = "lesson-eyebrow";
+      eb.textContent = `${document.body.dataset.lesson || "Lesson"} · Topic ${k + 1} of ${secs.length}`;
+      sec.prepend(eb);
+      const prev = secs[k - 1], next = secs[k + 1];
+      const nav = document.createElement("nav"); nav.className = "topic-nav"; nav.setAttribute("aria-label", "Previous and next topic");
+      nav.innerHTML = (prev ? `<a href="#${prev.id}"><small>← Previous</small>${title(prev)}</a>` : `<span></span>`) +
+        (next ? `<a class="next" href="#${next.id}"><small>Next →</small>${title(next)}</a>` : (document.body.dataset.next ? `<a class="next" href="${document.body.dataset.next}"><small>Up next →</small>${document.body.dataset.nextTitle || "Next session"}</a>` : `<span></span>`));
+      sec.appendChild(nav);
+    });
+    const tocLinks = [...toc.querySelectorAll("a[href^='#']")];
+    tocLinks.forEach((a) => { const k = secs.findIndex((x) => "#" + x.id === a.getAttribute("href")); if (k >= 0 && !a.querySelector(".num-i")) a.innerHTML = `<span class="num-i">${String(k + 1).padStart(2, "0")}</span>` + a.textContent.replace(/^\s*\d+\s*·\s*/, ""); });
+    const main = document.querySelector("main");
+    const sel = document.createElement("select"); sel.className = "msel"; sel.setAttribute("aria-label", "Choose topic");
+    sel.innerHTML = secs.map((x, k) => `<option value="${x.id}">${k + 1}. ${title(x)}</option>`).join("");
+    sel.onchange = () => { location.hash = sel.value; };
+    main.prepend(sel);
+    function show(scroll) {
+      const id = location.hash.slice(1);
+      let k = secs.findIndex((x) => x.id === id);
+      if (k < 0) {
+        if (id && document.getElementById(id) && document.body.classList.contains("one-topic")) { // deep link inside a section
+          const host = document.getElementById(id).closest("section.topic"); k = secs.indexOf(host);
+        }
+        if (k < 0) k = 0;
+      }
+      secs.forEach((x, j) => x.classList.toggle("current", j === k));
+      document.body.classList.toggle("first-topic", k === 0);
+      tocLinks.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#" + secs[k].id));
+      sel.value = secs[k].id;
+      if (scroll && document.body.classList.contains("one-topic")) scrollTo({ top: 0, behavior: "auto" });
+      else if (scroll) secs[k].scrollIntoView();
+      document.querySelectorAll("section.topic.current .rv").forEach((el) => el.classList.add("in"));
+    }
+    addEventListener("hashchange", () => show(true));
+    show(false);
+    document.querySelectorAll("[data-view-toggle]").forEach((b) => b.addEventListener("click", () => {
+      const one = !document.body.classList.contains("one-topic");
+      document.body.classList.toggle("one-topic", one);
+      try { localStorage.setItem("kiot-view", one ? "one" : "all"); } catch (e) {}
+      show(true);
+    }));
+    KIOT.lessonMode = () => document.body.classList.contains("one-topic");
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll("pre.code").forEach((pre) => {
+      highlight(pre);
+      if (pre.hasAttribute("data-plain")) return;
+      pre.classList.add("nums");
+      const raw = pre.innerText;
+      const w = document.createElement("div"); w.className = "codewrap";
+      pre.replaceWith(w); w.appendChild(pre);
+      const b = document.createElement("button"); b.type = "button"; b.className = "copy"; b.textContent = "Copy";
+      b.onclick = async () => {
+        try { await navigator.clipboard.writeText(raw); }
+        catch (e) { const r = document.createRange(); r.selectNodeContents(pre); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }
+        b.textContent = "Copied ✓"; b.classList.add("done"); setTimeout(() => { b.textContent = "Copy"; b.classList.remove("done"); }, 1500);
+      };
+      w.appendChild(b);
+    });
+    setupLessons();
+    document.querySelectorAll(".predict").forEach(wirePredict);
+
+    /* reading progress */
+    const bar = document.createElement("div"); bar.className = "progress"; document.body.appendChild(bar);
+    const onScroll = () => {
+      const h = document.documentElement.scrollHeight - innerHeight;
+      bar.style.width = (h > 0 ? (scrollY / h) * 100 : 0) + "%";
+    };
+    const top = document.createElement("button"); top.className = "totop"; top.title = "Back to top"; top.setAttribute("aria-label", "Back to top"); top.textContent = "↑";
+    top.onclick = () => scrollTo({ top: 0, behavior: "smooth" }); document.body.appendChild(top);
+    addEventListener("scroll", () => { onScroll(); top.classList.toggle("show", scrollY > 900); }, { passive: true }); onScroll();
+
+    /* TOC scroll-spy */
+    const links = [...document.querySelectorAll(".toc a[href^='#']")];
+    if (links.length && "IntersectionObserver" in window) {
+      const map = new Map(links.map((a) => [a.getAttribute("href").slice(1), a]));
+      const io = new IntersectionObserver((ents) => {
+        ents.forEach((en) => {
+          if (en.isIntersecting && !document.body.classList.contains("one-topic")) { links.forEach((l) => l.classList.remove("active")); const a = map.get(en.target.id); if (a) a.classList.add("active"); }
+        });
+      }, { rootMargin: "-30% 0px -60% 0px" });
+      map.forEach((_, id) => { const s = document.getElementById(id); if (s) io.observe(s); });
+    }
+
+    /* reveal on scroll */
+    if ("IntersectionObserver" in window) {
+      const rio = new IntersectionObserver((ents) => ents.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("in"); rio.unobserve(en.target); } }), { threshold: 0.08 });
+      document.querySelectorAll(".rv").forEach((el) => rio.observe(el));
+    } else document.querySelectorAll(".rv").forEach((el) => el.classList.add("in"));
+
+    /* keyboard: → / ← drive the player nearest the viewport centre */
+    addEventListener("keydown", (e) => {
+      if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      const ps = [...document.querySelectorAll(".player")];
+      let best = null, bd = 1e9;
+      ps.forEach((p) => { const r = p.getBoundingClientRect(); const d = Math.abs(r.top + r.height / 2 - innerHeight / 2); if (r.bottom > 0 && r.top < innerHeight && d < bd) { bd = d; best = p; } });
+      if (!best) return;
+      e.preventDefault();
+      best.querySelector(e.key === "ArrowRight" ? '[data-a="next"]' : '[data-a="prev"]').click();
+    });
+  });
+})();
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
+
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent){ const e=document.createElementNS(NS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); if(parent) parent.appendChild(e); return e; }
+function txt(parent, x, y, s, cls){ const t=el("text",{x,y},parent); if(cls) t.setAttribute("class",cls); t.textContent=s; return t; }
+function hlLines(pre, lines){ pre.querySelectorAll(".ln").forEach((l,k)=>l.classList.toggle("hl", lines.includes(k))); }
+function setCode(pre, code){ pre.textContent = code; KIOT.highlight(pre); pre.classList.add("nums"); }
+
+/* ---------- generic ladder flowchart ---------- */
+function drawLadder(svg, conds, outs, elseOut){
+  const n = conds.length, W = 640, gap = 92, top = 70;
+  const H = top + n*gap + 90;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.innerHTML = "";
+  const cx = 200, bx = 480;
+  const g0 = el("g",{},svg); el("rect",{x:cx-60,y:12,width:120,height:34,rx:17,class:"shape"},g0); txt(g0,cx,29,"Start");
+  el("line",{x1:cx,y1:46,x2:cx,y2:top-30,class:"edge"},svg);
+  const nodes = {d:[], b:[], e:[], eb:[], ed:[]};
+  conds.forEach((c,i)=>{
+    const y = top + i*gap;
+    const g = el("g",{},svg);
+    el("polygon",{points:`${cx},${y-30} ${cx+150},${y} ${cx},${y+30} ${cx-150},${y}`,class:"shape"},g);
+    txt(g,cx,y,c);
+    nodes.d.push(g);
+    const ey = el("line",{x1:cx+150,y1:y,x2:bx-95,y2:y,class:"edge"},svg); nodes.e.push(ey);
+    txt(svg,(cx+150+bx-95)/2,y-10,"Yes","lab");
+    const gb = el("g",{},svg); el("rect",{x:bx-95,y:y-20,width:190,height:40,rx:8,class:"shape"},gb); txt(gb,bx,y,outs[i]); nodes.b.push(gb);
+    const nextY = (i<n-1) ? top+(i+1)*gap-30 : top + n*gap - 22;
+    const ed = el("line",{x1:cx,y1:y+30,x2:cx,y2:nextY,class:"edge"},svg); nodes.ed.push(ed);
+    txt(svg,cx+18,y+46,"No","lab");
+  });
+  const ey = top + n*gap;
+  const ge = el("g",{},svg); el("rect",{x:cx-110,y:ey-22,width:220,height:44,rx:8,class:"shape"},ge); txt(ge,cx,ey,elseOut); nodes.else = ge;
+  return nodes;
+}
+function runLadder(nodes, results, done){
+  const timers=[]; let hit=-1;
+  nodes.d.forEach(g=>g.setAttribute("class","")); nodes.b.forEach(g=>g.setAttribute("class","")); nodes.else.setAttribute("class","");
+  nodes.e.forEach(e=>e.setAttribute("class","edge")); nodes.ed.forEach(e=>e.setAttribute("class","edge"));
+  for(let i=0;i<results.length;i++){
+    timers.push(setTimeout(()=>{ nodes.d[i].setAttribute("class","cur"); }, i*650));
+    timers.push(setTimeout(()=>{
+      if(results[i]){ nodes.d[i].setAttribute("class","t"); nodes.e[i].setAttribute("class","edge on"); nodes.b[i].setAttribute("class","run");
+        for(let k=i+1;k<results.length;k++){ nodes.d[k].setAttribute("class","skip"); nodes.b[k].setAttribute("class","skip"); }
+        nodes.else.setAttribute("class","skip"); nodes.b.forEach((b,k)=>{ if(k<i) b.setAttribute("class","skip"); });
+        done && done(i);
+      } else { nodes.d[i].setAttribute("class","f"); nodes.ed[i].setAttribute("class","edge on"); nodes.e[i].setAttribute("class","edge off"); }
+    }, i*650+420));
+    if(results[i]) { hit=i; break; }
+  }
+  if(hit<0) timers.push(setTimeout(()=>{ nodes.else.setAttribute("class","run"); nodes.b.forEach(b=>b.setAttribute("class","skip")); done && done(-1); }, results.length*650));
+  return timers;
+}
+
+/* ---------- if: fan ---------- */
+const ifSvg=$("#ifSvg"), ifCode=$("#ifCode");
+const ifNodes = drawLadder(ifSvg, ["temp > 75 ?"], ['printf("Fan ON")'], 'printf("Done")  ← always');
+setCode(ifCode, 'int temp = 82;\nif (temp > 75) {\n    printf("Fan ON\\n");\n}\nprintf("Done\\n");');
+let ifT=[];
+function ifRun(){
+  ifT.forEach(clearTimeout);
+  const t=+$("#ifT").value; $("#ifTv").textContent=t;
+  setCode(ifCode, `int temp = ${t};\nif (temp > 75) {\n    printf("Fan ON\\n");\n}\nprintf("Done\\n");`);
+  hlLines(ifCode,[1]); $("#ifOut").textContent="…";
+  ifT = runLadder(ifNodes,[t>75],(i)=>{ hlLines(ifCode, i===0?[1,2,4]:[1,4]); $("#ifOut").textContent = (t>75?"Fan ON\n":"")+"Done"; ifNodes.else.setAttribute("class","run"); });
+}
+$("#ifT").addEventListener("input", ifRun); ifRun();
+
+/* ---------- ladder ---------- */
+const LD = {
+  grade:{ v:"marks", lab:"marks =", min:0,max:100,val:73,
+    ok:[["marks >= 90","O",m=>m>=90],["marks >= 80","A+",m=>m>=80],["marks >= 70","A",m=>m>=70],["marks >= 60","B",m=>m>=60],["marks >= 50","C",m=>m>=50]], els:"RA" ,
+    bad:[["marks >= 50","C",m=>m>=50],["marks >= 60","B",m=>m>=60],["marks >= 70","A",m=>m>=70],["marks >= 80","A+",m=>m>=80],["marks >= 90","O",m=>m>=90]] },
+  batt:{ v:"pct", lab:"battery % =", min:0,max:100,val:34,
+    ok:[["pct >= 80","GREEN",p=>p>=80],["pct >= 40","YELLOW",p=>p>=40],["pct >= 15","ORANGE",p=>p>=15]], els:"RED + buzzer",
+    bad:[["pct >= 15","ORANGE",p=>p>=15],["pct >= 40","YELLOW",p=>p>=40],["pct >= 80","GREEN",p=>p>=80]] },
+};
+let ldOrder="ok", ldT=[];
+function ldRun(){
+  ldT.forEach(clearTimeout);
+  const S=LD[$("#ldSel").value], v=+$("#ldV").value, C=S[ldOrder];
+  $("#ldVv").textContent=v; $("#ldLab").textContent=S.lab;
+  const nodes=drawLadder($("#ldSvg"), C.map(c=>c[0]+" ?"), C.map(c=>`print "${c[1]}"`), `else: print "${S.els}"`);
+  let code=""; C.forEach((c,i)=>{ code += (i?"else if":"if") + ` (${c[0]})\n    printf("${c[1]}");\n`; }); code += `else\n    printf("${S.els}");`;
+  const pre=$("#ldCode"); setCode(pre, code); $("#ldOut").textContent="…"; $("#ldNote").textContent="";
+  const res = C.map(c=>c[2](v));
+  ldT = runLadder(nodes,res,(i)=>{
+    const out = i<0 ? S.els : C[i][1];
+    const lines=[]; const upto = i<0 ? C.length : i; for(let k=0;k<=upto && k<C.length;k++) lines.push(2*k); lines.push(i<0? 2*C.length+1 : 2*i+1); if(i<0) lines.push(2*C.length);
+    hlLines(pre, lines); $("#ldOut").textContent = out;
+    const tested = i<0 ? C.length : i+1;
+    $("#ldNote").innerHTML = `Tested <b>${tested}</b> of ${C.length} conditions, then stopped.` + (ldOrder==="bad" && i>=0 && i<C.length-1 && C.slice(i+1).some(c=>c[2](v)) ? ' <span style="color:var(--bad)">⚠ A more specific condition below was also true but never checked.</span>' : "");
+  });
+}
+$("#ldSel").onchange=()=>{ const S=LD[$("#ldSel").value]; $("#ldV").value=S.val; ldRun(); };
+$("#ldV").addEventListener("input", ldRun);
+$$("#ldOrder button").forEach(b=>b.onclick=()=>{ $$("#ldOrder button").forEach(x=>x.classList.remove("on")); b.classList.add("on"); ldOrder=b.dataset.o; ldRun(); });
+ldRun();
+
+/* ---------- leap-year tree ---------- */
+const ly=$("#lySvg");
+const LN={
+  A:{x:300,y:50,t:"y % 4 == 0 ?"}, B:{x:520,y:165,t:"y % 100 == 0 ?"}, C:{x:700,y:280,t:"y % 400 == 0 ?"},
+  L1:{x:120,y:165,t:"Not leap",leaf:1}, L2:{x:360,y:280,t:"Leap",leaf:1}, L3:{x:560,y:390,t:"Not leap",leaf:1}, L4:{x:790,y:390,t:"Leap",leaf:1}
+};
+const LE=[["A","L1","No"],["A","B","Yes"],["B","L2","No"],["B","C","Yes"],["C","L3","No"],["C","L4","Yes"]];
+const lyE={}, lyG={};
+LE.forEach(([a,b,l])=>{ const A=LN[a],B=LN[b]; lyE[a+b]=el("line",{x1:A.x,y1:A.y+22,x2:B.x,y2:B.y-20,class:"edge"},ly); txt(ly,(A.x+B.x)/2+(l==="Yes"?14:-14),(A.y+B.y)/2,l,"lab"); });
+Object.entries(LN).forEach(([k,n])=>{ const g=el("g",{},ly); if(n.leaf) el("rect",{x:n.x-62,y:n.y-20,width:124,height:40,rx:20,class:"shape"},g); else el("rect",{x:n.x-88,y:n.y-22,width:176,height:44,rx:8,class:"shape"},g); txt(g,n.x,n.y,n.t); lyG[k]=g; });
+let lyT=[];
+function lyRun(){
+  lyT.forEach(clearTimeout); const y=parseInt($("#lyY").value)||0;
+  Object.values(lyG).forEach(g=>g.setAttribute("class","")); Object.values(lyE).forEach(e=>e.setAttribute("class","edge"));
+  const path=[]; let cur="A";
+  const test={A:y%4===0,B:y%100===0,C:y%400===0};
+  const nextOf={A:[ "L1","B"],B:["L2","C"],C:["L3","L4"]};
+  while(!LN[cur].leaf){ const r=test[cur]; path.push([cur,r]); cur=nextOf[cur][r?1:0]; }
+  path.forEach(([n,r],i)=>{
+    lyT.push(setTimeout(()=>lyG[n].setAttribute("class","cur"), i*700));
+    lyT.push(setTimeout(()=>{ lyG[n].setAttribute("class", r?"t":"f"); const nx=nextOf[n][r?1:0]; lyE[n+nx].setAttribute("class","edge on"); }, i*700+400));
+  });
+  lyT.push(setTimeout(()=>{ lyG[cur].setAttribute("class","run"); Object.keys(LN).forEach(k=>{ if(LN[k].leaf && k!==cur) lyG[k].setAttribute("class","skip"); });
+    $("#lyOut").textContent = `${y}: ${path.map(([n,r])=>LN[n].t.replace(" ?","")+" → "+(r?"yes":"no")).join("  |  ")}  ⇒  ${LN[cur].t}`; }, path.length*700));
+  $("#lyOut").textContent="…";
+}
+$("#lyY").addEventListener("input", lyRun); $$("[data-y]").forEach(b=>b.onclick=()=>{ $("#lyY").value=b.dataset.y; lyRun(); }); lyRun();
+
+/* ---------- switch stepper ---------- */
+const DAYS=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+let swBreak=true, swT=[];
+function swCodeText(){ let s="switch (day) {\n"; DAYS.forEach((d,i)=>{ s+=`    case ${i+1}: printf("${d} ");${swBreak?" break;":""}\n`; }); s+='    default: printf("Invalid");\n}'; return s; }
+function swRun(){
+  swT.forEach(clearTimeout);
+  const pre=$("#swCode"); setCode(pre, swCodeText());
+  const d=parseInt($("#swD").value);
+  let start = (d>=1&&d<=7)? d : 8; // line index
+  const seq=[0]; let out=[];
+  for(let L=start; L<=8; L++){ seq.push(L); if(swBreak && L<=7) break; }
+  seq.push(9);
+  $("#swOut").textContent=""; $("#swNote").textContent="";
+  seq.forEach((L,k)=>swT.push(setTimeout(()=>{
+    hlLines(pre,[L]);
+    if(L>=1 && L<=7){ out.push(DAYS[L-1]); }
+    if(L===8) out.push("Invalid");
+    $("#swOut").textContent = out.join(" ");
+    if(k===seq.length-1){
+      const n=out.length;
+      $("#swNote").innerHTML = start===8 ? "No case matched → <b>default</b> ran." : (swBreak ? `Jumped straight to <code>case ${d}</code>, ran it, and <code>break</code> exited.` : `<span style="color:var(--warn)">Fall-through:</span> no break, so after <code>case ${d}</code> it ran ${n-1} more case${n-1===1?"":"s"} (and default) until the closing brace.`);
+    }
+  }, k*550)));
+}
+$("#swGo").onclick=swRun; $("#swD").addEventListener("change",swRun);
+$$("#swBrk button").forEach(b=>b.onclick=()=>{ $$("#swBrk button").forEach(x=>x.classList.remove("on")); b.classList.add("on"); swBreak=b.dataset.b==="1"; swRun(); });
+swRun();
+
+/* ---------- menu simulator ---------- */
+const MN_CODE = `float a = 12, b = 4;  int choice;
+do {
+    printf("1.Add 2.Sub 3.Mul 4.Div 5.Exit\\n");
+    scanf("%d", &choice);
+    switch (choice) {
+        case 1: printf("%.2f\\n", a + b); break;
+        case 2: printf("%.2f\\n", a - b); break;
+        case 3: printf("%.2f\\n", a * b); break;
+        case 4: if (b != 0) printf("%.2f\\n", a / b);
+                else printf("Cannot divide by 0\\n"); break;
+        case 5: printf("Bye!\\n"); break;
+        default: printf("Invalid choice\\n");
+    }
+} while (choice != 5);`;
+const mnPre=$("#mnCode"); setCode(mnPre, MN_CODE);
+let mnDone=false;
+function mnReset(){ mnDone=false; $("#mnTerm").innerHTML='<span class="dim">1.Add 2.Sub 3.Mul 4.Div 5.Exit</span>\n'; hlLines(mnPre,[2,3]); $$("#mnKeys [data-c]").forEach(b=>b.disabled=false); }
+$$("#mnKeys [data-c]").forEach(b=>b.onclick=()=>{
+  if(mnDone) return;
+  const c=+b.dataset.c, a=parseFloat($("#mnA").value)||0, bb=parseFloat($("#mnB").value)||0;
+  let res, line;
+  if(c===1){res=(a+bb).toFixed(2);line=5;} else if(c===2){res=(a-bb).toFixed(2);line=6;} else if(c===3){res=(a*bb).toFixed(2);line=7;}
+  else if(c===4){ if(bb!==0){res=(a/bb).toFixed(2);line=8;} else {res="Cannot divide by 0";line=9;} }
+  else if(c===5){res="Bye!";line=10;} else {res="Invalid choice";line=11;}
+  const t=$("#mnTerm");
+  t.innerHTML += `<span class="in">&gt; ${c}</span>\n${res}\n` + (c===5 ? '<span class="dim">[loop ends: choice == 5]</span>\n' : '<span class="dim">1.Add 2.Sub 3.Mul 4.Div 5.Exit</span>\n');
+  t.scrollTop=t.scrollHeight;
+  hlLines(mnPre,[3,4,line,13]);
+  if(c===5){ mnDone=true; $$("#mnKeys [data-c]").forEach(x=>x.disabled=true); }
+});
+$("#mnReset").onclick=mnReset; mnReset();
+
+});
+</script>
+</body>
+</html>
