@@ -316,6 +316,31 @@ body.one-topic:not(.first-topic) .intro{display:none}
   .topic-nav a.next{text-align:left}
   .analogy{flex-direction:column;gap:var(--s2)}
 }
+
+/* ===================== v3: definition cards (W3Schools-aligned) ===================== */
+.defcard{position:relative;background:linear-gradient(135deg,color-mix(in srgb,var(--brand) 10%,var(--card)),var(--card) 60%);border:1px solid color-mix(in srgb,var(--brand) 35%,var(--line));border-radius:var(--radius);padding:var(--s4) var(--s5);box-shadow:var(--shadow)}
+.defcard .dh{display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap;margin-bottom:var(--s2)}
+.defcard .dh>span{font:800 .72rem var(--mono);letter-spacing:1.4px;text-transform:uppercase;color:var(--brand)}
+.defcard>p{font-size:1.06rem;line-height:1.75;color:var(--ink);margin:0;max-width:80ch}
+.defcard>p+p{margin-top:var(--s2)}
+.defcard dl.defs{margin-top:var(--s4);padding-top:var(--s4);border-top:1px dashed var(--line);grid-template-columns:minmax(120px,max-content) 1fr;column-gap:var(--s4);row-gap:var(--s2)}
+.defcard dl.defs dt{font:700 .9rem var(--mono);color:var(--brand)}
+.defcard dl.defs dd{margin:0}
+.w3{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font:600 .8rem var(--sans);padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--ink2);text-decoration:none;white-space:nowrap;transition:.15s}
+.w3:hover{border-color:var(--brand);color:var(--ink)}
+.w3 b{font:800 .7rem var(--mono);color:#04130c;background:var(--grad);border-radius:5px;padding:1px 5px}
+.w3list{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s3)}
+.w3list .w3{margin-left:0}
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:var(--s3)}
+.fact{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-sm);padding:var(--s3) var(--s4)}
+.fact small{display:block;font:700 .68rem var(--mono);letter-spacing:1.2px;text-transform:uppercase;color:var(--ink3);margin-bottom:4px}
+.fact b{display:block;font-size:1.05rem;line-height:1.4}
+.fact span{color:var(--ink2);font-size:.9rem}
+.try{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:var(--s4);align-items:start}
+.try .out{margin:0}
+@media (max-width:900px){.try{grid-template-columns:minmax(0,1fr)}.defcard dl.defs{grid-template-columns:1fr}.defcard dl.defs dd{margin-bottom:var(--s2)}}
+.topic>:is(.defcard,.facts,.try,.w3list){margin-top:var(--s4)}
+@media print{.defcard{background:#fff!important}}
 </style>
 <style>
 /* division lab */
@@ -426,16 +451,19 @@ body.one-topic:not(.first-topic) .intro{display:none}
 <div class="layout">
 <nav class="toc">
   <h4>Day 1 · Afternoon</h4>
-  <a href="#t1">1 · Arithmetic</a>
-  <a href="#t2">2 · Relational &amp; logical</a>
-  <a href="#t3">3 · Bitwise operators</a>
-  <a href="#t4">4 · Shift operators</a>
-  <a href="#t5">5 · Increment / decrement</a>
-  <a href="#t6">6 · Ternary &amp; assignment</a>
-  <a href="#t7">7 · Precedence &amp; associativity</a>
-  <a href="#prob">8 · Problems</a>
-  <a href="#qa">9 · Questions students ask</a>
-  <h4 style="margin-top:22px">Jump</h4>
+  <a href="#ops">1 · What are operators?</a>
+  <a href="#t1">2 · Arithmetic operators</a>
+  <a href="#assign">3 · Assignment operators</a>
+  <a href="#t2">4 · Comparison &amp; logical operators</a>
+  <a href="#bool">5 · Booleans</a>
+  <a href="#t3">6 · Bitwise operators</a>
+  <a href="#t4">7 · Shift operators</a>
+  <a href="#t5">8 · Increment &amp; decrement (pre vs post)</a>
+  <a href="#t6">9 · Ternary (conditional) operator</a>
+  <a href="#t7">10 · Precedence &amp; associativity</a>
+  <a href="#prob">11 · Problems</a>
+  <a href="#qa">12 · Questions students usually ask</a>
+  <h4>Jump</h4>
   <a href="fn.html">← Day 1 · FN — Basics</a>
   <a href="../index.html">All days</a>
 </nav>
@@ -445,10 +473,27 @@ body.one-topic:not(.first-topic) .intro{display:none}
   <div class="tag">Day 01 · Afternoon · 1:15 PM – 4:30 PM</div>
   <h1>C Programming — <span class="g">Operators</span></h1>
   <p>Operators are the gates of your program. For ECE/EEE students they are especially familiar: <code>&amp;</code>, <code>|</code>, <code>^</code>, <code>~</code> are the AND, OR, XOR and NOT gates from digital electronics, applied to all 8 or 32 bits at once.</p>
-  <div class="chips"><span class="chip">+ − * / %</span><span class="chip">== != &lt; &gt;</span><span class="chip">&amp;&amp; || !</span><span class="chip">&amp; | ^ ~</span><span class="chip">&lt;&lt; &gt;&gt;</span><span class="chip">++ --</span><span class="chip">?:</span><span class="chip">precedence</span></div>
+  <div class="chips"><span class="chip">operators</span><span class="chip">+ − * / %</span><span class="chip">= += -=</span><span class="chip">== != &lt; &gt;</span><span class="chip">&amp;&amp; || !</span><span class="chip">booleans</span><span class="chip">&amp; | ^ ~</span><span class="chip">&lt;&lt; &gt;&gt;</span><span class="chip">++ --</span><span class="chip">?:</span><span class="chip">precedence</span></div>
 </div>
 
-<details class="fold rv intro" open style="margin-bottom:var(--s6)"><summary>🗺️ All operator families at a glance <span class="muted">click to collapse</span></summary><div class="body"><div class="tbl-wrap"><table class="t">
+
+
+<!-- ===================================================== ops -->
+<section class="topic" id="ops">
+  <h2><span class="num">01</span> What are operators?</h2>
+  <p class="lead">Every calculation, comparison and decision in C is built from operators acting on values.</p>
+  <div class="defcard rv">
+    <div class="dh"><span>📘 Definition</span><a class="w3" href="https://www.w3schools.com/c/c_operators.php" target="_blank" rel="noopener"><b>W3</b> C Operators ↗</a></div>
+    <p>An <b>operator</b> is a symbol that tells the compiler to perform an operation on values or variables. The values it works on are called <b>operands</b>. Together, operators and operands form an <b>expression</b>, which always produces a value.</p>
+    <dl class="defs">
+      <dt>Expression</dt><dd><code>sum = a + b</code>: <code>+</code> and <code>=</code> are operators, while <code>a</code>, <code>b</code> and <code>sum</code> are operands.</dd>
+      <dt>Unary</dt><dd>One operand: <code>-x</code>, <code>!flag</code>, <code>++i</code>, <code>~mask</code>.</dd>
+      <dt>Binary</dt><dd>Two operands: <code>a + b</code>, <code>x &gt; 5</code>, <code>p &amp;&amp; q</code>.</dd>
+      <dt>Ternary</dt><dd>Three operands: <code>c ? a : b</code>, the only one in C.</dd>
+    </dl>
+  </div>
+  <h3><span class="lbl tech">Technical</span> The operator groups</h3>
+<details class="fold rv" open><summary>🗺️ All operator families at a glance <span class="muted">click to collapse</span></summary><div class="body"><div class="tbl-wrap"><table class="t">
   <tr><th>Category</th><th>Operators</th><th>Result</th><th>Digital-electronics twin</th></tr>
   <tr><td>Arithmetic</td><td><code>+ - * / %</code></td><td>number</td><td>Adder / ALU</td></tr>
   <tr><td>Relational</td><td><code>== != &lt; &gt; &lt;= &gt;=</code></td><td>1 or 0</td><td>Comparator</td></tr>
@@ -459,11 +504,35 @@ body.one-topic:not(.first-topic) .intro{display:none}
   <tr><td>Conditional</td><td><code>?:</code></td><td>value</td><td>2:1 Multiplexer</td></tr>
   <tr><td>Assignment</td><td><code>= += -= *= /= %= &amp;= |= ^= &lt;&lt;= &gt;&gt;=</code></td><td>value</td><td>Latch / register write</td></tr>
 </table></div></div></details>
+  <div class="try rv">
+    <pre class="code">
+int sum1 = 100 + 50;        // 150  (value + value)
+int sum2 = sum1 + 250;      // 400  (variable + value)
+int sum3 = sum2 + sum2;     // 800  (variable + variable)
+printf("%d %d %d\n", sum1, sum2, sum3);
+</pre>
+    <div class="out">150 400 800</div>
+  </div>
+</section>
 
 <!-- ===================================================== 1 -->
 <section class="topic" id="t1">
-  <h2><span class="num">01</span> Arithmetic operators</h2>
+  <h2><span class="num">02</span> Arithmetic operators</h2>
   <p class="lead"><code>+ - *</code> behave as you expect. <code>/</code> and <code>%</code> are where the surprises live.</p>
+  <div class="defcard rv">
+    <div class="dh"><span>📘 Definition</span><a class="w3" href="https://www.w3schools.com/c/c_operators_arithmetic.php" target="_blank" rel="noopener"><b>W3</b> Arithmetic Operators ↗</a></div>
+    <p><b>Arithmetic operators</b> perform ordinary mathematical operations on numeric operands. The result's type follows the operands: two <code>int</code>s give an <code>int</code>, while any <code>float</code> or <code>double</code> operand makes the result a real number.</p>
+  </div>
+  <div class="tbl-wrap rv"><table class="t">
+    <tr><th>Operator</th><th>Name</th><th>Example</th><th>Result (x = 17, y = 5)</th></tr>
+    <tr><td><code>+</code></td><td>Addition</td><td><code>x + y</code></td><td>22</td></tr>
+    <tr><td><code>-</code></td><td>Subtraction</td><td><code>x - y</code></td><td>12</td></tr>
+    <tr><td><code>*</code></td><td>Multiplication</td><td><code>x * y</code></td><td>85</td></tr>
+    <tr><td><code>/</code></td><td>Division</td><td><code>x / y</code></td><td>3 (int division)</td></tr>
+    <tr><td><code>%</code></td><td>Modulus (remainder)</td><td><code>x % y</code></td><td>2</td></tr>
+    <tr><td><code>++</code></td><td>Increment</td><td><code>++x</code></td><td>18 (see topic Increment / decrement)</td></tr>
+    <tr><td><code>--</code></td><td>Decrement</td><td><code>--x</code></td><td>16</td></tr>
+  </table></div>
 
   <h3><span class="lbl tech">Technical</span> The division rules</h3>
   <div class="grid2 rv">
@@ -521,10 +590,78 @@ printf("%d", sum);   // 22
   </div>
 </section>
 
+<!-- ===================================================== assign -->
+<section class="topic" id="assign">
+  <h2><span class="num">03</span> Assignment operators</h2>
+  <p class="lead">Storing values, and the shortcut operators that update a variable using its own current value.</p>
+  <div class="defcard rv">
+    <div class="dh"><span>📘 Definition</span><a class="w3" href="https://www.w3schools.com/c/c_operators_assignment.php" target="_blank" rel="noopener"><b>W3</b> Assignment Operators ↗</a></div>
+    <p>An <b>assignment operator</b> stores the value on its right into the variable on its left. <code>=</code> is the basic one. The <b>compound</b> forms such as <code>+=</code> combine an operation with the assignment: <code>x += 3</code> reads x, adds 3, and stores the result back into x.</p>
+    <dl class="defs">
+      <dt>Left side</dt><dd>Must be something that can hold a value (an <i>lvalue</i>), usually a variable. <code>5 = x;</code> is an error.</dd>
+      <dt>Value of =</dt><dd>An assignment is itself an expression whose value is the stored value. That's why <code>a = b = 5;</code> works, evaluating right to left.</dd>
+    </dl>
+  </div>
+  <div class="tbl-wrap rv"><table class="t">
+    <tr><th>Operator</th><th>Example</th><th>Same as</th><th>x = 10 → result</th></tr>
+    <tr><td><code>=</code></td><td><code>x = 5</code></td><td><code>x = 5</code></td><td>5</td></tr>
+    <tr><td><code>+=</code></td><td><code>x += 3</code></td><td><code>x = x + 3</code></td><td>13</td></tr>
+    <tr><td><code>-=</code></td><td><code>x -= 3</code></td><td><code>x = x - 3</code></td><td>7</td></tr>
+    <tr><td><code>*=</code></td><td><code>x *= 3</code></td><td><code>x = x * 3</code></td><td>30</td></tr>
+    <tr><td><code>/=</code></td><td><code>x /= 3</code></td><td><code>x = x / 3</code></td><td>3</td></tr>
+    <tr><td><code>%=</code></td><td><code>x %= 3</code></td><td><code>x = x % 3</code></td><td>1</td></tr>
+    <tr><td><code>&amp;=</code></td><td><code>x &amp;= 3</code></td><td><code>x = x &amp; 3</code></td><td>2 &nbsp;<span class="muted">(1010 &amp; 0011)</span></td></tr>
+    <tr><td><code>|=</code></td><td><code>x |= 3</code></td><td><code>x = x | 3</code></td><td>11 <span class="muted">(1010 | 0011)</span></td></tr>
+    <tr><td><code>^=</code></td><td><code>x ^= 3</code></td><td><code>x = x ^ 3</code></td><td>9 &nbsp;<span class="muted">(1010 ^ 0011)</span></td></tr>
+    <tr><td><code>&gt;&gt;=</code></td><td><code>x &gt;&gt;= 3</code></td><td><code>x = x &gt;&gt; 3</code></td><td>1</td></tr>
+    <tr><td><code>&lt;&lt;=</code></td><td><code>x &lt;&lt;= 3</code></td><td><code>x = x &lt;&lt; 3</code></td><td>80</td></tr>
+  </table></div>
+  <div class="callout warn rv"><b><code>x *= 2 + 3</code> means <code>x = x * (2 + 3)</code></b>The whole right-hand side is evaluated first, because compound assignment has very low precedence. It is <b>not</b> <code>x = x * 2 + 3</code>.</div>
+  <h3><span class="lbl real">Real world</span> Running totals and register updates</h3>
+  <div class="try rv">
+    <pre class="code">
+int total = 0;
+total += 512;          // add ADC sample 1
+total += 498;          // add ADC sample 2
+total /= 2;            // average of 2 samples
+unsigned char PORTB = 0x00;
+PORTB |= (1 &lt;&lt; 5);     // switch on pin 5 only
+printf("%d 0x%02X\n", total, PORTB);
+</pre>
+    <div class="out">505 0x20</div>
+  </div>
+  <div class="predict rv" data-answer="20">
+    <div class="q"><code>int x = 2; x *= 3 + 7; printf("%d", x);</code></div>
+    <div class="opts"><button>13</button><button>20</button><button>42</button><button>16</button></div>
+    <div class="why">The right side is evaluated <b>first</b>: 3 + 7 = 10. Then <code>x = x * 10</code> = <b>20</b>. It is <i>not</i> <code>x * 3 + 7</code>.</div>
+  </div>
+</section>
+
 <!-- ===================================================== 2 -->
 <section class="topic" id="t2">
-  <h2><span class="num">02</span> Relational &amp; logical operators</h2>
+  <h2><span class="num">04</span> Comparison &amp; logical operators</h2>
   <p class="lead">C has no built-in <code>true</code>/<code>false</code> (without <code>stdbool.h</code>). Relational operators give <b>1</b> for true and <b>0</b> for false, and <b>any non-zero value</b> counts as true.</p>
+  <div class="defcard rv">
+    <div class="dh"><span>📘 Definition</span><a class="w3" href="https://www.w3schools.com/c/c_operators_comparison.php" target="_blank" rel="noopener"><b>W3</b> Comparison ↗</a><a class="w3" href="https://www.w3schools.com/c/c_operators_logical.php" target="_blank" rel="noopener"><b>W3</b> Logical ↗</a></div>
+    <p><b>Comparison (relational) operators</b> compare two values and give <b>1</b> if the comparison is true, <b>0</b> if false. <b>Logical operators</b> combine such true/false results: <code>&amp;&amp;</code> (AND) is true only if both sides are, <code>||</code> (OR) if at least one is, and <code>!</code> (NOT) flips the result.</p>
+  </div>
+  <div class="grid2 rv">
+    <div class="tbl-wrap"><table class="t">
+      <tr><th>Op</th><th>Meaning</th><th>5 ? 3</th></tr>
+      <tr><td><code>==</code></td><td>equal to</td><td>0</td></tr>
+      <tr><td><code>!=</code></td><td>not equal</td><td>1</td></tr>
+      <tr><td><code>&gt;</code></td><td>greater than</td><td>1</td></tr>
+      <tr><td><code>&lt;</code></td><td>less than</td><td>0</td></tr>
+      <tr><td><code>&gt;=</code></td><td>greater or equal</td><td>1</td></tr>
+      <tr><td><code>&lt;=</code></td><td>less or equal</td><td>0</td></tr>
+    </table></div>
+    <div class="tbl-wrap"><table class="t">
+      <tr><th>Op</th><th>Name</th><th>Example (x = 5)</th></tr>
+      <tr><td><code>&amp;&amp;</code></td><td>Logical AND</td><td><code>x &gt; 3 &amp;&amp; x &lt; 10</code> → 1</td></tr>
+      <tr><td><code>||</code></td><td>Logical OR</td><td><code>x &lt; 3 || x &gt; 4</code> → 1</td></tr>
+      <tr><td><code>!</code></td><td>Logical NOT</td><td><code>!(x &gt; 3)</code> → 0</td></tr>
+    </table></div>
+  </div>
 
   <h3><span class="lbl tech">Technical</span> Truth tables</h3>
   <div class="grid3 rv">
@@ -561,10 +698,62 @@ printf("%d", sum);   // 22
   </div>
 </section>
 
+<!-- ===================================================== bool -->
+<section class="topic" id="bool">
+  <h2><span class="num">05</span> Booleans</h2>
+  <p class="lead">Yes/no values: ON/OFF, open/closed, pass/fail. Every decision your program makes on Day 2 runs on these.</p>
+  <div class="defcard rv">
+    <div class="dh"><span>📘 Definition</span><a class="w3" href="https://www.w3schools.com/c/c_booleans.php" target="_blank" rel="noopener"><b>W3</b> C Booleans ↗</a></div>
+    <p>A <b>boolean</b> is a value that can only be <b>true</b> or <b>false</b>. C originally had no boolean type; it uses integers, where <b>0 means false</b> and <b>any non-zero value means true</b>. Since <b>C99</b>, including <code>&lt;stdbool.h&gt;</code> gives you the <code>bool</code> type with the names <code>true</code> (1) and <code>false</code> (0).</p>
+    <dl class="defs">
+      <dt>Printing</dt><dd>There's no special specifier: print a bool with <code>%d</code>, which shows <code>1</code> or <code>0</code>.</dd>
+      <dt>C23 note</dt><dd>In the newest standard (C23), <code>bool</code>, <code>true</code> and <code>false</code> are built-in keywords, so the header becomes optional.</dd>
+    </dl>
+  </div>
+  <h3><span class="lbl ex">Example</span> Declaring and printing booleans</h3>
+  <div class="try rv">
+    <pre class="code">
+#include &lt;stdio.h&gt;
+#include &lt;stdbool.h&gt;
+
+int main(void) {
+    bool ledOn    = true;
+    bool fanFault = false;
+    printf("%d %d\n", ledOn, fanFault);
+    printf("%d\n", 10 &gt; 9);      // comparison → 1
+    return 0;
+}
+</pre>
+    <div class="out">1 0
+1</div>
+  </div>
+  <h3><span class="lbl real">Real world</span> Store a comparison, then use it</h3>
+  <div class="try rv">
+    <pre class="code">
+float temp = 82.5;
+const float LIMIT = 80.0;
+bool overheat = temp &gt; LIMIT;          // 1
+bool sensorOk = (temp &gt; -40) &amp;&amp; (temp &lt; 125);
+printf("overheat=%d sensorOk=%d\n", overheat, sensorOk);
+</pre>
+    <div><div class="out">overheat=1 sensorOk=1</div><p class="note">Naming the condition (<code>overheat</code>) makes tomorrow's <code>if (overheat)</code> read like plain English. Any non-zero value stored in a <code>bool</code> becomes exactly 1.</p></div>
+  </div>
+  <div class="w3list rv"><a class="w3" href="https://www.w3schools.com/c/c_booleans_reallife.php" target="_blank" rel="noopener"><b>W3</b> Booleans: Real-Life Examples ↗</a></div>
+  <div class="predict rv" data-answer="0">
+    <div class="q"><code>printf("%d", 10 &gt; 9 &gt; 8);</code></div>
+    <div class="opts"><button>1</button><button>0</button><button>8</button><button>Error</button></div>
+    <div class="why">Left to right: <code>10 &gt; 9</code> is <b>1</b>, then <code>1 &gt; 8</code> is <b>0</b>. C doesn't chain comparisons the way maths does, so write <code>10 &gt; 9 &amp;&amp; 9 &gt; 8</code>.</div>
+  </div>
+</section>
+
 <!-- ===================================================== 3 -->
 <section class="topic" id="t3">
-  <h2><span class="num">03</span> Bitwise operators</h2>
+  <h2><span class="num">06</span> Bitwise operators</h2>
   <p class="lead">Logical operators look at a value as a whole (zero or non-zero). Bitwise operators work on <b>each bit separately</b>, like a row of logic gates.</p>
+  <div class="defcard rv">
+    <div class="dh"><span>📘 Definition</span><span class="muted" style="margin-left:auto;font:600 .8rem var(--sans)">W3Schools lists bitwise as an advanced topic</span></div>
+    <p><b>Bitwise operators</b> apply a logic operation to every pair of corresponding bits in two integer operands (or flip every bit of one operand, for <code>~</code>). They only work on integer types (<code>char</code>, <code>int</code>, <code>long</code> and their unsigned forms), never on <code>float</code>/<code>double</code>.</p>
+  </div>
 
   <h3><span class="lbl tech">Technical</span> The four bitwise operators</h3>
   <div class="tbl-wrap rv"><table class="t">
@@ -622,8 +811,13 @@ printf("%d", sum);   // 22
 
 <!-- ===================================================== 4 -->
 <section class="topic" id="t4">
-  <h2><span class="num">04</span> Shift operators</h2>
+  <h2><span class="num">07</span> Shift operators</h2>
   <p class="lead"><code>x &lt;&lt; n</code> slides the bits left by n places, filling with 0. <code>x &gt;&gt; n</code> slides them right. Each left shift multiplies by 2, and each right shift divides by 2.</p>
+
+  <div class="defcard rv">
+    <div class="dh"><span>📘 Definition</span></div>
+    <p><b>Shift operators</b> move every bit of an integer a given number of positions left (<code>&lt;&lt;</code>) or right (<code>&gt;&gt;</code>). Bits pushed past the edge are discarded, and the empty positions are filled with 0 (for unsigned values).</p>
+  </div>
 
   <h3><span class="lbl anim">Animation</span> Watch the bits slide</h3>
   <div class="stage rv">
@@ -658,8 +852,12 @@ printf("%d", sum);   // 22
 
 <!-- ===================================================== 5 -->
 <section class="topic" id="t5">
-  <h2><span class="num">05</span> Increment &amp; decrement (pre vs post)</h2>
+  <h2><span class="num">08</span> Increment &amp; decrement (pre vs post)</h2>
   <p class="lead">Both add 1. The only difference is <b>which value the expression hands back</b>: the old one (post) or the new one (pre).</p>
+  <div class="defcard rv">
+    <div class="dh"><span>📘 Definition</span><a class="w3" href="https://www.w3schools.com/c/c_operators_arithmetic.php" target="_blank" rel="noopener"><b>W3</b> Arithmetic: ++ / -- ↗</a></div>
+    <p>The <b>increment</b> operator <code>++</code> increases a variable by 1, and the <b>decrement</b> operator <code>--</code> decreases it by 1. Written before the variable (<b>prefix</b>), the change happens first and the new value is used. Written after it (<b>postfix</b>), the old value is used and then the change happens.</p>
+  </div>
 
   <div class="grid2 rv">
     <div class="card"><b>Post-increment <code>i++</code></b><p style="margin:6px 0">"Use, then increment." The expression's value is the <b>old</b> i.</p><code>i=5; a = i++;</code> → a = 5, i = 6</div>
@@ -694,8 +892,13 @@ printf("%d %d %d", i, a, b);
 
 <!-- ===================================================== 6 -->
 <section class="topic" id="t6">
-  <h2><span class="num">06</span> Ternary &amp; assignment operators</h2>
+  <h2><span class="num">09</span> Ternary (conditional) operator</h2>
   <p class="lead"><code>condition ? valueIfTrue : valueIfFalse</code> is the only operator in C that takes three operands. In hardware terms it's a <b>2:1 multiplexer</b>: the condition is the select line.</p>
+
+  <div class="defcard rv">
+    <div class="dh"><span>📘 Definition</span><a class="w3" href="https://www.w3schools.com/c/c_conditions_short_hand.php" target="_blank" rel="noopener"><b>W3</b> Short Hand If…Else ↗</a></div>
+    <p>The <b>conditional (ternary) operator</b> <code>?:</code> evaluates a condition and returns one of two values: the first if the condition is true, the second if it's false. It's a compact replacement for a simple if…else that <b>produces a value</b>.</p>
+  </div>
 
   <h3><span class="lbl anim">Animation</span> The ternary as a multiplexer</h3>
   <div class="stage rv">
@@ -712,7 +915,7 @@ printf("%d %d %d", i, a, b);
   </div>
 
   <h3><span class="lbl ex">Example</span> Handy ternary idioms</h3>
-  <div class="grid2 rv">
+  <div class="rv">
     <pre class="code">
 int max3   = (a &gt; b) ? (a &gt; c ? a : c) : (b &gt; c ? b : c);
 char *type = (n % 2 == 0) ? "Even" : "Odd";
@@ -720,24 +923,20 @@ int absval = (x &lt; 0) ? -x : x;
 led        = (temp &gt; 75) ? 1 : 0;      // threshold switch
 printf("%d item%s", n, n == 1 ? "" : "s");
 </pre>
-    <div class="tbl-wrap"><table class="t">
-      <tr><th>Compound</th><th>Same as</th></tr>
-      <tr><td><code>x += 5</code></td><td><code>x = x + 5</code></td></tr>
-      <tr><td><code>x -= 2</code></td><td><code>x = x - 2</code></td></tr>
-      <tr><td><code>x *= 3</code></td><td><code>x = x * 3</code></td></tr>
-      <tr><td><code>x /= 2</code></td><td><code>x = x / 2</code></td></tr>
-      <tr><td><code>x %= 10</code></td><td><code>x = x % 10</code></td></tr>
-      <tr><td><code>x &amp;= m</code> / <code>x |= m</code></td><td>clear / set bits</td></tr>
-      <tr><td><code>x &lt;&lt;= 1</code></td><td><code>x = x &lt;&lt; 1</code></td></tr>
-    </table></div>
+
   </div>
-  <div class="callout warn rv"><b><code>x *= 2 + 3</code> means <code>x = x * (2 + 3)</code></b>The whole right-hand side is evaluated first, because compound assignment has very low precedence. It is <b>not</b> <code>x = x * 2 + 3</code>.</div>
+
 </section>
 
 <!-- ===================================================== 7 -->
 <section class="topic" id="t7">
-  <h2><span class="num">07</span> Precedence &amp; associativity</h2>
+  <h2><span class="num">10</span> Precedence &amp; associativity</h2>
   <p class="lead"><b>Precedence</b> decides which operator binds first, like BODMAS. <b>Associativity</b> breaks ties between operators of the same level: left-to-right or right-to-left.</p>
+
+  <div class="defcard rv">
+    <div class="dh"><span>📘 Definition</span><a class="w3" href="https://www.w3schools.com/c/c_operators_precedence.php" target="_blank" rel="noopener"><b>W3</b> Operator Precedence ↗</a></div>
+    <p><b>Operator precedence</b> is the set of rules that decides which operator is applied first when an expression contains several. <b>Associativity</b> decides the order when operators have the same precedence. Parentheses <code>( )</code> always override both.</p>
+  </div>
 
   <h3><span class="lbl tech">Technical</span> Precedence table (high → low)</h3>
   <details class="fold rv" open><summary>📋 Full precedence table <span class="muted">click to collapse</span></summary><div class="body"><div class="tbl-wrap"><table class="t">
@@ -780,7 +979,7 @@ printf("%d item%s", n, n == 1 ? "" : "s");
 
 <!-- ===================================================== problems -->
 <section class="topic" id="prob">
-  <h2><span class="num">08</span> Problems</h2>
+  <h2><span class="num">11</span> Problems</h2>
   <h3><span class="lbl ex">In session</span></h3>
   <details class="qa rv"><summary>P1 · Sum of digits of a 4-digit number using only / and % (no loops yet).</summary><div>
     <pre class="code">
@@ -826,7 +1025,7 @@ printf("%s\n", leap ? "Leap" : "Not leap");
 
 <!-- ===================================================== Q&A -->
 <section class="topic" id="qa">
-  <h2><span class="num">09</span> Questions students usually ask</h2>
+  <h2><span class="num">12</span> Questions students usually ask</h2>
   <details class="qa"><summary>What's the difference between &amp; and &amp;&amp;?</summary><div><code>&amp;&amp;</code> is logical: it treats each side as true or false, gives 1 or 0, and short-circuits. <code>&amp;</code> is bitwise: it ANDs every bit pair and always evaluates both sides. <code>2 &amp;&amp; 1</code> = 1, but <code>2 &amp; 1</code> = 0 (10 &amp; 01).</div></details>
   <details class="qa"><summary>Is i++ faster than i = i + 1?</summary><div>Not with modern compilers: all of them generate the same instruction (often <code>inc</code> or <code>add</code>). Choose for readability. <code>++i</code> vs <code>i++</code> only matters in C++ for objects, not for C ints.</div></details>
   <details class="qa"><summary>Is x &lt;&lt; 1 faster than x * 2?</summary><div>The compiler already turns <code>x * 2</code> into a shift. Write <code>* 2</code> when you mean arithmetic and <code>&lt;&lt;</code> when you mean bit positions. On very old or tiny MCUs without optimisation, the shift could be faster.</div></details>

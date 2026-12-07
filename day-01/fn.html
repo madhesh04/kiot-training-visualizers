@@ -316,6 +316,31 @@ body.one-topic:not(.first-topic) .intro{display:none}
   .topic-nav a.next{text-align:left}
   .analogy{flex-direction:column;gap:var(--s2)}
 }
+
+/* ===================== v3: definition cards (W3Schools-aligned) ===================== */
+.defcard{position:relative;background:linear-gradient(135deg,color-mix(in srgb,var(--brand) 10%,var(--card)),var(--card) 60%);border:1px solid color-mix(in srgb,var(--brand) 35%,var(--line));border-radius:var(--radius);padding:var(--s4) var(--s5);box-shadow:var(--shadow)}
+.defcard .dh{display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap;margin-bottom:var(--s2)}
+.defcard .dh>span{font:800 .72rem var(--mono);letter-spacing:1.4px;text-transform:uppercase;color:var(--brand)}
+.defcard>p{font-size:1.06rem;line-height:1.75;color:var(--ink);margin:0;max-width:80ch}
+.defcard>p+p{margin-top:var(--s2)}
+.defcard dl.defs{margin-top:var(--s4);padding-top:var(--s4);border-top:1px dashed var(--line);grid-template-columns:minmax(120px,max-content) 1fr;column-gap:var(--s4);row-gap:var(--s2)}
+.defcard dl.defs dt{font:700 .9rem var(--mono);color:var(--brand)}
+.defcard dl.defs dd{margin:0}
+.w3{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font:600 .8rem var(--sans);padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--ink2);text-decoration:none;white-space:nowrap;transition:.15s}
+.w3:hover{border-color:var(--brand);color:var(--ink)}
+.w3 b{font:800 .7rem var(--mono);color:#04130c;background:var(--grad);border-radius:5px;padding:1px 5px}
+.w3list{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s3)}
+.w3list .w3{margin-left:0}
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:var(--s3)}
+.fact{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-sm);padding:var(--s3) var(--s4)}
+.fact small{display:block;font:700 .68rem var(--mono);letter-spacing:1.2px;text-transform:uppercase;color:var(--ink3);margin-bottom:4px}
+.fact b{display:block;font-size:1.05rem;line-height:1.4}
+.fact span{color:var(--ink2);font-size:.9rem}
+.try{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:var(--s4);align-items:start}
+.try .out{margin:0}
+@media (max-width:900px){.try{grid-template-columns:minmax(0,1fr)}.defcard dl.defs{grid-template-columns:1fr}.defcard dl.defs dd{margin-bottom:var(--s2)}}
+.topic>:is(.defcard,.facts,.try,.w3list){margin-top:var(--s4)}
+@media print{.defcard{background:#fff!important}}
 </style>
 <style>
 /* ---- pipeline ---- */
@@ -404,6 +429,20 @@ body.one-topic:not(.first-topic) .intro{display:none}
 .ev.final{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--card))}
 .ev.final .e{color:var(--ok)}
 .ev.trap{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--card))}
+
+/* swap */
+.swap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s4)}
+.swap .box{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px;text-align:center;transition:.35s}
+.swap .box.act{border-color:var(--brand);transform:translateY(-3px)}
+.swap .box.bad{border-color:var(--bad)}
+.swap .n{font:700 .9rem var(--mono);color:var(--ink3)} .swap .v{font:800 2.2rem var(--mono)} .swap .v.bump{animation:pop .5s}
+/* precision lab */
+.prec{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.prec div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.prec code{background:none;border:0;padding:0;color:var(--accent);font-weight:700}
+.prec b{display:block;font:800 1.2rem var(--mono);margin-top:2px;word-break:break-all}
+.prec small{color:var(--ink3);font-size:.75rem}
+.prec .warn b{color:var(--warn)}
 </style>
 </head>
 <body data-lesson="Day 1 · Forenoon" data-next="an.html" data-next-title="Day 1 · Afternoon: C Operators">
@@ -420,14 +459,18 @@ body.one-topic:not(.first-topic) .intro{display:none}
 <div class="layout">
 <nav class="toc">
   <h4>Day 1 · Forenoon</h4>
-  <a href="#t1">1 · Program structure &amp; compilation</a>
-  <a href="#t2">2 · Tokens, keywords, identifiers</a>
-  <a href="#t3">3 · Data types, variables, constants</a>
-  <a href="#t4">4 · printf / scanf &amp; format specifiers</a>
-  <a href="#t5">5 · Type conversion &amp; casting</a>
-  <a href="#prob">6 · Problems</a>
-  <a href="#qa">7 · Questions students ask</a>
-  <h4 style="margin-top:22px">Jump</h4>
+  <a href="#intro">1 · Introduction to C</a>
+  <a href="#t1">2 · Syntax, statements &amp; compilation</a>
+  <a href="#output">3 · Output &amp; comments</a>
+  <a href="#t2">4 · Tokens, keywords &amp; identifiers</a>
+  <a href="#variables">5 · Variables</a>
+  <a href="#t3">6 · Data types</a>
+  <a href="#t4">7 · printf / scanf &amp; format specifiers</a>
+  <a href="#t5">8 · Type conversion &amp; casting</a>
+  <a href="#const">9 · Constants</a>
+  <a href="#prob">10 · Problems</a>
+  <a href="#qa">11 · Questions students usually ask</a>
+  <h4>Jump</h4>
   <a href="an.html">Day 1 · AN — Operators →</a>
   <a href="../index.html">All days</a>
 </nav>
@@ -437,13 +480,97 @@ body.one-topic:not(.first-topic) .intro{display:none}
   <div class="tag">Day 01 · Forenoon · 9:00 AM – 12:15 PM</div>
   <h1>C Programming — <span class="g">Basics</span></h1>
   <p>How a C file becomes a running program, how the compiler reads your code, how values sit in memory, and how they move in and out through <code>printf</code> and <code>scanf</code>. C is the language your microcontrollers speak, so everything here carries straight into embedded systems.</p>
-  <div class="chips"><span class="chip">structure</span><span class="chip">compilation</span><span class="chip">tokens</span><span class="chip">data types</span><span class="chip">printf / scanf</span><span class="chip">casting</span></div>
+  <div class="chips"><span class="chip">intro</span><span class="chip">syntax</span><span class="chip">output &amp; comments</span><span class="chip">tokens</span><span class="chip">variables</span><span class="chip">data types</span><span class="chip">printf / scanf</span><span class="chip">type conversion</span><span class="chip">constants</span></div>
 </div>
+
+<!-- ===================================================== intro -->
+<section class="topic" id="intro">
+  <h2><span class="num">01</span> Introduction to C</h2>
+  <p class="lead">Why a 50-year-old language is still the first one taught to electronics engineers, and what you need on your laptop to start.</p>
+
+  <div class="defcard rv">
+    <div class="dh"><span>📘 Definition</span><a class="w3" href="https://www.w3schools.com/c/c_intro.php" target="_blank" rel="noopener"><b>W3</b> C Intro ↗</a></div>
+    <p><b>C</b> is a general-purpose, <b>procedural</b> programming language that compiles straight into the machine code of the processor it runs on. It stays close to the hardware (memory addresses, bits and registers) while remaining portable: the same source can be compiled for an Intel laptop or an 8-bit microcontroller.</p>
+    <dl class="defs">
+      <dt>Procedural</dt><dd>A program is organised as functions that run step by step, starting from <code>main()</code>.</dd>
+      <dt>Compiled</dt><dd>A compiler translates the whole program into an executable before it runs, so there is no interpreter at runtime and it runs fast.</dd>
+      <dt>Low-level access</dt><dd>You can work with raw memory (pointers) and individual bits, which is exactly what firmware needs.</dd>
+      <dt>Portable</dt><dd>Standard C code builds on almost every CPU ever made, given that CPU's compiler.</dd>
+    </dl>
+  </div>
+
+  <h3><span class="lbl concept">Concept</span> Quick facts</h3>
+  <div class="facts rv">
+    <div class="fact"><small>Created</small><b>1972</b><span>by Dennis Ritchie at Bell Labs</span></div>
+    <div class="fact"><small>Built for</small><b>UNIX</b><span>most of the UNIX operating system was rewritten in C</span></div>
+    <div class="fact"><small>Standards</small><b>C89/90 → C99 → C11 → C17 → C23</b><span>this course uses modern C (C99 and later)</span></div>
+    <div class="fact"><small>Family</small><b>C++, Java, C#</b><span>borrow C's syntax, so learning C makes them easier</span></div>
+  </div>
+
+  <h3><span class="lbl real">Real world</span> Where C runs, ECE/EEE edition</h3>
+  <div class="tbl-wrap rv"><table class="t">
+    <tr><th>Area</th><th>Examples</th><th>Why C?</th></tr>
+    <tr><td>Embedded firmware</td><td>Arduino (AVR), STM32, PIC, ESP32</td><td>Tiny memory, direct register access</td></tr>
+    <tr><td>Operating systems</td><td>Linux kernel, parts of Windows, RTOS such as FreeRTOS</td><td>Speed and control over hardware</td></tr>
+    <tr><td>Device drivers</td><td>USB, Wi-Fi, sensor drivers</td><td>Talks to hardware registers directly</td></tr>
+    <tr><td>Automotive / industrial</td><td>Engine ECUs, PLC runtimes (MISRA C rules)</td><td>Predictable, certifiable code</td></tr>
+    <tr><td>Software infrastructure</td><td>SQLite, the CPython interpreter, many libraries</td><td>Fast, and callable from other languages</td></tr>
+  </table></div>
+
+  <h3><span class="lbl tech">Technical</span> C vs C++</h3>
+  <div class="tbl-wrap rv"><table class="t">
+    <tr><th>Feature</th><th>C</th><th>C++</th></tr>
+    <tr><td>Style</td><td>Procedural (functions)</td><td>Procedural <b>+</b> object-oriented (classes, objects)</td></tr>
+    <tr><td>Grouping data</td><td><code>struct</code> (data only)</td><td><code>class</code> / <code>struct</code> with data <b>and</b> functions</td></tr>
+    <tr><td>Console I/O</td><td><code>printf</code> / <code>scanf</code></td><td><code>cout</code> / <code>cin</code> (printf still works)</td></tr>
+    <tr><td>Dynamic memory</td><td><code>malloc</code> / <code>free</code></td><td><code>new</code> / <code>delete</code></td></tr>
+    <tr><td>File extension</td><td><code>.c</code></td><td><code>.cpp</code></td></tr>
+  </table></div>
+  <div class="callout rv"><b>C++ grew out of C</b>Most C code is also valid C++, but not all of it. In this course we write pure C and compile it as C.</div>
+
+  <h3><span class="lbl ex">Get started</span> What you need: an editor and a compiler</h3>
+  <div class="grid3 rv">
+    <div class="card"><b>1 · Compiler</b><p>GCC. On Windows, install <b>MinGW-w64</b> (or use the lab's Code::Blocks bundle). On Linux it is usually preinstalled.</p></div>
+    <div class="card"><b>2 · Editor / IDE</b><p><b>VS Code</b> with the C/C++ extension, Code::Blocks, or Dev-C++.</p></div>
+    <div class="card"><b>3 · No install?</b><p>Online compilers such as OnlineGDB or Programiz run C in the browser, which is handy on a phone.</p></div>
+  </div>
+  <div class="try rv">
+    <pre class="code">
+// hello.c : your first C program
+#include &lt;stdio.h&gt;
+
+int main(void) {
+    printf("Hello, KIOT!\n");
+    return 0;
+}
+</pre>
+    <div><div class="out">Hello, KIOT!</div>
+    <p class="note">Build and run:<br><code>gcc hello.c -o hello</code> then <code>./hello</code> (Linux) or <code>hello.exe</code> (Windows).</p></div>
+  </div>
+  <div class="w3list rv"><a class="w3" href="https://www.w3schools.com/c/c_getstarted.php" target="_blank" rel="noopener"><b>W3</b> C Get Started ↗</a></div>
+
+  <div class="predict rv" data-answer="Android app screens">
+    <div class="q">Which of these is <b>not</b> typically written in C?</div>
+    <div class="opts"><button>Linux kernel</button><button>Arduino firmware</button><button>Android app screens</button><button>SQLite database</button></div>
+    <div class="why">Android app screens are usually written in Kotlin or Java. Underneath them, though, the Linux kernel and the drivers that run Android are written in C.</div>
+  </div>
+</section>
 
 <!-- ===================================================== 1 -->
 <section class="topic" id="t1">
-  <h2><span class="num">01</span> Structure of a C program &amp; compilation</h2>
-  <p class="lead">A C program is plain text. Before the CPU can run it, the text goes through four translation stages.</p>
+  <h2><span class="num">02</span> Syntax, statements &amp; compilation</h2>
+  <p class="lead">A C program is plain text that follows strict grammar rules. Before the CPU can run it, the text goes through four translation stages.</p>
+
+  <div class="defcard rv">
+    <div class="dh"><span>📘 Definition</span><a class="w3" href="https://www.w3schools.com/c/c_syntax.php" target="_blank" rel="noopener"><b>W3</b> C Syntax ↗</a></div>
+    <p><b>Syntax</b> is the set of grammar rules that decides how C code must be written: which words are allowed, where brackets go, and how each instruction ends. A <b>statement</b> is one complete instruction to the computer, and in C every statement ends with a semicolon <code>;</code>.</p>
+    <dl class="defs">
+      <dt>#include</dt><dd>Brings in a header file. <code>&lt;stdio.h&gt;</code> provides the input/output functions such as <code>printf()</code>.</dd>
+      <dt>main()</dt><dd>The special function where every program starts executing. The <code>int</code> in front means it hands an integer back when it finishes.</dd>
+      <dt>{ }</dt><dd>Curly brackets mark a block: everything between them belongs to <code>main</code>.</dd>
+      <dt>return 0;</dt><dd>Ends <code>main</code> and reports "success" (0) to the operating system.</dd>
+    </dl>
+  </div>
 
   <h3><span class="lbl concept">Concept</span> Anatomy of a C program</h3>
   <div class="anat card rv">
@@ -467,6 +594,24 @@ int main(void)         // 3 entry point
       <div data-l="7"><i style="background:var(--brand2)">6</i><span><b>Statements.</b> Each one ends with <code>;</code>.</span></div>
       <div data-l="8"><i style="background:var(--ok)">7</i><span><b>return 0.</b> Tells the OS "finished successfully". A non-zero value means an error.</span></div>
     </div>
+  </div>
+
+  <h3><span class="lbl tech">Technical</span> Statements &amp; the semicolon rule</h3>
+  <div class="try rv">
+    <pre class="code">
+#include &lt;stdio.h&gt;
+int main(void) {
+    printf("Line one\n")      // ← missing ;
+    printf("Line two\n");
+    return 0;
+}
+</pre>
+    <div class="out" style="color:#fca5a5">hello.c: In function 'main':
+hello.c:3:26: error: expected ';' before 'printf'</div>
+  </div>
+  <div class="grid2 rv">
+    <div class="card"><b>Statements run in order</b><p>C executes statements one at a time, top to bottom, in exactly the order you wrote them, unless a decision or loop (Day 2) changes the flow.</p></div>
+    <div class="card"><b>Whitespace doesn't matter to the compiler</b><p><code>int main(){printf("Hi");return 0;}</code> compiles fine on one line, but humans can't read it. Indent with 4 spaces, one statement per line.</p></div>
   </div>
 
   <h3><span class="lbl tech">Technical</span> The four stages (GCC)</h3>
@@ -507,9 +652,88 @@ int main(void)         // 3 entry point
   </div>
 </section>
 
+<!-- ===================================================== output -->
+<section class="topic" id="output">
+  <h2><span class="num">03</span> Output &amp; comments</h2>
+  <p class="lead">How a program talks to the screen, how to control line breaks, and how to leave notes in code that the compiler ignores.</p>
+
+  <div class="defcard rv">
+    <div class="dh"><span>📘 Definition</span><a class="w3" href="https://www.w3schools.com/c/c_output.php" target="_blank" rel="noopener"><b>W3</b> C Output ↗</a></div>
+    <p><b>Output</b> means sending data from the program to the screen. In C, the standard way is the <code>printf()</code> function from <code>&lt;stdio.h&gt;</code>: it prints the text inside double quotes exactly as written. <b>Comments</b> are notes for humans; the compiler strips them out before compiling, so they never change what the program does.</p>
+    <dl class="defs">
+      <dt>printf()</dt><dd>Prints formatted text. It does <b>not</b> add a line break on its own.</dd>
+      <dt>\n</dt><dd>The newline escape sequence: it moves the cursor to the start of the next line.</dd>
+      <dt>// …</dt><dd>Single-line comment: everything after <code>//</code> on that line is ignored.</dd>
+      <dt>/* … */</dt><dd>Multi-line comment: everything between the markers is ignored, even across lines.</dd>
+    </dl>
+  </div>
+
+  <h3><span class="lbl ex">Example</span> printf does not add a new line by itself</h3>
+  <div class="grid2 rv">
+    <div class="try" style="grid-template-columns:1fr">
+      <pre class="code">
+printf("Hello");
+printf("KIOT");
+</pre>
+      <div class="out">HelloKIOT</div>
+    </div>
+    <div class="try" style="grid-template-columns:1fr">
+      <pre class="code">
+printf("Hello\n");
+printf("KIOT\n");
+printf("\n");        // blank line
+printf("Done");
+</pre>
+      <div class="out">Hello
+KIOT
+
+Done</div>
+    </div>
+  </div>
+
+  <h3><span class="lbl tech">Technical</span> Common escape sequences</h3>
+  <div class="tbl-wrap rv"><table class="t">
+    <tr><th>Escape</th><th>Meaning</th><th>Example → output</th></tr>
+    <tr><td><code>\n</code></td><td>New line</td><td><code>"A\nB"</code> → A, then B on the next line</td></tr>
+    <tr><td><code>\t</code></td><td>Tab (column alignment)</td><td><code>"V\t5.0"</code> → V&nbsp;&nbsp;&nbsp;&nbsp;5.0</td></tr>
+    <tr><td><code>\\</code></td><td>A backslash</td><td><code>"C:\\KIOT"</code> → C:\KIOT</td></tr>
+    <tr><td><code>\"</code></td><td>A double quote</td><td><code>"Say \"Hi\""</code> → Say "Hi"</td></tr>
+  </table></div>
+  <p class="note">The full list, including <code>\r</code>, <code>\0</code> and width flags, is in the <a href="#t4">Format specifiers</a> topic. <code>puts("text")</code> is a shortcut that prints a line <b>and</b> adds the newline for you.</p>
+
+  <h3><span class="lbl concept">Concept</span> Comments</h3>
+  <div class="grid2 rv">
+    <div class="card"><b>Single-line <code>//</code></b><p>Best for short notes at the end of a line. Added to C in the <b>C99</b> standard. Before that, only <code>/* */</code> existed.</p><code>int rpm = 0;   // motor speed</code></div>
+    <div class="card"><b>Multi-line <code>/* */</code></b><p>Best for longer explanations or file headers. They <b>cannot be nested</b>: the first <code>*/</code> ends the comment.</p><code>/* reads ADC0 and averages 8 samples */</code></div>
+  </div>
+  <div class="try rv">
+    <pre class="code">
+/*  File   : blink.c
+    MCU    : ATmega328P (Arduino Uno)
+    Author : Team 4, ECE-A                         */
+#include &lt;stdio.h&gt;
+
+int main(void) {
+    // printf("debug: entered main\n");   ← disabled while testing
+    printf("LED ON\n");
+    return 0;
+}
+</pre>
+    <div><div class="out">LED ON</div>
+    <p class="note">Firmware files usually start with a header comment like this, naming the board, the pins used and the author. Commenting a line out is also the quickest way to switch off debug prints.</p></div>
+  </div>
+  <div class="w3list rv"><a class="w3" href="https://www.w3schools.com/c/c_newline.php" target="_blank" rel="noopener"><b>W3</b> New Lines ↗</a><a class="w3" href="https://www.w3schools.com/c/c_comments.php" target="_blank" rel="noopener"><b>W3</b> C Comments ↗</a></div>
+
+  <div class="predict rv" data-answer="Hi /* hidden */ there">
+    <div class="q">What does this print? <code>printf("Hi /* hidden */ there");</code></div>
+    <div class="opts"><button>Hi there</button><button>Hi /* hidden */ there</button><button>Hi  there</button><button>Compile error</button></div>
+    <div class="why">The "comment" is <b>inside a string literal</b>, so it's just text, not a comment, and it prints exactly as written. Comment markers only work in code, never inside quotes.</div>
+  </div>
+</section>
+
 <!-- ===================================================== 2 -->
 <section class="topic" id="t2">
-  <h2><span class="num">02</span> Tokens, keywords &amp; identifiers</h2>
+  <h2><span class="num">04</span> Tokens, keywords &amp; identifiers</h2>
   <p class="lead">Before the compiler understands anything, it chops your code into <b>tokens</b>, the smallest units that mean something. Like splitting a sentence into words.</p>
 
   <h3><span class="lbl concept">Concept</span> Six kinds of tokens</h3>
@@ -542,12 +766,12 @@ int main(void)         // 3 entry point
     <p class="muted" id="tokSum" style="margin:8px 0 0"></p>
   </div>
 
-  <h3><span class="lbl tech">Technical</span> Identifier rules</h3>
+  <h3><span class="lbl tech">Technical</span> Identifier (variable name) rules</h3>
   <div class="grid2 rv">
     <div class="card">
       <b style="color:var(--ok)">✔ Valid</b>
       <ul class="mono" style="margin:6px 0 0;padding-left:20px"><li>voltage</li><li>_temp</li><li>adc_value2</li><li>MAX_SPEED</li></ul>
-      <p class="muted" style="margin:8px 0 0">Letters, digits and <code>_</code> only. It must start with a letter or <code>_</code>. Names are case-sensitive.</p>
+      <p class="muted" style="margin:8px 0 0">Letters, digits and <code>_</code> only. It must start with a letter or <code>_</code>. Names are case-sensitive (<code>myVar</code> ≠ <code>myvar</code>). No spaces or symbols such as <code>! # %</code>, and no keywords.</p>
     </div>
     <div class="card">
       <b style="color:var(--bad)">✘ Invalid</b>
@@ -565,24 +789,34 @@ int main(void)         // 3 entry point
   </div>
 </section>
 
-<!-- ===================================================== 3 -->
-<section class="topic" id="t3">
-  <h2><span class="num">03</span> Data types, variables &amp; constants</h2>
-  <p class="lead">A <b>variable</b> is a named box in RAM. Its <b>data type</b> decides the box size, which values fit inside, and how the bits are read.</p>
+<!-- ===================================================== vars -->
+<section class="topic" id="variables">
+  <h2><span class="num">05</span> Variables</h2>
+  <p class="lead">Creating variables, giving them values, changing them, and copying one into another, including the classic swap.</p>
 
-  <h3><span class="lbl tech">Technical</span> Basic data types (typical 32/64-bit GCC)</h3>
-  <div class="tbl-wrap rv"><table class="t">
-    <tr><th>Type</th><th>Size</th><th>Range / precision</th><th>Format</th><th>ECE/EEE use</th></tr>
-    <tr><td><code>char</code></td><td>1 byte</td><td>−128 … 127</td><td><code>%c</code> / <code>%d</code></td><td>ASCII char, 8-bit register</td></tr>
-    <tr><td><code>unsigned char</code></td><td>1 byte</td><td>0 … 255</td><td><code>%u</code></td><td>8-bit port value (PORTB)</td></tr>
-    <tr><td><code>short</code></td><td>2 bytes</td><td>−32,768 … 32,767</td><td><code>%hd</code></td><td>16-bit timer count</td></tr>
-    <tr><td><code>int</code></td><td>4 bytes</td><td>≈ −2.1 billion … 2.1 billion</td><td><code>%d</code></td><td>ADC reading, counters</td></tr>
-    <tr><td><code>unsigned int</code></td><td>4 bytes</td><td>0 … 4,294,967,295</td><td><code>%u</code></td><td>Millisecond timestamps</td></tr>
-    <tr><td><code>long long</code></td><td>8 bytes</td><td>≈ ±9.2 × 10¹⁸</td><td><code>%lld</code></td><td>Energy meter totals</td></tr>
-    <tr><td><code>float</code></td><td>4 bytes</td><td>~6–7 significant digits</td><td><code>%f</code></td><td>Voltage, temperature</td></tr>
-    <tr><td><code>double</code></td><td>8 bytes</td><td>~15–16 significant digits</td><td><code>%lf</code> (scanf)</td><td>Precise calculations</td></tr>
-  </table></div>
-  <div class="callout warn rv"><b>Sizes are not fixed by the C standard</b>The standard only guarantees <code>char ≤ short ≤ int ≤ long ≤ long long</code>. On an 8-bit AVR (Arduino Uno), <code>int</code> is <b>2 bytes</b>. On Windows, <code>long</code> is 4 bytes, while on 64-bit Linux it's 8. Always check with <code>sizeof</code>.</div>
+  <div class="defcard rv">
+    <div class="dh"><span>📘 Definition</span><a class="w3" href="https://www.w3schools.com/c/c_variables.php" target="_blank" rel="noopener"><b>W3</b> C Variables ↗</a></div>
+    <p>A <b>variable</b> is a named location in memory that stores a value your program can read and change while it runs. Every variable in C has four things: a <b>type</b> (what kind of data), a <b>name</b> (how you refer to it), a <b>value</b> (what's stored now) and an <b>address</b> (where in RAM it lives).</p>
+    <dl class="defs">
+      <dt>Declaration</dt><dd><code>int count;</code> reserves memory and fixes the type. The value is still unknown.</dd>
+      <dt>Initialisation</dt><dd><code>int count = 0;</code> declares and gives a first value in one step (recommended).</dd>
+      <dt>Assignment</dt><dd><code>count = 5;</code> stores a new value, replacing the old one.</dd>
+    </dl>
+  </div>
+
+  <h3><span class="lbl ex">Example</span> Declare, assign later, then print</h3>
+  <div class="try rv">
+    <pre class="code">
+int marks = 92;        // declare + initialise
+float avg;             // declare only
+avg = 87.5;            // assign later
+char grade = 'A';
+
+printf("%d %.1f %c\n", marks, avg, grade);
+</pre>
+    <div><div class="out">92 87.5 A</div>
+    <p class="note"><code>printf(marks);</code> is an <b>error</b>. printf needs a format string with a <b>format specifier</b> (<code>%d</code>, <code>%f</code>, <code>%c</code>) that says where and how to print the value.</p></div>
+  </div>
 
   <h3><span class="lbl anim">Animation</span> Watch variables get their memory</h3>
   <div class="stage rv">
@@ -602,13 +836,110 @@ const int MAX = 100;     // read-only
     <div id="memPlayer"></div>
   </div>
 
-  <h3><span class="lbl tech">Technical</span> Two ways to make a constant</h3>
-  <div class="grid2 rv">
-    <div class="card"><b><code>#define PI 3.14</code></b><ul style="margin:6px 0 0;padding-left:18px"><li>Preprocessor text replacement</li><li>No type, no memory, no <code>;</code></li><li>Convention: UPPER_CASE</li></ul></div>
-    <div class="card"><b><code>const float PI = 3.14;</code></b><ul style="margin:6px 0 0;padding-left:18px"><li>A real variable that is read-only</li><li>Has a type, so the compiler checks it</li><li><code>PI = 5;</code> → compile error</li></ul></div>
+
+  <h3><span class="lbl anim">Animation</span> Changing values &amp; swapping two variables</h3>
+  <p>Assigning a new value <b>overwrites</b> the old one, and the old value is gone forever. So to swap <code>a</code> and <code>b</code>, you need a third, temporary variable to hold one value safely.</p>
+  <div class="stage rv">
+    <pre class="code" id="swCode">
+int a = 5, b = 10, temp;
+temp = a;     // save a
+a = b;        // overwrite a
+b = temp;     // restore old a into b
+/* WRONG way: a = b; b = a;  → both become 10 */
+</pre>
+    <div class="swap"><div class="box" id="sa"><div class="n">a</div><div class="v">–</div></div><div class="box" id="sb"><div class="n">b</div><div class="v">–</div></div><div class="box" id="st"><div class="n">temp</div><div class="v">–</div></div></div>
+    <div id="swPlayer"></div>
   </div>
 
-  <h3><span class="lbl ex">Example</span> Check sizes on your own machine</h3>
+  <h3><span class="lbl tech">Technical</span> Declaring multiple variables</h3>
+  <div class="grid2 rv">
+    <pre class="code">
+int x = 5, y = 6, z = 50;  // one line
+int p, q, r;
+p = q = r = 50;            // all get 50
+</pre>
+    <div class="callout warn" style="margin:0"><b>Two rules</b>All variables in one declaration share <b>one type</b>: <code>int a, float b;</code> is an error. And <code>int x, y, z = 50;</code> initialises <b>only z</b>, while x and y hold garbage.</div>
+  </div>
+
+  <div class="predict rv" data-answer="Garbage value">
+    <div class="q"><code>int x, y, z = 50; printf("%d", x + y + z);</code></div>
+    <div class="opts"><button>150</button><button>50</button><button>Garbage value</button><button>Compile error</button></div>
+    <div class="why">Only <code>z</code> gets 50. <code>x</code> and <code>y</code> are uninitialised locals, so the sum is unpredictable. To give all three 50, write <code>int x = 50, y = 50, z = 50;</code> or chain the assignment <code>x = y = z = 50;</code>.</div>
+  </div>
+
+  <h3><span class="lbl real">Real world</span> Variables in a sensor program</h3>
+  <div class="try rv">
+    <pre class="code">
+int   adcValue    = 512;     // raw reading 0..1023
+float vref        = 5.0;     // reference voltage
+float voltage     = adcValue * vref / 1023;
+int   samplesTaken = 1;
+char  unit        = 'V';
+
+printf("Sample %d: %.2f %c\n", samplesTaken, voltage, unit);
+</pre>
+    <div><div class="out">Sample 1: 2.50 V</div><p class="note">Descriptive names (<code>adcValue</code>, not <code>a</code>) make firmware readable months later. Pick one style, either camelCase or snake_case, and stick to it.</p></div>
+  </div>
+  <div class="w3list rv"><a class="w3" href="https://www.w3schools.com/c/c_variables_change.php" target="_blank" rel="noopener"><b>W3</b> Change Values ↗</a><a class="w3" href="https://www.w3schools.com/c/c_variables_multiple.php" target="_blank" rel="noopener"><b>W3</b> Multiple Variables ↗</a><a class="w3" href="https://www.w3schools.com/c/c_variables_names.php" target="_blank" rel="noopener"><b>W3</b> Variable Names ↗</a><a class="w3" href="https://www.w3schools.com/c/c_variables_reallife.php" target="_blank" rel="noopener"><b>W3</b> Real-Life Examples ↗</a></div>
+</section>
+
+<!-- ===================================================== 3 -->
+<section class="topic" id="t3">
+  <h2><span class="num">06</span> Data types</h2>
+  <p class="lead">The type you choose decides how many bytes a variable takes, which values fit, and how the bits are interpreted.</p>
+
+  <div class="defcard rv">
+    <div class="dh"><span>📘 Definition</span><a class="w3" href="https://www.w3schools.com/c/c_data_types.php" target="_blank" rel="noopener"><b>W3</b> C Data Types ↗</a></div>
+    <p>A <b>data type</b> tells the compiler what kind of value a variable will hold, which fixes <b>how much memory</b> it gets and <b>which operations</b> are allowed. Every variable must have one, and when printing, each type needs its <b>matching format specifier</b>. A mismatch prints wrong values or can crash.</p>
+    <dl class="defs">
+      <dt>int</dt><dd>Whole numbers, no fractional part: <code>35</code>, <code>-1000</code>.</dd>
+      <dt>float</dt><dd>Decimal numbers with about 6–7 significant digits: <code>19.99f</code>.</dd>
+      <dt>double</dt><dd>Decimal numbers with about 15 significant digits. The safer default for calculations.</dd>
+      <dt>char</dt><dd>One character in single quotes, stored as its ASCII number: <code>'A'</code> = 65.</dd>
+    </dl>
+  </div>
+
+  <h3><span class="lbl tech">Technical</span> Basic data types (typical 32/64-bit GCC)</h3>
+  <div class="tbl-wrap rv"><table class="t">
+    <tr><th>Type</th><th>Size</th><th>Range / precision</th><th>Format</th><th>ECE/EEE use</th></tr>
+    <tr><td><code>char</code></td><td>1 byte</td><td>−128 … 127</td><td><code>%c</code> / <code>%d</code></td><td>ASCII char, 8-bit register</td></tr>
+    <tr><td><code>unsigned char</code></td><td>1 byte</td><td>0 … 255</td><td><code>%u</code></td><td>8-bit port value (PORTB)</td></tr>
+    <tr><td><code>short</code></td><td>2 bytes</td><td>−32,768 … 32,767</td><td><code>%hd</code></td><td>16-bit timer count</td></tr>
+    <tr><td><code>int</code></td><td>4 bytes</td><td>≈ −2.1 billion … 2.1 billion</td><td><code>%d</code></td><td>ADC reading, counters</td></tr>
+    <tr><td><code>unsigned int</code></td><td>4 bytes</td><td>0 … 4,294,967,295</td><td><code>%u</code></td><td>Millisecond timestamps</td></tr>
+    <tr><td><code>long long</code></td><td>8 bytes</td><td>≈ ±9.2 × 10¹⁸</td><td><code>%lld</code></td><td>Energy meter totals</td></tr>
+    <tr><td><code>float</code></td><td>4 bytes</td><td>~6–7 significant digits</td><td><code>%f</code></td><td>Voltage, temperature</td></tr>
+    <tr><td><code>double</code></td><td>8 bytes</td><td>~15–16 significant digits</td><td><code>%lf</code> (scanf)</td><td>Precise calculations</td></tr>
+  </table></div>
+  <div class="callout warn rv"><b>Sizes are not fixed by the C standard</b>The standard only guarantees <code>char ≤ short ≤ int ≤ long ≤ long long</code>. On an 8-bit AVR (Arduino Uno), <code>int</code> is <b>2 bytes</b>. On Windows, <code>long</code> is 4 bytes, while on 64-bit Linux it's 8. Always check with <code>sizeof</code>.</div>
+
+  <h3><span class="lbl concept">Concept</span> Characters are small numbers</h3>
+  <div class="try rv">
+    <pre class="code">
+char c1 = 'A';
+char c2 = 66;              // ASCII code, no quotes
+printf("%c %c\n", c1, c2);
+printf("%d\n", c1);        // the number behind 'A'
+char bad = 'AB';           // ✘ only one char fits
+</pre>
+    <div><div class="out">A B
+65</div><p class="note">Single quotes = one <code>char</code>. Double quotes = a <b>string</b> (Day 4). <code>'AB'</code> compiles with a warning and keeps only one character. Use a string for words.</p></div>
+  </div>
+
+  <h3><span class="lbl tech">Technical</span> Numbers: int, float, double &amp; scientific notation</h3>
+  <div class="grid2 rv">
+    <div class="card"><b>Which one to pick?</b><ul><li><b>int</b>: counts, ADC readings, loop counters</li><li><b>double</b>: most decimal calculations (more precise)</li><li><b>float</b>: when memory is tight, e.g. on a microcontroller</li></ul></div>
+    <div class="card"><b>Scientific notation <code>e</code></b><p>For very large or small values: <code>e</code> means "× 10 to the power".</p><code>double c = 3e8;     // 3 × 10⁸ m/s</code><br><code>double q = 1.6e-19; // electron charge (C)</code><br><code>float f = 35e3;     // 35000.0</code></div>
+  </div>
+
+  <h3><span class="lbl anim">Interactive</span> Decimal precision lab</h3>
+  <div class="stage rv">
+    <div class="ctrls"><label>Value:</label><input type="text" id="pcIn" value="3.14159" style="width:170px"><span class="muted">Try 1234567.89, 0.1, 2.5, 3e8</span></div>
+    <div class="prec" id="pcOut"></div>
+    <p class="muted" style="margin:0"><code>%f</code> always shows <b>6</b> decimals. <code>%.Nf</code> shows N decimals and <b>rounds</b>, never truncates. A <code>float</code> keeps only ~7 significant digits, so large values come back slightly off.</p>
+  </div>
+
+  <h3><span class="lbl ex">Example</span> Memory size with <code>sizeof</code></h3>
   <div class="grid2 rv">
     <pre class="code">
 #include &lt;stdio.h&gt;
@@ -626,8 +957,10 @@ int    : 4
 float  : 4
 double : 8
 long   : 4   ← Windows (8 on Linux)</div>
-    <p class="muted"><code>sizeof</code> is an <b>operator</b>, not a function. <code>%zu</code> is the specifier for its result type, <code>size_t</code>.</p></div>
+    <p class="muted"><code>sizeof</code> is an <b>operator</b>, not a function. It returns a <code>size_t</code> (an unsigned type), printed with <code>%zu</code>. <code>%d</code> may happen to work but isn't portable. Choosing the right type saves memory: 1000 <code>char</code>s take ~1 KB, while 1000 <code>double</code>s take ~8 KB.</p></div>
   </div>
+
+  <div class="w3list rv"><a class="w3" href="https://www.w3schools.com/c/c_data_types_characters.php" target="_blank" rel="noopener"><b>W3</b> Characters ↗</a><a class="w3" href="https://www.w3schools.com/c/c_data_types_numbers.php" target="_blank" rel="noopener"><b>W3</b> Numbers ↗</a><a class="w3" href="https://www.w3schools.com/c/c_data_types_dec.php" target="_blank" rel="noopener"><b>W3</b> Decimal Precision ↗</a><a class="w3" href="https://www.w3schools.com/c/c_data_types_sizeof.php" target="_blank" rel="noopener"><b>W3</b> Memory Size ↗</a></div>
 
   <div class="predict rv" data-answer="Garbage (unpredictable)">
     <div class="q">What does <code>int count; printf("%d", count);</code> print, if <code>count</code> is a local variable?</div>
@@ -638,8 +971,17 @@ long   : 4   ← Windows (8 on Linux)</div>
 
 <!-- ===================================================== 4 -->
 <section class="topic" id="t4">
-  <h2><span class="num">04</span> printf / scanf &amp; format specifiers</h2>
+  <h2><span class="num">07</span> printf / scanf &amp; format specifiers</h2>
   <p class="lead"><code>printf</code> sends data <b>out</b> to the screen, and <code>scanf</code> brings data <b>in</b> from the keyboard. The <b>format specifier</b> tells C how to interpret the bits.</p>
+
+  <div class="defcard rv">
+    <div class="dh"><span>📘 Definition</span><a class="w3" href="https://www.w3schools.com/c/c_variables_format.php" target="_blank" rel="noopener"><b>W3</b> Format Specifiers ↗</a></div>
+    <p>A <b>format specifier</b> is a placeholder that starts with <code>%</code> inside the format string of <code>printf</code> or <code>scanf</code>. It marks <b>where</b> a value goes and <b>what type</b> it is, for example <code>%d</code> for int. The values are listed after the string, in the same order as the placeholders.</p>
+    <dl class="defs">
+      <dt>printf("…", v)</dt><dd>Reads the <b>value</b> of <code>v</code> and prints it in place of the specifier.</dd>
+      <dt>scanf("…", &amp;v)</dt><dd>Reads text from the keyboard, converts it, and stores it at the <b>address</b> of <code>v</code>.</dd>
+    </dl>
+  </div>
 
   <h3><span class="lbl tech">Technical</span> Format specifiers &amp; escape sequences</h3>
   <details class="fold rv" open><summary>📋 Quick reference tables <span class="muted">click to collapse</span></summary><div class="body"><div class="grid2">
@@ -738,8 +1080,18 @@ Load  : 85%</div>
 
 <!-- ===================================================== 5 -->
 <section class="topic" id="t5">
-  <h2><span class="num">05</span> Type conversion &amp; casting</h2>
+  <h2><span class="num">08</span> Type conversion &amp; casting</h2>
   <p class="lead">When different types meet in one expression, C converts them to a common type first. Sometimes it does this for you (<b>implicit</b>); sometimes you force it (<b>explicit cast</b>).</p>
+
+  <div class="defcard rv">
+    <div class="dh"><span>📘 Definition</span><a class="w3" href="https://www.w3schools.com/c/c_type_conversion.php" target="_blank" rel="noopener"><b>W3</b> C Type Conversion ↗</a></div>
+    <p><b>Type conversion</b> is changing a value from one data type to another. <b>Implicit</b> conversion is done automatically by the compiler, for example when an <code>int</code> is stored in a <code>float</code>. <b>Explicit</b> conversion, or <b>casting</b>, is done by you, by writing the target type in brackets before the value: <code>(float) total</code>.</p>
+    <dl class="defs">
+      <dt>int → float</dt><dd><code>float f = 9;</code> stores <code>9.000000</code>. Safe, nothing is lost.</dd>
+      <dt>float → int</dt><dd><code>int i = 9.99;</code> stores <code>9</code>. The fraction is <b>dropped</b>, not rounded.</dd>
+      <dt>Trap</dt><dd><code>float r = 5 / 2;</code> gives <code>2.000000</code>. The int division happens <b>before</b> the conversion.</dd>
+    </dl>
+  </div>
 
   <h3><span class="lbl concept">Concept</span> The promotion ladder: smaller types climb up</h3>
   <div class="ladder rv" id="ladder">
@@ -792,9 +1144,60 @@ int main() {
   </div>
 </section>
 
+<!-- ===================================================== const -->
+<section class="topic" id="const">
+  <h2><span class="num">09</span> Constants</h2>
+  <p class="lead">Values that must never change while the program runs, such as a reference voltage, a pin number or π.</p>
+
+  <div class="defcard rv">
+    <div class="dh"><span>📘 Definition</span><a class="w3" href="https://www.w3schools.com/c/c_constants.php" target="_blank" rel="noopener"><b>W3</b> C Constants ↗</a></div>
+    <p>A <b>constant</b> is a value that cannot be changed after it is set. Adding the <code>const</code> keyword before a declaration makes the variable <b>read-only</b>: any later attempt to assign to it is a compile-time error.</p>
+    <dl class="defs">
+      <dt>Must initialise</dt><dd><code>const int MAX = 100;</code> works. <code>const int MAX; MAX = 100;</code> is an error, because the value must be given at declaration.</dd>
+      <dt>Naming</dt><dd>Constants are conventionally written in UPPER_CASE so readers spot them instantly.</dd>
+    </dl>
+  </div>
+
+  <h3><span class="lbl ex">Example</span> Trying to change a constant</h3>
+  <div class="try rv">
+    <pre class="code">
+const float VREF = 5.0;
+VREF = 3.3;          // ✘ not allowed
+</pre>
+    <div class="out" style="color:#fca5a5">error: assignment of read-only variable 'VREF'</div>
+  </div>
+
+  <h3><span class="lbl tech">Technical</span> Two ways to make a constant</h3>
+  <div class="grid2 rv">
+    <div class="card"><b><code>#define PI 3.14</code></b><ul style="margin:6px 0 0;padding-left:18px"><li>Preprocessor text replacement</li><li>No type, no memory, no <code>;</code></li><li>Convention: UPPER_CASE</li></ul></div>
+    <div class="card"><b><code>const float PI = 3.14;</code></b><ul style="margin:6px 0 0;padding-left:18px"><li>A real variable that is read-only</li><li>Has a type, so the compiler checks it</li><li><code>PI = 5;</code> → compile error</li></ul></div>
+  </div>
+
+
+  <h3><span class="lbl real">Real world</span> Constants in firmware</h3>
+  <div class="try rv">
+    <pre class="code">
+#define LED_PIN     13        // pin numbers: macros
+#define BAUD_RATE   9600
+const float VREF    = 5.0;    // typed, checked values
+const int   ADC_MAX = 1023;
+
+float volts = 512 * VREF / ADC_MAX;
+printf("volts = %f\n", volts);
+</pre>
+    <div><div class="out">volts = 2.502444</div><p class="note">If the board changes to 3.3 V, you edit <b>one line</b> instead of hunting for every <code>5.0</code>. "Magic numbers" scattered through code cause real bugs.</p></div>
+  </div>
+
+  <div class="predict rv" data-answer="Compile error">
+    <div class="q"><code>const int LIMIT; LIMIT = 50; printf("%d", LIMIT);</code></div>
+    <div class="opts"><button>50</button><button>0</button><button>Garbage</button><button>Compile error</button></div>
+    <div class="why">A <code>const</code> must get its value <b>in the declaration</b>. The later <code>LIMIT = 50;</code> is an assignment to a read-only variable, so the compiler rejects it.</div>
+  </div>
+</section>
+
 <!-- ===================================================== problems -->
 <section class="topic" id="prob">
-  <h2><span class="num">06</span> Problems</h2>
+  <h2><span class="num">10</span> Problems</h2>
   <p class="lead">Solve each one yourself first, then open the solution.</p>
 
   <h3><span class="lbl ex">In session</span></h3>
@@ -882,7 +1285,7 @@ int main() {
 
 <!-- ===================================================== Q&A -->
 <section class="topic" id="qa">
-  <h2><span class="num">07</span> Questions students usually ask</h2>
+  <h2><span class="num">11</span> Questions students usually ask</h2>
   <details class="qa"><summary>Why does main return int? Can I write void main()?</summary><div>The return value goes to the OS (or a script) as the exit status: 0 means success. The C standard defines <code>int main</code>. <code>void main</code> is accepted only by some compilers (old Turbo C), so it's not portable. Use <code>int main</code> and <code>return 0;</code>.</div></details>
   <details class="qa"><summary>What's the difference between a header file and a library?</summary><div>A header (<code>stdio.h</code>) holds only <b>declarations</b>: the "menu" of what exists. The library (libc) holds the compiled <b>machine code</b>: the "kitchen". The preprocessor pastes in the header, and the linker joins in the library.</div></details>
   <details class="qa"><summary>Why is 'A' + 1 equal to 66?</summary><div>Characters are stored as their ASCII numbers. <code>'A'</code> is 65, so +1 gives 66. Printed with <code>%c</code>, 66 shows as 'B'. The ASCII codes to remember are 'A'=65, 'a'=97, '0'=48 and space=32.</div></details>
@@ -1333,6 +1736,42 @@ function runCast(){
 }
 $("#castGo").onclick = runCast; sel.onchange = runCast;
 runCast();
+
+/* ---------- swap ---------- */
+const sv = { a: document.querySelector("#sa .v"), b: document.querySelector("#sb .v"), t: document.querySelector("#st .v") };
+const SW = [
+  {label:"Declare", cap:"<code>int a = 5, b = 10, temp;</code> temp holds garbage for now.", hl:[0], v:[5,10,"?"], act:null},
+  {label:"temp = a", cap:"Copy a into temp. <b>a still keeps its value</b>: assignment copies, it doesn't move.", hl:[1], v:[5,10,5], act:"st"},
+  {label:"a = b", cap:"Overwrite a with b. The old 5 in a is <b>gone</b>, but it's safe in temp.", hl:[2], v:[10,10,5], act:"sa"},
+  {label:"b = temp", cap:"Put the saved 5 into b. <b>Swapped: a = 10, b = 5</b> ✅", hl:[3], v:[10,5,5], act:"sb"},
+  {label:"Wrong way", cap:"Without temp: <code>a = b;</code> makes a 10, then <code>b = a;</code> copies that 10 back. <b style='color:var(--bad)'>Both are 10: the 5 is lost.</b>", hl:[4], v:[10,10,"–"], act:"bad"},
+];
+KIOT.player(document.getElementById("swPlayer"), { code: document.getElementById("swCode"), steps: SW, auto: 2400,
+  render(i, st){
+    [sv.a, sv.b, sv.t].forEach((el,k)=>{ const nv = String(st.v[k]); if (el.textContent !== nv) { el.textContent = nv; el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); } });
+    ["sa","sb","st"].forEach(id=>{ const b=document.getElementById(id); b.classList.toggle("act", st.act===id); b.classList.toggle("bad", st.act==="bad" && id!=="st"); });
+  }});
+
+/* ---------- precision lab ---------- */
+function cE(x){ const e = x.toExponential(6); return e.replace(/e([+-])(\d)$/, "e$10$2"); }
+function prec(){
+  const raw = document.getElementById("pcIn").value.trim(); const x = Number(raw);
+  const out = document.getElementById("pcOut");
+  if (raw === "" || !isFinite(x)) { out.innerHTML = '<div><small>enter a number</small></div>'; return; }
+  const f = Math.fround(x);
+  const cells = [
+    ["%f", x.toFixed(6), "default: 6 decimals"],
+    ["%.1f", x.toFixed(1), "1 decimal, rounded"],
+    ["%.2f", x.toFixed(2), "2 decimals, rounded"],
+    ["%.0f", x.toFixed(0), "no decimals, rounded"],
+    ["%e", cE(x), "scientific notation"],
+    ["float → %f", f.toFixed(6), f.toFixed(6)!==x.toFixed(6) ? "⚠ float lost precision" : "fits in a float", f.toFixed(6)!==x.toFixed(6)],
+    ["double → %lf", x.toFixed(6), "~15 digits: exact here"],
+  ];
+  out.innerHTML = cells.map(c=>`<div class="${c[3]?"warn":""}"><code>${c[0]}</code><b>${c[1]}</b><small>${c[2]}</small></div>`).join("");
+}
+document.getElementById("pcIn").addEventListener("input", prec); prec();
+
 });
 </script>
 </body>
