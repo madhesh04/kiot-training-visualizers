@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 4 · AN — C Pointers | KIOT Training</title>
+<style>
+/* KIOT Training Visualizers — shared styles (v2: spacing & rhythm pass)
+   Projector-first: big type, high contrast, generous whitespace. Dark default + light toggle. */
+:root{
+  --bg:#0b1210; --bg2:#0e1714; --card:#121c18; --card2:#18251f; --line:#25362e; --line2:#1c2a24;
+  --ink:#ecf4ee; --ink2:#b3c4ba; --ink3:#7f9389;
+  --brand:#34d399; --brand-ink:#04130c; --brand2:#a3e635; --accent:#67e8f9; --ok:#4ade80; --warn:#fbbf24; --bad:#f87171; --pink:#f0abfc;
+  --grad:linear-gradient(135deg,#10b981 0%,#34d399 45%,#a3e635 100%);
+  --c-kw:#c4b5fd; --c-type:#67e8f9; --c-num:#fcd34d; --c-str:#bef264; --c-com:#6b8379; --c-fn:#93c5fd;
+  --radius:16px; --radius-sm:10px; --shadow:0 12px 32px rgba(0,0,0,.3);
+  --mono:"JetBrains Mono","Cascadia Code",Consolas,"Courier New",monospace;
+  --sans:"Inter","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  --s1:6px; --s2:10px; --s3:14px; --s4:20px; --s5:28px; --s6:40px; --s7:64px; --s8:96px;
+  --bar:64px; --read:1120px;
+}
+html[data-theme="light"]{
+  --bg:#f4f8f5; --bg2:#eaf2ec; --card:#ffffff; --card2:#f1f7f3; --line:#d3e2d8; --line2:#e3ede6;
+  --ink:#10201a; --ink2:#3f5a4c; --ink3:#6f8679;
+  --brand:#059669; --brand-ink:#ffffff; --brand2:#65a30d; --accent:#0e7490;
+  --c-kw:#6d28d9; --c-type:#0e7490; --c-num:#b45309; --c-str:#3f6212; --c-com:#94a3b8; --c-fn:#1d4ed8;
+  --shadow:0 8px 24px rgba(16,32,26,.07);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--bar) + 20px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--brand2)}
+p{margin:0 0 var(--s3)}
+ul{margin:0;padding-left:1.2em} li+li{margin-top:6px}
+code,kbd,pre{font-family:var(--mono)}
+:not(pre)>code{background:var(--card2);border:1px solid var(--line);padding:.08em .42em;border-radius:6px;font-size:.88em;white-space:nowrap}
+kbd{display:inline-block;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:0 6px;font-size:.85em;background:var(--card2)}
+
+/* ---------- top bar ---------- */
+.topbar{position:sticky;top:0;z-index:50;height:var(--bar);display:flex;align-items:center;gap:var(--s3);padding:0 var(--s5);
+  background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line2)}
+.brand{display:flex;align-items:center;gap:var(--s2);font-weight:800;letter-spacing:.2px;text-decoration:none;color:var(--ink);white-space:nowrap}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--grad);display:grid;place-items:center;color:#04130c;font:800 14px var(--mono);flex:none}
+.crumb{color:var(--ink3);font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:var(--s3);border-left:1px solid var(--line)}
+.spacer{flex:1}
+.topbar .btn{white-space:nowrap}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 16px;border-radius:var(--radius-sm);
+  cursor:pointer;font:600 .92rem var(--sans);text-decoration:none;transition:border-color .15s,transform .15s,background .15s;line-height:1.2}
+.btn:hover{border-color:var(--brand);transform:translateY(-1px)}
+.btn.primary{background:var(--grad);border-color:transparent;color:#04130c;font-weight:700}
+.btn.sm{padding:7px 13px;font-size:.86rem}
+.btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
+.btn.on{background:color-mix(in srgb,var(--brand) 22%,var(--card));color:var(--ink);border-color:var(--brand)}
+.btn.icon{width:38px;justify-content:center;padding-left:0;padding-right:0}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:272px minmax(0,1fr);max-width:1520px;margin:0 auto}
+.toc{position:sticky;top:var(--bar);height:calc(100vh - var(--bar));overflow:auto;padding:var(--s6) var(--s4) var(--s6) var(--s5);border-right:1px solid var(--line2)}
+.toc h4{margin:0 0 var(--s3);font-size:.72rem;text-transform:uppercase;letter-spacing:1.6px;color:var(--ink3)}
+.toc h4:not(:first-child){margin-top:var(--s6)}
+.toc a{display:block;padding:8px 12px;margin:2px 0;border-radius:8px;color:var(--ink2);text-decoration:none;font-size:.92rem;line-height:1.4;border-left:3px solid transparent}
+.toc a:hover{background:var(--card)}
+.toc a.active{color:var(--ink);background:var(--card);border-left-color:var(--brand);font-weight:600}
+main{width:100%;max-width:calc(var(--read) + 2*var(--s7));margin:0 auto;padding:var(--s6) var(--s7) 160px;min-width:0}
+@media (max-width:1100px){main{padding:var(--s6) var(--s5) 120px}}
+@media (max-width:980px){.layout{grid-template-columns:1fr}.toc{display:none}}
+@media (max-width:700px){
+  :root{--bar:56px}
+  body{font-size:16px}
+  .topbar{padding:0 var(--s3);gap:var(--s2)}
+  .crumb,.brand .txt{display:none}
+  main{padding:var(--s5) var(--s3) 100px}
+}
+
+/* ---------- hero ---------- */
+.hero{position:relative;isolation:isolate;overflow:hidden;padding:var(--s6) var(--s6) var(--s5);border-radius:24px;background:
+  radial-gradient(700px 320px at 95% 0%,color-mix(in srgb,var(--brand) 30%,transparent),transparent 70%),
+  radial-gradient(600px 280px at 0% 120%,color-mix(in srgb,var(--brand2) 16%,transparent),transparent 70%),var(--card);
+  border:1px solid color-mix(in srgb,var(--brand) 30%,var(--line));margin-bottom:var(--s6);box-shadow:var(--shadow)}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background-image:linear-gradient(color-mix(in srgb,var(--brand) 9%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--brand) 9%,transparent) 1px,transparent 1px);
+  background-size:24px 24px;-webkit-mask-image:linear-gradient(90deg,transparent 35%,#000);mask-image:linear-gradient(90deg,transparent 35%,#000)}
+.hero h1 .g,.grad-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .tag{display:inline-block;font:700 .74rem var(--mono);letter-spacing:1.4px;text-transform:uppercase;color:var(--brand);margin-bottom:var(--s3)}
+.hero h1{margin:0 0 var(--s3);font-size:2.6rem;line-height:1.15;letter-spacing:-.5px}
+.hero p{margin:0;color:var(--ink2);max-width:68ch;font-size:1.06rem}
+.chips{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s5)}
+.chip{font:600 .8rem var(--mono);padding:5px 12px;border-radius:999px;background:var(--card2);border:1px solid var(--line);color:var(--ink2)}
+@media (max-width:700px){.hero{padding:var(--s5) var(--s4)}.hero h1{font-size:1.9rem}}
+
+/* ---------- sections & vertical rhythm ---------- */
+section.topic{margin:0;padding:var(--s7) 0 var(--s4);border-top:1px solid var(--line2)}
+section.topic:first-of-type{border-top:0;padding-top:0}
+.topic>h2{font-size:1.9rem;line-height:1.25;margin:0 0 var(--s3);display:flex;align-items:center;gap:var(--s3);letter-spacing:-.3px}
+.num{font:800 .95rem var(--mono);background:var(--grad);color:#04130c;border-radius:10px;padding:5px 11px;flex:none}
+.lead{color:var(--ink2);margin:0 0 var(--s2);font-size:1.08rem;max-width:72ch}
+h3{font-size:1.18rem;line-height:1.35;margin:var(--s6) 0 0;display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap}
+/* every block inside a topic gets the same top gap */
+.topic>:is(.card,.stage,.tbl-wrap,.grid2,.grid3,.callout,.analogy,.predict,pre,.codewrap,details,.anat,.ladder,p:not(.lead)){margin-top:var(--s4)}
+.topic>details+details{margin-top:var(--s2)}
+.topic>:is(.callout,.analogy)+:is(.callout,.analogy,.predict){margin-top:var(--s3)}
+.topic>p{max-width:78ch;color:var(--ink2)}
+
+.lbl{font:700 .68rem var(--mono);text-transform:uppercase;letter-spacing:1.2px;padding:4px 9px;border-radius:6px}
+.lbl.concept{background:color-mix(in srgb,var(--c-kw) 18%,transparent);color:var(--c-kw)}
+.lbl.tech{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.lbl.real{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.lbl.anim{background:color-mix(in srgb,var(--pink) 18%,transparent);color:var(--pink)}
+.lbl.ex{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+html[data-theme="light"] .lbl.real{color:#047857}
+html[data-theme="light"] .lbl.ex{color:#b45309}
+html[data-theme="light"] .lbl.concept{color:#6d28d9}
+html[data-theme="light"] .lbl.tech{color:#0e7490}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:var(--s4) var(--s5);box-shadow:var(--shadow)}
+.card>b:first-child{display:block;margin-bottom:var(--s2);font-size:1.02rem}
+.card p{color:var(--ink2)}
+.card>:last-child{margin-bottom:0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s4)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s4)}
+.grid2>pre,.grid3>pre,.grid2>.codewrap{margin:0}
+@media (max-width:900px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+
+.callout{border-left:4px solid var(--brand);background:var(--card2);padding:var(--s3) var(--s4);border-radius:0 var(--radius-sm) var(--radius-sm) 0;color:var(--ink2)}
+.callout.warn{border-color:var(--warn)} .callout.bad{border-color:var(--bad)} .callout.ok{border-color:var(--ok)}
+.callout>b:first-child{display:block;margin-bottom:4px;color:var(--ink)}
+.analogy{display:flex;gap:var(--s4);align-items:flex-start;background:linear-gradient(90deg,color-mix(in srgb,var(--ok) 10%,transparent),transparent 80%);
+  border:1px solid color-mix(in srgb,var(--ok) 30%,var(--line));border-radius:var(--radius);padding:var(--s4) var(--s5);color:var(--ink2)}
+.analogy b{color:var(--ink)}
+.analogy .ico{font-size:1.8rem;line-height:1;flex:none;margin-top:2px}
+
+/* ---------- tables ---------- */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--card)}
+table.t{width:100%;border-collapse:collapse;font-size:.95rem}
+table.t th{background:var(--card2);text-align:left;font-weight:700;color:var(--ink3);font-size:.74rem;text-transform:uppercase;letter-spacing:1px;white-space:nowrap}
+table.t th,table.t td{padding:13px 18px;border-bottom:1px solid var(--line2);vertical-align:top}
+table.t tr:last-child td{border-bottom:0}
+table.t tbody tr:hover td,table.t tr:hover td{background:color-mix(in srgb,var(--brand) 6%,transparent)}
+table.t td:first-child{white-space:nowrap}
+
+/* ---------- code ---------- */
+pre.code{background:#08100d;color:#e6e9f5;border:1px solid var(--line);border-radius:var(--radius);padding:var(--s4) var(--s4);overflow:auto;font-size:.92rem;line-height:1.75;margin:0;position:relative;tab-size:4}
+html[data-theme="light"] pre.code{background:#0d1a15}
+pre.code .ln{display:block;padding:0 10px;margin:0 -10px;border-radius:6px;transition:background .25s}
+pre.code .ln.hl{background:rgba(52,211,153,.18);box-shadow:inset 3px 0 0 var(--brand)}
+.tk-kw{color:#c4b5fd}.tk-ty{color:#67e8f9}.tk-num{color:#fcd34d}.tk-str{color:#bef264}.tk-com{color:#6b8379;font-style:italic}.tk-fn{color:#93c5fd}.tk-pp{color:#f0abfc}
+.out{background:#050b08;color:#a7f3c0;border-radius:var(--radius-sm);padding:12px 16px;font:.92rem/1.7 var(--mono);border:1px solid #1d2f27;white-space:pre-wrap;min-height:2.6em}
+.out::before{content:"OUTPUT";display:block;font:700 .66rem var(--mono);letter-spacing:1.4px;color:#475569;margin-bottom:4px}
+.grid2 .out{align-self:start}
+.note{color:var(--ink3);font-size:.92rem;margin-top:var(--s3)}
+
+/* ---------- animation stage & player ---------- */
+.stage{background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:var(--s5);position:relative;overflow:hidden}
+.stage>*+*{margin-top:var(--s4)}
+.stage>.ctrls+*{margin-top:var(--s4)}
+@media (max-width:700px){.stage{padding:var(--s4)}}
+.player{margin-top:var(--s5)!important;padding-top:var(--s4);border-top:1px dashed var(--line)}
+.player .cap{font-size:1rem;line-height:1.6;color:var(--ink);background:var(--card);border:1px solid var(--line);border-left:4px solid var(--brand);border-radius:var(--radius-sm);padding:12px 16px;min-height:52px}
+.player .pctl{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap;margin-top:var(--s3)}
+.player .cnt{font:600 .82rem var(--mono);color:var(--ink3);margin-left:var(--s2)}
+.dots{display:flex;gap:6px;margin-left:auto}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--line);transition:.2s}
+.dots i.on{background:var(--brand)}
+.ctrls{display:flex;flex-wrap:wrap;gap:var(--s3);align-items:center}
+.ctrls label{font-size:.9rem;color:var(--ink2)}
+.ctrls .muted{font-size:.88rem}
+input[type=number],input[type=text],select{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius-sm);padding:8px 12px;font:.95rem var(--mono);min-height:40px}
+input:focus,select:focus,.btn:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+input[type=range]{accent-color:var(--brand)}
+
+/* ---------- predict quiz ---------- */
+.predict{background:linear-gradient(135deg,color-mix(in srgb,var(--warn) 9%,var(--card)),var(--card));border:1px solid color-mix(in srgb,var(--warn) 35%,var(--line));border-radius:var(--radius);padding:var(--s4) var(--s5)}
+.predict .q{font-weight:600;line-height:1.6}
+.predict .q::before{content:"🤔 Predict  ";color:var(--warn);font-weight:800}
+.opts{display:flex;flex-wrap:wrap;gap:var(--s3);margin-top:var(--s4)}
+.opts button{font:600 .98rem var(--mono);padding:10px 20px;min-width:72px;border-radius:var(--radius-sm);border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;transition:.15s}
+.opts button:hover{border-color:var(--warn);transform:translateY(-1px)}
+.opts button.right{background:color-mix(in srgb,var(--ok) 25%,var(--card));border-color:var(--ok)}
+.opts button.wrong{background:color-mix(in srgb,var(--bad) 22%,var(--card));border-color:var(--bad);animation:shake .35s}
+.predict .why{display:none;margin-top:var(--s4);padding:var(--s3) var(--s4);border-radius:var(--radius-sm);background:var(--card2);border:1px dashed var(--line);color:var(--ink2)}
+.predict.done .why{display:block;animation:fade .4s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--brand) 55%,transparent)}50%{box-shadow:0 0 0 8px transparent}}
+
+/* ---------- Q&A ---------- */
+details.qa{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-sm);padding:0 var(--s4);transition:border-color .2s}
+details.qa[open]{border-color:color-mix(in srgb,var(--brand) 45%,var(--line))}
+details.qa summary{cursor:pointer;padding:var(--s3) 0;font-weight:600;list-style:none;display:flex;gap:var(--s2);align-items:baseline}
+details.qa summary::-webkit-details-marker{display:none}
+details.qa summary::before{content:"Q";font:800 .8rem var(--mono);color:var(--brand2);flex:none;width:18px}
+details.qa summary::after{content:"+";margin-left:auto;color:var(--ink3);font:700 1.1rem var(--mono);flex:none;padding-left:var(--s3)}
+details.qa[open] summary::after{content:"–"}
+details.qa[open] summary{border-bottom:1px dashed var(--line)}
+details.qa>div{padding:var(--s3) 0 var(--s4);color:var(--ink2)}
+details.qa>div>pre{margin:var(--s2) 0 var(--s3)}
+details.qa>div>p:last-child{margin-bottom:0}
+
+/* ---------- reveal on scroll ---------- */
+.rv{opacity:0;transform:translateY(14px);transition:opacity .55s,transform .55s}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}*{animation-duration:.01ms!important}}
+
+/* ---------- index page ---------- */
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:var(--s4)}
+.day{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:var(--s4) var(--s4) var(--s4);text-decoration:none;color:var(--ink);transition:.2s;display:flex;flex-direction:column;gap:var(--s2);min-height:210px}
+.day:not(.locked):hover{transform:translateY(-3px);border-color:var(--brand);box-shadow:var(--shadow)}
+.day .d{font:800 .78rem var(--mono);color:var(--brand2);letter-spacing:1.2px}
+.day h3{margin:0 0 var(--s1);font-size:1.12rem;line-height:1.35}
+.day .s{font-size:.86rem;color:var(--ink2);line-height:1.5;display:grid;grid-template-columns:28px 1fr;gap:6px}
+.day .s b{color:var(--ink);font:700 .78rem var(--mono);padding-top:2px}
+.day .st{position:absolute;top:var(--s4);right:var(--s4);font:700 .64rem var(--mono);padding:4px 9px;border-radius:999px;text-transform:uppercase;letter-spacing:.8px}
+.st.live{background:color-mix(in srgb,var(--ok) 20%,transparent);color:var(--ok)}
+.st.soon{background:var(--card2);color:var(--ink3)}
+.st.test{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn)}
+.day.locked{opacity:.6}
+.day.live{border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
+.day .links{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2);margin-top:auto;padding-top:var(--s3)}
+.day .links .btn{justify-content:center}
+.track{margin:var(--s7) 0 var(--s4);display:flex;align-items:center;gap:var(--s3);font-size:1.25rem}
+.track .bar{flex:1;height:1px;background:var(--line)}
+footer{color:var(--ink3);font-size:.88rem;text-align:center;padding:var(--s7) 0 var(--s5);line-height:1.9}
+
+/* pager */
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:var(--s4);margin-top:var(--s7)}
+.pager a{text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:var(--s4);color:var(--ink);font-weight:600;transition:.15s}
+.pager a:hover{border-color:var(--brand);transform:translateY(-2px)}
+.pager small{display:block;color:var(--ink3);font-weight:500;margin-bottom:2px}
+
+.progress{position:fixed;top:0;left:0;height:3px;background:var(--grad);z-index:60;width:0}
+.totop{position:fixed;right:24px;bottom:24px;z-index:40;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:1.1rem;cursor:pointer;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.25s}
+.totop.show{opacity:1;pointer-events:auto}
+.mono{font-family:var(--mono)}
+.muted{color:var(--ink3)}
+.hide{display:none!important}
+
+/* ===================== v2 components ===================== */
+.skiplink{position:absolute;left:12px;top:-80px;z-index:100;padding:10px 14px;border-radius:8px;background:var(--card);border:1px solid var(--brand);color:var(--ink)}
+.skiplink:focus{top:10px}
+
+/* one-topic-at-a-time mode */
+body.one-topic section.topic:not(.current){display:none}
+body.one-topic section.topic{border-top:0;padding-top:0;animation:fade .35s}
+body.one-topic .hero{margin-bottom:var(--s6)}
+body.one-topic:not(.first-topic) .hero{display:none}
+.lesson-eyebrow{display:none;font:700 .74rem var(--mono);letter-spacing:1.4px;text-transform:uppercase;color:var(--brand);margin:0 0 var(--s3)}
+body.one-topic .lesson-eyebrow{display:block}
+.topic-nav{display:grid;grid-template-columns:1fr 1fr;gap:var(--s4);margin-top:var(--s7);padding-top:var(--s5);border-top:1px solid var(--line2)}
+.topic-nav a{display:block;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:var(--s4);color:var(--ink);font-weight:600;transition:.15s}
+.topic-nav a:hover{border-color:var(--brand);transform:translateY(-2px)}
+.topic-nav a.next{text-align:right}
+.topic-nav small{display:block;color:var(--ink3);font-weight:500;margin-bottom:2px}
+body:not(.one-topic) .topic-nav{display:none}
+.toc .num-i{display:inline-block;min-width:24px;font:700 .75rem var(--mono);color:var(--ink3)}
+.toc a.active .num-i{color:var(--brand)}
+.msel{display:none;width:100%;margin-bottom:var(--s5)}
+@media (max-width:980px){.msel{display:block}}
+.viewtoggle .lbl-all{display:none} body:not(.one-topic) .viewtoggle .lbl-all{display:inline} body:not(.one-topic) .viewtoggle .lbl-one{display:none}
+@media (max-width:700px){.viewtoggle{display:none}}
+
+/* step chips inside a player */
+.schips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:var(--s3);scrollbar-width:thin}
+.schips button{flex:none;display:inline-flex;align-items:center;gap:7px;font:600 .8rem var(--mono);padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink2);cursor:pointer;transition:.15s}
+.schips button i{font-style:normal;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--card2);color:var(--ink3);font-size:.72rem}
+.schips button:hover{border-color:var(--brand)}
+.schips button.seen{color:var(--ink)} .schips button.seen i{background:color-mix(in srgb,var(--brand) 25%,var(--card2));color:var(--brand)}
+.schips button.cur{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 14%,var(--card));color:var(--ink)}
+.schips button.cur i{background:var(--grad);color:#04130c}
+
+/* code: line numbers + copy */
+.codewrap{position:relative}
+.codewrap>pre.code{margin:0}
+pre.code.nums{counter-reset:ln;padding-left:0}
+pre.code.nums .ln{counter-increment:ln;padding-left:52px;margin-left:0;position:relative}
+pre.code.nums .ln::before{content:counter(ln);position:absolute;left:0;width:36px;text-align:right;color:#4d6359;user-select:none}
+.copy{position:absolute;top:10px;right:10px;z-index:2;font:600 .74rem var(--sans);padding:5px 10px;border-radius:8px;border:1px solid #2b4238;background:#0f1b16;color:#b3c4ba;cursor:pointer;opacity:0;transition:.15s}
+.codewrap:hover .copy,.copy:focus-visible{opacity:1}
+.copy.done{color:var(--brand);border-color:var(--brand)}
+
+/* collapsible reference block */
+details.fold{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:0 var(--s4)}
+details.fold>summary{cursor:pointer;list-style:none;padding:var(--s3) 0;font-weight:700;display:flex;align-items:center;gap:var(--s2)}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::before{content:"▸";color:var(--brand);transition:transform .2s;display:inline-block}
+details.fold[open]>summary::before{transform:rotate(90deg)}
+details.fold>summary .muted{font-weight:500;font-size:.86rem;margin-left:auto}
+details.fold[open]>summary{border-bottom:1px solid var(--line2)}
+details.fold>.body{padding:var(--s4) 0}
+details.fold .tbl-wrap{border:0;border-radius:0;background:none}
+.kwgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px}
+.kwgrid code{display:block;text-align:center;padding:8px 6px!important;font-size:.88rem!important;color:var(--c-kw)}
+
+/* definition / example pair */
+.defs{display:grid;gap:var(--s3);margin:0}
+.defs dt{font-weight:700;color:var(--ink)}
+.defs dd{margin:2px 0 0;color:var(--ink2)}
+
+/* print: show everything */
+@media print{
+  body{background:#fff;color:#111}
+  .topbar,.toc,.player,.ctrls,.predict .opts,.totop,.progress,.topic-nav,.msel,.copy{display:none!important}
+  .layout{display:block} main{max-width:none;padding:0}
+  body.one-topic section.topic{display:block!important}
+  .hero,.card,.stage,.callout,.analogy,.predict,details,.tbl-wrap{background:#fff!important;color:#111;border-color:#bbb;box-shadow:none}
+  details>*{display:block}
+}
+body.one-topic:not(.first-topic) .intro{display:none}
+@media (max-width:700px){
+  .topic>h2{font-size:1.45rem;align-items:flex-start}
+  .topic>h2 .num{margin-top:3px;font-size:.85rem}
+  details.fold>summary .muted{display:none}
+  .topic-nav{grid-template-columns:1fr}
+  .topic-nav a.next{text-align:left}
+  .analogy{flex-direction:column;gap:var(--s2)}
+}
+
+/* ===================== v3: definition cards (W3Schools-aligned) ===================== */
+.defcard{position:relative;background:linear-gradient(135deg,color-mix(in srgb,var(--brand) 10%,var(--card)),var(--card) 60%);border:1px solid color-mix(in srgb,var(--brand) 35%,var(--line));border-radius:var(--radius);padding:var(--s4) var(--s5);box-shadow:var(--shadow)}
+.defcard .dh{display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap;margin-bottom:var(--s2)}
+.defcard .dh>span{font:800 .72rem var(--mono);letter-spacing:1.4px;text-transform:uppercase;color:var(--brand)}
+.defcard>p{font-size:1.06rem;line-height:1.75;color:var(--ink);margin:0;max-width:80ch}
+.defcard>p+p{margin-top:var(--s2)}
+.defcard dl.defs{margin-top:var(--s4);padding-top:var(--s4);border-top:1px dashed var(--line);grid-template-columns:minmax(120px,max-content) 1fr;column-gap:var(--s4);row-gap:var(--s2)}
+.defcard dl.defs dt{font:700 .9rem var(--mono);color:var(--brand)}
+.defcard dl.defs dd{margin:0}
+.w3{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font:600 .8rem var(--sans);padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--ink2);text-decoration:none;white-space:nowrap;transition:.15s}
+.w3:hover{border-color:var(--brand);color:var(--ink)}
+.w3 b{font:800 .7rem var(--mono);color:#04130c;background:var(--grad);border-radius:5px;padding:1px 5px}
+.w3list{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s3)}
+.w3list .w3{margin-left:0}
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:var(--s3)}
+.fact{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-sm);padding:var(--s3) var(--s4)}
+.fact small{display:block;font:700 .68rem var(--mono);letter-spacing:1.2px;text-transform:uppercase;color:var(--ink3);margin-bottom:4px}
+.fact b{display:block;font-size:1.05rem;line-height:1.4}
+.fact span{color:var(--ink2);font-size:.9rem}
+.try{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:var(--s4);align-items:start}
+.try .out{margin:0}
+@media (max-width:900px){.try{grid-template-columns:minmax(0,1fr)}.defcard dl.defs{grid-template-columns:1fr}.defcard dl.defs dd{margin-bottom:var(--s2)}}
+.topic>:is(.defcard,.facts,.try,.w3list){margin-top:var(--s4)}
+@media print{.defcard{background:#fff!important}}
+
+/* ===================== scrollbars ===================== */
+/* Firefox */
+html{scrollbar-color:color-mix(in srgb,var(--brand) 55%,var(--line)) var(--bg);scrollbar-width:thin}
+.toc,.tbl-wrap,pre.code,.schips,.reg8,.out{scrollbar-color:color-mix(in srgb,var(--brand) 45%,var(--line)) transparent;scrollbar-width:thin}
+/* Chromium / Edge / Safari */
+::-webkit-scrollbar{width:12px;height:10px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#10b981,#34d399 55%,#a3e635);border-radius:999px;border:3px solid var(--bg)}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#34d399,#a3e635);border-width:2px}
+::-webkit-scrollbar-corner{background:transparent}
+/* inner scroll areas: slimmer, track blends into the surface */
+:is(.toc,.tbl-wrap,pre.code,.schips,.reg8,.out)::-webkit-scrollbar{width:8px;height:8px}
+:is(.toc,.tbl-wrap,pre.code,.schips,.reg8,.out)::-webkit-scrollbar-track{background:transparent}
+:is(.toc,.tbl-wrap,pre.code,.schips,.reg8,.out)::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--brand) 45%,var(--line));border:2px solid transparent;background-clip:padding-box}
+:is(.toc,.tbl-wrap,pre.code,.schips,.reg8,.out)::-webkit-scrollbar-thumb:hover{background:var(--brand);background-clip:padding-box}
+pre.code::-webkit-scrollbar-thumb{background:#2f5a47;background-clip:padding-box}
+pre.code::-webkit-scrollbar-thumb:hover{background:#34d399;background-clip:padding-box}
+html[data-theme="light"] ::-webkit-scrollbar-thumb{border-color:var(--bg)}
+::selection{background:color-mix(in srgb,var(--brand) 35%,transparent)}
+.defcard .dh .w3 + .w3{margin-left:0}
+.predict .q code{white-space:normal;word-break:break-word}
+
+/* ===================== v4: shared interactive components ===================== */
+/* dropdowns */
+select{appearance:none;-webkit-appearance:none;cursor:pointer;font:600 .92rem var(--sans);color:var(--ink);
+  padding:9px 40px 9px 14px;min-height:42px;border-radius:var(--radius-sm);border:1px solid var(--line);
+  background-color:var(--card);
+  background-image:linear-gradient(45deg,transparent 50%,var(--brand) 50%),linear-gradient(135deg,var(--brand) 50%,transparent 50%);
+  background-position:calc(100% - 20px) 52%,calc(100% - 14px) 52%;background-size:6px 6px,6px 6px;background-repeat:no-repeat;
+  transition:border-color .15s,box-shadow .15s;max-width:100%}
+select:hover{border-color:color-mix(in srgb,var(--brand) 60%,var(--line))}
+select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 22%,transparent)}
+select option{background:var(--card);color:var(--ink)}
+input[type=number],input[type=text]{min-height:42px;transition:border-color .15s,box-shadow .15s}
+input[type=number]:focus,input[type=text]:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 22%,transparent)}
+input[type=range]{height:6px;cursor:pointer}
+.ctrls{row-gap:var(--s3)}
+.ctrls b.mono{min-width:2.2em;display:inline-block}
+
+/* segmented toggle */
+.toggle{display:inline-flex;border:1px solid var(--line);border-radius:var(--radius-sm);overflow:hidden;background:var(--card);flex-wrap:wrap}
+.toggle button{border:0;border-right:1px solid var(--line);background:transparent;color:var(--ink2);padding:10px 16px;font:600 .88rem var(--sans);cursor:pointer;transition:.15s;min-height:42px}
+.toggle button:last-child{border-right:0}
+.toggle button:hover{color:var(--ink);background:var(--card2)}
+.toggle button.on{background:color-mix(in srgb,var(--brand) 22%,var(--card));color:var(--ink);box-shadow:inset 0 -2px 0 var(--brand)}
+.toggle button code{background:none;border:0;padding:0;font-size:.86em}
+.keys{display:inline-flex;flex-wrap:wrap;gap:8px}
+.keys .btn{min-width:56px;justify-content:center;font-family:var(--mono)}
+
+/* two-column demo layout */
+.fcwrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:var(--s5);align-items:start}
+.fcwrap.even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media(max-width:1000px){.fcwrap,.fcwrap.even{grid-template-columns:minmax(0,1fr)}}
+.fcside{display:flex;flex-direction:column;gap:var(--s3)}
+.fcside .note{margin:0}
+
+/* step / shape / method cards */
+.steps7{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:var(--s3)}
+.st7{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:var(--s4) var(--s4) var(--s4);position:relative}
+.st7 i{font-style:normal;position:absolute;top:14px;right:16px;font:800 1.6rem var(--mono);color:color-mix(in srgb,var(--brand) 45%,transparent)}
+.st7 b{display:block;margin:0 30px 6px 0;font-size:1.05rem}
+.st7 span{color:var(--ink2);font-size:.94rem;line-height:1.55;display:block}
+.term{background:#050b08;border:1px solid #1d2f27;border-radius:12px;padding:14px 18px;font:.92rem/1.7 var(--mono);color:#a7f3c0;min-height:260px;max-height:340px;overflow:auto;white-space:pre-wrap}
+.term .in{color:#fcd34d}.term .dim{color:#5b7a6c}
+
+/* every block that follows an h3 gets the same breathing room */
+.topic>h3+*{margin-top:var(--s4)!important}
+.topic>:is(.steps7,.shapes,.race,.fcwrap,.chiprow,.keys){margin-top:var(--s4)}
+.stage>.ctrls+*{margin-top:var(--s5)}
+.mt20{margin-top:var(--s4)!important}
+@media(max-width:700px){.toggle{width:100%}.toggle button{flex:1 1 auto}}
+/* long inline code may wrap instead of overflowing (tables keep nowrap) */
+:not(pre)>code{white-space:normal;overflow-wrap:anywhere}
+table.t code,.toggle code,.chip code{white-space:nowrap;overflow-wrap:normal}
+.scrollx{overflow-x:auto;border-radius:14px}
+@media(max-width:700px){.scrollx>svg.fc{min-width:560px}}
+html[data-theme="light"] .lbl.anim{color:#a21caf;background:color-mix(in srgb,#a21caf 12%,transparent)}
+html[data-theme="light"] .predict .q::before{color:#b45309}
+</style>
+<style>
+/* ---- memory strip ---- */
+.mem{display:flex;gap:6px;overflow-x:auto;padding:var(--s3) 2px var(--s3)}
+.mc{flex:0 0 auto;min-width:64px;text-align:center}
+.mc.sep{margin-left:16px}
+.mc .tg{min-height:20px;font:800 .72rem var(--mono);color:var(--accent)}
+.mc .ix{font:700 .76rem var(--mono);color:var(--ink3);margin-bottom:4px;white-space:nowrap}
+.mc .bx{border:2px solid var(--line);background:var(--card2);border-radius:10px;padding:10px 6px;font:800 1.1rem var(--mono);transition:border-color .25s,background .25s,opacity .25s;min-height:46px;display:grid;place-items:center}
+.mc .ad{font:600 .7rem var(--mono);color:var(--ink3);margin-top:5px}
+.mc.cur .bx{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 18%,var(--card2))}
+.mc.hit .bx{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card2))}
+.mc.dim .bx{opacity:.38}
+.mc.sorted .bx{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 16%,var(--card2))}
+.mc.cmp2 .bx{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--card2))}
+.mc.empty .bx{color:var(--ink3);font-weight:600}
+.mc.oob .bx{border-style:dashed;border-color:var(--bad);color:var(--bad);background:transparent}
+.mc.oob .ix{color:var(--bad)}
+/* variable tracker tiles */
+.vt{display:flex;flex-wrap:wrap;gap:8px;margin:var(--s2) 0}
+.vt span{display:inline-flex;gap:8px;align-items:baseline;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 12px;font:700 .95rem var(--mono)}
+.vt span b{color:var(--ink3);font-weight:700}
+.vt span em{font-style:normal;color:var(--brand);font-weight:800}
+/* bars for "why arrays" */
+.cmpbar{display:grid;grid-template-columns:130px minmax(0,1fr) 70px;gap:10px;align-items:center;font:700 .9rem var(--mono);margin:6px 0}
+.cmpbar .tr{height:16px;background:var(--card2);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.cmpbar .tr i{display:block;height:100%;background:var(--grad);border-radius:99px;transition:width .3s}
+.cmpbar .tr i.bad{background:linear-gradient(90deg,var(--bad),var(--accent))}
+/* 2D grids */
+.mg{display:inline-grid;gap:6px;align-items:center}
+.mg .c,.mg .hd{display:grid;place-items:center;border-radius:10px;font:800 1.05rem var(--mono)}
+.mg .hd{color:var(--ink3);font-size:.76rem;font-weight:700;min-height:20px}
+.mg .c{width:62px;height:52px;border:2px solid var(--line);background:var(--card2);transition:border-color .25s,background .25s;cursor:default;position:relative}
+.mg.pick .c{cursor:pointer}
+.mg.pick .c:hover{border-color:var(--brand)}
+.mg.sm .c{width:50px;height:42px;font-size:.95rem}
+.mg .c.row{border-color:color-mix(in srgb,var(--brand) 70%,var(--line));background:color-mix(in srgb,var(--brand) 10%,var(--card2))}
+.mg .c.col{border-color:color-mix(in srgb,var(--accent) 70%,var(--line));background:color-mix(in srgb,var(--accent) 10%,var(--card2))}
+.mg .c.cur{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 24%,var(--card2));transform:scale(1.06)}
+.mg .c.done{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card2))}
+.mg .c.q{color:var(--ink3);font-weight:600}
+.mrow{display:flex;flex-wrap:wrap;gap:var(--s5);align-items:flex-start;margin:var(--s3) 0}
+.mrow figure{margin:0}
+.mrow figcaption{font:700 .78rem var(--mono);color:var(--ink3);margin-bottom:8px;letter-spacing:.5px}
+.mrow .op{align-self:center;font:800 1.8rem var(--mono);color:var(--ink3)}
+.eqline{font:700 1rem var(--mono);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:var(--s3) var(--s4);min-height:50px;overflow-wrap:anywhere}
+.eqline b{color:var(--brand)}
+.warnline{color:var(--bad);font-weight:700}
+.hint{border-left:3px solid var(--brand);padding:4px 0 4px var(--s3);margin:var(--s2) 0;color:var(--ink2)}
+.hint b{color:var(--ink)}
+@media(max-width:700px){.cmpbar{grid-template-columns:90px minmax(0,1fr) 54px}.mg .c{width:50px;height:44px}.mg.sm .c{width:42px;height:38px}}
+.mg button.c{color:var(--ink);padding:0;font-family:var(--mono)}
+table.t.trace th{text-transform:none;letter-spacing:0}
+/* ---- character cells ---- */
+.mc.ch .bx{min-height:44px;font-size:1.15rem}
+.mc.nul .bx{border-color:var(--bad);color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--card2));font-size:.95rem}
+.mc.nl .bx{border-color:var(--accent);color:var(--accent);font-size:.95rem}
+.mc.ch .ad{color:var(--ink3)}
+.mg .c.nul{color:var(--bad);border-style:dashed;font-size:.85rem}
+.mg .c.ch2{font-size:1.05rem}
+.fcol{display:flex;flex-direction:column;gap:var(--s2)}
+.rowlab{font:700 .72rem var(--mono);letter-spacing:1px;text-transform:uppercase;color:var(--ink3);margin:var(--s3) 0 0}
+.cmptab{width:100%;border-collapse:collapse;font:700 .95rem var(--mono)}
+.cmptab td,.cmptab th{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top}
+.sgn{font:800 1.4rem var(--mono);color:var(--brand)}
+.opts button code{background:none;padding:0}
+table.t.trace th{text-transform:none;letter-spacing:0}
+/* bars */
+.cmpbar{display:grid;grid-template-columns:150px minmax(0,1fr) 80px;gap:10px;align-items:center;font:700 .9rem var(--mono);margin:6px 0}
+.cmpbar .tr{height:16px;background:var(--card2);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.cmpbar .tr i{display:block;height:100%;background:var(--grad);border-radius:99px;transition:width .3s}
+.cmpbar .tr i.bad{background:linear-gradient(90deg,var(--bad),var(--accent))}
+.warnline{color:var(--bad);font-weight:700}
+.eqline{font:700 1rem var(--mono);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:var(--s3) var(--s4);min-height:50px;overflow-wrap:anywhere}
+.eqline b{color:var(--brand)}
+.hint{border-left:3px solid var(--brand);padding:4px 0 4px var(--s3);margin:var(--s2) 0;color:var(--ink2)}
+.hint b{color:var(--ink)}
+/* anatomy */
+.sig{font:700 1.15rem/1.8 var(--mono);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:var(--s4) var(--s5);overflow-x:auto;white-space:pre}
+.sig .pt{border-radius:6px;padding:1px 4px;transition:background .25s,box-shadow .25s}
+.sig .pt.on{background:color-mix(in srgb,var(--accent) 28%,transparent);box-shadow:0 0 0 2px var(--accent)}
+.chiprow{display:flex;flex-wrap:wrap;gap:8px;margin:var(--s3) 0}
+.chiprow button{font:700 .85rem var(--mono);background:var(--card);color:var(--ink2);border:1px solid var(--line);border-radius:99px;padding:6px 14px;cursor:pointer;transition:.2s}
+.chiprow button:hover{border-color:var(--brand);color:var(--ink)}
+.chiprow button.on{background:var(--grad);color:#04140c;border-color:transparent}
+/* stack frames */
+.stackview{display:flex;flex-direction:column-reverse;gap:8px;min-height:60px}
+.stk-title{font:700 .72rem var(--mono);letter-spacing:1px;text-transform:uppercase;color:var(--ink3);margin-bottom:6px}
+.fr{border:2px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--card2);transition:border-color .25s,background .25s}
+.fr.act{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--card2))}
+.fr h5{margin:0 0 6px;font:800 .95rem var(--mono);color:var(--ink)}
+.fr h5 small{font:600 .72rem var(--sans);color:var(--ink3);margin-left:8px}
+.fr .v{display:flex;gap:10px;align-items:baseline;font:700 .95rem var(--mono);padding:2px 0}
+.fr .v i{font-style:normal;color:var(--ink3);width:60px}
+.fr .v em{font-style:normal;color:var(--brand);min-width:48px}
+.fr .v u{text-decoration:none;font:600 .72rem var(--mono);color:var(--ink3)}
+.fr .v.chg em{color:var(--accent)}
+.fr .v.q em{color:var(--ink3)}
+/* function machine */
+.fm{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:var(--s4);align-items:center;margin-top:var(--s3)}
+.fm .fin,.fm .fout{display:flex;flex-direction:column;gap:8px;align-items:center;min-height:64px;justify-content:center}
+.fm .tok{font:800 1.1rem var(--mono);background:var(--card2);border:2px solid var(--line);border-radius:10px;padding:8px 16px;min-width:64px;text-align:center}
+.fm .fbox{border:2px solid var(--brand);border-radius:16px;padding:var(--s4) var(--s5);text-align:center;background:color-mix(in srgb,var(--brand) 8%,var(--card));transition:transform .3s,box-shadow .3s}
+.fm .fbox.go{transform:scale(1.07);box-shadow:0 0 0 4px color-mix(in srgb,var(--brand) 30%,transparent)}
+.fm .fbox b{display:block;font:800 1.1rem var(--mono)}
+.fm .fbox small{font:600 .76rem var(--sans);color:var(--ink3)}
+.fm .tok.res{border-color:var(--ok);color:var(--ok)}
+.fm .tok.none{border-style:dashed;color:var(--ink3);font-weight:600;font-size:.85rem}
+.fm .arrow{font:800 1.4rem var(--mono);color:var(--ink3)}
+@media(max-width:700px){.fm{grid-template-columns:1fr}}
+/* pointer lab */
+.cells{display:flex;flex-wrap:wrap;gap:var(--s5);margin:var(--s3) 0}
+.cell{min-width:150px;border:2px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--card2);transition:border-color .25s}
+.cell.hot{border-color:var(--accent)}
+.cell small{display:block;font:700 .72rem var(--mono);color:var(--ink3)}
+.cell b{display:block;font:800 1.5rem var(--mono);color:var(--brand)}
+.cell span{font:600 .72rem var(--mono);color:var(--ink3)}
+/* recursion tree */
+svg.rt{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;min-width:100%}
+svg.rt .e{stroke:var(--line);stroke-width:2;opacity:.18;transition:opacity .3s}
+svg.rt .e.on{opacity:1}
+svg.rt .n rect{fill:var(--card2);stroke:var(--ink3);stroke-dasharray:4 4;stroke-width:2;transition:.3s}
+svg.rt .n{opacity:.2;transition:opacity .3s}
+svg.rt .n.seen{opacity:1}
+svg.rt .n.seen rect{stroke-dasharray:none;stroke:var(--line)}
+svg.rt .n.act rect{stroke:var(--accent);stroke-width:3;fill:color-mix(in srgb,var(--accent) 16%,var(--card2))}
+svg.rt .n.ret rect{stroke:var(--ok);fill:color-mix(in srgb,var(--ok) 14%,var(--card2))}
+svg.rt text{fill:var(--ink);font:700 13px var(--mono);text-anchor:middle;dominant-baseline:central}
+svg.rt .rv{fill:var(--ok);font-weight:800}
+.stat3{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:var(--s3);margin:var(--s3) 0}
+.stat3 div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px}
+.stat3 small{display:block;font:700 .68rem var(--mono);letter-spacing:1px;text-transform:uppercase;color:var(--ink3)}
+.stat3 b{font:800 1.4rem var(--mono);color:var(--brand)}
+.stk-list{display:flex;flex-direction:column-reverse;gap:6px;min-height:40px}
+.stk-list div{border:2px solid var(--line);border-radius:10px;padding:6px 12px;font:700 .9rem var(--mono);background:var(--card2)}
+.stk-list div:last-child{border-color:var(--accent)}
+/* memory map */
+.mmap{display:flex;flex-direction:column;gap:6px;max-width:460px}
+.seg{border:2px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--card2);transition:border-color .25s}
+.seg h5{margin:0 0 4px;font:800 .8rem var(--mono);letter-spacing:1px;text-transform:uppercase;color:var(--ink3)}
+.seg.hot{border-color:var(--accent)}
+.seg.dim{opacity:.5}
+.seg .v{font:700 .95rem var(--mono)}
+.seg .v em{font-style:normal;color:var(--brand)}
+@media(max-width:700px){.cmpbar{grid-template-columns:100px minmax(0,1fr) 60px}}
+.cell.ptr{border-style:dashed;border-color:color-mix(in srgb,var(--brand) 60%,var(--line))}
+.cell.ptr.hot,.cell.hot{border-color:var(--accent);border-style:solid}
+.cells{gap:var(--s4)}
+.mc.ch .ix{min-height:12px}
+
+</style>
+</head>
+<body data-lesson="Day 4 · Afternoon" data-next="../index.html" data-next-title="All days">
+<a class="skiplink" href="#main">Skip to lesson</a>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="logo">{ }</span><span class="txt">KIOT Visualizers</span></a>
+  <span class="crumb">Day 4 · Afternoon · C Pointers</span>
+  <span class="spacer"></span>
+  <button class="btn sm viewtoggle" data-view-toggle title="Switch between one topic at a time and all topics on one page"><span class="lbl-one">☰ Show all topics</span><span class="lbl-all">▣ One topic at a time</span></button>
+  <a class="btn sm" href="fn.html">◀ FN: Strings</a>
+  <button class="btn sm icon" data-theme-toggle title="Light / dark theme" aria-label="Toggle theme">◐</button>
+</header>
+
+<div class="layout">
+<nav class="toc">
+  <h4>Day 4 · Afternoon</h4>
+  <a href="#mem">1 · Memory and addresses</a>
+  <a href="#addr">2 · The address-of operator &amp;</a>
+  <a href="#decl">3 · Declaring a pointer</a>
+  <a href="#deref">4 · Dereferencing with *</a>
+  <a href="#arith">5 · Pointer arithmetic</a>
+  <a href="#parr">6 · Pointers and arrays</a>
+  <a href="#pstr">7 · Pointers and strings</a>
+  <a href="#pfun">8 · Pointers as function arguments, and pointer to pointer</a>
+  <a href="#heap">9 · Dynamic memory: malloc, calloc, realloc, free</a>
+  <a href="#prob">10 · Class problems and Q&amp;A</a>
+  <h4>Jump</h4>
+  <a href="fn.html">← Day 4 · FN — Strings</a>
+  <a href="../day-03/an.html">← Day 3 · AN — Functions</a>
+  <a href="../index.html">All days</a>
+</nav>
+
+<main id="main">
+<div class="hero rv">
+  <div class="tag">Day 04 · Afternoon · 1:15 PM – 4:30 PM</div>
+  <h1>C Programming — <span class="g">Pointers</span></h1>
+  <p>A pointer is just a variable that stores an <b>address</b>. Once that clicks, arrays, strings, functions that change their arguments, and memory you request while the program runs all make sense. We go slowly: memory first, then <code>&amp;</code> and <code>*</code>, then arithmetic, arrays, strings, functions and the heap.</p>
+  <div class="chips"><span class="chip">addresses</span><span class="chip">&amp;</span><span class="chip">*</span><span class="chip">pointer arithmetic</span><span class="chip">arrays &amp; strings</span><span class="chip">pass by pointer</span><span class="chip">pointer to pointer</span><span class="chip">malloc / free</span></div>
+</div>
+
+<!-- ===================================================== mem -->
+<section class="topic" id="mem">
+  <h2><span class="num">01</span> Memory and addresses</h2>
+  <p class="lead">Before pointers, one picture: memory is a long row of numbered boxes (bytes). Every variable sits in one or more of those boxes, and the box number is its <b>address</b>.</p>
+  <div class="defcard rv">
+    <div class="dh"><span>📘 Definition</span><a class="w3" href="https://www.w3schools.com/c/c_memory_address.php" target="_blank" rel="noopener"><b>W3</b> Memory Address ↗</a></div>
+    <p>The <b>address</b> of a variable is the number of the first byte it occupies in memory. A variable's <b>size</b> says how many bytes it covers.</p>
+    <dl class="defs">
+      <dt>Byte</dt><dd>One memory box. Each byte has its own address.</dd>
+      <dt>Size by type</dt><dd><code>char</code> 1 byte, <code>int</code> 4, <code>float</code> 4, <code>double</code> 8 (on a typical PC).</dd>
+    </dl>
+  </div>
+  <div class="analogy rv"><span class="ico">🏠</span><div><b>Real-life picture: a street of houses.</b> A variable is the <i>family</i> living in a house, and the address is the <i>door number</i>. A big family (a <code>double</code>) takes a bigger house. A pointer, coming up next, is simply a slip of paper with a door number written on it.</div></div>
+
+  <h3><span class="lbl anim">Memory Map</span> Pick a variable: which bytes does it use?</h3>
+  <div class="stage rv">
+    <div class="ctrls"><select id="mmSel" aria-label="Variable"></select></div>
+    <pre class="code" id="mmCode" data-plain style="margin-top:var(--s3)"></pre>
+    <div class="mem" id="mmMem"></div>
+    <div class="facts" id="mmFacts" style="margin-top:var(--s3)"></div>
+  </div>
+  <div class="note">Addresses here are small made-up numbers to keep it readable. Real ones look like <code>0x7ffcd47acc48</code> and change on every run.</div>
+  <div class="predict rv" data-answer="1004">
+    <div class="q">If <code>int n</code> is at address 1000, the next variable can start at address…</div>
+    <div class="opts"><button>1001</button><button>1002</button><button>1003</button><button>1004</button></div>
+    <div class="why">An <code>int</code> uses 4 bytes: 1000, 1001, 1002 and 1003. The next free byte is <b>1004</b>.</div>
+  </div>
+</section>
+
+<!-- ===================================================== addr -->
+<section class="topic" id="addr">
+  <h2><span class="num">02</span> The address-of operator &amp;</h2>
+  <p class="lead">Every variable has two things you can ask for: its <b>value</b> (what is inside) and its <b>address</b> (where it lives). The <code>&amp;</code> operator gives you the second.</p>
+  <div class="defcard rv">
+    <div class="dh"><span>📘 Syntax</span><a class="w3" href="https://www.w3schools.com/c/c_memory_address.php" target="_blank" rel="noopener"><b>W3</b> Memory Address ↗</a></div>
+    <p><b><code>&amp;variable</code></b> gives the address of the variable. Print it with <b><code>%p</code></b> and cast to <code>(void *)</code>.</p>
+    <dl class="defs">
+      <dt>You already used it</dt><dd><code>scanf("%d", &amp;n)</code> works because <code>scanf</code> needs to know <i>where</i> to store the number.</dd>
+      <dt>Why %p</dt><dd><code>%d</code> would cut a 64-bit address and may print a negative number.</dd>
+    </dl>
+  </div>
+  <h3><span class="lbl anim">Address Lab</span> Value or address?</h3>
+  <div class="stage rv">
+    <div class="ctrls"><label>show</label><select id="adSel"><option value="v">x  (the value)</option><option value="a">&amp;x  (the address)</option><option value="sz">sizeof(x)</option></select></div>
+    <pre class="code" id="adCode" data-plain style="margin-top:var(--s3)"></pre>
+    <div class="cells" id="adCells"></div>
+    <div class="eqline" id="adOut"></div>
+  </div>
+  <div class="callout warn rv"><b>Same program, different address each run</b>The operating system places your program at a different start address each time (ASLR). The <i>gaps</i> between variables stay the same; the starting number changes.</div>
+  <div class="predict rv" data-answer="the address of x">
+    <div class="q"><code>&amp;x</code> means…</div>
+    <div class="opts"><button>the value of x</button><button>the address of x</button><button>x multiplied by something</button><button>a pointer type</button></div>
+    <div class="why">The <code>&amp;</code> before a variable name asks "where do you live?".</div>
+  </div>
+</section>
+
+<!-- ===================================================== decl -->
+<section class="topic" id="decl">
+  <h2><span class="num">03</span> Declaring a pointer</h2>
+  <p class="lead">A pointer is a variable whose value is an <b>address</b>. It "points to" another variable.</p>
+  <div class="defcard rv">
+    <div class="dh"><span>📘 Definition</span><a class="w3" href="https://www.w3schools.com/c/c_pointers.php" target="_blank" rel="noopener"><b>W3</b> C Pointers ↗</a></div>
+    <p>A <b>pointer</b> is a variable that stores the memory address of another variable. Declare it with a <b><code>*</code></b> between the type and the name: <b><code>type *name;</code></b></p>
+    <dl class="defs">
+      <dt><code>int *p;</code></dt><dd>"p is a pointer to an int". It can hold the address of an <code>int</code>.</dd>
+      <dt><code>p = &amp;x;</code></dt><dd>Store the address of <code>x</code> in <code>p</code>. Now <code>p</code> points to <code>x</code>.</dd>
+      <dt><code>int *p = &amp;x;</code></dt><dd>Declare and set in one line. The <code>*</code> here is part of the <i>type</i>, not an operator.</dd>
+      <dt><code>NULL</code></dt><dd>"Points to nothing". Use it when a pointer has no target yet.</dd>
+    </dl>
+  </div>
+  <h3><span class="lbl anim">Pointer Lab</span> Choose a type and see the declaration</h3>
+  <div class="stage rv">
+    <div class="ctrls"><label>type</label><select id="dlT"><option>int</option><option>char</option><option>float</option><option>double</option></select>
+      <label>state</label><select id="dlS"><option value="set">p = &amp;x (set)</option><option value="null">p = NULL</option><option value="wild">uninitialised (wild)</option></select></div>
+    <pre class="code" id="dlCode" data-plain style="margin-top:var(--s3)"></pre>
+    <div class="cells" id="dlCells"></div>
+    <div class="facts" id="dlFacts"></div>
+    <div class="eqline" id="dlNote" style="margin-top:var(--s3)"></div>
+  </div>
+  <h3><span class="lbl tech">Technical</span> Mistakes to avoid</h3>
+  <div class="tbl-wrap rv"><table class="t">
+    <tr><th>Mistake</th><th>Why it is wrong</th><th>Fix</th></tr>
+    <tr><td><code>int *p;  *p = 5;</code></td><td><code>p</code> holds garbage, so you write to a random address</td><td>Point it first: <code>p = &amp;x;</code></td></tr>
+    <tr><td><code>int *a, b;</code></td><td>Only <code>a</code> is a pointer; <code>b</code> is a plain int</td><td><code>int *a, *b;</code></td></tr>
+    <tr><td><code>float f; int *p = &amp;f;</code></td><td>Type mismatch: p expects an int's address</td><td>Use <code>float *p</code></td></tr>
+    <tr><td><code>p = 1000;</code></td><td>An int is not an address</td><td>Assign <code>&amp;variable</code></td></tr>
+  </table></div>
+  <div class="predict rv" data-answer="8 bytes">
+    <div class="q">On a 64-bit PC, <code>sizeof(int *)</code> and <code>sizeof(double *)</code> are…</div>
+    <div class="opts"><button>4 bytes and 8 bytes</button><button>8 bytes</button><button>4 bytes</button><button>1 byte</button></div>
+    <div class="why">Every pointer stores an address, so every pointer has the <b>same size (8 bytes here)</b>, whatever it points to.</div>
+  </div>
+</section>
+
+<!-- ===================================================== deref -->
+<section class="topic" id="deref">
+  <h2><span class="num">04</span> Dereferencing with *</h2>
+  <p class="lead">A pointer knows <i>where</i> something lives. The <code>*</code> operator follows the address and reaches the <i>thing itself</i>, to read it or change it.</p>
+  <div class="defcard rv">
+    <div class="dh"><span>📘 Definition</span><a class="w3" href="https://www.w3schools.com/c/c_pointers.php" target="_blank" rel="noopener"><b>W3</b> C Pointers ↗</a></div>
+    <p><b>Dereferencing</b> means following a pointer to the variable it points to, written <b><code>*p</code></b>. <code>*p</code> can be used anywhere the variable itself could: read it, or assign to it.</p>
+    <dl class="defs">
+      <dt><code>&amp;x</code></dt><dd>address of x</dd>
+      <dt><code>p</code></dt><dd>the address stored in the pointer</dd>
+      <dt><code>*p</code></dt><dd>the value <i>at</i> that address (so it is the same as <code>x</code>)</dd>
+    </dl>
+  </div>
+  <div class="analogy rv"><span class="ico">📮</span><div><b>Slip of paper again.</b> <code>p</code> is the slip with a door number. <code>*p</code> means "go to that door and look inside (or change what is inside)".</div></div>
+  <h3><span class="lbl anim">Animation</span> Step through a program that uses a pointer</h3>
+  <div class="stage rv">
+    <div class="fcwrap even"><div><div id="dfPlayer"></div></div><div class="fcside"><pre class="code" id="dfCode" data-plain></pre></div></div>
+    <div class="cells" id="dfCells"></div>
+    <div class="eqline" id="dfOut" style="min-height:44px"></div>
+  </div>
+  <div class="predict rv" data-answer="25">
+    <div class="q"><code>int x = 10; int *p = &amp;x; *p = 25; printf("%d", x);</code> prints…</div>
+    <div class="opts"><button>10</button><button>25</button><button>the address of x</button><button>error</button></div>
+    <div class="why"><code>*p = 25</code> writes through the pointer into <code>x</code> itself, so <code>x</code> becomes 25.</div>
+  </div>
+</section>
+
+<!-- ===================================================== arith -->
+<section class="topic" id="arith">
+  <h2><span class="num">05</span> Pointer arithmetic</h2>
+  <p class="lead">You can add to or subtract from a pointer. The surprise: <code>p + 1</code> moves by <b>one element</b>, not one byte.</p>
+  <div class="defcard rv">
+    <div class="dh"><span>📘 Definition</span><a class="w3" href="https://www.w3schools.com/c/c_pointers_arithmetic.php" target="_blank" rel="noopener"><b>W3</b> Pointer Arithmetic ↗</a></div>
+    <p>For a pointer <code>p</code> of type <code>T *</code>, <b><code>p + n</code></b> is the address <b><code>p + n × sizeof(T)</code></b>. That is why a pointer's <i>type</i> matters: it tells C how big one step is.</p>
+    <dl class="defs">
+      <dt><code>p++</code> / <code>p--</code></dt><dd>Move to the next / previous element.</dd>
+      <dt><code>p2 - p1</code></dt><dd>How many <i>elements</i> apart two pointers are (not bytes).</dd>
+      <dt>Not allowed</dt><dd>Adding two pointers, or multiplying a pointer.</dd>
+    </dl>
+  </div>
+  <h3><span class="lbl anim">Step Lab</span> How far does p + n move?</h3>
+  <div class="stage rv">
+    <div class="ctrls"><label>type</label><select id="arT"><option>char</option><option selected>int</option><option>double</option></select>
+      <label>n</label><input type="range" id="arN" min="0" max="4" value="1" style="width:150px"><b class="mono" id="arNv">1</b></div>
+    <pre class="code" id="arCode" data-plain style="margin-top:var(--s3)"></pre>
+    <div class="mem" id="arMem"></div>
+    <div class="eqline" id="arOut" style="margin-top:var(--s3)"></div>
+  </div>
+  <div class="predict rv" data-answer="1004">
+    <div class="q"><code>int *p = (int *)1000;</code> (pretend). What is the address <code>p + 1</code>?</div>
+    <div class="opts"><button>1001</button><button>1004</button><button>1008</button><button>1000</button></div>
+    <div class="why">One <code>int</code> step = 4 bytes, so 1000 + 1 × 4 = <b>1004</b>.</div>
+  </div>
+</section>
+
+<!-- ===================================================== parr -->
+<section class="topic" id="parr">
+  <h2><span class="num">06</span> Pointers and arrays</h2>
+  <p class="lead">Arrays and pointers are close cousins. An array name, used in an expression, is the <b>address of its first element</b>. That is why <code>a[i]</code> and pointer arithmetic are two ways to say the same thing.</p>
+  <div class="defcard rv">
+    <div class="dh"><span>📘 Definition</span><a class="w3" href="https://www.w3schools.com/c/c_pointers_arrays.php" target="_blank" rel="noopener"><b>W3</b> Pointers &amp; Arrays ↗</a></div>
+    <p><b><code>a</code></b> means <code>&amp;a[0]</code>. And <b><code>a[i]</code></b> is defined as <b><code>*(a + i)</code></b>. So <code>p = a;</code> makes <code>p</code> point at the first element, and then <code>p[i]</code>, <code>*(p+i)</code> and <code>a[i]</code> all reach the same cell.</p>
+  </div>
+  <h3><span class="lbl anim">Equivalence Lab</span> Four ways to reach one element</h3>
+  <div class="stage rv">
+    <div class="ctrls"><label>i</label><input type="range" id="eqI" min="0" max="4" value="2" style="width:150px"><b class="mono" id="eqIv">2</b></div>
+    <div class="mem" id="eqMem"></div>
+    <div class="tbl-wrap" style="margin-top:var(--s3)"><table class="t" id="eqTab"></table></div>
+  </div>
+  <h3><span class="lbl anim">Animation</span> Walk an array with a moving pointer</h3>
+  <div class="stage rv">
+    <div class="fcwrap even"><div><div id="pwPlayer"></div></div><div class="fcside"><pre class="code" id="pwCode" data-plain></pre></div></div>
+    <div class="mem" id="pwMem"></div>
+    <div class="vt" id="pwVars"></div>
+  </div>
+  <div class="callout rv"><b>Array ≠ pointer</b><code>sizeof(a)</code> gives the whole array (20 bytes for 5 ints) but <code>sizeof(p)</code> gives only the pointer (8). And <code>a = p;</code> is an error: an array name is not a variable you can move.</div>
+  <div class="predict rv" data-answer="30">
+    <div class="q"><code>int a[] = {10,20,30,40}; int *p = a;</code> What does <code>*(p + 2)</code> give?</div>
+    <div class="opts"><button>20</button><button>30</button><button>40</button><button>the address of a[2]</button></div>
+    <div class="why"><code>p + 2</code> is the address of <code>a[2]</code>, and <code>*</code> reads it: <b>30</b>.</div>
+  </div>
+</section>
+
+<!-- ===================================================== pstr -->
+<section class="topic" id="pstr">
+  <h2><span class="num">07</span> Pointers and strings</h2>
+  <p class="lead">This morning's strings are char arrays. A <code>char *</code> can walk along one, stopping at the <code>'\0'</code>, so most string code can be written with pointers.</p>
+  <div class="defcard rv">
+    <div class="dh"><span>📘 Definition</span><a class="w3" href="https://www.w3schools.com/c/c_pointers_arrays.php" target="_blank" rel="noopener"><b>W3</b> Pointers &amp; Arrays ↗</a><a class="w3" href="https://www.w3schools.com/c/c_strings.php" target="_blank" rel="noopener"><b>W3</b> C Strings ↗</a></div>
+    <p>A <b>string pointer</b> is a <code>char *</code> that holds the address of the first character. Walk it with <code>while (*p)</code>: the loop stops at <code>'\0'</code> because its value is 0 (false).</p>
+    <dl class="defs">
+      <dt><code>char s[] = "Hi";</code></dt><dd>A <b>modifiable array</b> holding a copy of the text.</dd>
+      <dt><code>char *p = "Hi";</code></dt><dd>A pointer to a <b>string literal</b>. Reading is fine; <b>changing it is undefined</b>.</dd>
+    </dl>
+  </div>
+  <h3><span class="lbl anim">String Lab</span> Do familiar jobs with pointers</h3>
+  <div class="stage rv">
+    <div class="ctrls"><select id="psSel" aria-label="Job"></select><label>text</label><input type="text" id="psA" value="Hello" maxlength="9" style="width:150px"></div>
+    <div class="fcwrap even" style="margin-top:var(--s3)"><div><div id="psPlayer"></div></div><div class="fcside"><pre class="code" id="psCode" data-plain></pre></div></div>
+    <div class="mem" id="psMemA"></div>
+    <div class="mem" id="psMemB"></div>
+    <div class="vt" id="psVars"></div>
+  </div>
+  <div class="callout warn rv"><b>Do not modify a literal</b><code>char *p = "Hello"; p[0] = 'J';</code> may crash: the text lives in read-only memory. If you need to change it, use <code>char s[] = "Hello";</code>.</div>
+  <div class="predict rv" data-answer="5">
+    <div class="q"><code>char *p = "Hello"; while (*p) p++;</code> then <code>p - start</code>, where <code>start</code> kept the first address, is…</div>
+    <div class="opts"><button>4</button><button>5</button><button>6</button><button>0</button></div>
+    <div class="why">p stops on the <code>'\0'</code>, which is 5 elements after the start: the length, <b>5</b>.</div>
+  </div>
+</section>
+
+<!-- ===================================================== pfun -->
+<section class="topic" id="pfun">
+  <h2><span class="num">08</span> Pointers as function arguments, and pointer to pointer</h2>
+  <p class="lead">C passes arguments <b>by value</b>: a function gets copies. To let a function change the caller's variable, give it the variable's <b>address</b>.</p>
+  <div class="defcard rv">
+    <div class="dh"><span>📘 Definition</span><a class="w3" href="https://www.w3schools.com/c/c_functions_pointers.php" target="_blank" rel="noopener"><b>W3</b> Functions and Pointers ↗</a><a class="w3" href="https://www.w3schools.com/c/c_pointer_to_pointer.php" target="_blank" rel="noopener"><b>W3</b> Pointer to Pointer ↗</a></div>
+    <p><b>Pass by pointer:</b> the parameter is a pointer (<code>void f(int *p)</code>), the call passes an address (<code>f(&amp;x)</code>), and the function changes the original with <code>*p</code>. <b>Pointer to pointer:</b> <code>int **pp</code> holds the address of a pointer. <code>*pp</code> is the pointer; <code>**pp</code> is the final value.</p>
+  </div>
+  <h3><span class="lbl anim">Swap Lab</span> By value fails, by pointer works</h3>
+  <div class="stage rv">
+    <div class="ctrls"><select id="swM" aria-label="Version"><option value="val">swap(x, y) by value ✘</option><option value="ptr">swap(&amp;x, &amp;y) by pointer ✔</option></select></div>
+    <div class="fcwrap even" style="margin-top:var(--s3)"><div><div id="swPlayer"></div></div><div class="fcside"><pre class="code" id="swCode" data-plain></pre></div></div>
+    <div class="stk-title">Call stack (newest on top)</div>
+    <div class="stackview" id="swFrames"></div>
+  </div>
+  <h3><span class="lbl anim">Pointer to pointer</span> Follow the chain</h3>
+  <div class="stage rv">
+    <div class="ctrls"><label>follow</label><select id="ppSel"><option value="0">pp  (address of p)</option><option value="1">*pp  (the pointer p)</option><option value="2">**pp  (the value x)</option></select></div>
+    <pre class="code" id="ppCode" data-plain style="margin-top:var(--s3)">int x = 7;
+int *p = &x;
+int **pp = &p;</pre>
+    <div class="cells" id="ppCells"></div>
+    <div class="eqline" id="ppOut"></div>
+  </div>
+  <div class="predict rv" data-answer="inc(&amp;x)">
+    <div class="q">To let <code>void inc(int *p)</code> change <code>x</code> in main, call it with…</div>
+    <div class="opts"><button>inc(x)</button><button>inc(&amp;x)</button><button>inc(*x)</button><button>inc(&amp;&amp;x)</button></div>
+    <div class="why">The function wants an address, so give it <code>&amp;x</code>: <code>inc(&amp;x)</code>.</div>
+  </div>
+</section>
+
+<!-- ===================================================== heap -->
+<section class="topic" id="heap">
+  <h2><span class="num">09</span> Dynamic memory: malloc, calloc, realloc, free</h2>
+  <p class="lead">Normal variables have a size fixed when you write the program. Dynamic memory lets you ask for space <b>while the program runs</b>, for example "as many marks as the user types", and give it back when you are done.</p>
+  <div class="defcard rv">
+    <div class="dh"><span>📘 Definition</span><a class="w3" href="https://www.w3schools.com/c/c_memory_management.php" target="_blank" rel="noopener"><b>W3</b> Memory Management ↗</a><a class="w3" href="https://www.w3schools.com/c/c_memory_allocate.php" target="_blank" rel="noopener"><b>W3</b> Allocate ↗</a><a class="w3" href="https://www.w3schools.com/c/c_memory_reallocate.php" target="_blank" rel="noopener"><b>W3</b> Reallocate ↗</a><a class="w3" href="https://www.w3schools.com/c/c_memory_deallocate.php" target="_blank" rel="noopener"><b>W3</b> Deallocate ↗</a></div>
+    <p><b>Dynamic memory</b> comes from the <b>heap</b>, a pool managed with the functions in <code>&lt;stdlib.h&gt;</code>. Each returns a <code>void *</code> (cast optional in C) that you store in a pointer, or <code>NULL</code> if it failed.</p>
+    <dl class="defs">
+      <dt><code>malloc(bytes)</code></dt><dd>Reserve that many bytes. Contents are <b>garbage</b>.</dd>
+      <dt><code>calloc(count, size)</code></dt><dd>Reserve <code>count × size</code> bytes, all set to <b>0</b>.</dd>
+      <dt><code>realloc(p, newBytes)</code></dt><dd>Resize a block. It may move; use the returned address.</dd>
+      <dt><code>free(p)</code></dt><dd>Give the block back. Do it exactly once per allocation.</dd>
+    </dl>
+  </div>
+  <h3><span class="lbl tech">Technical</span> Stack and heap side by side</h3>
+  <div class="grid2 rv">
+    <div class="card"><b>Stack</b><p>Local variables and function frames. Automatic: created on entry, gone when the function returns. Fixed size at compile time. Fast.</p></div>
+    <div class="card"><b>Heap</b><p>Blocks you request with malloc. They stay until <b>you</b> free them. Size can be decided at run time. You must manage it.</p></div>
+  </div>
+  <h3><span class="lbl anim">Heap Lab</span> Press the buttons in order, then try the mistakes</h3>
+  <div class="stage rv">
+    <pre class="code" id="hpCode" data-plain>int *p = NULL;</pre>
+    <div class="chiprow" id="hpBtns">
+      <button data-o="malloc">p = malloc(3 * sizeof(int))</button>
+      <button data-o="calloc">p = calloc(3, sizeof(int))</button>
+      <button data-o="write">p[0] = 7; p[1] = 8; p[2] = 9;</button>
+      <button data-o="realloc">p = realloc(p, 5 * sizeof(int))</button>
+      <button data-o="free">free(p)</button>
+      <button data-o="use">printf("%d", p[0])</button>
+      <button data-o="lose">p = NULL  (without free)</button>
+      <button data-o="reset">↺ reset</button>
+    </div>
+    <div class="stk-title">Stack</div>
+    <div class="cells" id="hpStack"></div>
+    <div class="stk-title">Heap</div>
+    <div class="mem" id="hpHeap"></div>
+    <div class="eqline" id="hpOut" style="margin-top:var(--s3)"></div>
+  </div>
+  <h3><span class="lbl tech">Technical</span> The three classic bugs</h3>
+  <div class="tbl-wrap rv"><table class="t">
+    <tr><th>Bug</th><th>What happens</th><th>Prevent it</th></tr>
+    <tr><td>Memory leak</td><td>You lose the only pointer to a block without freeing it. The memory is wasted until the program ends</td><td>Every <code>malloc</code> gets one <code>free</code></td></tr>
+    <tr><td>Dangling pointer</td><td>After <code>free(p)</code>, <code>p</code> still holds the old address. Using it is undefined</td><td>Set <code>p = NULL;</code> right after <code>free(p);</code></td></tr>
+    <tr><td>Unchecked NULL</td><td>If malloc fails it returns <code>NULL</code>; writing through it crashes</td><td><code>if (p == NULL) { … }</code></td></tr>
+  </table></div>
+  <div class="grid2 rv">
+    <pre class="code">
+int n;
+scanf("%d", &amp;n);
+int *a = malloc(n * sizeof(int));
+if (a == NULL) {
+    printf("No memory\n");
+    return 1;
+}
+/* … use a[0] … a[n-1] … */
+free(a);
+a = NULL;
+</pre>
+    <div class="card"><b>The safe pattern</b><p>Ask, <b>check</b>, use, <b>free</b>, set to <code>NULL</code>. This also fixes Day 3's problem: an array whose size comes from the user, without the VLA trick.</p></div>
+  </div>
+  <div class="predict rv" data-answer="0 0 0">
+    <div class="q">After <code>int *p = calloc(3, sizeof(int));</code> the three values are…</div>
+    <div class="opts"><button>garbage</button><button>0 0 0</button><button>1 1 1</button><button>NULL</button></div>
+    <div class="why"><code>calloc</code> clears the memory to zero. <code>malloc</code> would leave garbage.</div>
+  </div>
+</section>
+
+<!-- ===================================================== prob -->
+<section class="topic" id="prob">
+  <h2><span class="num">10</span> Class problems and Q&amp;A</h2>
+  <p class="lead">Six problems, easiest first. Students try each with the hints before the trainer key is opened.</p>
+
+  <details class="qa rv"><summary>P1 · Declare an int, print its value, its address, and the value read through a pointer.</summary><div>
+    <div class="hint"><b>Hint 1</b> · You need two variables: the int and a pointer to it.</div>
+    <div class="hint"><b>Hint 2</b> · Address of x is <code>&amp;x</code>; print addresses with <code>%p</code> and cast to <code>(void *)</code>.</div>
+    <div class="hint"><b>Hint 3</b> · The value through the pointer is <code>*p</code>.</div>
+    <details class="fold"><summary>Trainer key</summary><div class="body"><pre class="code">
+#include &lt;stdio.h&gt;
+int main() {
+    int x = 10;
+    int *p = &amp;x;
+    printf("x = %d\n", x);
+    printf("&amp;x = %p\n", (void *)&amp;x);
+    printf("p = %p\n", (void *)p);
+    printf("*p = %d\n", *p);
+    return 0;
+}
+</pre></div></details>
+  </div></details>
+
+  <details class="qa rv"><summary>P2 · Swap two numbers using a function.</summary><div>
+    <div class="hint"><b>Hint 1</b> · A function that gets copies cannot change the caller's variables. What must it receive instead?</div>
+    <div class="hint"><b>Hint 2</b> · Parameters <code>int *a, int *b</code>; call with <code>swap(&amp;x, &amp;y)</code>.</div>
+    <div class="hint"><b>Hint 3</b> · Use a temporary: save <code>*a</code>, copy <code>*b</code> into <code>*a</code>, then the saved value into <code>*b</code>.</div>
+    <details class="fold"><summary>Trainer key</summary><div class="body"><pre class="code">
+void swap(int *a, int *b) {
+    int t = *a;
+    *a = *b;
+    *b = t;
+}
+int main() {
+    int x = 5, y = 9;
+    swap(&amp;x, &amp;y);
+    printf("%d %d\n", x, y);   // 9 5
+}
+</pre></div></details>
+  </div></details>
+
+  <details class="qa rv"><summary>P3 · Find the sum of an array using a pointer, with no <code>a[i]</code>.</summary><div>
+    <div class="hint"><b>Hint 1</b> · Point at the first element: <code>int *p = a;</code></div>
+    <div class="hint"><b>Hint 2</b> · Element i is <code>*(p + i)</code>, or move the pointer with <code>p++</code>.</div>
+    <details class="fold"><summary>Trainer key</summary><div class="body"><pre class="code">
+int a[5] = {10, 20, 30, 40, 50};
+int sum = 0;
+for (int *p = a; p &lt; a + 5; p++)
+    sum += *p;
+printf("%d\n", sum);   // 150
+</pre></div></details>
+  </div></details>
+
+  <details class="qa rv"><summary>P4 · Reverse a string in place using two pointers.</summary><div>
+    <div class="hint"><b>Hint 1</b> · One pointer at the start, one at the last letter (not the <code>'\0'</code>).</div>
+    <div class="hint"><b>Hint 2</b> · Swap what they point to, then move them toward each other until they meet.</div>
+    <div class="hint"><b>Hint 3</b> · The array must be a <code>char s[]</code>, not a pointer to a literal.</div>
+    <details class="fold"><summary>Trainer key</summary><div class="body"><pre class="code">
+char s[] = "Hello";
+char *l = s, *r = s + strlen(s) - 1;
+while (l &lt; r) {
+    char t = *l;
+    *l = *r;
+    *r = t;
+    l++; r--;
+}
+printf("%s\n", s);   // olleH
+</pre></div></details>
+  </div></details>
+
+  <details class="qa rv"><summary>P5 · Count the vowels in a string using a <code>char *</code> and <code>while (*p)</code>.</summary><div>
+    <div class="hint"><b>Hint 1</b> · Pattern: walk until <code>'\0'</code>, as in the morning, but the loop test is <code>*p</code>.</div>
+    <div class="hint"><b>Hint 2</b> · Convert with <code>tolower(*p)</code> before comparing.</div>
+    <details class="fold"><summary>Trainer key</summary><div class="body"><pre class="code">
+char s[] = "Education";
+int v = 0;
+for (char *p = s; *p; p++) {
+    char c = tolower(*p);
+    if (c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u')
+        v++;
+}
+printf("%d\n", v);   // 5
+</pre></div></details>
+  </div></details>
+
+  <details class="qa rv"><summary>P6 · Read <i>n</i>, create an array of <i>n</i> ints with <code>malloc</code>, read the values, print the largest, then free.</summary><div>
+    <div class="hint"><b>Hint 1</b> · Bytes needed: <code>n * sizeof(int)</code>.</div>
+    <div class="hint"><b>Hint 2</b> · Check for <code>NULL</code> straight after <code>malloc</code>.</div>
+    <div class="hint"><b>Hint 3</b> · Use the pointer like an array: <code>a[i]</code>. The largest-value loop is the Day 3 pattern. Finish with <code>free(a)</code>.</div>
+    <details class="fold"><summary>Trainer key</summary><div class="body"><pre class="code">
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+int main() {
+    int n;
+    scanf("%d", &amp;n);
+    int *a = malloc(n * sizeof(int));
+    if (a == NULL) return 1;
+    for (int i = 0; i &lt; n; i++)
+        scanf("%d", &amp;a[i]);
+    int max = a[0];
+    for (int i = 1; i &lt; n; i++)
+        if (a[i] &gt; max) max = a[i];
+    printf("Largest = %d\n", max);
+    free(a);
+    a = NULL;
+    return 0;
+}
+</pre></div></details>
+  </div></details>
+
+  <h3 style="margin-top:var(--s6)">Questions students usually ask</h3>
+  <details class="qa"><summary>Why is the <code>*</code> used for two different things?</summary><div>In a <b>declaration</b>, <code>int *p</code> says "p is a pointer to int". In an <b>expression</b>, <code>*p</code> means "the value p points to". Same symbol, two jobs, decided by where it appears.</div></details>
+  <details class="qa"><summary>Why do I need pointers at all?</summary><div>To let functions change the caller's variables, to pass big arrays without copying, to build structures that grow (lists, trees), and to ask for memory at run time. In embedded work, pointers also reach hardware registers at fixed addresses.</div></details>
+  <details class="qa"><summary>What is the difference between <code>NULL</code> and an uninitialised pointer?</summary><div><code>NULL</code> is a known "points nowhere" value you can test for. An uninitialised pointer holds random garbage and looks valid, which is far more dangerous.</div></details>
+  <details class="qa"><summary>What does <code>%p</code> print, and why the cast?</summary><div>The address, usually in hex. <code>%p</code> expects a <code>void *</code>, so cast with <code>(void *)&amp;x</code> to be correct everywhere.</div></details>
+  <details class="qa"><summary>Is <code>p[i]</code> the same as <code>*(p+i)</code>?</summary><div>Yes, by definition. Use whichever reads better.</div></details>
+  <details class="qa"><summary>Do I always have to cast the result of malloc?</summary><div>Not in C. <code>void *</code> converts automatically. (C++ requires the cast.)</div></details>
+  <details class="qa"><summary>What if I forget to <code>free</code>?</summary><div>The memory is returned when the program exits, so a short class program seems fine. In a long-running program, such as firmware or a server, repeated leaks eventually exhaust memory.</div></details>
+  <details class="qa"><summary>What happens if I free the same pointer twice?</summary><div>A <b>double free</b>: undefined behaviour, often a crash. Setting the pointer to <code>NULL</code> after freeing makes a second <code>free(p)</code> harmless, because <code>free(NULL)</code> does nothing.</div></details>
+</section>
+
+</main>
+</div>
+
+<script>
+/* KIOT Training Visualizers — shared behaviour */
+(function () {
+  const root = document.documentElement;
+
+  /* ---------- theme ---------- */
+  let saved = null;
+  try { saved = localStorage.getItem("kiot-theme"); } catch (e) {}
+  if (saved) root.dataset.theme = saved;
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-theme-toggle]");
+    if (!b) return;
+    root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
+    try { localStorage.setItem("kiot-theme", root.dataset.theme); } catch (e) {}
+  });
+
+  /* ---------- C syntax highlighter ---------- */
+  const KW = new Set("auto break case const continue default do else enum extern for goto if register return signed sizeof static struct switch typedef union unsigned volatile while".split(" "));
+  const TY = new Set("int char float double long short void FILE size_t".split(" "));
+  const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  function hlLine(line) {
+    if (/^\s*#/.test(line)) return `<span class="tk-pp">${esc(line)}</span>`;
+    const re = /(\/\/.*$|\/\*.*?\*\/)|("(?:\\.|[^"\\])*")|('(?:\\.|[^'\\])*')|(\b\d+(?:\.\d+)?[fFuUlL]*\b|\b0x[0-9a-fA-F]+\b)|([A-Za-z_]\w*)(?=\s*\()|([A-Za-z_]\w*)/g;
+    let out = "", last = 0, m;
+    while ((m = re.exec(line))) {
+      out += esc(line.slice(last, m.index));
+      const t = m[0];
+      if (m[1]) out += `<span class="tk-com">${esc(t)}</span>`;
+      else if (m[2] || m[3]) out += `<span class="tk-str">${esc(t)}</span>`;
+      else if (m[4]) out += `<span class="tk-num">${esc(t)}</span>`;
+      else if (m[5]) out += KW.has(t) ? `<span class="tk-kw">${t}</span>` : TY.has(t) ? `<span class="tk-ty">${t}</span>` : `<span class="tk-fn">${t}</span>`;
+      else out += KW.has(t) ? `<span class="tk-kw">${t}</span>` : TY.has(t) ? `<span class="tk-ty">${t}</span>` : t;
+      last = re.lastIndex;
+    }
+    return out + esc(line.slice(last));
+  }
+  function highlight(pre) {
+    const src = pre.textContent.replace(/^\n/, "").replace(/\s+$/, "");
+    pre.innerHTML = src.split("\n").map((l) => `<span class="ln">${hlLine(l) || " "}</span>`).join("");
+  }
+  window.KIOT = window.KIOT || {};
+  KIOT.highlight = highlight;
+  KIOT.hlLine = hlLine;
+  KIOT.esc = esc;
+
+  /* ---------- Step player ----------
+     KIOT.player(container, {steps:[{cap, hl:[lineIdx]}], render(i), code: preEl, auto:ms}) */
+  KIOT.player = function (host, opt) {
+    const steps = opt.steps;
+    host.classList.add("player");
+    host.innerHTML = `
+      <div class="schips" role="group" aria-label="Animation steps">${steps.map((st, k) => `<button type="button" data-k="${k}"><i>${k + 1}</i>${st.label || "Step " + (k + 1)}</button>`).join("")}</div>
+      <div class="cap" aria-live="polite"></div>
+      <div class="pctl">
+        <button class="btn sm icon" data-a="reset" title="Restart" aria-label="Restart">⏮</button>
+        <button class="btn sm" data-a="prev" title="Previous step (←)">◀ Back</button>
+        <button class="btn sm primary" data-a="next" title="Next step (→)">Next ▶</button>
+        <button class="btn sm" data-a="play" title="Auto-play">⏯ Auto-play</button>
+        <span class="cnt"></span>
+      </div>`;
+    const cap = host.querySelector(".cap"), cnt = host.querySelector(".cnt"), chips = [...host.querySelectorAll(".schips button")];
+    let i = 0, timer = null;
+    function go(n) {
+      i = Math.max(0, Math.min(steps.length - 1, n));
+      const s = steps[i];
+      cap.innerHTML = s.cap;
+      cnt.textContent = `Step ${i + 1} of ${steps.length}`;
+      chips.forEach((c, k) => { c.classList.toggle("seen", k < i); c.classList.toggle("cur", k === i); });
+      const cc = chips[i]; if (cc && cc.parentElement.scrollWidth > cc.parentElement.clientWidth) cc.parentElement.scrollTo({ left: cc.offsetLeft - 40, behavior: "smooth" });
+      if (opt.code) {
+        const lines = opt.code.querySelectorAll(".ln");
+        lines.forEach((l, k) => l.classList.toggle("hl", (s.hl || []).includes(k)));
+      }
+      host.querySelector('[data-a="prev"]').disabled = i === 0;
+      host.querySelector('[data-a="next"]').disabled = i === steps.length - 1;
+      opt.render(i, s);
+    }
+    function stop() { clearInterval(timer); timer = null; host.querySelector('[data-a="play"]').classList.remove("on"); }
+    host.addEventListener("click", (e) => {
+      const chip = e.target.closest(".schips button"); if (chip) { stop(); go(+chip.dataset.k); return; }
+      const a = e.target.closest("[data-a]"); if (!a) return;
+      const act = a.dataset.a;
+      if (act === "reset") { stop(); go(0); }
+      if (act === "prev") { stop(); go(i - 1); }
+      if (act === "next") { stop(); go(i + 1); }
+      if (act === "play") {
+        if (timer) return stop();
+        if (i === steps.length - 1) go(0);
+        a.classList.add("on");
+        timer = setInterval(() => { if (i >= steps.length - 1) stop(); else go(i + 1); }, opt.auto || 2200);
+      }
+    });
+    go(0);
+    return { go, get i() { return i; } };
+  };
+
+  /* ---------- predict-then-reveal ---------- */
+  function wirePredict(p) {
+    const ans = p.dataset.answer;
+    p.querySelectorAll(".opts button").forEach((b) => {
+      b.addEventListener("click", () => {
+        if (b.textContent.trim() === ans) {
+          b.classList.add("right");
+          p.querySelectorAll(".opts button").forEach((x) => { if (x.textContent.trim() === ans) x.classList.add("right"); });
+          p.classList.add("done");
+        } else {
+          b.classList.add("wrong");
+          setTimeout(() => b.classList.remove("wrong"), 400);
+          p.dataset.tries = (+p.dataset.tries || 0) + 1;
+          if (+p.dataset.tries >= 2) { p.querySelectorAll(".opts button").forEach((x) => { if (x.textContent.trim() === ans) x.classList.add("right"); }); p.classList.add("done"); }
+        }
+      });
+    });
+  }
+
+  /* ---------- one-topic-at-a-time lessons ---------- */
+  function setupLessons() {
+    const secs = [...document.querySelectorAll("main section.topic[id]")];
+    const toc = document.querySelector(".toc");
+    if (!secs.length || !toc) return;
+    const title = (sec) => sec.querySelector("h2").textContent.replace(/^\s*\d+\s*/, "").trim();
+    let pref = "one"; try { pref = localStorage.getItem("kiot-view") || "one"; } catch (e) {}
+    document.body.classList.toggle("one-topic", pref === "one");
+    secs.forEach((sec, k) => {
+      const eb = document.createElement("div"); eb.className = "lesson-eyebrow";
+      eb.textContent = `${document.body.dataset.lesson || "Lesson"} · Topic ${k + 1} of ${secs.length}`;
+      sec.prepend(eb);
+      const prev = secs[k - 1], next = secs[k + 1];
+      const nav = document.createElement("nav"); nav.className = "topic-nav"; nav.setAttribute("aria-label", "Previous and next topic");
+      nav.innerHTML = (prev ? `<a href="#${prev.id}"><small>← Previous</small>${title(prev)}</a>` : `<span></span>`) +
+        (next ? `<a class="next" href="#${next.id}"><small>Next →</small>${title(next)}</a>` : (document.body.dataset.next ? `<a class="next" href="${document.body.dataset.next}"><small>Up next →</small>${document.body.dataset.nextTitle || "Next session"}</a>` : `<span></span>`));
+      sec.appendChild(nav);
+    });
+    const tocLinks = [...toc.querySelectorAll("a[href^='#']")];
+    tocLinks.forEach((a) => { const k = secs.findIndex((x) => "#" + x.id === a.getAttribute("href")); if (k >= 0 && !a.querySelector(".num-i")) a.innerHTML = `<span class="num-i">${String(k + 1).padStart(2, "0")}</span>` + a.textContent.replace(/^\s*\d+\s*·\s*/, ""); });
+    const main = document.querySelector("main");
+    const sel = document.createElement("select"); sel.className = "msel"; sel.setAttribute("aria-label", "Choose topic");
+    sel.innerHTML = secs.map((x, k) => `<option value="${x.id}">${k + 1}. ${title(x)}</option>`).join("");
+    sel.onchange = () => { location.hash = sel.value; };
+    main.prepend(sel);
+    function show(scroll) {
+      const id = location.hash.slice(1);
+      let k = secs.findIndex((x) => x.id === id);
+      if (k < 0) {
+        if (id && document.getElementById(id) && document.body.classList.contains("one-topic")) { // deep link inside a section
+          const host = document.getElementById(id).closest("section.topic"); k = secs.indexOf(host);
+        }
+        if (k < 0) k = 0;
+      }
+      secs.forEach((x, j) => x.classList.toggle("current", j === k));
+      document.body.classList.toggle("first-topic", k === 0);
+      tocLinks.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#" + secs[k].id));
+      sel.value = secs[k].id;
+      if (scroll && document.body.classList.contains("one-topic")) scrollTo({ top: 0, behavior: "auto" });
+      else if (scroll) secs[k].scrollIntoView();
+      document.querySelectorAll("section.topic.current .rv").forEach((el) => el.classList.add("in"));
+    }
+    addEventListener("hashchange", () => show(true));
+    show(false);
+    document.querySelectorAll("[data-view-toggle]").forEach((b) => b.addEventListener("click", () => {
+      const one = !document.body.classList.contains("one-topic");
+      document.body.classList.toggle("one-topic", one);
+      try { localStorage.setItem("kiot-view", one ? "one" : "all"); } catch (e) {}
+      show(true);
+    }));
+    KIOT.lessonMode = () => document.body.classList.contains("one-topic");
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll("pre.code").forEach((pre) => {
+      highlight(pre);
+      if (pre.hasAttribute("data-plain")) return;
+      pre.classList.add("nums");
+      const raw = pre.innerText;
+      const w = document.createElement("div"); w.className = "codewrap";
+      pre.replaceWith(w); w.appendChild(pre);
+      const b = document.createElement("button"); b.type = "button"; b.className = "copy"; b.textContent = "Copy";
+      b.onclick = async () => {
+        try { await navigator.clipboard.writeText(raw); }
+        catch (e) { const r = document.createRange(); r.selectNodeContents(pre); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }
+        b.textContent = "Copied ✓"; b.classList.add("done"); setTimeout(() => { b.textContent = "Copy"; b.classList.remove("done"); }, 1500);
+      };
+      w.appendChild(b);
+    });
+    setupLessons();
+    document.querySelectorAll(".predict").forEach(wirePredict);
+
+    /* reading progress */
+    const bar = document.createElement("div"); bar.className = "progress"; document.body.appendChild(bar);
+    const onScroll = () => {
+      const h = document.documentElement.scrollHeight - innerHeight;
+      bar.style.width = (h > 0 ? (scrollY / h) * 100 : 0) + "%";
+    };
+    const top = document.createElement("button"); top.className = "totop"; top.title = "Back to top"; top.setAttribute("aria-label", "Back to top"); top.textContent = "↑";
+    top.onclick = () => scrollTo({ top: 0, behavior: "smooth" }); document.body.appendChild(top);
+    addEventListener("scroll", () => { onScroll(); top.classList.toggle("show", scrollY > 900); }, { passive: true }); onScroll();
+
+    /* TOC scroll-spy */
+    const links = [...document.querySelectorAll(".toc a[href^='#']")];
+    if (links.length && "IntersectionObserver" in window) {
+      const map = new Map(links.map((a) => [a.getAttribute("href").slice(1), a]));
+      const io = new IntersectionObserver((ents) => {
+        ents.forEach((en) => {
+          if (en.isIntersecting && !document.body.classList.contains("one-topic")) { links.forEach((l) => l.classList.remove("active")); const a = map.get(en.target.id); if (a) a.classList.add("active"); }
+        });
+      }, { rootMargin: "-30% 0px -60% 0px" });
+      map.forEach((_, id) => { const s = document.getElementById(id); if (s) io.observe(s); });
+    }
+
+    /* reveal on scroll */
+    if ("IntersectionObserver" in window) {
+      const rio = new IntersectionObserver((ents) => ents.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("in"); rio.unobserve(en.target); } }), { threshold: 0.08 });
+      document.querySelectorAll(".rv").forEach((el) => rio.observe(el));
+    } else document.querySelectorAll(".rv").forEach((el) => el.classList.add("in"));
+
+    /* keyboard: → / ← drive the player nearest the viewport centre */
+    addEventListener("keydown", (e) => {
+      if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      const ps = [...document.querySelectorAll(".player")];
+      let best = null, bd = 1e9;
+      ps.forEach((p) => { const r = p.getBoundingClientRect(); const d = Math.abs(r.top + r.height / 2 - innerHeight / 2); if (r.bottom > 0 && r.top < innerHeight && d < bd) { bd = d; best = p; } });
+      if (!best) return;
+      e.preventDefault();
+      best.querySelector(e.key === "ArrowRight" ? '[data-a="next"]' : '[data-a="prev"]').click();
+    });
+  });
+})();
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
+const esc = KIOT.esc;
+const NUL = "\u0000";
+function setCode(pre, code){ pre.textContent = code; KIOT.highlight(pre); pre.classList.add("nums"); }
+const range = (a,b)=>{ const r=[]; for(let k=a;k<=b;k++) r.push(k); return r; };
+function freshHost(id){ const old=document.getElementById(id), h=document.createElement("div"); h.id=id; old.replaceWith(h); return h; }
+function tiles(host, vars){
+  host.innerHTML = Object.entries(vars||{}).map(([k,v])=>`<span><b>${esc(k)}</b><em>${esc(String(v))}</em></span>`).join("");
+}
+/* generic memory strip for numbers: vals[], opts {base,size,name,cur,hit,dim,oob,sorted,cmp,tags,w,lab} */
+function strip(host, vals, o){
+  o = o || {}; const nm = o.name || "a";
+  host.className = "mem";
+  host.innerHTML = vals.map((v,i)=>{
+    const c=["mc"];
+    if(o.cur===i) c.push("cur");
+    if((o.hit||[]).includes(i)) c.push("hit");
+    if((o.dim||[]).includes(i)) c.push("dim");
+    if((o.oob||[]).includes(i)) c.push("oob");
+    if((o.sorted||[]).includes(i)) c.push("sorted");
+    if((o.cmp||[]).includes(i)) c.push("cmp2");
+    if(v==null) c.push("empty");
+    const ad = o.base!=null ? `<div class="ad">${o.base+i*(o.size||4)}</div>` : "";
+    const tg = o.tags ? `<div class="tg">${o.tags[i]||""}</div>` : "";
+    const lab = o.lab ? o.lab(i) : `${nm}[${i}]`;
+    const st = o.w ? ` style="min-width:${o.w}px"` : "";
+    return `<div class="${c.join(" ")}"${st}>${tg}<div class="ix">${lab}</div><div class="bx">${v==null?"??":esc(String(v))}</div>${ad}</div>`;
+  }).join("");
+}
+/* character strip: arr of 1-char strings; NUL = terminator, "\n" = newline, null = garbage */
+function chars(host, arr, o){
+  o = o || {}; const nm = o.name || "s";
+  host.className = "mem";
+  if(!arr || !arr.length){ host.innerHTML=""; return; }
+  host.innerHTML = arr.map((v,i)=>{
+    const c=["mc","ch"];
+    if(o.cur===i) c.push("cur");
+    if((o.hit||[]).includes(i)) c.push("hit");
+    if((o.dim||[]).includes(i)) c.push("dim");
+    if((o.oob||[]).includes(i)) c.push("oob");
+    if((o.cmp||[]).includes(i)) c.push("cmp2");
+    if(v===NUL) c.push("nul");
+    if(v==="\n") c.push("nl");
+    if(v==null) c.push("empty");
+    const shown = v==null ? "??" : v===NUL ? "\\0" : v==="\n" ? "\\n" : v===" " ? "␣" : esc(v);
+    const ad = o.ascii ? `<div class="ad">${v==null?"?":v.charCodeAt(0)}</div>` : (o.base!=null ? `<div class="ad">${o.base+i}</div>` : "");
+    const tg = o.tags ? `<div class="tg">${o.tags[i]||""}</div>` : `<div class="tg"></div>`;
+    const lab = o.lab ? o.lab(i) : `${nm}[${i}]`;
+    return `<div class="${c.join(" ")}" style="min-width:${o.w||50}px">${tg}<div class="ix">${lab}</div><div class="bx">${shown}</div>${ad}</div>`;
+  }).join("");
+}
+/* string -> array of chars + terminator (+ extra padding of terminators or garbage) */
+function s2a(s, total, pad){
+  const a = s.split("").concat([NUL]);
+  while(total && a.length<total) a.push(pad===undefined ? NUL : pad);
+  return a;
+}
+
+function hlLines(pre, lines){ pre.querySelectorAll(".ln").forEach((l,k)=>l.classList.toggle("hl", (lines||[]).includes(k))); }
+const clean = (s,n)=> (s||"").replace(/["\\\n]/g,"").slice(0,n);
+const A_=(arr,o)=>Object.assign({arr},o||{});
+function frames(host, list){
+  host.className="stackview";
+  host.innerHTML=(list||[]).map((f,k)=>`<div class="fr ${k===list.length-1?"act":""}"><h5>${esc(f.name)}${f.note?`<small>${f.note}</small>`:""}</h5>${f.vars.map(v=>`<div class="v ${v.chg?"chg":""} ${v.q?"q":""}"><i>${esc(v.n)}</i><em>${esc(String(v.v))}</em>${v.a!=null?`<u>@${v.a}</u>`:""}${v.note?`<u>${v.note}</u>`:""}</div>`).join("")}</div>`).join("");
+}
+/* variable cells: list of {n,t,v,a,hot,ptr,dim} */
+function cellsDraw(host,list){
+  host.className="cells";
+  host.innerHTML=list.map(c=>`<div class="cell ${c.hot?"hot":""} ${c.ptr?"ptr":""}" style="${c.dim?"opacity:.45":""}"><small>${esc(c.t||"")} ${esc(c.n)}</small><b>${esc(String(c.v))}</b><span>@${c.a}${c.note?" · "+c.note:""}</span></div>`).join("");
+}
+
+/* ================= 1. Memory map ================= */
+const MV=[
+ {n:"n",t:"int",a:1000,s:4,v:"25",line:"int n = 25;"},
+ {n:"c",t:"char",a:1004,s:1,v:"'A'",line:"char c = 'A';"},
+ {n:"d",t:"double",a:1008,s:8,v:"2.5",line:"double d = 2.5;"},
+ {n:"m",t:"int",a:1016,s:4,v:"7",line:"int m = 7;"},
+];
+MV.forEach((v,i)=>$("#mmSel").insertAdjacentHTML("beforeend",`<option value="${i}">${esc(v.t+" "+v.n)}</option>`));
+function mmUpdate(){
+  const k=+$("#mmSel").value, V=MV[k];
+  setCode($("#mmCode"),MV.map(x=>x.line).join("\n")); hlLines($("#mmCode"),[k]);
+  let h="";
+  for(let b=1000;b<1020;b++){
+    const own=MV.find(x=>b>=x.a&&b<x.a+x.s), isSel=own===V;
+    h+=`<div class="mc ch ${isSel?"hit":""} ${own?"":"dim"}" style="min-width:46px"><div class="tg">${own&&b===own.a?esc(own.n):""}</div><div class="ix"></div><div class="bx" style="min-height:40px;font-size:.8rem">${own?(b===own.a?esc(own.v):"·"):"pad"}</div><div class="ad">${b}</div></div>`;
+  }
+  $("#mmMem").className="mem"; $("#mmMem").innerHTML=h;
+  $("#mmFacts").innerHTML=fact("variable",V.n,V.t)+fact("address",V.a,"first byte")+fact("size",V.s+" byte"+(V.s>1?"s":""),`covers ${V.a} … ${V.a+V.s-1}`)+fact("next free",V.a+V.s,"address after it");
+}
+const fact=(k,v,s)=>`<div class="fact"><small>${k}</small><b>${v}</b><span>${s||""}</span></div>`;
+$("#mmSel").onchange=mmUpdate; mmUpdate();
+
+/* ================= 2. & lab ================= */
+function adUpdate(){
+  const m=$("#adSel").value;
+  setCode($("#adCode"),'int x = 25, y = 7;\n'+(m==="v"?'printf("%d", x);':m==="a"?'printf("%p", (void *)&x);':'printf("%zu", sizeof(x));'));
+  cellsDraw($("#adCells"),[{n:"x",t:"int",v:25,a:1000,hot:m!=="sz"},{n:"y",t:"int",v:7,a:1004}]);
+  $("#adOut").innerHTML=m==="v"?"x → <b>25</b> (what is inside the box)":m==="a"?"&amp;x → <b>0x3e8</b> (= 1000, the box's door number). Real programs show long hex numbers.":"sizeof(x) → <b>4</b> (bytes used by an int)";
+}
+$("#adSel").onchange=adUpdate; adUpdate();
+
+/* ================= 3. Declaring a pointer ================= */
+const TY={int:{s:4,v:"42",f:"%d"},char:{s:1,v:"'A'"},float:{s:4,v:"3.5"},double:{s:8,v:"2.5"}};
+function dlUpdate(){
+  const t=$("#dlT").value, st=$("#dlS").value, T=TY[t];
+  const init=st==="set"?"= &x":st==="null"?"= NULL":"";
+  setCode($("#dlCode"),`${t} x = ${T.v};\n${t} *p ${init};`);
+  cellsDraw($("#dlCells"),[{n:"x",t:t,v:T.v,a:1000,hot:st==="set"},{n:"p",t:t+" *",v:st==="set"?"→ 1000":st==="null"?"NULL":"→ ??? (garbage)",a:2000,ptr:true}]);
+  $("#dlFacts").innerHTML=fact("sizeof(x)",T.s+" byte"+(T.s>1?"s":""),"the "+t)+fact("sizeof(p)","8 bytes","any pointer")+fact("p points to",st==="set"?"x":st==="null"?"nothing":"unknown",st==="set"?"address 1000":"");
+  $("#dlNote").innerHTML=st==="set"?`<code>p</code> holds <b>1000</b>, the address of <code>x</code>. Because p is a <code>${t} *</code>, C knows what sits there: ${T.s} byte${T.s>1?"s":""} of ${t}.`
+   :st==="null"?`<code>NULL</code> is a safe, testable "points nowhere" value: <code>if (p != NULL)</code>.`
+   :`<span class="warnline">⚠ A wild pointer.</span> It holds whatever garbage was in memory. <code>*p</code> would read or write a random address.`;
+}
+$("#dlT").onchange=dlUpdate; $("#dlS").onchange=dlUpdate; dlUpdate();
+
+/* ================= 4. Dereference player ================= */
+setCode($("#dfCode"),'int x = 10, y = 50;\nint *p = &x;\nprintf("%d", *p);\n*p = 25;\nprintf("%d", x);\np = &y;\n*p = *p + 1;\nprintf("%d", y);');
+(function(){
+  const S=[
+   {label:"declare",cap:"<code>x</code> and <code>y</code> get values. <b>Nothing points anywhere yet.</b>",hl:[0],x:10,y:50,p:"??",t:null,out:""},
+   {label:"p = &x",cap:"<code>p</code> stores the <b>address</b> of x: 1000. The arrow shows who it points to.",hl:[1],x:10,y:50,p:"→ 1000",t:"x",out:""},
+   {label:"read *p",cap:"<code>*p</code> follows the arrow to <code>x</code> and reads <b>10</b>.",hl:[2],x:10,y:50,p:"→ 1000",t:"x",out:"10",read:"x"},
+   {label:"*p = 25",cap:"Writing through the pointer changes <b>x itself</b>. p did not change; x did.",hl:[3],x:25,y:50,p:"→ 1000",t:"x",out:"10",chg:"x"},
+   {label:"print x",cap:"<code>x</code> is now <b>25</b>, without ever writing <code>x = 25</code>.",hl:[4],x:25,y:50,p:"→ 1000",t:"x",out:"10 25"},
+   {label:"p = &y",cap:"The pointer now aims at a <b>different</b> variable: p holds 1004.",hl:[5],x:25,y:50,p:"→ 1004",t:"y",out:"10 25"},
+   {label:"*p + 1",cap:"<code>*p</code> is y: read 50, add 1, write it back through p. y = <b>51</b>.",hl:[6],x:25,y:51,p:"→ 1004",t:"y",out:"10 25",chg:"y"},
+   {label:"print y",cap:"Prints <b>51</b>. x stayed 25.",hl:[7],x:25,y:51,p:"→ 1004",t:"y",out:"10 25 51"},
+  ];
+  KIOT.player($("#dfPlayer"),{code:$("#dfCode"),steps:S,auto:1700,render(i,s){
+    cellsDraw($("#dfCells"),[{n:"x",t:"int",v:s.x,a:1000,hot:s.t==="x"||s.chg==="x"},{n:"y",t:"int",v:s.y,a:1004,hot:s.t==="y"||s.chg==="y"},{n:"p",t:"int *",v:s.p,a:2000,ptr:true}]);
+    $("#dfOut").innerHTML=s.out?`Output: <b>${esc(s.out)}</b>`:"";
+  }});
+})();
+
+/* ================= 5. Pointer arithmetic ================= */
+function arUpdate(){
+  const t=$("#arT").value, sz={char:1,int:4,double:8}[t], n=+$("#arN").value; $("#arNv").textContent=n;
+  setCode($("#arCode"),`${t} a[5];\n${t} *p = a;        // p = 1000\n${t} *q = p + ${n};    // how far?`);
+  const vals=[10,20,30,40,50].map(v=>t==="char"?String.fromCharCode(64+v/10):v);
+  strip($("#arMem"),vals,{base:1000,size:sz,cur:n,hit:[0],tags:n===0?{0:"p, q"}:{0:"p",[n]:"q"},w:sz===8?96:sz===4?72:56});
+  $("#arOut").innerHTML=`q = p + ${n} → 1000 + ${n} × sizeof(${t}) = 1000 + ${n} × ${sz} = <b>${1000+n*sz}</b> &nbsp;(<code>a[${n}]</code>)`;
+}
+$("#arT").onchange=arUpdate; $("#arN").oninput=arUpdate; arUpdate();
+
+/* ================= 6. Equivalence + walk ================= */
+const EA=[10,20,30,40,50];
+function eqUpdate(){
+  const i=+$("#eqI").value; $("#eqIv").textContent=i;
+  strip($("#eqMem"),EA,{base:1000,size:4,cur:i,tags:{[i]:"here"}});
+  const v=EA[i];
+  $("#eqTab").innerHTML=`<tr><th>Expression</th><th>Meaning</th><th>Value</th></tr>
+   <tr><td><code>a[${i}]</code></td><td>index into the array</td><td><b>${v}</b></td></tr>
+   <tr><td><code>*(a + ${i})</code></td><td>start + ${i} elements, then dereference</td><td><b>${v}</b></td></tr>
+   <tr><td><code>p[${i}]</code></td><td>same, through the pointer p = a</td><td><b>${v}</b></td></tr>
+   <tr><td><code>*(p + ${i})</code></td><td>pointer arithmetic form</td><td><b>${v}</b></td></tr>
+   <tr><td><code>&amp;a[${i}]</code></td><td>the address of that element (1000 + ${i} × 4)</td><td><b>${1000+i*4}</b></td></tr>`;
+}
+$("#eqI").oninput=eqUpdate; eqUpdate();
+setCode($("#pwCode"),'int a[5] = {10, 20, 30, 40, 50};\nint *p;\nfor (p = a; p < a + 5; p++)\n    printf("%d ", *p);');
+(function(){
+  const S=[{label:"start",cap:"<code>a</code> is the address of the first element, so <code>p = a</code> points at <b>a[0]</b>.",hl:[2],k:0,out:""}];
+  let out=""; for(let k=0;k<5;k++){ out+=EA[k]+" "; S.push({label:`p→a[${k}]`,cap:`Test <code>p &lt; a + 5</code> is true. <code>*p</code> = <b>${EA[k]}</b>. Then <code>p++</code> moves 4 bytes to the next element.`,hl:[3],k,out}); }
+  S.push({label:"p = a+5",cap:"p is now <b>one past the end</b> (address 1020). <code>p &lt; a + 5</code> is false, so the loop ends. Never dereference this position.",hl:[2],k:5,out});
+  KIOT.player($("#pwPlayer"),{code:$("#pwCode"),steps:S,auto:1300,render(i,s){
+    strip($("#pwMem"),EA.concat(["…"]),{base:1000,size:4,cur:s.k<5?s.k:null,oob:[5],hit:range(0,s.k-1),tags:{[s.k]:"p"}});
+    tiles($("#pwVars"),{p:1000+s.k*4,"*p":s.k<5?EA[s.k]:"✘ don't read"}); $("#pwVars").insertAdjacentHTML("beforeend",s.out?`<span><b>printed</b><em>${esc(s.out)}</em></span>`:"");
+  }});
+})();
+
+/* ================= 7. Strings with pointers ================= */
+const PS={
+ length:{name:"Length with p - start",def:"Hello",code:"char *start = s, *p = s;\nwhile (*p)\n    p++;\nprintf(\"%ld\", p - start);",steps(a){
+   const arr=s2a(a),S=[{label:"start",cap:"<code>start</code> and <code>p</code> both hold the address of <code>s[0]</code>.",hl:[0],A:A_(arr,{tags:{0:"p"}}),vars:{p:"s+0"}}];
+   for(let k=0;k<a.length;k++) S.push({label:`p=s+${k}`,cap:`<code>*p</code> is <b>'${esc(a[k])}'</b>, not 0, so the loop continues and <code>p++</code>.`,hl:[1,2],A:A_(arr,{cur:k,hit:range(0,k-1),tags:{[k]:"p"}}),vars:{p:"s+"+k,"*p":a[k]}});
+   S.push({label:`p=s+${a.length}`,cap:`<code>*p</code> is <code>'\\0'</code> = 0 = false: the loop ends.`,hl:[1],A:A_(arr,{cur:a.length,hit:range(0,a.length-1),tags:{[a.length]:"p"}}),vars:{p:"s+"+a.length,"*p":"\\0"}});
+   S.push({label:"p - start",cap:`<code>p - start</code> counts elements between the two addresses: <b>${a.length}</b>.`,hl:[3],A:A_(arr,{hit:range(0,a.length-1),tags:{0:"start",[a.length]:"p"}}),vars:{"p - start":a.length}}); return S; }},
+ copy:{name:"Copy with two pointers",def:"Hello",code:"char *q = src, *d = dst;\nwhile (*q) {\n    *d = *q;\n    d++; q++;\n}\n*d = '\\0';",l:true,steps(a){
+   const src=s2a(a),n=a.length,S=[]; const dst=(k)=>{ const d=Array(n+1).fill(null); for(let x=0;x<k;x++) d[x]=a[x]; return d; };
+   S.push({label:"start",cap:"<code>q</code> points at src, <code>d</code> at dst (garbage so far).",hl:[0],A:A_(src,{tags:{0:"q"}}),B:A_(dst(0),{name:"dst",tags:{0:"d"}}),vars:{}});
+   for(let k=0;k<n;k++) S.push({label:`copy ${k}`,cap:`<code>*d = *q</code> copies <b>'${esc(a[k])}'</b>. Both pointers then move on by one.`,hl:[1,2,3],A:A_(src,{cur:k,hit:range(0,k-1),tags:{[k]:"q"}}),B:A_(dst(k+1),{name:"dst",hit:[k],tags:{[k+1]:"d"}}),vars:{}});
+   S.push({label:"add \\0",cap:`The loop ended on src's <code>'\\0'</code> without copying it, so <code>*d = '\\0'</code> finishes the string.`,hl:[5],A:A_(src,{}),B:A_(s2a(a),{name:"dst",hit:range(0,n-1)}),vars:{}}); return S; }},
+ upper:{name:"Uppercase with *p",def:"Hello c",code:"for (char *p = s; *p; p++)\n    *p = toupper(*p);",steps(a){
+   const arr=s2a(a),S=[{label:"start",cap:"<code>p</code> starts at <code>s</code>.",hl:[0],A:A_(arr.slice(),{tags:{0:"p"}}),vars:{}}];
+   for(let k=0;k<a.length;k++){ const was=arr[k]; arr[k]=was.toUpperCase(); S.push({label:`*p ${k}`,cap:`<code>*p</code> was <b>'${esc(was)}'</b>${was===arr[k]?", already fine":", now <b>'"+arr[k]+"'</b>"}. The change is written <b>into the array</b> through the pointer.`,hl:[0,1],A:A_(arr.slice(),{cur:k,hit:range(0,k),tags:{[k]:"p"}}),vars:{}}); }
+   S.push({label:"done",cap:`<code>*p</code> is <code>'\\0'</code>: stop. Result: <b>${esc(arr.slice(0,a.length).join(""))}</b>.`,hl:[0],A:A_(arr.slice(),{hit:range(0,a.length-1)}),vars:{}}); return S; }},
+};
+Object.entries(PS).forEach(([k,v])=>$("#psSel").insertAdjacentHTML("beforeend",`<option value="${k}">${esc(v.name)}</option>`));
+function psBuild(){
+  const O=PS[$("#psSel").value], a=clean($("#psA").value,9); setCode($("#psCode"),O.code);
+  const S=O.steps(a);
+  KIOT.player(freshHost("psPlayer"),{code:$("#psCode"),steps:S,auto:1300,render(i,s){
+    chars($("#psMemA"),s.A.arr,s.A); if(s.B) chars($("#psMemB"),s.B.arr,s.B); else $("#psMemB").innerHTML=""; tiles($("#psVars"),s.vars);
+  }});
+}
+$("#psSel").onchange=()=>{ $("#psA").value=PS[$("#psSel").value].def; psBuild(); }; $("#psA").oninput=psBuild; psBuild();
+
+/* ================= 8. Swap lab ================= */
+const SWV={val:{code:"void swap(int a, int b) {\n    int t = a;\n    a = b;\n    b = t;\n}\nint main() {\n    int x = 5, y = 9;\n    swap(x, y);\n    printf(\"%d %d\", x, y);\n}"},
+           ptr:{code:"void swap(int *a, int *b) {\n    int t = *a;\n    *a = *b;\n    *b = t;\n}\nint main() {\n    int x = 5, y = 9;\n    swap(&x, &y);\n    printf(\"%d %d\", x, y);\n}"}};
+const mainF=(x,y,c)=>({name:"main()",vars:[{n:"x",v:x,a:1000,chg:c==="x"},{n:"y",v:y,a:1004,chg:c==="y"}]});
+function swBuild(){
+  const m=$("#swM").value; setCode($("#swCode"),SWV[m].code); let S;
+  if(m==="val"){
+    const sw=(a,b,t,c)=>({name:"swap()",note:"copies",vars:[{n:"a",v:a,a:2000,chg:c==="a"},{n:"b",v:b,a:2004,chg:c==="b"},{n:"t",v:t,a:2008,q:t==="??",chg:c==="t"}]});
+    S=[{label:"main",cap:"<code>main</code> has x = 5, y = 9.",hl:[6],f:[mainF(5,9)]},
+       {label:"call",cap:"<b>Copies</b> of x and y are made. <code>a</code> and <code>b</code> are new variables at different addresses.",hl:[7],f:[mainF(5,9),sw(5,9,"??")]},
+       {label:"t = a",cap:"<code>t</code> = 5.",hl:[1],f:[mainF(5,9),sw(5,9,5,"t")]},
+       {label:"a = b",cap:"The <b>copy</b> a becomes 9. main's x is untouched.",hl:[2],f:[mainF(5,9),sw(9,9,5,"a")]},
+       {label:"b = t",cap:"The copy b becomes 5. Inside swap, the numbers are swapped…",hl:[3],f:[mainF(5,9),sw(9,5,5,"b")]},
+       {label:"return",cap:"…but <code>swap</code>'s frame is destroyed. <b>main's x and y never changed.</b>",hl:[4],f:[mainF(5,9)]},
+       {label:"print",cap:"Prints <b>5 9</b>. ✘ Not swapped.",hl:[8],f:[mainF(5,9)]}];
+  } else {
+    const sw=(t,c)=>({name:"swap()",note:"holds addresses",vars:[{n:"a",v:"→ 1000",a:2000,note:"(points to x)"},{n:"b",v:"→ 1004",a:2004,note:"(points to y)"},{n:"t",v:t,a:2008,q:t==="??",chg:c==="t"}]});
+    S=[{label:"main",cap:"<code>main</code> has x = 5, y = 9.",hl:[6],f:[mainF(5,9)]},
+       {label:"call",cap:"The <b>addresses</b> 1000 and 1004 are passed. <code>a</code> and <code>b</code> are pointers.",hl:[7],f:[mainF(5,9),sw("??")]},
+       {label:"t = *a",cap:"<code>*a</code> follows the address to x: <code>t</code> = 5.",hl:[1],f:[mainF(5,9),sw(5,"t")]},
+       {label:"*a = *b",cap:"x (through a) becomes 9. <b>main's x really changed.</b>",hl:[2],f:[mainF(9,9,"x"),sw(5)]},
+       {label:"*b = t",cap:"y (through b) becomes 5.",hl:[3],f:[mainF(9,5,"y"),sw(5)]},
+       {label:"return",cap:"swap's frame is gone, but x and y keep the new values.",hl:[4],f:[mainF(9,5)]},
+       {label:"print",cap:"Prints <b>9 5</b>. ✔ Swapped.",hl:[8],f:[mainF(9,5)]}];
+  }
+  KIOT.player(freshHost("swPlayer"),{code:$("#swCode"),steps:S,auto:1700,render(i,s){ frames($("#swFrames"),s.f); }});
+}
+$("#swM").onchange=swBuild; swBuild();
+
+/* pointer to pointer */
+function ppUpdate(){
+  const k=+$("#ppSel").value;
+  cellsDraw($("#ppCells"),[{n:"x",t:"int",v:7,a:1000,hot:k===2},{n:"p",t:"int *",v:"→ 1000",a:2000,ptr:true,hot:k===1},{n:"pp",t:"int **",v:"→ 2000",a:3000,ptr:true,hot:k===0}]);
+  $("#ppOut").innerHTML=k===0?"<b>pp</b> holds <b>2000</b>, the address of the pointer <code>p</code>.":k===1?"<b>*pp</b> follows one arrow: it is <code>p</code> itself, which holds <b>1000</b>.":"<b>**pp</b> follows two arrows: pp → p → x, giving <b>7</b>.";
+}
+$("#ppSel").onchange=ppUpdate; ppUpdate();
+
+/* ================= 9. Heap lab ================= */
+const HS=8, HB=5000;
+let H;
+function hReset(){ H={p:null,blocks:[],log:["int *p = NULL;"],msg:"Start: <b>p</b> is NULL. Press <b>malloc</b>."}; }
+const hFindFree=n=>{ for(let s=0;s+n<=HS;s++){ if(range(s,s+n-1).every(i=>!H.blocks.some(b=>b.st!=="freed"&&i>=b.s&&i<b.s+b.n))) return s; } return -1; };
+const hLive=()=>H.blocks.find(b=>b.id===H.p&&b.st==="live");
+function hDo(o){
+  const cur=H.blocks.find(b=>b.id===H.p);
+  if(o==="reset"){ hReset(); return hDraw(); }
+  if(o==="malloc"||o==="calloc"){
+    if(cur&&cur.st==="live") cur.st="leak";
+    const s=hFindFree(3);
+    if(s<0){ H.msg="<span class='warnline'>Heap is full: it returned NULL.</span>"; H.p=null; }
+    else{ const id=Date.now()+Math.random(); H.blocks.push({id,s,n:3,vals:Array(3).fill(o==="calloc"?0:null),st:"live"}); H.p=id;
+      H.msg=(cur&&cur.st==="leak"?"<span class='warnline'>The old block was never freed: a leak (red).</span> ":"")+`${o}: 3 ints reserved at <b>${HB+s*4}</b>. ${o==="calloc"?"All set to 0.":"They hold <b>garbage (??)</b>."}`; }
+    H.log.push(o==="malloc"?"p = malloc(3 * sizeof(int));":"p = calloc(3, sizeof(int));");
+  } else if(o==="write"){
+    H.log.push("p[0] = 7; p[1] = 8; p[2] = 9;");
+    const b=hLive(); if(b){ b.vals=b.vals.map((v,i)=>[7,8,9][i]??v); H.msg="Wrote 7, 8, 9 into the block."; }
+    else if(H.p==null) H.msg="<span class='warnline'>✘ p is NULL: writing through it crashes the program.</span>";
+    else H.msg="<span class='warnline'>✘ Dangling pointer: that block was freed. Undefined behaviour.</span>";
+  } else if(o==="realloc"){
+    H.log.push("p = realloc(p, 5 * sizeof(int));");
+    const b=hLive();
+    if(!b){ H.msg=H.p==null?"p is NULL, so realloc behaves like malloc(5 ints).":"<span class='warnline'>✘ Reallocating a freed block is undefined behaviour.</span>";
+      if(H.p==null){ const s=hFindFree(5); if(s>=0){ const id=Date.now()+Math.random(); H.blocks.push({id,s,n:5,vals:Array(5).fill(null),st:"live"}); H.p=id; } } }
+    else if(b.n>=5) H.msg="Already 5 or more ints.";
+    else{ const after=range(b.s+b.n,b.s+4).every(i=>i<HS&&!H.blocks.some(o2=>o2!==b&&o2.st!=="freed"&&i>=o2.s&&i<o2.s+o2.n));
+      if(after){ b.vals=b.vals.concat([null,null]); b.n=5; H.msg=`Grown <b>in place</b>: the address is still <b>${HB+b.s*4}</b>. The old values are kept.`; }
+      else{ const s=hFindFree(5); if(s<0) H.msg="<span class='warnline'>No room: realloc returned NULL, the old block is still valid.</span>"; else{ b.st="freed"; const id=Date.now()+Math.random(); H.blocks.push({id,s,n:5,vals:b.vals.concat([null,null]),st:"live"}); H.p=id; H.msg=`No room to grow, so the block <b>moved</b> to <b>${HB+s*4}</b>, copying the values. The old block was freed automatically. This is why you must use the returned address.`; } } }
+  } else if(o==="free"){
+    H.log.push("free(p);");
+    const b=hLive();
+    if(b){ b.st="freed"; H.msg="Block returned to the heap. <b>p still holds the old address</b>: it is now a <span class='warnline'>dangling pointer</span>. Good practice: <code>p = NULL;</code>."; }
+    else if(H.p==null) H.msg="<code>free(NULL)</code> is allowed and does nothing.";
+    else H.msg="<span class='warnline'>✘ Double free: that block was already freed. Often crashes.</span>";
+  } else if(o==="use"){
+    H.log.push('printf("%d", p[0]);');
+    const b=hLive();
+    if(b) H.msg=`p[0] reads <b>${b.vals[0]==null?"garbage":b.vals[0]}</b>.`;
+    else if(H.p==null) H.msg="<span class='warnline'>✘ p is NULL: reading it crashes (segmentation fault).</span>";
+    else H.msg="<span class='warnline'>✘ Dangling pointer: reading freed memory is undefined. It may print the old value, garbage, or crash.</span>";
+  } else if(o==="lose"){
+    H.log.push("p = NULL;");
+    if(cur&&cur.st==="live"){ cur.st="leak"; H.msg="<span class='warnline'>Memory leak:</span> the block is still reserved, but nothing points to it now, so it can never be freed (red)."; }
+    else H.msg="p is NULL now. No block was lost, because it was already freed.";
+    H.p=null;
+  }
+  hDraw();
+}
+function hDraw(){
+  setCode($("#hpCode"),H.log.slice(-6).join("\n"));
+  const cur=H.blocks.find(b=>b.id===H.p);
+  cellsDraw($("#hpStack"),[{n:"p",t:"int *",v:H.p==null?"NULL":("→ "+(HB+cur.s*4)+(cur.st==="freed"?"  (dangling)":"")),a:2000,ptr:true,hot:cur&&cur.st==="live"}]);
+  const vals=[],tags={},hit=[],dim=[],oob=[];
+  for(let i=0;i<HS;i++){ const b=H.blocks.find(b2=>b2.st!=="freed"&&i>=b2.s&&i<b2.s+b2.n);
+    if(b){ vals.push(b.vals[i-b.s]==null?null:b.vals[i-b.s]); (b.st==="leak"?oob:hit).push(i); if(i===b.s&&b.id===H.p) tags[i]="p"; }
+    else{ vals.push("–"); dim.push(i); } }
+  strip($("#hpHeap"),vals,{base:HB,size:4,hit,dim,oob,tags,lab:i=>"+"+i*4,w:72});
+  $("#hpOut").innerHTML=H.msg;
+}
+$$("#hpBtns button").forEach(b=>b.onclick=()=>hDo(b.dataset.o));
+hReset(); hDraw();
+
+});
+</script>
+</body>
+</html>
