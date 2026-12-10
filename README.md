@@ -11,6 +11,8 @@ Each topic follows the same flow: **Concept → Technical → Real-world (ECE/EE
 | [Day 3](day-03/) | [Arrays](day-03/fn.html) | [Functions](day-03/an.html) |
 | [Day 4](day-04/) | [Strings](day-04/fn.html) | [Pointers](day-04/an.html) |
 
+Every page ends with a **Logic Building** topic: a six-step method, pattern cards, a step-by-step Pattern Lab and a six-problem ladder. See [LOGIC_BUILDING.md](LOGIC_BUILDING.md).
+
 Open `index.html` in any browser. Each page is a single self-contained HTML file (styles and scripts inlined) with no build step, and it works offline. Use ← / → to step through the animation on screen.
 
 Trainer: Madhesh P
