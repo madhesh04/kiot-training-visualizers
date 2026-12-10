@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 4 · FN — C Strings | KIOT Training</title>
+<style>
+/* KIOT Training Visualizers — shared styles (v2: spacing & rhythm pass)
+   Projector-first: big type, high contrast, generous whitespace. Dark default + light toggle. */
+:root{
+  --bg:#0b1210; --bg2:#0e1714; --card:#121c18; --card2:#18251f; --line:#25362e; --line2:#1c2a24;
+  --ink:#ecf4ee; --ink2:#b3c4ba; --ink3:#7f9389;
+  --brand:#34d399; --brand-ink:#04130c; --brand2:#a3e635; --accent:#67e8f9; --ok:#4ade80; --warn:#fbbf24; --bad:#f87171; --pink:#f0abfc;
+  --grad:linear-gradient(135deg,#10b981 0%,#34d399 45%,#a3e635 100%);
+  --c-kw:#c4b5fd; --c-type:#67e8f9; --c-num:#fcd34d; --c-str:#bef264; --c-com:#6b8379; --c-fn:#93c5fd;
+  --radius:16px; --radius-sm:10px; --shadow:0 12px 32px rgba(0,0,0,.3);
+  --mono:"JetBrains Mono","Cascadia Code",Consolas,"Courier New",monospace;
+  --sans:"Inter","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  --s1:6px; --s2:10px; --s3:14px; --s4:20px; --s5:28px; --s6:40px; --s7:64px; --s8:96px;
+  --bar:64px; --read:1120px;
+}
+html[data-theme="light"]{
+  --bg:#f4f8f5; --bg2:#eaf2ec; --card:#ffffff; --card2:#f1f7f3; --line:#d3e2d8; --line2:#e3ede6;
+  --ink:#10201a; --ink2:#3f5a4c; --ink3:#6f8679;
+  --brand:#059669; --brand-ink:#ffffff; --brand2:#65a30d; --accent:#0e7490;
+  --c-kw:#6d28d9; --c-type:#0e7490; --c-num:#b45309; --c-str:#3f6212; --c-com:#94a3b8; --c-fn:#1d4ed8;
+  --shadow:0 8px 24px rgba(16,32,26,.07);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--bar) + 20px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--brand2)}
+p{margin:0 0 var(--s3)}
+ul{margin:0;padding-left:1.2em} li+li{margin-top:6px}
+code,kbd,pre{font-family:var(--mono)}
+:not(pre)>code{background:var(--card2);border:1px solid var(--line);padding:.08em .42em;border-radius:6px;font-size:.88em;white-space:nowrap}
+kbd{display:inline-block;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:0 6px;font-size:.85em;background:var(--card2)}
+
+/* ---------- top bar ---------- */
+.topbar{position:sticky;top:0;z-index:50;height:var(--bar);display:flex;align-items:center;gap:var(--s3);padding:0 var(--s5);
+  background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line2)}
+.brand{display:flex;align-items:center;gap:var(--s2);font-weight:800;letter-spacing:.2px;text-decoration:none;color:var(--ink);white-space:nowrap}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--grad);display:grid;place-items:center;color:#04130c;font:800 14px var(--mono);flex:none}
+.crumb{color:var(--ink3);font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:var(--s3);border-left:1px solid var(--line)}
+.spacer{flex:1}
+.topbar .btn{white-space:nowrap}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 16px;border-radius:var(--radius-sm);
+  cursor:pointer;font:600 .92rem var(--sans);text-decoration:none;transition:border-color .15s,transform .15s,background .15s;line-height:1.2}
+.btn:hover{border-color:var(--brand);transform:translateY(-1px)}
+.btn.primary{background:var(--grad);border-color:transparent;color:#04130c;font-weight:700}
+.btn.sm{padding:7px 13px;font-size:.86rem}
+.btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
+.btn.on{background:color-mix(in srgb,var(--brand) 22%,var(--card));color:var(--ink);border-color:var(--brand)}
+.btn.icon{width:38px;justify-content:center;padding-left:0;padding-right:0}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:272px minmax(0,1fr);max-width:1520px;margin:0 auto}
+.toc{position:sticky;top:var(--bar);height:calc(100vh - var(--bar));overflow:auto;padding:var(--s6) var(--s4) var(--s6) var(--s5);border-right:1px solid var(--line2)}
+.toc h4{margin:0 0 var(--s3);font-size:.72rem;text-transform:uppercase;letter-spacing:1.6px;color:var(--ink3)}
+.toc h4:not(:first-child){margin-top:var(--s6)}
+.toc a{display:block;padding:8px 12px;margin:2px 0;border-radius:8px;color:var(--ink2);text-decoration:none;font-size:.92rem;line-height:1.4;border-left:3px solid transparent}
+.toc a:hover{background:var(--card)}
+.toc a.active{color:var(--ink);background:var(--card);border-left-color:var(--brand);font-weight:600}
+main{width:100%;max-width:calc(var(--read) + 2*var(--s7));margin:0 auto;padding:var(--s6) var(--s7) 160px;min-width:0}
+@media (max-width:1100px){main{padding:var(--s6) var(--s5) 120px}}
+@media (max-width:980px){.layout{grid-template-columns:1fr}.toc{display:none}}
+@media (max-width:700px){
+  :root{--bar:56px}
+  body{font-size:16px}
+  .topbar{padding:0 var(--s3);gap:var(--s2)}
+  .crumb,.brand .txt{display:none}
+  main{padding:var(--s5) var(--s3) 100px}
+}
+
+/* ---------- hero ---------- */
+.hero{position:relative;isolation:isolate;overflow:hidden;padding:var(--s6) var(--s6) var(--s5);border-radius:24px;background:
+  radial-gradient(700px 320px at 95% 0%,color-mix(in srgb,var(--brand) 30%,transparent),transparent 70%),
+  radial-gradient(600px 280px at 0% 120%,color-mix(in srgb,var(--brand2) 16%,transparent),transparent 70%),var(--card);
+  border:1px solid color-mix(in srgb,var(--brand) 30%,var(--line));margin-bottom:var(--s6);box-shadow:var(--shadow)}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background-image:linear-gradient(color-mix(in srgb,var(--brand) 9%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--brand) 9%,transparent) 1px,transparent 1px);
+  background-size:24px 24px;-webkit-mask-image:linear-gradient(90deg,transparent 35%,#000);mask-image:linear-gradient(90deg,transparent 35%,#000)}
+.hero h1 .g,.grad-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .tag{display:inline-block;font:700 .74rem var(--mono);letter-spacing:1.4px;text-transform:uppercase;color:var(--brand);margin-bottom:var(--s3)}
+.hero h1{margin:0 0 var(--s3);font-size:2.6rem;line-height:1.15;letter-spacing:-.5px}
+.hero p{margin:0;color:var(--ink2);max-width:68ch;font-size:1.06rem}
+.chips{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s5)}
+.chip{font:600 .8rem var(--mono);padding:5px 12px;border-radius:999px;background:var(--card2);border:1px solid var(--line);color:var(--ink2)}
+@media (max-width:700px){.hero{padding:var(--s5) var(--s4)}.hero h1{font-size:1.9rem}}
+
+/* ---------- sections & vertical rhythm ---------- */
+section.topic{margin:0;padding:var(--s7) 0 var(--s4);border-top:1px solid var(--line2)}
+section.topic:first-of-type{border-top:0;padding-top:0}
+.topic>h2{font-size:1.9rem;line-height:1.25;margin:0 0 var(--s3);display:flex;align-items:center;gap:var(--s3);letter-spacing:-.3px}
+.num{font:800 .95rem var(--mono);background:var(--grad);color:#04130c;border-radius:10px;padding:5px 11px;flex:none}
+.lead{color:var(--ink2);margin:0 0 var(--s2);font-size:1.08rem;max-width:72ch}
+h3{font-size:1.18rem;line-height:1.35;margin:var(--s6) 0 0;display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap}
+/* every block inside a topic gets the same top gap */
+.topic>:is(.card,.stage,.tbl-wrap,.grid2,.grid3,.callout,.analogy,.predict,pre,.codewrap,details,.anat,.ladder,p:not(.lead)){margin-top:var(--s4)}
+.topic>details+details{margin-top:var(--s2)}
+.topic>:is(.callout,.analogy)+:is(.callout,.analogy,.predict){margin-top:var(--s3)}
+.topic>p{max-width:78ch;color:var(--ink2)}
+
+.lbl{font:700 .68rem var(--mono);text-transform:uppercase;letter-spacing:1.2px;padding:4px 9px;border-radius:6px}
+.lbl.concept{background:color-mix(in srgb,var(--c-kw) 18%,transparent);color:var(--c-kw)}
+.lbl.tech{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.lbl.real{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.lbl.anim{background:color-mix(in srgb,var(--pink) 18%,transparent);color:var(--pink)}
+.lbl.ex{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+html[data-theme="light"] .lbl.real{color:#047857}
+html[data-theme="light"] .lbl.ex{color:#b45309}
+html[data-theme="light"] .lbl.concept{color:#6d28d9}
+html[data-theme="light"] .lbl.tech{color:#0e7490}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:var(--s4) var(--s5);box-shadow:var(--shadow)}
+.card>b:first-child{display:block;margin-bottom:var(--s2);font-size:1.02rem}
+.card p{color:var(--ink2)}
+.card>:last-child{margin-bottom:0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s4)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s4)}
+.grid2>pre,.grid3>pre,.grid2>.codewrap{margin:0}
+@media (max-width:900px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+
+.callout{border-left:4px solid var(--brand);background:var(--card2);padding:var(--s3) var(--s4);border-radius:0 var(--radius-sm) var(--radius-sm) 0;color:var(--ink2)}
+.callout.warn{border-color:var(--warn)} .callout.bad{border-color:var(--bad)} .callout.ok{border-color:var(--ok)}
+.callout>b:first-child{display:block;margin-bottom:4px;color:var(--ink)}
+.analogy{display:flex;gap:var(--s4);align-items:flex-start;background:linear-gradient(90deg,color-mix(in srgb,var(--ok) 10%,transparent),transparent 80%);
+  border:1px solid color-mix(in srgb,var(--ok) 30%,var(--line));border-radius:var(--radius);padding:var(--s4) var(--s5);color:var(--ink2)}
+.analogy b{color:var(--ink)}
+.analogy .ico{font-size:1.8rem;line-height:1;flex:none;margin-top:2px}
+
+/* ---------- tables ---------- */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--card)}
+table.t{width:100%;border-collapse:collapse;font-size:.95rem}
+table.t th{background:var(--card2);text-align:left;font-weight:700;color:var(--ink3);font-size:.74rem;text-transform:uppercase;letter-spacing:1px;white-space:nowrap}
+table.t th,table.t td{padding:13px 18px;border-bottom:1px solid var(--line2);vertical-align:top}
+table.t tr:last-child td{border-bottom:0}
+table.t tbody tr:hover td,table.t tr:hover td{background:color-mix(in srgb,var(--brand) 6%,transparent)}
+table.t td:first-child{white-space:nowrap}
+
+/* ---------- code ---------- */
+pre.code{background:#08100d;color:#e6e9f5;border:1px solid var(--line);border-radius:var(--radius);padding:var(--s4) var(--s4);overflow:auto;font-size:.92rem;line-height:1.75;margin:0;position:relative;tab-size:4}
+html[data-theme="light"] pre.code{background:#0d1a15}
+pre.code .ln{display:block;padding:0 10px;margin:0 -10px;border-radius:6px;transition:background .25s}
+pre.code .ln.hl{background:rgba(52,211,153,.18);box-shadow:inset 3px 0 0 var(--brand)}
+.tk-kw{color:#c4b5fd}.tk-ty{color:#67e8f9}.tk-num{color:#fcd34d}.tk-str{color:#bef264}.tk-com{color:#6b8379;font-style:italic}.tk-fn{color:#93c5fd}.tk-pp{color:#f0abfc}
+.out{background:#050b08;color:#a7f3c0;border-radius:var(--radius-sm);padding:12px 16px;font:.92rem/1.7 var(--mono);border:1px solid #1d2f27;white-space:pre-wrap;min-height:2.6em}
+.out::before{content:"OUTPUT";display:block;font:700 .66rem var(--mono);letter-spacing:1.4px;color:#475569;margin-bottom:4px}
+.grid2 .out{align-self:start}
+.note{color:var(--ink3);font-size:.92rem;margin-top:var(--s3)}
+
+/* ---------- animation stage & player ---------- */
+.stage{background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:var(--s5);position:relative;overflow:hidden}
+.stage>*+*{margin-top:var(--s4)}
+.stage>.ctrls+*{margin-top:var(--s4)}
+@media (max-width:700px){.stage{padding:var(--s4)}}
+.player{margin-top:var(--s5)!important;padding-top:var(--s4);border-top:1px dashed var(--line)}
+.player .cap{font-size:1rem;line-height:1.6;color:var(--ink);background:var(--card);border:1px solid var(--line);border-left:4px solid var(--brand);border-radius:var(--radius-sm);padding:12px 16px;min-height:52px}
+.player .pctl{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap;margin-top:var(--s3)}
+.player .cnt{font:600 .82rem var(--mono);color:var(--ink3);margin-left:var(--s2)}
+.dots{display:flex;gap:6px;margin-left:auto}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--line);transition:.2s}
+.dots i.on{background:var(--brand)}
+.ctrls{display:flex;flex-wrap:wrap;gap:var(--s3);align-items:center}
+.ctrls label{font-size:.9rem;color:var(--ink2)}
+.ctrls .muted{font-size:.88rem}
+input[type=number],input[type=text],select{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius-sm);padding:8px 12px;font:.95rem var(--mono);min-height:40px}
+input:focus,select:focus,.btn:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+input[type=range]{accent-color:var(--brand)}
+
+/* ---------- predict quiz ---------- */
+.predict{background:linear-gradient(135deg,color-mix(in srgb,var(--warn) 9%,var(--card)),var(--card));border:1px solid color-mix(in srgb,var(--warn) 35%,var(--line));border-radius:var(--radius);padding:var(--s4) var(--s5)}
+.predict .q{font-weight:600;line-height:1.6}
+.predict .q::before{content:"🤔 Predict  ";color:var(--warn);font-weight:800}
+.opts{display:flex;flex-wrap:wrap;gap:var(--s3);margin-top:var(--s4)}
+.opts button{font:600 .98rem var(--mono);padding:10px 20px;min-width:72px;border-radius:var(--radius-sm);border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;transition:.15s}
+.opts button:hover{border-color:var(--warn);transform:translateY(-1px)}
+.opts button.right{background:color-mix(in srgb,var(--ok) 25%,var(--card));border-color:var(--ok)}
+.opts button.wrong{background:color-mix(in srgb,var(--bad) 22%,var(--card));border-color:var(--bad);animation:shake .35s}
+.predict .why{display:none;margin-top:var(--s4);padding:var(--s3) var(--s4);border-radius:var(--radius-sm);background:var(--card2);border:1px dashed var(--line);color:var(--ink2)}
+.predict.done .why{display:block;animation:fade .4s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--brand) 55%,transparent)}50%{box-shadow:0 0 0 8px transparent}}
+
+/* ---------- Q&A ---------- */
+details.qa{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-sm);padding:0 var(--s4);transition:border-color .2s}
+details.qa[open]{border-color:color-mix(in srgb,var(--brand) 45%,var(--line))}
+details.qa summary{cursor:pointer;padding:var(--s3) 0;font-weight:600;list-style:none;display:flex;gap:var(--s2);align-items:baseline}
+details.qa summary::-webkit-details-marker{display:none}
+details.qa summary::before{content:"Q";font:800 .8rem var(--mono);color:var(--brand2);flex:none;width:18px}
+details.qa summary::after{content:"+";margin-left:auto;color:var(--ink3);font:700 1.1rem var(--mono);flex:none;padding-left:var(--s3)}
+details.qa[open] summary::after{content:"–"}
+details.qa[open] summary{border-bottom:1px dashed var(--line)}
+details.qa>div{padding:var(--s3) 0 var(--s4);color:var(--ink2)}
+details.qa>div>pre{margin:var(--s2) 0 var(--s3)}
+details.qa>div>p:last-child{margin-bottom:0}
+
+/* ---------- reveal on scroll ---------- */
+.rv{opacity:0;transform:translateY(14px);transition:opacity .55s,transform .55s}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}*{animation-duration:.01ms!important}}
+
+/* ---------- index page ---------- */
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:var(--s4)}
+.day{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:var(--s4) var(--s4) var(--s4);text-decoration:none;color:var(--ink);transition:.2s;display:flex;flex-direction:column;gap:var(--s2);min-height:210px}
+.day:not(.locked):hover{transform:translateY(-3px);border-color:var(--brand);box-shadow:var(--shadow)}
+.day .d{font:800 .78rem var(--mono);color:var(--brand2);letter-spacing:1.2px}
+.day h3{margin:0 0 var(--s1);font-size:1.12rem;line-height:1.35}
+.day .s{font-size:.86rem;color:var(--ink2);line-height:1.5;display:grid;grid-template-columns:28px 1fr;gap:6px}
+.day .s b{color:var(--ink);font:700 .78rem var(--mono);padding-top:2px}
+.day .st{position:absolute;top:var(--s4);right:var(--s4);font:700 .64rem var(--mono);padding:4px 9px;border-radius:999px;text-transform:uppercase;letter-spacing:.8px}
+.st.live{background:color-mix(in srgb,var(--ok) 20%,transparent);color:var(--ok)}
+.st.soon{background:var(--card2);color:var(--ink3)}
+.st.test{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn)}
+.day.locked{opacity:.6}
+.day.live{border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
+.day .links{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2);margin-top:auto;padding-top:var(--s3)}
+.day .links .btn{justify-content:center}
+.track{margin:var(--s7) 0 var(--s4);display:flex;align-items:center;gap:var(--s3);font-size:1.25rem}
+.track .bar{flex:1;height:1px;background:var(--line)}
+footer{color:var(--ink3);font-size:.88rem;text-align:center;padding:var(--s7) 0 var(--s5);line-height:1.9}
+
+/* pager */
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:var(--s4);margin-top:var(--s7)}
+.pager a{text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:var(--s4);color:var(--ink);font-weight:600;transition:.15s}
+.pager a:hover{border-color:var(--brand);transform:translateY(-2px)}
+.pager small{display:block;color:var(--ink3);font-weight:500;margin-bottom:2px}
+
+.progress{position:fixed;top:0;left:0;height:3px;background:var(--grad);z-index:60;width:0}
+.totop{position:fixed;right:24px;bottom:24px;z-index:40;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:1.1rem;cursor:pointer;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.25s}
+.totop.show{opacity:1;pointer-events:auto}
+.mono{font-family:var(--mono)}
+.muted{color:var(--ink3)}
+.hide{display:none!important}
+
+/* ===================== v2 components ===================== */
+.skiplink{position:absolute;left:12px;top:-80px;z-index:100;padding:10px 14px;border-radius:8px;background:var(--card);border:1px solid var(--brand);color:var(--ink)}
+.skiplink:focus{top:10px}
+
+/* one-topic-at-a-time mode */
+body.one-topic section.topic:not(.current){display:none}
+body.one-topic section.topic{border-top:0;padding-top:0;animation:fade .35s}
+body.one-topic .hero{margin-bottom:var(--s6)}
+body.one-topic:not(.first-topic) .hero{display:none}
+.lesson-eyebrow{display:none;font:700 .74rem var(--mono);letter-spacing:1.4px;text-transform:uppercase;color:var(--brand);margin:0 0 var(--s3)}
+body.one-topic .lesson-eyebrow{display:block}
+.topic-nav{display:grid;grid-template-columns:1fr 1fr;gap:var(--s4);margin-top:var(--s7);padding-top:var(--s5);border-top:1px solid var(--line2)}
+.topic-nav a{display:block;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:var(--s4);color:var(--ink);font-weight:600;transition:.15s}
+.topic-nav a:hover{border-color:var(--brand);transform:translateY(-2px)}
+.topic-nav a.next{text-align:right}
+.topic-nav small{display:block;color:var(--ink3);font-weight:500;margin-bottom:2px}
+body:not(.one-topic) .topic-nav{display:none}
+.toc .num-i{display:inline-block;min-width:24px;font:700 .75rem var(--mono);color:var(--ink3)}
+.toc a.active .num-i{color:var(--brand)}
+.msel{display:none;width:100%;margin-bottom:var(--s5)}
+@media (max-width:980px){.msel{display:block}}
+.viewtoggle .lbl-all{display:none} body:not(.one-topic) .viewtoggle .lbl-all{display:inline} body:not(.one-topic) .viewtoggle .lbl-one{display:none}
+@media (max-width:700px){.viewtoggle{display:none}}
+
+/* step chips inside a player */
+.schips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:var(--s3);scrollbar-width:thin}
+.schips button{flex:none;display:inline-flex;align-items:center;gap:7px;font:600 .8rem var(--mono);padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink2);cursor:pointer;transition:.15s}
+.schips button i{font-style:normal;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--card2);color:var(--ink3);font-size:.72rem}
+.schips button:hover{border-color:var(--brand)}
+.schips button.seen{color:var(--ink)} .schips button.seen i{background:color-mix(in srgb,var(--brand) 25%,var(--card2));color:var(--brand)}
+.schips button.cur{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 14%,var(--card));color:var(--ink)}
+.schips button.cur i{background:var(--grad);color:#04130c}
+
+/* code: line numbers + copy */
+.codewrap{position:relative}
+.codewrap>pre.code{margin:0}
+pre.code.nums{counter-reset:ln;padding-left:0}
+pre.code.nums .ln{counter-increment:ln;padding-left:52px;margin-left:0;position:relative}
+pre.code.nums .ln::before{content:counter(ln);position:absolute;left:0;width:36px;text-align:right;color:#4d6359;user-select:none}
+.copy{position:absolute;top:10px;right:10px;z-index:2;font:600 .74rem var(--sans);padding:5px 10px;border-radius:8px;border:1px solid #2b4238;background:#0f1b16;color:#b3c4ba;cursor:pointer;opacity:0;transition:.15s}
+.codewrap:hover .copy,.copy:focus-visible{opacity:1}
+.copy.done{color:var(--brand);border-color:var(--brand)}
+
+/* collapsible reference block */
+details.fold{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:0 var(--s4)}
+details.fold>summary{cursor:pointer;list-style:none;padding:var(--s3) 0;font-weight:700;display:flex;align-items:center;gap:var(--s2)}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::before{content:"▸";color:var(--brand);transition:transform .2s;display:inline-block}
+details.fold[open]>summary::before{transform:rotate(90deg)}
+details.fold>summary .muted{font-weight:500;font-size:.86rem;margin-left:auto}
+details.fold[open]>summary{border-bottom:1px solid var(--line2)}
+details.fold>.body{padding:var(--s4) 0}
+details.fold .tbl-wrap{border:0;border-radius:0;background:none}
+.kwgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px}
+.kwgrid code{display:block;text-align:center;padding:8px 6px!important;font-size:.88rem!important;color:var(--c-kw)}
+
+/* definition / example pair */
+.defs{display:grid;gap:var(--s3);margin:0}
+.defs dt{font-weight:700;color:var(--ink)}
+.defs dd{margin:2px 0 0;color:var(--ink2)}
+
+/* print: show everything */
+@media print{
+  body{background:#fff;color:#111}
+  .topbar,.toc,.player,.ctrls,.predict .opts,.totop,.progress,.topic-nav,.msel,.copy{display:none!important}
+  .layout{display:block} main{max-width:none;padding:0}
+  body.one-topic section.topic{display:block!important}
+  .hero,.card,.stage,.callout,.analogy,.predict,details,.tbl-wrap{background:#fff!important;color:#111;border-color:#bbb;box-shadow:none}
+  details>*{display:block}
+}
+body.one-topic:not(.first-topic) .intro{display:none}
+@media (max-width:700px){
+  .topic>h2{font-size:1.45rem;align-items:flex-start}
+  .topic>h2 .num{margin-top:3px;font-size:.85rem}
+  details.fold>summary .muted{display:none}
+  .topic-nav{grid-template-columns:1fr}
+  .topic-nav a.next{text-align:left}
+  .analogy{flex-direction:column;gap:var(--s2)}
+}
+
+/* ===================== v3: definition cards (W3Schools-aligned) ===================== */
+.defcard{position:relative;background:linear-gradient(135deg,color-mix(in srgb,var(--brand) 10%,var(--card)),var(--card) 60%);border:1px solid color-mix(in srgb,var(--brand) 35%,var(--line));border-radius:var(--radius);padding:var(--s4) var(--s5);box-shadow:var(--shadow)}
+.defcard .dh{display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap;margin-bottom:var(--s2)}
+.defcard .dh>span{font:800 .72rem var(--mono);letter-spacing:1.4px;text-transform:uppercase;color:var(--brand)}
+.defcard>p{font-size:1.06rem;line-height:1.75;color:var(--ink);margin:0;max-width:80ch}
+.defcard>p+p{margin-top:var(--s2)}
+.defcard dl.defs{margin-top:var(--s4);padding-top:var(--s4);border-top:1px dashed var(--line);grid-template-columns:minmax(120px,max-content) 1fr;column-gap:var(--s4);row-gap:var(--s2)}
+.defcard dl.defs dt{font:700 .9rem var(--mono);color:var(--brand)}
+.defcard dl.defs dd{margin:0}
+.w3{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font:600 .8rem var(--sans);padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--ink2);text-decoration:none;white-space:nowrap;transition:.15s}
+.w3:hover{border-color:var(--brand);color:var(--ink)}
+.w3 b{font:800 .7rem var(--mono);color:#04130c;background:var(--grad);border-radius:5px;padding:1px 5px}
+.w3list{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s3)}
+.w3list .w3{margin-left:0}
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:var(--s3)}
+.fact{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-sm);padding:var(--s3) var(--s4)}
+.fact small{display:block;font:700 .68rem var(--mono);letter-spacing:1.2px;text-transform:uppercase;color:var(--ink3);margin-bottom:4px}
+.fact b{display:block;font-size:1.05rem;line-height:1.4}
+.fact span{color:var(--ink2);font-size:.9rem}
+.try{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:var(--s4);align-items:start}
+.try .out{margin:0}
+@media (max-width:900px){.try{grid-template-columns:minmax(0,1fr)}.defcard dl.defs{grid-template-columns:1fr}.defcard dl.defs dd{margin-bottom:var(--s2)}}
+.topic>:is(.defcard,.facts,.try,.w3list){margin-top:var(--s4)}
+@media print{.defcard{background:#fff!important}}
+
+/* ===================== scrollbars ===================== */
+/* Firefox */
+html{scrollbar-color:color-mix(in srgb,var(--brand) 55%,var(--line)) var(--bg);scrollbar-width:thin}
+.toc,.tbl-wrap,pre.code,.schips,.reg8,.out{scrollbar-color:color-mix(in srgb,var(--brand) 45%,var(--line)) transparent;scrollbar-width:thin}
+/* Chromium / Edge / Safari */
+::-webkit-scrollbar{width:12px;height:10px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#10b981,#34d399 55%,#a3e635);border-radius:999px;border:3px solid var(--bg)}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#34d399,#a3e635);border-width:2px}
+::-webkit-scrollbar-corner{background:transparent}
+/* inner scroll areas: slimmer, track blends into the surface */
+:is(.toc,.tbl-wrap,pre.code,.schips,.reg8,.out)::-webkit-scrollbar{width:8px;height:8px}
+:is(.toc,.tbl-wrap,pre.code,.schips,.reg8,.out)::-webkit-scrollbar-track{background:transparent}
+:is(.toc,.tbl-wrap,pre.code,.schips,.reg8,.out)::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--brand) 45%,var(--line));border:2px solid transparent;background-clip:padding-box}
+:is(.toc,.tbl-wrap,pre.code,.schips,.reg8,.out)::-webkit-scrollbar-thumb:hover{background:var(--brand);background-clip:padding-box}
+pre.code::-webkit-scrollbar-thumb{background:#2f5a47;background-clip:padding-box}
+pre.code::-webkit-scrollbar-thumb:hover{background:#34d399;background-clip:padding-box}
+html[data-theme="light"] ::-webkit-scrollbar-thumb{border-color:var(--bg)}
+::selection{background:color-mix(in srgb,var(--brand) 35%,transparent)}
+.defcard .dh .w3 + .w3{margin-left:0}
+.predict .q code{white-space:normal;word-break:break-word}
+
+/* ===================== v4: shared interactive components ===================== */
+/* dropdowns */
+select{appearance:none;-webkit-appearance:none;cursor:pointer;font:600 .92rem var(--sans);color:var(--ink);
+  padding:9px 40px 9px 14px;min-height:42px;border-radius:var(--radius-sm);border:1px solid var(--line);
+  background-color:var(--card);
+  background-image:linear-gradient(45deg,transparent 50%,var(--brand) 50%),linear-gradient(135deg,var(--brand) 50%,transparent 50%);
+  background-position:calc(100% - 20px) 52%,calc(100% - 14px) 52%;background-size:6px 6px,6px 6px;background-repeat:no-repeat;
+  transition:border-color .15s,box-shadow .15s;max-width:100%}
+select:hover{border-color:color-mix(in srgb,var(--brand) 60%,var(--line))}
+select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 22%,transparent)}
+select option{background:var(--card);color:var(--ink)}
+input[type=number],input[type=text]{min-height:42px;transition:border-color .15s,box-shadow .15s}
+input[type=number]:focus,input[type=text]:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 22%,transparent)}
+input[type=range]{height:6px;cursor:pointer}
+.ctrls{row-gap:var(--s3)}
+.ctrls b.mono{min-width:2.2em;display:inline-block}
+
+/* segmented toggle */
+.toggle{display:inline-flex;border:1px solid var(--line);border-radius:var(--radius-sm);overflow:hidden;background:var(--card);flex-wrap:wrap}
+.toggle button{border:0;border-right:1px solid var(--line);background:transparent;color:var(--ink2);padding:10px 16px;font:600 .88rem var(--sans);cursor:pointer;transition:.15s;min-height:42px}
+.toggle button:last-child{border-right:0}
+.toggle button:hover{color:var(--ink);background:var(--card2)}
+.toggle button.on{background:color-mix(in srgb,var(--brand) 22%,var(--card));color:var(--ink);box-shadow:inset 0 -2px 0 var(--brand)}
+.toggle button code{background:none;border:0;padding:0;font-size:.86em}
+.keys{display:inline-flex;flex-wrap:wrap;gap:8px}
+.keys .btn{min-width:56px;justify-content:center;font-family:var(--mono)}
+
+/* two-column demo layout */
+.fcwrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:var(--s5);align-items:start}
+.fcwrap.even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media(max-width:1000px){.fcwrap,.fcwrap.even{grid-template-columns:minmax(0,1fr)}}
+.fcside{display:flex;flex-direction:column;gap:var(--s3)}
+.fcside .note{margin:0}
+
+/* step / shape / method cards */
+.steps7{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:var(--s3)}
+.st7{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:var(--s4) var(--s4) var(--s4);position:relative}
+.st7 i{font-style:normal;position:absolute;top:14px;right:16px;font:800 1.6rem var(--mono);color:color-mix(in srgb,var(--brand) 45%,transparent)}
+.st7 b{display:block;margin:0 30px 6px 0;font-size:1.05rem}
+.st7 span{color:var(--ink2);font-size:.94rem;line-height:1.55;display:block}
+.term{background:#050b08;border:1px solid #1d2f27;border-radius:12px;padding:14px 18px;font:.92rem/1.7 var(--mono);color:#a7f3c0;min-height:260px;max-height:340px;overflow:auto;white-space:pre-wrap}
+.term .in{color:#fcd34d}.term .dim{color:#5b7a6c}
+
+/* every block that follows an h3 gets the same breathing room */
+.topic>h3+*{margin-top:var(--s4)!important}
+.topic>:is(.steps7,.shapes,.race,.fcwrap,.chiprow,.keys){margin-top:var(--s4)}
+.stage>.ctrls+*{margin-top:var(--s5)}
+.mt20{margin-top:var(--s4)!important}
+@media(max-width:700px){.toggle{width:100%}.toggle button{flex:1 1 auto}}
+/* long inline code may wrap instead of overflowing (tables keep nowrap) */
+:not(pre)>code{white-space:normal;overflow-wrap:anywhere}
+table.t code,.toggle code,.chip code{white-space:nowrap;overflow-wrap:normal}
+.scrollx{overflow-x:auto;border-radius:14px}
+@media(max-width:700px){.scrollx>svg.fc{min-width:560px}}
+html[data-theme="light"] .lbl.anim{color:#a21caf;background:color-mix(in srgb,#a21caf 12%,transparent)}
+html[data-theme="light"] .predict .q::before{color:#b45309}
+</style>
+<style>
+/* ---- memory strip ---- */
+.mem{display:flex;gap:6px;overflow-x:auto;padding:var(--s3) 2px var(--s3)}
+.mc{flex:0 0 auto;min-width:64px;text-align:center}
+.mc.sep{margin-left:16px}
+.mc .tg{min-height:20px;font:800 .72rem var(--mono);color:var(--accent)}
+.mc .ix{font:700 .76rem var(--mono);color:var(--ink3);margin-bottom:4px;white-space:nowrap}
+.mc .bx{border:2px solid var(--line);background:var(--card2);border-radius:10px;padding:10px 6px;font:800 1.1rem var(--mono);transition:border-color .25s,background .25s,opacity .25s;min-height:46px;display:grid;place-items:center}
+.mc .ad{font:600 .7rem var(--mono);color:var(--ink3);margin-top:5px}
+.mc.cur .bx{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 18%,var(--card2))}
+.mc.hit .bx{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card2))}
+.mc.dim .bx{opacity:.38}
+.mc.sorted .bx{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 16%,var(--card2))}
+.mc.cmp2 .bx{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--card2))}
+.mc.empty .bx{color:var(--ink3);font-weight:600}
+.mc.oob .bx{border-style:dashed;border-color:var(--bad);color:var(--bad);background:transparent}
+.mc.oob .ix{color:var(--bad)}
+/* variable tracker tiles */
+.vt{display:flex;flex-wrap:wrap;gap:8px;margin:var(--s2) 0}
+.vt span{display:inline-flex;gap:8px;align-items:baseline;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 12px;font:700 .95rem var(--mono)}
+.vt span b{color:var(--ink3);font-weight:700}
+.vt span em{font-style:normal;color:var(--brand);font-weight:800}
+/* bars for "why arrays" */
+.cmpbar{display:grid;grid-template-columns:130px minmax(0,1fr) 70px;gap:10px;align-items:center;font:700 .9rem var(--mono);margin:6px 0}
+.cmpbar .tr{height:16px;background:var(--card2);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.cmpbar .tr i{display:block;height:100%;background:var(--grad);border-radius:99px;transition:width .3s}
+.cmpbar .tr i.bad{background:linear-gradient(90deg,var(--bad),var(--accent))}
+/* 2D grids */
+.mg{display:inline-grid;gap:6px;align-items:center}
+.mg .c,.mg .hd{display:grid;place-items:center;border-radius:10px;font:800 1.05rem var(--mono)}
+.mg .hd{color:var(--ink3);font-size:.76rem;font-weight:700;min-height:20px}
+.mg .c{width:62px;height:52px;border:2px solid var(--line);background:var(--card2);transition:border-color .25s,background .25s;cursor:default;position:relative}
+.mg.pick .c{cursor:pointer}
+.mg.pick .c:hover{border-color:var(--brand)}
+.mg.sm .c{width:50px;height:42px;font-size:.95rem}
+.mg .c.row{border-color:color-mix(in srgb,var(--brand) 70%,var(--line));background:color-mix(in srgb,var(--brand) 10%,var(--card2))}
+.mg .c.col{border-color:color-mix(in srgb,var(--accent) 70%,var(--line));background:color-mix(in srgb,var(--accent) 10%,var(--card2))}
+.mg .c.cur{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 24%,var(--card2));transform:scale(1.06)}
+.mg .c.done{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card2))}
+.mg .c.q{color:var(--ink3);font-weight:600}
+.mrow{display:flex;flex-wrap:wrap;gap:var(--s5);align-items:flex-start;margin:var(--s3) 0}
+.mrow figure{margin:0}
+.mrow figcaption{font:700 .78rem var(--mono);color:var(--ink3);margin-bottom:8px;letter-spacing:.5px}
+.mrow .op{align-self:center;font:800 1.8rem var(--mono);color:var(--ink3)}
+.eqline{font:700 1rem var(--mono);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:var(--s3) var(--s4);min-height:50px;overflow-wrap:anywhere}
+.eqline b{color:var(--brand)}
+.warnline{color:var(--bad);font-weight:700}
+.hint{border-left:3px solid var(--brand);padding:4px 0 4px var(--s3);margin:var(--s2) 0;color:var(--ink2)}
+.hint b{color:var(--ink)}
+@media(max-width:700px){.cmpbar{grid-template-columns:90px minmax(0,1fr) 54px}.mg .c{width:50px;height:44px}.mg.sm .c{width:42px;height:38px}}
+.mg button.c{color:var(--ink);padding:0;font-family:var(--mono)}
+table.t.trace th{text-transform:none;letter-spacing:0}
+/* ---- character cells ---- */
+.mc.ch .bx{min-height:44px;font-size:1.15rem}
+.mc.nul .bx{border-color:var(--bad);color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--card2));font-size:.95rem}
+.mc.nl .bx{border-color:var(--accent);color:var(--accent);font-size:.95rem}
+.mc.ch .ad{color:var(--ink3)}
+.mg .c.nul{color:var(--bad);border-style:dashed;font-size:.85rem}
+.mg .c.ch2{font-size:1.05rem}
+.fcol{display:flex;flex-direction:column;gap:var(--s2)}
+.rowlab{font:700 .72rem var(--mono);letter-spacing:1px;text-transform:uppercase;color:var(--ink3);margin:var(--s3) 0 0}
+.cmptab{width:100%;border-collapse:collapse;font:700 .95rem var(--mono)}
+.cmptab td,.cmptab th{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top}
+.sgn{font:800 1.4rem var(--mono);color:var(--brand)}
+.opts button code{background:none;padding:0}
+
+</style>
+</head>
+<body data-lesson="Day 4 · Forenoon" data-next="an.html" data-next-title="Day 4 · Afternoon: Pointers">
+<a class="skiplink" href="#main">Skip to lesson</a>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="logo">{ }</span><span class="txt">KIOT Visualizers</span></a>
+  <span class="crumb">Day 4 · Forenoon · C Strings</span>
+  <span class="spacer"></span>
+  <button class="btn sm viewtoggle" data-view-toggle title="Switch between one topic at a time and all topics on one page"><span class="lbl-one">☰ Show all topics</span><span class="lbl-all">▣ One topic at a time</span></button>
+  <a class="btn sm" href="an.html">AN: Pointers ▶</a>
+  <button class="btn sm icon" data-theme-toggle title="Light / dark theme" aria-label="Toggle theme">◐</button>
+</header>
+
+<div class="layout">
+<nav class="toc">
+  <h4>Day 4 · Forenoon</h4>
+  <a href="#what">1 · What is a string?</a>
+  <a href="#chararr">2 · Character arrays and the null terminator</a>
+  <a href="#decl">3 · Declaring and initialising strings</a>
+  <a href="#read">4 · Reading strings: scanf and fgets</a>
+  <a href="#strh">5 · string.h functions</a>
+  <a href="#manual">6 · Manual string operations</a>
+  <a href="#patterns">7 · Common string patterns</a>
+  <a href="#prob">8 · Class problems</a>
+  <a href="#qa">9 · Questions students usually ask</a>
+  <h4>Jump</h4>
+  <a href="an.html">Day 4 · AN — Pointers →</a>
+  <a href="../day-03/an.html">← Day 3 · AN — Functions</a>
+  <a href="../index.html">All days</a>
+</nav>
+
+<main id="main">
+<div class="hero rv">
+  <div class="tag">Day 04 · Forenoon · 9:00 AM – 12:15 PM</div>
+  <h1>C Programming — <span class="g">Strings</span></h1>
+  <p>Text is everywhere: names, commands from a UART, messages on an LCD. C has no string type, so a string is a <b>character array that ends with a hidden '\0'</b>. You'll see exactly what sits in memory, how to read text safely, what <code>string.h</code> does for you, and how to write those loops by hand.</p>
+  <div class="chips"><span class="chip">char arrays</span><span class="chip">null terminator</span><span class="chip">declaring</span><span class="chip">scanf vs fgets</span><span class="chip">string.h</span><span class="chip">manual operations</span><span class="chip">patterns</span></div>
+</div>
+
+<!-- ===================================================== what -->
+<section class="topic" id="what">
+  <h2><span class="num">01</span> What is a string?</h2>
+  <p class="lead">Names, messages, commands from a UART, text on an LCD: all of it is text. C has no special "string" type, so text is built from something you already know: an <b>array of characters</b>.</p>
+  <div class="defcard rv">
+    <div class="dh"><span>📘 Definition</span><a class="w3" href="https://www.w3schools.com/c/c_strings.php" target="_blank" rel="noopener"><b>W3</b> C Strings ↗</a></div>
+    <p>A <b>string</b> in C is a sequence of characters stored in a <code>char</code> array and <b>ending with the null character</b> <code>'\0'</code>. A <b>character</b> (<code>char</code>) holds exactly one symbol in single quotes, like <code>'A'</code>; a <b>string literal</b> is text in double quotes, like <code>"Hello"</code>.</p>
+    <dl class="defs">
+      <dt>char</dt><dd>One character, stored as a small integer (its <b>ASCII code</b>). <code>'A'</code> is 65.</dd>
+      <dt>String literal</dt><dd>Text in double quotes. The compiler adds the hidden <code>'\0'</code> at the end for you.</dd>
+      <dt>Null character <code>'\0'</code></dt><dd>A character whose value is 0. It marks "the text stops here".</dd>
+    </dl>
+  </div>
+
+  <div class="analogy rv"><span class="ico">🚆</span><div><b>Real-life picture: a train of coaches.</b> Each coach carries one letter, and the <i>last</i> coach carries a red "STOP" board. Nobody tells you how long the train is; you walk coach by coach until you see the STOP board. That board is <code>'\0'</code>.</div></div>
+
+  <h3><span class="lbl anim">Literal Lab</span> Single quotes or double quotes? Pick one and look inside</h3>
+  <div class="stage rv">
+    <div class="ctrls"><select id="wtSel" aria-label="Literal"></select></div>
+    <pre class="code" id="wtCode" data-plain style="margin-top:var(--s3)"></pre>
+    <div class="mem" id="wtMem"></div>
+    <div class="facts" id="wtFacts" style="margin-top:var(--s3)"></div>
+    <div class="eqline" id="wtNote" style="margin-top:var(--s3)"></div>
+  </div>
+
+  <h3><span class="lbl tech">Technical</span> ASCII: every character is a number</h3>
+  <div class="tbl-wrap rv"><table class="t">
+    <tr><th>Character</th><th>Code</th><th>Why it matters</th></tr>
+    <tr><td><code>'A'</code> … <code>'Z'</code></td><td>65 … 90</td><td>Capital letters are in alphabetical order</td></tr>
+    <tr><td><code>'a'</code> … <code>'z'</code></td><td>97 … 122</td><td>Small letter = capital + <b>32</b>. That is how case conversion works</td></tr>
+    <tr><td><code>'0'</code> … <code>'9'</code></td><td>48 … 57</td><td><code>'7' - '0'</code> gives the number 7</td></tr>
+    <tr><td>space</td><td>32</td><td>Shown as <b>␣</b> in the labs</td></tr>
+    <tr><td><code>'\n'</code></td><td>10</td><td>The newline (Enter key)</td></tr>
+    <tr><td><code>'\0'</code></td><td><b>0</b></td><td>The terminator. <b>Not</b> the same as the digit <code>'0'</code> (48)</td></tr>
+  </table></div>
+  <div class="predict rv" data-answer="3">
+    <div class="q"><code>printf("%zu", sizeof("Hi"));</code> prints…</div>
+    <div class="opts"><button>2</button><button>3</button><button>4</button><button>1</button></div>
+    <div class="why">Two letters plus the hidden <code>'\0'</code> = <b>3 bytes</b>. <code>sizeof</code> counts the terminator; <code>strlen</code> (later) does not.</div>
+  </div>
+</section>
+
+<!-- ===================================================== chararr -->
+<section class="topic" id="chararr">
+  <h2><span class="num">02</span> Character arrays and the null terminator</h2>
+  <p class="lead">A string lives in a <code>char</code> array. The array has a fixed size, but the text inside can be shorter, and the <code>'\0'</code> tells every function where the text really ends.</p>
+  <div class="defcard rv">
+    <div class="dh"><span>📘 Definition</span><a class="w3" href="https://www.w3schools.com/c/c_strings.php" target="_blank" rel="noopener"><b>W3</b> C Strings ↗</a><a class="w3" href="https://www.w3schools.com/c/c_strings_null.php" target="_blank" rel="noopener"><b>W3</b> The Null Character ↗</a></div>
+    <p>A <b>character array</b> is an array whose elements are <code>char</code>. It becomes a <b>string</b> only when one element holds <code>'\0'</code>. Functions such as <code>printf("%s", s)</code> and <code>strlen(s)</code> start at <code>s[0]</code> and <b>stop at the first <code>'\0'</code></b>.</p>
+    <dl class="defs">
+      <dt>Array size</dt><dd>How many bytes are reserved (<code>sizeof</code>). Fixed when you declare it.</dd>
+      <dt>String length</dt><dd>How many characters come <b>before</b> the first <code>'\0'</code> (<code>strlen</code>). Never bigger than size − 1.</dd>
+    </dl>
+  </div>
+
+  <h3><span class="lbl anim">Terminator Lab</span> Where does printing stop?</h3>
+  <p class="muted">The array is <code>char s[10] = "Hello";</code>. Change one cell and watch what <code>printf("%s", s)</code> shows.</p>
+  <div class="stage rv">
+    <div class="ctrls">
+      <label>index k</label><input type="range" id="trK" min="0" max="9" value="2" style="width:170px"><b class="mono" id="trKv">2</b>
+      <label>store</label><select id="trV"><option value="nul">'\0' (terminator)</option><option value="!">'!' (a normal character)</option></select>
+    </div>
+    <pre class="code" id="trCode" data-plain style="margin-top:var(--s3)"></pre>
+    <div class="mem" id="trMem"></div>
+    <div class="facts" id="trFacts" style="margin-top:var(--s3)"></div>
+    <div class="eqline" id="trNote" style="margin-top:var(--s3)"></div>
+  </div>
+
+  <h3><span class="lbl anim">Missing terminator</span> What if the <code>'\0'</code> is not there?</h3>
+  <div class="stage rv">
+    <div class="ctrls"><select id="ntMode" aria-label="Terminator"><option value="with">char a[6] = {'H','e','l','l','o','\0'}; ✔</option><option value="without">char a[5] = {'H','e','l','l','o'}; ✘ no terminator</option></select></div>
+    <pre class="code" id="ntCode" data-plain style="margin-top:var(--s3)"></pre>
+    <div class="mem" id="ntMem"></div>
+    <div class="eqline" id="ntNote" style="margin-top:var(--s3)"></div>
+  </div>
+  <div class="callout warn rv"><b>Undefined behaviour</b>Without a <code>'\0'</code>, <code>printf</code> keeps walking through memory until it happens to meet a zero byte. Here the next variable <code>b</code> was sitting right after, so it was printed too. On another run or another compiler it could print garbage or crash.</div>
+  <div class="predict rv" data-answer="2 3">
+    <div class="q"><code>char s[] = "Hi";</code> then <code>printf("%zu %zu", strlen(s), sizeof(s));</code> prints…</div>
+    <div class="opts"><button>2 3</button><button>2 2</button><button>3 3</button><button>3 2</button></div>
+    <div class="why"><code>strlen</code> counts the letters (2). <code>sizeof</code> counts every byte reserved, including <code>'\0'</code> (3).</div>
+  </div>
+</section>
+
+<!-- ===================================================== decl -->
+<section class="topic" id="decl">
+  <h2><span class="num">03</span> Declaring and initialising strings</h2>
+  <p class="lead">There are several ways to create the same string. Each one decides the array size, the contents, and whether a terminator exists.</p>
+  <div class="defcard rv">
+    <div class="dh"><span>📘 Syntax</span><a class="w3" href="https://www.w3schools.com/c/c_strings.php" target="_blank" rel="noopener"><b>W3</b> C Strings ↗</a></div>
+    <p><b>Declaration:</b> <code>char name[size];</code> reserves <i>size</i> bytes. <b>Initialisation</b> with a literal: <code>char name[] = "text";</code> (size worked out for you, terminator added). The size must be at least <b>length + 1</b>.</p>
+    <dl class="defs">
+      <dt>Size omitted</dt><dd><code>char s[] = "Hello";</code> The compiler counts: 5 letters + 1 terminator = 6.</dd>
+      <dt>Size bigger than text</dt><dd><code>char s[10] = "Hello";</code> The rest of the array is filled with <code>'\0'</code>.</dd>
+      <dt>Uninitialised local</dt><dd><code>char s[10];</code> contains <b>garbage</b> until you store something.</dd>
+    </dl>
+  </div>
+
+  <h3><span class="lbl anim">Declaration Lab</span> Pick a declaration and see what memory holds</h3>
+  <div class="stage rv">
+    <div class="ctrls"><select id="dcSel" aria-label="Declaration"></select></div>
+    <pre class="code" id="dcCode" data-plain style="margin-top:var(--s3)"></pre>
+    <div class="mem" id="dcMem"></div>
+    <div class="facts" id="dcFacts" style="margin-top:var(--s3)"></div>
+    <div class="eqline" id="dcNote" style="margin-top:var(--s3)"></div>
+  </div>
+
+  <h3><span class="lbl tech">Technical</span> Rules to remember</h3>
+  <div class="tbl-wrap rv"><table class="t">
+    <tr><th>Rule</th><th>Example</th><th>Why</th></tr>
+    <tr><td>Size = length + 1</td><td><code>char s[6] = "Hello";</code></td><td>One extra byte for <code>'\0'</code></td></tr>
+    <tr><td>Double quotes for strings</td><td><code>"A"</code> vs <code>'A'</code></td><td><code>"A"</code> is 2 bytes; <code>'A'</code> is one char</td></tr>
+    <tr><td>No assignment after declaring</td><td><code>s = "Bye";</code> ✘</td><td>An array name can't be assigned; use <code>strcpy(s, "Bye")</code></td></tr>
+    <tr><td>Zero a whole string</td><td><code>char s[20] = {0};</code></td><td>First element 0, the rest default to 0, so it is an empty string</td></tr>
+    <tr><td>Change one character</td><td><code>s[0] = 'J';</code> ✔</td><td>The array is yours to modify</td></tr>
+  </table></div>
+
+  <h3><span class="lbl ex">Example</span> An array of strings: a table of names</h3>
+  <div class="stage rv">
+    <pre class="code" data-plain id="ngCode"></pre>
+    <div class="mrow"><figure><figcaption>names[row][col], 3 rows × 8 columns</figcaption><div id="ngGrid"></div></figure></div>
+    <div class="note">Each row is its own string with its own <code>'\0'</code>. Rows are filled to 8 columns with terminators. <code>printf("%s", names[1]);</code> prints <b>Anu</b>.</div>
+  </div>
+  <div class="predict rv" data-answer="char s[6]">
+    <div class="q">Which declaration can safely hold the string <code>"Hello"</code>?</div>
+    <div class="opts"><button>char s[5]</button><button>char s[6]</button><button>char s[4]</button><button>char s[1]</button></div>
+    <div class="why">5 letters + the terminator = <b>6</b>. <code>char s[5]</code> compiles but leaves no room for <code>'\0'</code>, so it is not a real string.</div>
+  </div>
+</section>
+
+<!-- ===================================================== read -->
+<section class="topic" id="read">
+  <h2><span class="num">04</span> Reading strings: scanf and fgets</h2>
+  <p class="lead">Typing text into a program sounds simple, but spaces, the Enter key and array limits all change what ends up in your array. Choose the reader on purpose.</p>
+  <div class="defcard rv">
+    <div class="dh"><span>📘 Definition</span><a class="w3" href="https://www.w3schools.com/c/c_user_input.php" target="_blank" rel="noopener"><b>W3</b> C User Input ↗</a></div>
+    <p><b><code>scanf("%s", s)</code></b> reads one <b>word</b>: it skips leading spaces and stops at the next space or newline. <b><code>fgets(s, size, stdin)</code></b> reads a whole <b>line</b> (spaces included), stores at most <code>size - 1</code> characters, <b>keeps the newline</b> if there was room, and always adds <code>'\0'</code>.</p>
+    <dl class="defs">
+      <dt>stdin</dt><dd>The keyboard input stream. Typed characters wait in a buffer until a function consumes them.</dd>
+      <dt>Buffer overflow</dt><dd>Writing more characters than the array holds. C does not stop you, so other variables get overwritten.</dd>
+    </dl>
+  </div>
+
+  <h3><span class="lbl anim">Input Lab</span> Type a line and choose how to read it</h3>
+  <div class="stage rv">
+    <div class="ctrls">
+      <label>you type</label><input type="text" id="rdIn" value="Madhesh P" maxlength="28" style="width:220px" aria-label="Typed text">
+      <label>array size</label><input type="range" id="rdN" min="4" max="16" value="12" style="width:130px"><b class="mono" id="rdNv">12</b>
+    </div>
+    <div class="ctrls"><select id="rdFn" aria-label="Reader"></select><label style="gap:6px"><input type="checkbox" id="rdStrip"> remove the newline</label></div>
+    <pre class="code" id="rdCode" data-plain style="margin-top:var(--s3)"></pre>
+    <div class="rowlab">Input buffer (green = consumed, faded = still waiting)</div>
+    <div class="mem" id="rdBuf"></div>
+    <div class="rowlab">Your array</div>
+    <div class="mem" id="rdMem"></div>
+    <div class="eqline" id="rdOut" style="margin-top:var(--s3)"></div>
+    <div class="note" id="rdNote"></div>
+  </div>
+  <div class="callout rv"><b>No <code>&amp;</code> for strings</b>With <code>scanf("%d", &amp;n)</code> you need <code>&amp;</code> because <code>n</code> is a single variable. An array name already <i>is</i> an address, so <code>scanf("%s", s)</code> takes <code>s</code> as it is.</div>
+
+  <h3><span class="lbl anim">Animation</span> The classic bug: the leftover newline</h3>
+  <div class="stage rv">
+    <div class="ctrls"><select id="nlMode" aria-label="Version"><option value="bug">scanf then fgets (bug)</option><option value="fix">scanf, getchar(), then fgets (fixed)</option></select></div>
+    <div class="fcwrap even" style="margin-top:var(--s3)">
+      <div><div id="nlPlayer"></div></div>
+      <div class="fcside"><pre class="code" id="nlCode" data-plain></pre></div>
+    </div>
+    <div class="rowlab">Input buffer: you typed <b>5</b>, Enter, <b>Ravi</b>, Enter</div>
+    <div class="mem" id="nlBuf"></div>
+    <div class="vt" id="nlVars"></div>
+    <div class="eqline" id="nlOut" style="min-height:44px"></div>
+  </div>
+
+  <h3><span class="lbl tech">Technical</span> Which one should I use?</h3>
+  <div class="tbl-wrap rv"><table class="t">
+    <tr><th></th><th><code>scanf("%s")</code></th><th><code>fgets</code></th></tr>
+    <tr><td>Reads</td><td>one word</td><td>a whole line, spaces included</td></tr>
+    <tr><td>Newline</td><td>left in the buffer</td><td>stored in the array (remove it)</td></tr>
+    <tr><td>Overflow</td><td>possible, unless <code>%9s</code></td><td>prevented by the size argument</td></tr>
+    <tr><td>Best for</td><td>a single word, a number</td><td>names, sentences, commands</td></tr>
+  </table></div>
+  <div class="grid2 rv">
+    <pre class="code">
+char name[50];
+fgets(name, sizeof(name), stdin);
+name[strcspn(name, "\n")] = '\0';  // cut the \n
+</pre>
+    <div class="card"><b>Removing the newline</b><p><code>strcspn(name, "\n")</code> returns the index of the first <code>'\n'</code> (or the length if there is none). Storing <code>'\0'</code> there chops the newline off. <b>Never use <code>gets()</code></b>: it has no size limit and was removed from the C standard.</p></div>
+  </div>
+  <div class="predict rv" data-answer="Madhesh">
+    <div class="q">You type <b>Madhesh P</b> and press Enter. <code>scanf("%s", name)</code> stores…</div>
+    <div class="opts"><button>Madhesh</button><button>Madhesh P</button><button>P</button><button>Madhesh P⏎</button></div>
+    <div class="why"><code>%s</code> stops at the first space. <code> P</code> stays in the buffer for the next read. Use <code>fgets</code> for the whole line.</div>
+  </div>
+</section>
+
+<!-- ===================================================== strh -->
+<section class="topic" id="strh">
+  <h2><span class="num">05</span> string.h functions</h2>
+  <p class="lead">The standard library already contains the loops you would write for the common jobs. Add <code>#include &lt;string.h&gt;</code> and call them.</p>
+  <div class="defcard rv">
+    <div class="dh"><span>📘 Definition</span><a class="w3" href="https://www.w3schools.com/c/c_strings_functions.php" target="_blank" rel="noopener"><b>W3</b> String Functions ↗</a></div>
+    <p><b><code>string.h</code></b> is a header with functions that work on null-terminated strings. They all walk the array until <code>'\0'</code>. The functions that <b>write</b> (<code>strcpy</code>, <code>strcat</code>) do <b>not</b> check that the destination is big enough: that is your job.</p>
+    <dl class="defs">
+      <dt><code>strlen(s)</code></dt><dd>Length, not counting <code>'\0'</code>. Returns <code>size_t</code> (print with <code>%zu</code>).</dd>
+      <dt><code>strcpy(dst, src)</code></dt><dd>Copies <code>src</code> into <code>dst</code>, terminator included.</dd>
+      <dt><code>strcat(dst, src)</code></dt><dd>Appends <code>src</code> to the end of <code>dst</code>.</dd>
+      <dt><code>strcmp(a, b)</code></dt><dd>Compares: <b>0</b> if equal, negative if <code>a</code> comes first, positive if <code>b</code> comes first.</dd>
+      <dt><code>strchr(s, c)</code> / <code>strstr(s, t)</code></dt><dd>Find a character / a substring. Return a pointer to it, or <code>NULL</code>.</dd>
+    </dl>
+  </div>
+
+  <h3><span class="lbl anim">Function Lab</span> Pick a function, edit the strings</h3>
+  <div class="stage rv">
+    <div class="ctrls">
+      <select id="shFn" aria-label="Function"></select>
+      <label>a</label><input type="text" id="shA" value="Hello" maxlength="9" style="width:140px">
+      <span id="shBw"><label id="shBl">b</label> <input type="text" id="shB" value="World" maxlength="7" style="width:120px"></span>
+    </div>
+    <pre class="code" id="shCode" data-plain style="margin-top:var(--s3)"></pre>
+    <div class="rowlab" id="shL1">before</div>
+    <div class="mem" id="shM1"></div>
+    <div class="rowlab" id="shL2">after</div>
+    <div class="mem" id="shM2"></div>
+    <div class="eqline" id="shRes" style="margin-top:var(--s3)"></div>
+    <div class="note" id="shNote"></div>
+  </div>
+
+  <h3><span class="lbl tech">Technical</span> Why <code>==</code> does not compare text</h3>
+  <div class="stage rv">
+    <div class="ctrls"><label>a</label><input type="text" id="eqA" value="cat" maxlength="8" style="width:120px"><label>b</label><input type="text" id="eqB" value="cat" maxlength="8" style="width:120px"></div>
+    <div class="grid2" style="margin-top:var(--s3)"><div class="eqline" id="eqOne"></div><div class="eqline" id="eqTwo"></div></div>
+  </div>
+  <div class="callout warn rv"><b>Never write <code>if (a == b)</code> for strings</b>For arrays, <code>==</code> compares the <b>addresses</b> of the two arrays. Two separate arrays always live at different addresses, so the answer is false even when the text is identical. Use <code>strcmp(a, b) == 0</code>.</div>
+
+  <h3><span class="lbl tech">Technical</span> Names that are <i>not</i> in standard C</h3>
+  <div class="tbl-wrap rv"><table class="t">
+    <tr><th>You may have seen</th><th>Problem</th><th>Instead</th></tr>
+    <tr><td><code>strrev(s)</code></td><td>Only in old Turbo C, not in GCC</td><td>Reverse with a loop (Manual Operations, next topic)</td></tr>
+    <tr><td><code>strupr(s)</code>, <code>strlwr(s)</code></td><td>Non-standard</td><td><code>toupper</code> / <code>tolower</code> from <code>&lt;ctype.h&gt;</code> in a loop</td></tr>
+    <tr><td><code>gets(s)</code></td><td>Removed from C11, unsafe</td><td><code>fgets</code></td></tr>
+  </table></div>
+  <div class="predict rv" data-answer="0">
+    <div class="q"><code>strcmp("abc", "abc")</code> returns…</div>
+    <div class="opts"><button>0</button><button>1</button><button>-1</button><button>3</button></div>
+    <div class="why"><b>0</b> means "no difference", so the strings are equal. Test with <code>== 0</code>, <code>&lt; 0</code> or <code>&gt; 0</code>; the exact positive or negative number depends on the compiler.</div>
+  </div>
+</section>
+
+<!-- ===================================================== manual -->
+<section class="topic" id="manual">
+  <h2><span class="num">06</span> Manual string operations</h2>
+  <p class="lead">Every <code>string.h</code> function is just a loop that walks until <code>'\0'</code>. Writing them yourself is the best way to understand strings, and exams often ask for it.</p>
+  <div class="defcard rv">
+    <div class="dh"><span>📘 Definition</span><a class="w3" href="https://www.w3schools.com/c/c_strings_loop.php" target="_blank" rel="noopener"><b>W3</b> Strings and Loops ↗</a></div>
+    <p>To process a string by hand, loop with the condition <b><code>s[i] != '\0'</code></b> instead of <code>i &lt; n</code>. The string carries its own end marker, so you don't need its length first.</p>
+  </div>
+  <h3><span class="lbl anim">Manual Lab</span> Pick an operation and step through it</h3>
+  <div class="stage rv">
+    <div class="ctrls">
+      <select id="mnSel" aria-label="Operation"></select>
+      <label>string</label><input type="text" id="mnA" value="Hello" maxlength="8" style="width:140px">
+      <span id="mnBw"><label id="mnBl">second</label> <input type="text" id="mnB" value="World" maxlength="6" style="width:120px"></span>
+    </div>
+    <div class="fcwrap even" style="margin-top:var(--s3)">
+      <div><div id="mnPlayer"></div></div>
+      <div class="fcside"><pre class="code" id="mnCode" data-plain></pre></div>
+    </div>
+    <div class="rowlab" id="mnL1"></div>
+    <div class="mem" id="mnMemA"></div>
+    <div class="rowlab" id="mnL2"></div>
+    <div class="mem" id="mnMemB"></div>
+    <div class="vt" id="mnVars"></div>
+  </div>
+  <div class="callout warn rv"><b>The most common manual-copy bug</b>Copy the letters but forget <code>dst[i] = '\0';</code>, and <code>dst</code> is not a string. Run <b>Copy</b> above and look at the step "loop ended" to see why.</div>
+  <div class="predict rv" data-answer="while (s[i] != '\0')">
+    <div class="q">The standard loop condition for walking a string is…</div>
+    <div class="opts"><button>while (s[i] != '\0')</button><button>while (s[i] != 0 + 1)</button><button>for (i = 0; i &lt;= 100; i++)</button><button>while (s[i] == ' ')</button></div>
+    <div class="why">The string ends at the first <code>'\0'</code> wherever that is, so stop exactly there. (<code>while (s[i])</code> is the same test written shorter.)</div>
+  </div>
+</section>
+
+<!-- ===================================================== patterns -->
+<section class="topic" id="patterns">
+  <h2><span class="num">07</span> Common string patterns</h2>
+  <p class="lead">Almost every string question is a loop over the characters with one of a few small ideas inside: count something, compare ends, change case, track word boundaries.</p>
+  <div class="defcard rv">
+    <div class="dh"><span>📘 Definition</span><a class="w3" href="https://www.w3schools.com/c/c_strings_ctype.php" target="_blank" rel="noopener"><b>W3</b> Character Functions ↗</a></div>
+    <p><b><code>&lt;ctype.h&gt;</code></b> gives one-character helpers: <code>tolower(c)</code>, <code>toupper(c)</code>, <code>isalpha(c)</code>, <code>isdigit(c)</code>, <code>isspace(c)</code>. A string pattern usually combines <b>a loop to <code>'\0'</code></b> with <b>a character test</b> and <b>an accumulator</b>.</p>
+  </div>
+  <h3><span class="lbl anim">Pattern Lab</span> Choose a pattern, change the text, step through it</h3>
+  <div class="stage rv">
+    <div class="ctrls">
+      <select id="ptSel" aria-label="Pattern"></select>
+      <label>text</label><input type="text" id="ptA" value="Education" maxlength="16" style="width:200px">
+      <span id="ptBw"><label id="ptBl">letter</label> <input type="text" id="ptB" value="a" maxlength="1" style="width:50px"></span>
+    </div>
+    <div class="fcwrap even" style="margin-top:var(--s3)">
+      <div><div id="ptPlayer"></div></div>
+      <div class="fcside"><pre class="code" id="ptCode" data-plain></pre></div>
+    </div>
+    <div class="mem" id="ptMemA"></div>
+    <div class="mem" id="ptMemB"></div>
+    <div class="vt" id="ptVars"></div>
+    <div class="note">Try capitals, spaces and punctuation: each pattern decides what counts. For <b>Palindrome</b>, type <code>madam</code>, then <code>hello</code>.</div>
+  </div>
+  <div class="callout rv"><b>Case trick</b>A small letter is its capital + 32 (<code>'a'</code> is 97, <code>'A'</code> is 65). So <code>s[i] - 32</code> makes a capital, and <code>toupper</code> does the same safely for you.</div>
+</section>
+
+<!-- ===================================================== prob -->
+<section class="topic" id="prob">
+  <h2><span class="num">08</span> Class problems</h2>
+  <p class="lead">Six problems, easiest first. Students try each with the hints before the trainer key is opened. Every hint names the <b>pattern</b> to reach for.</p>
+
+  <details class="qa rv"><summary>P1 · Read one word and print its length, without using <code>strlen</code>.</summary><div>
+    <div class="hint"><b>Hint 1</b> · Pattern: <i>walk to the terminator</i>. What stops the loop?</div>
+    <div class="hint"><b>Hint 2</b> · Count with a variable that goes up once per character, until <code>s[i] == '\0'</code>.</div>
+    <div class="hint"><b>Hint 3</b> · Open Manual Lab → <b>Length</b> and watch <code>len</code>.</div>
+    <details class="fold"><summary>Trainer key</summary><div class="body"><pre class="code">
+char s[50];
+scanf("%49s", s);
+int len = 0;
+while (s[len] != '\0')
+    len++;
+printf("Length = %d\n", len);
+</pre></div></details>
+  </div></details>
+
+  <details class="qa rv"><summary>P2 · Read a full name (with spaces) and print <i>Hello, &lt;name&gt;!</i> and the number of characters.</summary><div>
+    <div class="hint"><b>Hint 1</b> · A name with spaces cannot be read with <code>%s</code>. Which reader takes a whole line?</div>
+    <div class="hint"><b>Hint 2</b> · That reader keeps the <code>\n</code>. If you don't remove it, the "!" lands on the next line.</div>
+    <details class="fold"><summary>Trainer key</summary><div class="body"><pre class="code">
+#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+int main() {
+    char name[50];
+    printf("Enter your name: ");
+    fgets(name, sizeof(name), stdin);
+    name[strcspn(name, "\n")] = '\0';
+    printf("Hello, %s! Your name has %zu characters.\n", name, strlen(name));
+    return 0;
+}
+</pre></div></details>
+  </div></details>
+
+  <details class="qa rv"><summary>P3 · Read a line and print the number of vowels and consonants.</summary><div>
+    <div class="hint"><b>Hint 1</b> · Pattern: <i>count with a condition</i>, with two counters.</div>
+    <div class="hint"><b>Hint 2</b> · Capitals confuse the test. Convert each character with <code>tolower</code> before comparing.</div>
+    <div class="hint"><b>Hint 3</b> · Spaces, digits and the newline are neither: check the character is a letter before counting a consonant.</div>
+    <details class="fold"><summary>Trainer key</summary><div class="body"><pre class="code">
+char s[100];
+int v = 0, c = 0;
+fgets(s, sizeof(s), stdin);
+for (int i = 0; s[i] != '\0'; i++) {
+    char ch = tolower(s[i]);
+    if (ch == 'a' || ch == 'e' || ch == 'i' || ch == 'o' || ch == 'u')
+        v++;
+    else if (ch &gt;= 'a' &amp;&amp; ch &lt;= 'z')
+        c++;
+}
+printf("Vowels = %d, Consonants = %d\n", v, c);
+</pre></div></details>
+  </div></details>
+
+  <details class="qa rv"><summary>P4 · Check whether a word is a palindrome (madam, level).</summary><div>
+    <div class="hint"><b>Hint 1</b> · Pattern: <i>two indices closing in</i>, as in reversing an array.</div>
+    <div class="hint"><b>Hint 2</b> · You need the length first for the right-hand index: <code>j = strlen(s) - 1</code>.</div>
+    <div class="hint"><b>Hint 3</b> · One mismatch is enough to say no. Use a flag and <code>break</code>.</div>
+    <details class="fold"><summary>Trainer key</summary><div class="body"><pre class="code">
+char s[50];
+scanf("%49s", s);
+int ok = 1;
+for (int i = 0, j = strlen(s) - 1; i &lt; j; i++, j--) {
+    if (s[i] != s[j]) { ok = 0; break; }
+}
+printf(ok ? "Palindrome\n" : "Not a palindrome\n");
+</pre></div></details>
+  </div></details>
+
+  <details class="qa rv"><summary>P5 · Count the words in a sentence (words may be separated by several spaces).</summary><div>
+    <div class="hint"><b>Hint 1</b> · Counting spaces gives the wrong answer for <code>"I  love C"</code> (two spaces). Count word <i>starts</i> instead.</div>
+    <div class="hint"><b>Hint 2</b> · A word starts when the current character is not a space and you were <b>not already inside a word</b>. Keep a flag <code>inWord</code>.</div>
+    <div class="hint"><b>Hint 3</b> · Open Pattern Lab → <b>Word count</b> and try several spaces.</div>
+    <details class="fold"><summary>Trainer key</summary><div class="body"><pre class="code">
+char s[100];
+int words = 0, inWord = 0;
+fgets(s, sizeof(s), stdin);
+for (int i = 0; s[i] != '\0'; i++) {
+    if (s[i] != ' ' &amp;&amp; s[i] != '\n') {
+        if (!inWord) { words++; inWord = 1; }
+    } else
+        inWord = 0;
+}
+printf("Words = %d\n", words);
+</pre></div></details>
+  </div></details>
+
+  <details class="qa rv"><summary>P6 · Print the letter that appears most often in a word, and how many times.</summary><div>
+    <div class="hint"><b>Hint 1</b> · Pattern: a <b>frequency array</b>, one counter for each letter: <code>int f[26] = {0};</code></div>
+    <div class="hint"><b>Hint 2</b> · The index for a letter is its distance from <code>'a'</code>: <code>tolower(ch) - 'a'</code>. So <code>'a'</code> goes to 0 and <code>'c'</code> to 2.</div>
+    <div class="hint"><b>Hint 3</b> · Then find the largest value in <code>f</code> (the champion pattern from Day 3) and turn its index back into a letter with <code>'a' + index</code>.</div>
+    <details class="fold"><summary>Trainer key</summary><div class="body"><pre class="code">
+char s[100];
+int f[26] = {0};
+scanf("%99s", s);
+for (int i = 0; s[i] != '\0'; i++)
+    if (isalpha(s[i]))
+        f[tolower(s[i]) - 'a']++;
+int best = 0;
+for (int k = 1; k &lt; 26; k++)
+    if (f[k] &gt; f[best]) best = k;
+printf("%c appears %d times\n", 'a' + best, f[best]);
+</pre></div></details>
+  </div></details>
+</section>
+
+<!-- ===================================================== qa -->
+<section class="topic" id="qa">
+  <h2><span class="num">09</span> Questions students usually ask</h2>
+  <details class="qa"><summary>Why is <code>sizeof</code> bigger than <code>strlen</code>?</summary><div><code>sizeof</code> is the number of bytes <b>reserved</b> for the array, including unused space and the <code>'\0'</code>. <code>strlen</code> counts only the characters <b>before</b> the first <code>'\0'</code>. For <code>char s[10] = "Hi";</code>: sizeof is 10, strlen is 2.</div></details>
+  <details class="qa"><summary>Why no <code>&amp;</code> in <code>scanf("%s", name)</code>?</summary><div>An array name already gives the address of its first element, so <code>name</code> is what <code>scanf</code> needs. With a single <code>int</code> you must write <code>&amp;n</code> because <code>n</code> is a value.</div></details>
+  <details class="qa"><summary>Why can't I write <code>if (s1 == s2)</code> to compare strings?</summary><div><code>==</code> compares the <b>addresses</b> of the two arrays, not their text. Use <code>strcmp(s1, s2) == 0</code>.</div></details>
+  <details class="qa"><summary>Why can't I write <code>s = "Bye";</code> after declaring <code>char s[10];</code>?</summary><div>An array name is not a variable you can assign to. Copy the text in with <code>strcpy(s, "Bye")</code>, or fill it character by character.</div></details>
+  <details class="qa"><summary>What is the difference between <code>'\0'</code> and <code>'0'</code>?</summary><div><code>'\0'</code> has value 0 and ends a string. <code>'0'</code> is the digit character with value 48.</div></details>
+  <details class="qa"><summary>My program skipped an <code>fgets</code> after <code>scanf</code>. Why?</summary><div><code>scanf("%d")</code> leaves the Enter key (<code>'\n'</code>) in the buffer, and <code>fgets</code> reads that newline straight away as an empty line. Clear it with <code>getchar();</code> after the <code>scanf</code>.</div></details>
+  <details class="qa"><summary>What happens if the input is longer than my array?</summary><div><code>scanf("%s")</code> keeps writing past the end: a <b>buffer overflow</b>. It can overwrite other variables or crash. Use a width (<code>%49s</code> for a 50-byte array) or <code>fgets</code>.</div></details>
+  <details class="qa"><summary>Is <code>char s[] = "Hi";</code> the same as <code>char *s = "Hi";</code>?</summary><div>No. The first is a modifiable array of 3 bytes. The second is a pointer to a literal that must not be changed. This afternoon's Pointers session explains the difference.</div></details>
+  <details class="qa"><summary>Where are strings used in electronics?</summary><div>UART commands (<code>"LED ON"</code>), AT commands for GSM and Wi-Fi modules, text on LCD and OLED displays, and parsing sensor lines such as <code>"T=25.4,H=60"</code>. Most embedded protocols are strings with a terminator.</div></details>
+</section>
+
+</main>
+</div>
+
+<script>
+/* KIOT Training Visualizers — shared behaviour */
+(function () {
+  const root = document.documentElement;
+
+  /* ---------- theme ---------- */
+  let saved = null;
+  try { saved = localStorage.getItem("kiot-theme"); } catch (e) {}
+  if (saved) root.dataset.theme = saved;
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-theme-toggle]");
+    if (!b) return;
+    root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
+    try { localStorage.setItem("kiot-theme", root.dataset.theme); } catch (e) {}
+  });
+
+  /* ---------- C syntax highlighter ---------- */
+  const KW = new Set("auto break case const continue default do else enum extern for goto if register return signed sizeof static struct switch typedef union unsigned volatile while".split(" "));
+  const TY = new Set("int char float double long short void FILE size_t".split(" "));
+  const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  function hlLine(line) {
+    if (/^\s*#/.test(line)) return `<span class="tk-pp">${esc(line)}</span>`;
+    const re = /(\/\/.*$|\/\*.*?\*\/)|("(?:\\.|[^"\\])*")|('(?:\\.|[^'\\])*')|(\b\d+(?:\.\d+)?[fFuUlL]*\b|\b0x[0-9a-fA-F]+\b)|([A-Za-z_]\w*)(?=\s*\()|([A-Za-z_]\w*)/g;
+    let out = "", last = 0, m;
+    while ((m = re.exec(line))) {
+      out += esc(line.slice(last, m.index));
+      const t = m[0];
+      if (m[1]) out += `<span class="tk-com">${esc(t)}</span>`;
+      else if (m[2] || m[3]) out += `<span class="tk-str">${esc(t)}</span>`;
+      else if (m[4]) out += `<span class="tk-num">${esc(t)}</span>`;
+      else if (m[5]) out += KW.has(t) ? `<span class="tk-kw">${t}</span>` : TY.has(t) ? `<span class="tk-ty">${t}</span>` : `<span class="tk-fn">${t}</span>`;
+      else out += KW.has(t) ? `<span class="tk-kw">${t}</span>` : TY.has(t) ? `<span class="tk-ty">${t}</span>` : t;
+      last = re.lastIndex;
+    }
+    return out + esc(line.slice(last));
+  }
+  function highlight(pre) {
+    const src = pre.textContent.replace(/^\n/, "").replace(/\s+$/, "");
+    pre.innerHTML = src.split("\n").map((l) => `<span class="ln">${hlLine(l) || " "}</span>`).join("");
+  }
+  window.KIOT = window.KIOT || {};
+  KIOT.highlight = highlight;
+  KIOT.hlLine = hlLine;
+  KIOT.esc = esc;
+
+  /* ---------- Step player ----------
+     KIOT.player(container, {steps:[{cap, hl:[lineIdx]}], render(i), code: preEl, auto:ms}) */
+  KIOT.player = function (host, opt) {
+    const steps = opt.steps;
+    host.classList.add("player");
+    host.innerHTML = `
+      <div class="schips" role="group" aria-label="Animation steps">${steps.map((st, k) => `<button type="button" data-k="${k}"><i>${k + 1}</i>${st.label || "Step " + (k + 1)}</button>`).join("")}</div>
+      <div class="cap" aria-live="polite"></div>
+      <div class="pctl">
+        <button class="btn sm icon" data-a="reset" title="Restart" aria-label="Restart">⏮</button>
+        <button class="btn sm" data-a="prev" title="Previous step (←)">◀ Back</button>
+        <button class="btn sm primary" data-a="next" title="Next step (→)">Next ▶</button>
+        <button class="btn sm" data-a="play" title="Auto-play">⏯ Auto-play</button>
+        <span class="cnt"></span>
+      </div>`;
+    const cap = host.querySelector(".cap"), cnt = host.querySelector(".cnt"), chips = [...host.querySelectorAll(".schips button")];
+    let i = 0, timer = null;
+    function go(n) {
+      i = Math.max(0, Math.min(steps.length - 1, n));
+      const s = steps[i];
+      cap.innerHTML = s.cap;
+      cnt.textContent = `Step ${i + 1} of ${steps.length}`;
+      chips.forEach((c, k) => { c.classList.toggle("seen", k < i); c.classList.toggle("cur", k === i); });
+      const cc = chips[i]; if (cc && cc.parentElement.scrollWidth > cc.parentElement.clientWidth) cc.parentElement.scrollTo({ left: cc.offsetLeft - 40, behavior: "smooth" });
+      if (opt.code) {
+        const lines = opt.code.querySelectorAll(".ln");
+        lines.forEach((l, k) => l.classList.toggle("hl", (s.hl || []).includes(k)));
+      }
+      host.querySelector('[data-a="prev"]').disabled = i === 0;
+      host.querySelector('[data-a="next"]').disabled = i === steps.length - 1;
+      opt.render(i, s);
+    }
+    function stop() { clearInterval(timer); timer = null; host.querySelector('[data-a="play"]').classList.remove("on"); }
+    host.addEventListener("click", (e) => {
+      const chip = e.target.closest(".schips button"); if (chip) { stop(); go(+chip.dataset.k); return; }
+      const a = e.target.closest("[data-a]"); if (!a) return;
+      const act = a.dataset.a;
+      if (act === "reset") { stop(); go(0); }
+      if (act === "prev") { stop(); go(i - 1); }
+      if (act === "next") { stop(); go(i + 1); }
+      if (act === "play") {
+        if (timer) return stop();
+        if (i === steps.length - 1) go(0);
+        a.classList.add("on");
+        timer = setInterval(() => { if (i >= steps.length - 1) stop(); else go(i + 1); }, opt.auto || 2200);
+      }
+    });
+    go(0);
+    return { go, get i() { return i; } };
+  };
+
+  /* ---------- predict-then-reveal ---------- */
+  function wirePredict(p) {
+    const ans = p.dataset.answer;
+    p.querySelectorAll(".opts button").forEach((b) => {
+      b.addEventListener("click", () => {
+        if (b.textContent.trim() === ans) {
+          b.classList.add("right");
+          p.querySelectorAll(".opts button").forEach((x) => { if (x.textContent.trim() === ans) x.classList.add("right"); });
+          p.classList.add("done");
+        } else {
+          b.classList.add("wrong");
+          setTimeout(() => b.classList.remove("wrong"), 400);
+          p.dataset.tries = (+p.dataset.tries || 0) + 1;
+          if (+p.dataset.tries >= 2) { p.querySelectorAll(".opts button").forEach((x) => { if (x.textContent.trim() === ans) x.classList.add("right"); }); p.classList.add("done"); }
+        }
+      });
+    });
+  }
+
+  /* ---------- one-topic-at-a-time lessons ---------- */
+  function setupLessons() {
+    const secs = [...document.querySelectorAll("main section.topic[id]")];
+    const toc = document.querySelector(".toc");
+    if (!secs.length || !toc) return;
+    const title = (sec) => sec.querySelector("h2").textContent.replace(/^\s*\d+\s*/, "").trim();
+    let pref = "one"; try { pref = localStorage.getItem("kiot-view") || "one"; } catch (e) {}
+    document.body.classList.toggle("one-topic", pref === "one");
+    secs.forEach((sec, k) => {
+      const eb = document.createElement("div"); eb.className = "lesson-eyebrow";
+      eb.textContent = `${document.body.dataset.lesson || "Lesson"} · Topic ${k + 1} of ${secs.length}`;
+      sec.prepend(eb);
+      const prev = secs[k - 1], next = secs[k + 1];
+      const nav = document.createElement("nav"); nav.className = "topic-nav"; nav.setAttribute("aria-label", "Previous and next topic");
+      nav.innerHTML = (prev ? `<a href="#${prev.id}"><small>← Previous</small>${title(prev)}</a>` : `<span></span>`) +
+        (next ? `<a class="next" href="#${next.id}"><small>Next →</small>${title(next)}</a>` : (document.body.dataset.next ? `<a class="next" href="${document.body.dataset.next}"><small>Up next →</small>${document.body.dataset.nextTitle || "Next session"}</a>` : `<span></span>`));
+      sec.appendChild(nav);
+    });
+    const tocLinks = [...toc.querySelectorAll("a[href^='#']")];
+    tocLinks.forEach((a) => { const k = secs.findIndex((x) => "#" + x.id === a.getAttribute("href")); if (k >= 0 && !a.querySelector(".num-i")) a.innerHTML = `<span class="num-i">${String(k + 1).padStart(2, "0")}</span>` + a.textContent.replace(/^\s*\d+\s*·\s*/, ""); });
+    const main = document.querySelector("main");
+    const sel = document.createElement("select"); sel.className = "msel"; sel.setAttribute("aria-label", "Choose topic");
+    sel.innerHTML = secs.map((x, k) => `<option value="${x.id}">${k + 1}. ${title(x)}</option>`).join("");
+    sel.onchange = () => { location.hash = sel.value; };
+    main.prepend(sel);
+    function show(scroll) {
+      const id = location.hash.slice(1);
+      let k = secs.findIndex((x) => x.id === id);
+      if (k < 0) {
+        if (id && document.getElementById(id) && document.body.classList.contains("one-topic")) { // deep link inside a section
+          const host = document.getElementById(id).closest("section.topic"); k = secs.indexOf(host);
+        }
+        if (k < 0) k = 0;
+      }
+      secs.forEach((x, j) => x.classList.toggle("current", j === k));
+      document.body.classList.toggle("first-topic", k === 0);
+      tocLinks.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#" + secs[k].id));
+      sel.value = secs[k].id;
+      if (scroll && document.body.classList.contains("one-topic")) scrollTo({ top: 0, behavior: "auto" });
+      else if (scroll) secs[k].scrollIntoView();
+      document.querySelectorAll("section.topic.current .rv").forEach((el) => el.classList.add("in"));
+    }
+    addEventListener("hashchange", () => show(true));
+    show(false);
+    document.querySelectorAll("[data-view-toggle]").forEach((b) => b.addEventListener("click", () => {
+      const one = !document.body.classList.contains("one-topic");
+      document.body.classList.toggle("one-topic", one);
+      try { localStorage.setItem("kiot-view", one ? "one" : "all"); } catch (e) {}
+      show(true);
+    }));
+    KIOT.lessonMode = () => document.body.classList.contains("one-topic");
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll("pre.code").forEach((pre) => {
+      highlight(pre);
+      if (pre.hasAttribute("data-plain")) return;
+      pre.classList.add("nums");
+      const raw = pre.innerText;
+      const w = document.createElement("div"); w.className = "codewrap";
+      pre.replaceWith(w); w.appendChild(pre);
+      const b = document.createElement("button"); b.type = "button"; b.className = "copy"; b.textContent = "Copy";
+      b.onclick = async () => {
+        try { await navigator.clipboard.writeText(raw); }
+        catch (e) { const r = document.createRange(); r.selectNodeContents(pre); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }
+        b.textContent = "Copied ✓"; b.classList.add("done"); setTimeout(() => { b.textContent = "Copy"; b.classList.remove("done"); }, 1500);
+      };
+      w.appendChild(b);
+    });
+    setupLessons();
+    document.querySelectorAll(".predict").forEach(wirePredict);
+
+    /* reading progress */
+    const bar = document.createElement("div"); bar.className = "progress"; document.body.appendChild(bar);
+    const onScroll = () => {
+      const h = document.documentElement.scrollHeight - innerHeight;
+      bar.style.width = (h > 0 ? (scrollY / h) * 100 : 0) + "%";
+    };
+    const top = document.createElement("button"); top.className = "totop"; top.title = "Back to top"; top.setAttribute("aria-label", "Back to top"); top.textContent = "↑";
+    top.onclick = () => scrollTo({ top: 0, behavior: "smooth" }); document.body.appendChild(top);
+    addEventListener("scroll", () => { onScroll(); top.classList.toggle("show", scrollY > 900); }, { passive: true }); onScroll();
+
+    /* TOC scroll-spy */
+    const links = [...document.querySelectorAll(".toc a[href^='#']")];
+    if (links.length && "IntersectionObserver" in window) {
+      const map = new Map(links.map((a) => [a.getAttribute("href").slice(1), a]));
+      const io = new IntersectionObserver((ents) => {
+        ents.forEach((en) => {
+          if (en.isIntersecting && !document.body.classList.contains("one-topic")) { links.forEach((l) => l.classList.remove("active")); const a = map.get(en.target.id); if (a) a.classList.add("active"); }
+        });
+      }, { rootMargin: "-30% 0px -60% 0px" });
+      map.forEach((_, id) => { const s = document.getElementById(id); if (s) io.observe(s); });
+    }
+
+    /* reveal on scroll */
+    if ("IntersectionObserver" in window) {
+      const rio = new IntersectionObserver((ents) => ents.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("in"); rio.unobserve(en.target); } }), { threshold: 0.08 });
+      document.querySelectorAll(".rv").forEach((el) => rio.observe(el));
+    } else document.querySelectorAll(".rv").forEach((el) => el.classList.add("in"));
+
+    /* keyboard: → / ← drive the player nearest the viewport centre */
+    addEventListener("keydown", (e) => {
+      if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      const ps = [...document.querySelectorAll(".player")];
+      let best = null, bd = 1e9;
+      ps.forEach((p) => { const r = p.getBoundingClientRect(); const d = Math.abs(r.top + r.height / 2 - innerHeight / 2); if (r.bottom > 0 && r.top < innerHeight && d < bd) { bd = d; best = p; } });
+      if (!best) return;
+      e.preventDefault();
+      best.querySelector(e.key === "ArrowRight" ? '[data-a="next"]' : '[data-a="prev"]').click();
+    });
+  });
+})();
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
+const esc = KIOT.esc;
+const NUL = "\u0000";
+function setCode(pre, code){ pre.textContent = code; KIOT.highlight(pre); pre.classList.add("nums"); }
+const range = (a,b)=>{ const r=[]; for(let k=a;k<=b;k++) r.push(k); return r; };
+function freshHost(id){ const old=document.getElementById(id), h=document.createElement("div"); h.id=id; old.replaceWith(h); return h; }
+function tiles(host, vars){
+  host.innerHTML = Object.entries(vars||{}).map(([k,v])=>`<span><b>${esc(k)}</b><em>${esc(String(v))}</em></span>`).join("");
+}
+/* generic memory strip for numbers: vals[], opts {base,size,name,cur,hit,dim,oob,sorted,cmp,tags,w,lab} */
+function strip(host, vals, o){
+  o = o || {}; const nm = o.name || "a";
+  host.className = "mem";
+  host.innerHTML = vals.map((v,i)=>{
+    const c=["mc"];
+    if(o.cur===i) c.push("cur");
+    if((o.hit||[]).includes(i)) c.push("hit");
+    if((o.dim||[]).includes(i)) c.push("dim");
+    if((o.oob||[]).includes(i)) c.push("oob");
+    if((o.sorted||[]).includes(i)) c.push("sorted");
+    if((o.cmp||[]).includes(i)) c.push("cmp2");
+    if(v==null) c.push("empty");
+    const ad = o.base!=null ? `<div class="ad">${o.base+i*(o.size||4)}</div>` : "";
+    const tg = o.tags ? `<div class="tg">${o.tags[i]||""}</div>` : "";
+    const lab = o.lab ? o.lab(i) : `${nm}[${i}]`;
+    const st = o.w ? ` style="min-width:${o.w}px"` : "";
+    return `<div class="${c.join(" ")}"${st}>${tg}<div class="ix">${lab}</div><div class="bx">${v==null?"??":esc(String(v))}</div>${ad}</div>`;
+  }).join("");
+}
+/* character strip: arr of 1-char strings; NUL = terminator, "\n" = newline, null = garbage */
+function chars(host, arr, o){
+  o = o || {}; const nm = o.name || "s";
+  host.className = "mem";
+  if(!arr || !arr.length){ host.innerHTML=""; return; }
+  host.innerHTML = arr.map((v,i)=>{
+    const c=["mc","ch"];
+    if(o.cur===i) c.push("cur");
+    if((o.hit||[]).includes(i)) c.push("hit");
+    if((o.dim||[]).includes(i)) c.push("dim");
+    if((o.oob||[]).includes(i)) c.push("oob");
+    if((o.cmp||[]).includes(i)) c.push("cmp2");
+    if(v===NUL) c.push("nul");
+    if(v==="\n") c.push("nl");
+    if(v==null) c.push("empty");
+    const shown = v==null ? "??" : v===NUL ? "\\0" : v==="\n" ? "\\n" : v===" " ? "␣" : esc(v);
+    const ad = o.ascii ? `<div class="ad">${v==null?"?":v.charCodeAt(0)}</div>` : (o.base!=null ? `<div class="ad">${o.base+i}</div>` : "");
+    const tg = o.tags ? `<div class="tg">${o.tags[i]||""}</div>` : `<div class="tg"></div>`;
+    const lab = o.lab ? o.lab(i) : `${nm}[${i}]`;
+    return `<div class="${c.join(" ")}" style="min-width:${o.w||50}px">${tg}<div class="ix">${lab}</div><div class="bx">${shown}</div>${ad}</div>`;
+  }).join("");
+}
+/* string -> array of chars + terminator (+ extra padding of terminators or garbage) */
+function s2a(s, total, pad){
+  const a = s.split("").concat([NUL]);
+  while(total && a.length<total) a.push(pad===undefined ? NUL : pad);
+  return a;
+}
+
+const clean = (s,n)=> (s||"").replace(/["\\\n]/g,"").slice(0,n);
+const vis = s => String(s).replace(/\n/g,"↵").replace(/ /g,"␣");
+const fact = (k,v,s)=>`<div class="fact"><small>${k}</small><b>${v}</b><span>${s||""}</span></div>`;
+const firstNul = arr => { const k = arr.findIndex(c=>c===NUL); return k; };
+
+/* ================= 1. Literal Lab ================= */
+const LITS=[
+ {code:"char c = 'A';", cells:["A"], name:"c", size:1, len:null, val:65, note:"Single quotes = <b>one character</b>. It is stored as its ASCII code, 65. No terminator, because it is not a string."},
+ {code:'char s[] = "A";', cells:s2a("A"), name:"s", size:2, len:1, val:null, note:"Double quotes = a <b>string</b>. Even one letter gets the hidden <code>'\\0'</code>, so it needs 2 bytes."},
+ {code:'char s[] = "Hello";', cells:s2a("Hello"), name:"s", size:6, len:5, val:null, note:"5 letters + the terminator = 6 bytes."},
+ {code:'char s[] = "";', cells:s2a(""), name:"s", size:1, len:0, val:null, note:"The <b>empty string</b>: no letters, but the terminator is still there, so it needs 1 byte."},
+ {code:"char c = '0';", cells:["0"], name:"c", size:1, len:null, val:48, note:"The <b>digit</b> zero is the character with code 48."},
+ {code:"char c = '\\0';", cells:[NUL], name:"c", size:1, len:null, val:0, note:"The <b>null character</b> has code 0. Same value as the number 0, but a different idea from <code>'0'</code>."},
+ {code:"char c = 'AB';", cells:["B"], name:"c", size:1, len:null, val:66, bad:true, note:"✘ Single quotes hold <b>one</b> character only. This is a warning, and the result is not what you meant. Use <code>\"AB\"</code> for text."},
+];
+LITS.forEach((L,i)=>$("#wtSel").insertAdjacentHTML("beforeend",`<option value="${i}">${esc(L.code)}</option>`));
+function wtUpdate(){
+  const L=LITS[+$("#wtSel").value];
+  setCode($("#wtCode"),L.code);
+  chars($("#wtMem"),L.cells,{ascii:true,name:L.name,lab:L.cells.length===1&&L.name==="c"?()=>"c":null,hit:L.bad?[]:[0],oob:L.bad?[0]:[]});
+  $("#wtFacts").innerHTML=fact("sizeof",L.size+" byte"+(L.size>1?"s":""),"bytes reserved")+fact("strlen",L.len==null?"n/a":L.len,L.len==null?"not a string":"letters before \\0")+fact("code",L.val==null?"see below":L.val,L.val==null?"each cell shows its code":"ASCII value");
+  $("#wtNote").innerHTML=L.note;
+}
+$("#wtSel").onchange=wtUpdate; wtUpdate();
+
+/* ================= 2. Terminator Lab ================= */
+function trUpdate(){
+  const k=+$("#trK").value, v=$("#trV").value; $("#trKv").textContent=k;
+  const arr=s2a("Hello",10); arr[k]= v==="nul"?NUL:"!";
+  setCode($("#trCode"),`char s[10] = "Hello";\ns[${k}] = ${v==="nul"?"'\\0'":"'!'"};\nprintf("%s", s);`);
+  const f=firstNul(arr);
+  const upto = f<0 ? arr.length : f;
+  chars($("#trMem"),arr,{cur:k,hit:range(0,upto-1),dim:f<0?[]:range(f+1,9),ascii:false});
+  const out = arr.slice(0,upto).join("");
+  $("#trFacts").innerHTML=fact("printed",f<0?esc(out)+"…?":`"${esc(out)}"`,f<0?"no \\0 in the array":"stops at the first \\0")+fact("strlen",f<0?"?":f,"letters before the first \\0")+fact("sizeof","10","bytes reserved (never changes)");
+  $("#trNote").innerHTML = f<0 ? "<span class='warnline'>No <code>'\\0'</code> left in the array, so <code>printf</code> would run past index 9 into other memory.</span>"
+    : (v==="nul" ? `The first <code>'\\0'</code> is at index <b>${f}</b>, so the string is now <b>${f}</b> character${f===1?"":"s"} long. Everything after it is ignored.` : (k<5 ? `<code>'!'</code> replaced a letter. The terminator is still at index 5, so all 5 characters print.` : `<code>'!'</code> went beyond the old text. The terminator moved to index ${f}, so the string grew.`));
+}
+$("#trK").oninput=trUpdate; $("#trV").onchange=trUpdate; trUpdate();
+
+/* missing terminator */
+function ntUpdate(){
+  const w=$("#ntMode").value==="with";
+  const a=w?["H","e","l","l","o",NUL]:["H","e","l","l","o"], b=["W","o","r","l","d",NUL];
+  const all=a.concat(b), tags={0:"a",[a.length]:"b"};
+  setCode($("#ntCode"), (w?"char a[6] = {'H','e','l','l','o','\\0'};":"char a[5] = {'H','e','l','l','o'};")+"\nchar b[6] = \"World\";\nprintf(\"%s\", a);");
+  const stop=w?5:all.length-1;
+  chars($("#ntMem"),all,{hit:range(0,stop-1),cur:stop,dim:range(stop+1,all.length-1),tags});
+  $("#ntNote").innerHTML=w?`Output: <b>Hello</b> (stops at the <code>'\\0'</code> at index 5).`:`Output: <b>HelloWorld</b>. <span class="warnline">Nothing stopped printf at the end of <code>a</code>, so it kept reading into <code>b</code>.</span>`;
+}
+$("#ntMode").onchange=ntUpdate; ntUpdate();
+
+/* ================= 3. Declaration Lab ================= */
+const g=(n,v)=>Array.from({length:n},()=>v);
+const DECL=[
+ {code:'char s[] = "Hello";', arr:s2a("Hello"), size:6, note:"Size left empty: the compiler counts <b>5 + 1 = 6</b>. The most common form."},
+ {code:'char s[10] = "Hello";', arr:s2a("Hello",10), size:10, note:"Room for 9 characters. The unused cells are filled with <code>'\\0'</code>."},
+ {code:"char s[] = {'H','e','l','l','o','\\0'};", arr:s2a("Hello"), size:6, note:"Same result, written the long way. You must add <code>'\\0'</code> yourself here."},
+ {code:"char s[] = {'H','i'};", arr:["H","i"], size:2, bad:"No terminator: this is a char array, <b>not a string</b>. <code>strlen</code> and <code>printf(\"%s\")</code> would run off the end."},
+ {code:'char s[5] = "Hello";', arr:["H","e","l","l","o"], size:5, bad:"Legal in C, but the 5 cells are used up by the letters, so there is <b>no room for <code>'\\0'</code></b>. Use <code>s[6]</code>."},
+ {code:'char s[3] = "Hello";', arr:["H","e","l"], size:3, bad:"Too small. The compiler warns about excess elements and keeps only <code>Hel</code>, with no terminator."},
+ {code:"char s[10];", arr:g(10,null), size:10, bad:"A local array is <b>not cleared</b>. It holds garbage (??) until you store something."},
+ {code:"char s[10] = {0};", arr:g(10,NUL), size:10, note:"First element 0, and the rest default to 0, so every cell is <code>'\\0'</code>: an <b>empty string</b>, ready to use."},
+ {code:'char s[10] = "";', arr:g(10,NUL), size:10, note:"Another way to start with an empty, safely terminated string."},
+];
+DECL.forEach((d,i)=>$("#dcSel").insertAdjacentHTML("beforeend",`<option value="${i}">${esc(d.code)}</option>`));
+function dcUpdate(){
+  const d=DECL[+$("#dcSel").value]; setCode($("#dcCode"),d.code);
+  const f=firstNul(d.arr), ok=f>=0, garb=d.arr.some(c=>c==null);
+  chars($("#dcMem"),d.arr,{hit:ok?range(0,f-1):[],oob:d.bad&&!garb?range(0,d.arr.length-1):[]});
+  $("#dcFacts").innerHTML=fact("sizeof",d.size,"bytes reserved")+fact("strlen",garb?"?":(ok?f:"undefined"),garb?"unknown garbage":(ok?"letters before \\0":"no \\0 inside"))+fact("is a string?",ok&&!garb?"Yes":"No",ok&&!garb?"has a \\0":"no valid terminator");
+  $("#dcNote").innerHTML=d.bad?`<span class="warnline">${d.bad}</span>`:d.note;
+}
+$("#dcSel").onchange=dcUpdate; dcUpdate();
+
+/* array of strings grid */
+setCode($("#ngCode"),'char names[3][8] = {"Ravi", "Anu", "Karthik"};');
+(function(){
+  const names=["Ravi","Anu","Karthik"]; let h=`<div class="mg sm" style="grid-template-columns:50px repeat(8,38px)"><span class="hd"></span>`;
+  for(let j=0;j<8;j++) h+=`<span class="hd">${j}</span>`;
+  names.forEach((n,i)=>{ h+=`<span class="hd">[${i}]</span>`; const a=s2a(n,8); a.forEach(c=>{ h+=`<div class="c ${c===NUL?"nul":"ch2"}" style="width:38px;height:38px">${c===NUL?"\\0":esc(c)}</div>`; }); });
+  $("#ngGrid").innerHTML=h+"</div>";
+})();
+
+/* ================= 4. Input Lab ================= */
+const RD={
+ word:{name:'scanf("%s", s);', code:n=>'char s[N];\nscanf("%s", s);\nprintf("[%s]", s);'},
+ width:{name:'scanf("%{N-1}s", s);', code:n=>`char s[${n}];\nscanf("%${n-1}s", s);\nprintf("[%s]", s);`},
+ line:{name:'scanf("%[^\\n]", s);', code:n=>`char s[${n}];\nscanf("%[^\\n]", s);\nprintf("[%s]", s);`},
+ fgets:{name:"fgets(s, N, stdin);", code:(n,st)=>`char s[${n}];\nfgets(s, ${n}, stdin);${st?'\ns[strcspn(s, "\\n")] = \'\\0\';':""}\nprintf("[%s]", s);`},
+ gets:{name:"gets(s);  ✘ never use", code:n=>`char s[${n}];\ngets(s);\nprintf("[%s]", s);`},
+};
+Object.entries(RD).forEach(([k,v])=>$("#rdFn").insertAdjacentHTML("beforeend",`<option value="${k}">${esc(v.name.replace("N-1","N−1"))}</option>`));
+function simRead(mode,text,N){
+  let i=0,out="";
+  const ws=c=>c===" "||c==="\n"||c==="\t";
+  if(mode==="word"||mode==="width"){
+    while(i<text.length&&ws(text[i])) i++;
+    const lim = mode==="width"?N-1:1e9;
+    while(i<text.length&&!ws(text[i])&&out.length<lim){ out+=text[i]; i++; }
+  } else if(mode==="line"){
+    while(i<text.length&&text[i]!=="\n"){ out+=text[i]; i++; }
+  } else if(mode==="fgets"){
+    while(i<text.length&&out.length<N-1){ out+=text[i]; i++; if(text[i-1]==="\n") break; }
+  } else {
+    while(i<text.length&&text[i]!=="\n"){ out+=text[i]; i++; }
+    if(text[i]==="\n") i++;
+  }
+  return {stored:out,used:i};
+}
+function rdUpdate(){
+  const mode=$("#rdFn").value, N=+$("#rdN").value; $("#rdNv").textContent=N;
+  const strip_=$("#rdStrip"); strip_.disabled=mode!=="fgets"; if(mode!=="fgets") strip_.checked=false;
+  const text=$("#rdIn").value+"\n";
+  setCode($("#rdCode"),RD[mode].code(N,strip_.checked));
+  let {stored,used}=simRead(mode,text,N);
+  const bufArr=text.split("");
+  chars($("#rdBuf"),bufArr,{hit:range(0,used-1),dim:range(used,bufArr.length-1),cur:used<bufArr.length?used:null,w:34,lab:i=>i});
+  let content=stored; if(mode==="fgets"&&strip_.checked) content=content.replace(/\n$/,"");
+  const cells=content.split("").concat([NUL]);
+  const over=Math.max(0,cells.length-N);
+  const shown=cells.slice(0,Math.max(N,cells.length));
+  while(shown.length<N) shown.push(null);
+  chars($("#rdMem"),shown,{oob:over?range(N,shown.length-1):[],hit:range(0,content.length-1>=N?N-1:content.length-1),name:"s",w:44});
+  $("#rdOut").innerHTML=`printf → <b>[${esc(vis(content))}]</b>`;
+  let n="";
+  if(over) n=`<span class="warnline">⚠ Buffer overflow: ${over} cell${over>1?"s":""} past the end of a ${N}-byte array were written (red). Undefined behaviour: it can corrupt other variables or crash.</span> `;
+  if(mode==="word") n+=`Stops at the first space or newline. ${text.slice(used).trim()?"The rest (<b>"+esc(vis(text.slice(used)))+"</b>) is still waiting in the buffer.":""} No size limit, so a long word overflows.`;
+  if(mode==="width") n+=`The width <b>${N-1}</b> caps the letters stored, leaving one cell for <code>'\\0'</code>. Safe, but still stops at a space.`;
+  if(mode==="line") n+=`Reads spaces too, up to (not including) the newline, which stays in the buffer. Still no size limit.`;
+  if(mode==="fgets") n+= stored.endsWith("\n")?`Stops after the newline and <b>stores it</b> (↵ in the array). Tick the checkbox to remove it.`:(stored.length>=N-1&&text.length>stored.length?`Stopped at <b>${N-1}</b> characters, the most that fits with the terminator. The rest stays in the buffer. Safe, but the line is cut.`:"");
+  if(mode==="gets") n+=`<b>Never use it.</b> It has no size limit and was removed from the C standard.`;
+  $("#rdNote").innerHTML=n;
+}
+$("#rdFn").onchange=rdUpdate; $("#rdIn").oninput=rdUpdate; $("#rdN").oninput=rdUpdate; $("#rdStrip").onchange=rdUpdate; rdUpdate();
+
+/* leftover newline player */
+function nlBuild(){
+  const fix=$("#nlMode").value==="fix";
+  const code=fix?'int n; char name[20];\nscanf("%d", &n);\ngetchar();   // eat the \\n\nfgets(name, 20, stdin);\nprintf("[%s]", name);'
+                :'int n; char name[20];\nscanf("%d", &n);\nfgets(name, 20, stdin);\nprintf("[%s]", name);';
+  setCode($("#nlCode"),code);
+  const B="5\nRavi\n".split(""); const S=[];
+  S.push({label:"start",cap:"You typed <b>5</b>, Enter, <b>Ravi</b>, Enter. Every key, including each Enter (↵), is waiting in the buffer.",hl:[0],used:0,n:"??",name:"??",out:""});
+  S.push({label:"scanf",cap:"<code>%d</code> reads <b>5</b> and stops at the ↵. <b>The newline is not consumed.</b>",hl:[1],used:1,n:5,name:"??",out:""});
+  if(!fix){
+    S.push({label:"fgets",cap:"<code>fgets</code> starts reading, and the very first character is the leftover ↵. It stops straight away: <b>name = \"↵\"</b>.",hl:[2],used:2,n:5,name:"↵",out:""});
+    S.push({label:"printf",cap:"It prints an empty-looking line. <b>Ravi is still unread</b> in the buffer. The program never asked for it.",hl:[3],used:2,n:5,name:"↵",out:"[↵]",bad:true});
+  } else {
+    S.push({label:"getchar",cap:"<code>getchar()</code> reads one character, the leftover ↵, and throws it away. The buffer now starts at <b>R</b>.",hl:[2],used:2,n:5,name:"??",out:""});
+    S.push({label:"fgets",cap:"<code>fgets</code> now reads <b>Ravi</b> and the ↵ after it.",hl:[3],used:7,n:5,name:"Ravi↵",out:""});
+    S.push({label:"printf",cap:"Correct: <b>[Ravi↵]</b>.",hl:[4],used:7,n:5,name:"Ravi↵",out:"[Ravi↵]"});
+  }
+  KIOT.player(freshHost("nlPlayer"),{code:$("#nlCode"),steps:S,auto:1800,render(i,s){
+    chars($("#nlBuf"),B,{hit:range(0,s.used-1),dim:range(s.used,B.length-1),cur:s.used<B.length?s.used:null,w:34,lab:k=>k});
+    tiles($("#nlVars"),{n:s.n,name:s.name});
+    $("#nlOut").innerHTML=s.out?`Output: <b>${esc(s.out)}</b>${s.bad?` <span class="warnline">← name is just a newline</span>`:""}`:"";
+  }});
+}
+$("#nlMode").onchange=nlBuild; nlBuild();
+
+/* ================= 5. string.h Function Lab ================= */
+const FNS={
+ strlen:{name:"strlen(a)", b:false, def:["Hello",""]},
+ strcpy:{name:"strcpy(dst, a)", b:false, def:["Hello",""], l:"source"},
+ strcat:{name:"strcat(a, b)", b:true, bl:"append", def:["Hello","World"]},
+ strcmp:{name:"strcmp(a, b)", b:true, bl:"b", def:["apple","apply"]},
+ strchr:{name:"strchr(a, c)", b:true, bl:"char c", def:["Education","c"], bmax:1},
+ strstr:{name:"strstr(a, t)", b:true, bl:"find t", def:["Education","cat"]},
+};
+Object.entries(FNS).forEach(([k,v])=>$("#shFn").insertAdjacentHTML("beforeend",`<option value="${k}">${esc(v.name)}</option>`));
+function shUpdate(){
+  const k=$("#shFn").value, F=FNS[k];
+  $("#shBw").style.display=F.b?"":"none"; if(F.b) $("#shBl").textContent=F.bl;
+  $("#shB").maxLength=F.bmax||7;
+  const a=clean($("#shA").value,9), b=clean($("#shB").value,F.bmax||7);
+  const q=s=>`"${s}"`; let code,r1,r2,A1,A2,res,note;
+  const M1=$("#shM1"),M2=$("#shM2");
+  M2.style.display=""; $("#shL2").style.display="";
+  if(k==="strlen"){
+    code=`char a[12] = ${q(a)};\nprintf("%zu", strlen(a));`;
+    $("#shL1").textContent="a  (char a[12])"; chars(M1,s2a(a,12),{name:"a",hit:range(0,a.length-1),cur:a.length});
+    M2.style.display="none"; $("#shL2").style.display="none";
+    res=`strlen(a) = <b>${a.length}</b> &nbsp;·&nbsp; sizeof(a) = <b>12</b>`;
+    note="Counts the characters before the first <code>'\\0'</code> (shown in red). The unused space does not count.";
+  } else if(k==="strcpy"){
+    code=`char dst[6];\nstrcpy(dst, ${q(a)});`;
+    $("#shL1").textContent="source "+q(a); chars(M1,s2a(a),{name:"src",hit:range(0,a.length-1)});
+    $("#shL2").textContent="dst (char dst[6]) after the copy";
+    const cells=s2a(a); const over=Math.max(0,cells.length-6);
+    const dst=cells.slice(0,Math.max(6,cells.length)); while(dst.length<6) dst.push(null);
+    chars(M2,dst,{name:"dst",oob:over?range(6,dst.length-1):[],hit:range(0,Math.min(a.length,6)-1)});
+    res=over?`<span class="warnline">⚠ ${a.length+1} bytes written into a 6-byte array</span>`:`dst now holds <b>"${esc(a)}"</b>`;
+    note=over?"<code>strcpy</code> does <b>not</b> check the destination size. The red cells are outside <code>dst</code>: a buffer overflow. Try a word of 5 letters or fewer.":"Copies every character <b>and the terminator</b>. The destination must be at least length + 1 bytes. The unused cells keep their old garbage.";
+  } else if(k==="strcat"){
+    code=`char a[16] = ${q(a)};\nstrcat(a, ${q(b)});`;
+    $("#shL1").textContent="a before"; chars(M1,s2a(a,16),{name:"a",hit:range(0,a.length-1)});
+    $("#shL2").textContent="a after strcat(a, "+q(b)+")";
+    const joined=a+b, cells=s2a(joined), over=Math.max(0,cells.length-16);
+    const after=cells.slice(0,Math.max(16,cells.length)); while(after.length<16) after.push(NUL);
+    chars(M2,after,{name:"a",hit:range(a.length,joined.length-1),oob:over?range(16,after.length-1):[],cur:joined.length});
+    res=over?`<span class="warnline">⚠ needs ${joined.length+1} bytes, a has 16</span>`:`a = <b>"${esc(joined)}"</b> &nbsp;·&nbsp; strlen = <b>${joined.length}</b>`;
+    note="Finds the old <code>'\\0'</code>, writes <code>b</code> over it, then adds a new <code>'\\0'</code> at the end. The green cells are the appended part.";
+  } else if(k==="strcmp"){
+    code=`strcmp(${q(a)}, ${q(b)});`;
+    const A=s2a(a),B=s2a(b); let i=0; while(i<A.length&&i<B.length&&A[i]===B[i]&&A[i]!==NUL) i++;
+    const ca=(A[i]===undefined?NUL:A[i]).charCodeAt(0), cb=(B[i]===undefined?NUL:B[i]).charCodeAt(0), d=ca-cb;
+    $("#shL1").textContent="a"; $("#shL2").textContent="b";
+    chars(M1,A,{name:"a",ascii:true,hit:range(0,i-1),cmp:d?[i]:[]}); chars(M2,B,{name:"b",ascii:true,hit:range(0,i-1),cmp:d?[i]:[]});
+    res=d===0?`equal → returns <b>0</b>`:`first difference at index <b>${i}</b>: ${ca} − ${cb} → <b>${d<0?"negative":"positive"}</b> (${d<0?"a comes before b":"a comes after b"})`;
+    note="Compares character by character (by ASCII code) and stops at the first difference. Only the <b>sign</b> matters: test with <code>== 0</code>, <code>&lt; 0</code> or <code>&gt; 0</code>.";
+  } else if(k==="strchr"){
+    const c=b[0]||"?"; code=`char *p = strchr(${q(a)}, '${c}');`;
+    const idx=b?a.indexOf(c):-1;
+    $("#shL1").textContent="a"; chars(M1,s2a(a),{name:"a",hit:idx>=0?[idx]:[],dim:idx>=0?range(0,idx-1):[]});
+    M2.style.display="none"; $("#shL2").style.display="none";
+    res=idx>=0?`found <b>'${esc(c)}'</b> at index <b>${idx}</b> → returns a pointer to <code>a[${idx}]</code>`:`<b>'${esc(c)}'</b> is not in the string → returns <b>NULL</b>`;
+    note="Scans from the start and returns the <b>first</b> match. Always test the result for <code>NULL</code> before using it.";
+  } else {
+    code=`char *p = strstr(${q(a)}, ${q(b)});`;
+    const idx=b?a.indexOf(b):-1;
+    $("#shL1").textContent="a"; chars(M1,s2a(a),{name:"a",hit:idx>=0?range(idx,idx+b.length-1):[]});
+    $("#shL2").textContent="substring"; chars(M2,s2a(b),{name:"t",hit:idx>=0?range(0,b.length-1):[]});
+    res=idx>=0?`found <b>"${esc(b)}"</b> starting at index <b>${idx}</b> → pointer to <code>a[${idx}]</code>`:`<b>"${esc(b)}"</b> is not inside → returns <b>NULL</b>`;
+    note="Looks for a whole piece of text inside another. Returns where it starts, or <code>NULL</code>.";
+  }
+  setCode($("#shCode"),code); $("#shRes").innerHTML=res; $("#shNote").innerHTML=note;
+}
+let shLast="";
+function shFnChange(){ const F=FNS[$("#shFn").value]; $("#shA").value=F.def[0]; $("#shB").value=F.def[1]; shUpdate(); }
+$("#shFn").onchange=shFnChange; $("#shA").oninput=shUpdate; $("#shB").oninput=shUpdate; shFnChange();
+
+/* == vs strcmp */
+function eqUpdate(){
+  const a=clean($("#eqA").value,8), b=clean($("#eqB").value,8);
+  $("#eqOne").innerHTML=`<code>a == b</code> compares addresses<br>a is at <b>1000</b>, b is at <b>1016</b><br>→ <b>0 (false)</b> ✘`;
+  $("#eqTwo").innerHTML=`<code>strcmp(a, b) == 0</code> compares text<br>"${esc(a)}" vs "${esc(b)}"<br>→ <b>${a===b?"1 (true)":"0 (false)"}</b> ✔`;
+}
+$("#eqA").oninput=eqUpdate; $("#eqB").oninput=eqUpdate; eqUpdate();
+
+/* ================= generic string player lab ================= */
+const A_=(arr,o)=>Object.assign({arr},o||{});
+function strLab(p,OPS){
+  const sel=$("#"+p+"Sel");
+  Object.entries(OPS).forEach(([k,v])=>sel.insertAdjacentHTML("beforeend",`<option value="${k}">${esc(v.name)}</option>`));
+  function build(){
+    const O=OPS[sel.value];
+    $("#"+p+"Bw").style.display=O.b?"":"none"; if(O.b) $("#"+p+"Bl").textContent=O.bl;
+    const a=clean($("#"+p+"A").value,O.amax||16), b=clean($("#"+p+"B").value,O.bmax||6);
+    setCode($("#"+p+"Code"),O.code);
+    const S=O.steps(a,b);
+    if($("#"+p+"L1")){ $("#"+p+"L1").textContent=O.l1||""; $("#"+p+"L2").textContent=O.l2||""; $("#"+p+"L2").style.display=O.l2?"":"none"; }
+    KIOT.player(freshHost(p+"Player"),{code:$("#"+p+"Code"),steps:S,auto:1300,render(i,s){
+      chars($("#"+p+"MemA"),s.A.arr,s.A);
+      if(s.B) chars($("#"+p+"MemB"),s.B.arr,s.B); else $("#"+p+"MemB").innerHTML="";
+      tiles($("#"+p+"Vars"),s.vars);
+    }});
+  }
+  function change(){ const O=OPS[sel.value]; $("#"+p+"A").value=O.def[0]; $("#"+p+"B").value=O.def[1]||""; $("#"+p+"B").maxLength=O.bmax||6; build(); }
+  sel.onchange=change; $("#"+p+"A").oninput=build; $("#"+p+"B").oninput=build; change();
+}
+
+/* ================= 6. Manual Lab ================= */
+strLab("mn",{
+ length:{name:"Length (without strlen)",def:["Hello"],code:"int i = 0;\nwhile (s[i] != '\\0')\n    i++;\nprintf(\"%d\", i);",l1:"s",steps(a){
+   const arr=s2a(a),S=[{label:"start",cap:"<code>i</code> starts at 0.",hl:[0],A:A_(arr,{cur:0,tags:{0:"i"}}),vars:{i:0}}];
+   for(let k=0;k<a.length;k++) S.push({label:`i=${k}`,cap:`<code>s[${k}]</code> is <b>'${esc(a[k])}'</b>, not <code>'\\0'</code>, so the loop continues and <code>i++</code> makes i = <b>${k+1}</b>.`,hl:[1,2],A:A_(arr,{cur:k,hit:range(0,k),tags:{[k]:"i"}}),vars:{i:k+1}});
+   S.push({label:`i=${a.length}`,cap:`<code>s[${a.length}]</code> <b>is</b> <code>'\\0'</code>, so the test fails and the loop ends.`,hl:[1],A:A_(arr,{cur:a.length,hit:range(0,a.length-1),tags:{[a.length]:"i"}}),vars:{i:a.length}});
+   S.push({label:"print",cap:`<code>i</code> is the length: <b>${a.length}</b>.`,hl:[3],A:A_(arr,{hit:range(0,a.length-1)}),vars:{i:a.length}}); return S; }},
+ copy:{name:"Copy (without strcpy)",def:["Hello"],code:"int i = 0;\nwhile (src[i] != '\\0') {\n    dst[i] = src[i];\n    i++;\n}\ndst[i] = '\\0';",l1:"src",l2:"dst",steps(a){
+   const src=s2a(a),n=a.length,S=[]; const dst=k=>{ const d=g(n+1,null); for(let q=0;q<k;q++) d[q]=a[q]; return d; };
+   S.push({label:"start",cap:"<code>dst</code> holds garbage (??). <code>i</code> = 0.",hl:[0],A:A_(src,{cur:0,tags:{0:"i"}}),B:A_(dst(0),{name:"dst"}),vars:{i:0}});
+   for(let k=0;k<n;k++) S.push({label:`i=${k}`,cap:`<code>dst[${k}] = src[${k}]</code> copies <b>'${esc(a[k])}'</b>.`,hl:[1,2,3],A:A_(src,{cur:k,hit:range(0,k),tags:{[k]:"i"}}),B:A_(dst(k+1),{name:"dst",hit:[k]}),vars:{i:k+1}});
+   S.push({label:"loop ended",cap:`<code>src[${n}]</code> is <code>'\\0'</code>, so the loop stops. <span class="warnline">The terminator has NOT been copied yet: dst is not a string.</span>`,hl:[1],A:A_(src,{cur:n,tags:{[n]:"i"}}),B:A_(dst(n),{name:"dst",oob:[n]}),vars:{i:n}});
+   S.push({label:"add \\0",cap:`<code>dst[${n}] = '\\0'</code> finishes the string. Now <code>dst</code> is "${esc(a)}".`,hl:[5],A:A_(src),B:A_(s2a(a),{name:"dst",hit:range(0,n-1)}),vars:{i:n}}); return S; }},
+ reverse:{name:"Reverse in place",def:["Hello"],code:"int i = 0, j = strlen(s) - 1;\nwhile (i < j) {\n    char t = s[i];\n    s[i] = s[j];\n    s[j] = t;\n    i++; j--;\n}",l1:"s",steps(a){
+   const S=[],arr=s2a(a); let i=0,j=a.length-1;
+   S.push({label:"start",cap:`<code>i</code> = 0 and <code>j</code> = <b>${j}</b>, the last letter (not the terminator).`,hl:[0],A:A_(arr.slice(),{cur:i,cmp:[j],tags:{[i]:"i",[j]:"j"}}),vars:{i,j}});
+   while(i<j){ const t=arr[i]; arr[i]=arr[j]; arr[j]=t;
+     S.push({label:`swap ${i},${j}`,cap:`Swap <code>s[${i}]</code> and <code>s[${j}]</code>. Then i++ and j--.`,hl:[2,3,4,5],A:A_(arr.slice(),{hit:[i,j],tags:{[i]:"i",[j]:"j"}}),vars:{i:i+1,j:j-1,t}}); i++; j--; }
+   S.push({label:"done",cap:`<code>i &lt; j</code> is false (${i} ≥ ${j}): the two ends have met. Reversed: <b>${esc(arr.slice(0,a.length).join(""))}</b>.`,hl:[1],A:A_(arr.slice(),{hit:range(0,a.length-1)}),vars:{i,j}}); return S; }},
+ concat:{name:"Concatenate (without strcat)",b:true,bl:"append",def:["Hello","World"],code:"int i = 0, j = 0;\nwhile (dst[i] != '\\0') i++;\nwhile (src[j] != '\\0') {\n    dst[i] = src[j];\n    i++; j++;\n}\ndst[i] = '\\0';",l1:"dst (a)",l2:"src (b)",steps(a,b){
+   const n=a.length,m=b.length,S=[],srcA=s2a(b); const mk=(k)=>{ const d=s2a(a).concat(g(m,null)); for(let q=0;q<k;q++) d[n+q]=b[q]; return d; };
+   S.push({label:"start",cap:"<code>dst</code> holds the first word. Step 1: find its end.",hl:[0],A:A_(mk(0),{name:"dst",cur:0,tags:{0:"i"}}),B:A_(srcA,{name:"src"}),vars:{i:0,j:0}});
+   S.push({label:"find end",cap:`<code>i</code> walks forward until <code>dst[i]</code> is <code>'\\0'</code>: i = <b>${n}</b>.`,hl:[1],A:A_(mk(0),{name:"dst",cur:n,hit:range(0,n-1),tags:{[n]:"i"}}),B:A_(srcA,{name:"src"}),vars:{i:n,j:0}});
+   for(let k=0;k<m;k++) S.push({label:`copy ${k}`,cap:`<code>dst[${n+k}] = src[${k}]</code> writes <b>'${esc(b[k])}'</b> right over the old terminator's place and beyond.`,hl:[2,3,4],A:A_(mk(k+1),{name:"dst",cur:n+k,hit:range(n,n+k),tags:{[n+k]:"i"}}),B:A_(srcA,{name:"src",cur:k,tags:{[k]:"j"}}),vars:{i:n+k+1,j:k+1}});
+   S.push({label:"add \\0",cap:`<code>dst[${n+m}] = '\\0'</code> ends the new, longer string: <b>"${esc(a+b)}"</b>.`,hl:[6],A:A_(s2a(a+b),{name:"dst",hit:range(0,n+m-1)}),B:A_(srcA,{name:"src"}),vars:{i:n+m,j:m}}); return S; }},
+ compare:{name:"Compare (without strcmp)",b:true,bl:"b",def:["apple","apply"],code:"int i = 0;\nwhile (a[i] != '\\0' && a[i] == b[i])\n    i++;\nreturn a[i] - b[i];",l1:"a",l2:"b",steps(a,b){
+   const A=s2a(a),B=s2a(b),S=[]; let i=0;
+   S.push({label:"start",cap:"<code>i</code> = 0. Walk while the letters match.",hl:[0],A:A_(A,{ascii:true,cur:0,tags:{0:"i"}}),B:A_(B,{ascii:true,cur:0,tags:{0:"i"}}),vars:{i:0}});
+   while(i<A.length&&i<B.length&&A[i]!==NUL&&A[i]===B[i]){ S.push({label:`i=${i}`,cap:`<code>a[${i}]</code> = <code>b[${i}]</code> = <b>'${esc(A[i])}'</b>: equal, so i++.`,hl:[1,2],A:A_(A,{ascii:true,hit:range(0,i),tags:{[i]:"i"}}),B:A_(B,{ascii:true,hit:range(0,i),tags:{[i]:"i"}}),vars:{i:i+1}}); i++; }
+   const ca=(A[i]||NUL).charCodeAt(0), cb=(B[i]||NUL).charCodeAt(0), d=ca-cb;
+   S.push({label:`stop i=${i}`,cap:d===0?`Both reached <code>'\\0'</code> together: no difference, returns <b>0</b>. The strings are equal.`:`<code>a[${i}]</code> (${ca}) and <code>b[${i}]</code> (${cb}) differ, so the loop stops. Returns ${ca} − ${cb} = <b>${d}</b>.`,hl:[1,3],A:A_(A,{ascii:true,hit:range(0,i-1),cmp:d?[i]:[],cur:d?null:i}),B:A_(B,{ascii:true,hit:range(0,i-1),cmp:d?[i]:[],cur:d?null:i}),vars:{i,result:d}}); return S; }},
+});
+
+/* ================= 7. Pattern Lab ================= */
+const isV=c=>"aeiou".includes(c.toLowerCase());
+const isL=c=>/[a-z]/i.test(c);
+strLab("pt",{
+ vowels:{name:"Vowels and consonants",def:["Education"],code:"int v = 0, c = 0;\nfor (int i = 0; s[i] != '\\0'; i++) {\n    char ch = tolower(s[i]);\n    if (ch=='a' || ch=='e' || ch=='i' || ch=='o' || ch=='u')\n        v++;\n    else if (ch >= 'a' && ch <= 'z')\n        c++;\n}",steps(a){
+   const arr=s2a(a),S=[{label:"start",cap:"Two counters: <code>v</code> for vowels, <code>c</code> for consonants.",hl:[0],A:A_(arr,{}),vars:{v:0,c:0}}]; let v=0,c=0; const hit=[],cm=[];
+   for(let i=0;i<a.length;i++){ const ch=a[i]; let kind=isV(ch)&&isL(ch)?"v":isL(ch)?"c":"x";
+     if(kind==="v"){ v++; hit.push(i); } else if(kind==="c"){ c++; cm.push(i); }
+     S.push({label:`i=${i}`,cap:`<b>'${esc(ch)}'</b> → ${kind==="v"?"a <b>vowel</b>, v++":kind==="c"?"a <b>consonant</b>, c++":"not a letter, skipped"}.`,hl:kind==="v"?[2,3,4]:kind==="c"?[2,3,5,6]:[2,3,5],A:A_(arr,{cur:i,hit:hit.slice(),cmp:cm.slice(),tags:{[i]:"i"}}),vars:{v,c}}); }
+   S.push({label:"done",cap:`<b>${v}</b> vowel${v===1?"":"s"} and <b>${c}</b> consonant${c===1?"":"s"}.`,hl:[1],A:A_(arr,{hit,cmp:cm}),vars:{v,c}}); return S; }},
+ palin:{name:"Palindrome check",def:["madam"],code:"int ok = 1;\nfor (int i = 0, j = strlen(s) - 1; i < j; i++, j--) {\n    if (s[i] != s[j]) { ok = 0; break; }\n}",steps(a){
+   const arr=s2a(a),S=[]; let i=0,j=a.length-1,ok=1;
+   S.push({label:"start",cap:`<code>i</code> = 0 (first letter), <code>j</code> = ${j} (last letter). Compare from both ends toward the middle.`,hl:[0,1],A:A_(arr,{cur:i,cmp:[j],tags:{[i]:"i",[j]:"j"}}),vars:{i,j,ok}});
+   while(i<j){ if(a[i]!==a[j]){ ok=0; S.push({label:`${i} vs ${j}`,cap:`<b>'${esc(a[i])}'</b> ≠ <b>'${esc(a[j])}'</b>: mismatch. <code>ok = 0</code> and <code>break</code>.`,hl:[2],A:A_(arr,{oob:[i,j],tags:{[i]:"i",[j]:"j"}}),vars:{i,j,ok}}); break; }
+     S.push({label:`${i} vs ${j}`,cap:`<b>'${esc(a[i])}'</b> = <b>'${esc(a[j])}'</b>: match. Move both inward.`,hl:[1,2],A:A_(arr,{hit:[i,j],tags:{[i]:"i",[j]:"j"}}),vars:{i:i+1,j:j-1,ok}}); i++; j--; }
+   S.push({label:"result",cap:ok?`The ends met without a mismatch: <b>palindrome</b>.`:`A mismatch was found: <b>not a palindrome</b>.`,hl:[1],A:A_(arr,{hit:ok?range(0,a.length-1):[]}),vars:{ok}}); return S; }},
+ upper:{name:"Uppercase (minus 32)",def:["Hello c"],code:"for (int i = 0; s[i] != '\\0'; i++) {\n    if (s[i] >= 'a' && s[i] <= 'z')\n        s[i] = s[i] - 32;\n}",steps(a){
+   const arr=s2a(a),S=[{label:"start",cap:"Small letters are 97–122, capitals 65–90: always <b>32 apart</b>. The ASCII code is shown under each cell.",hl:[0],A:A_(arr.slice(),{ascii:true}),vars:{}}], hit=[];
+   for(let i=0;i<a.length;i++){ const low=a[i]>="a"&&a[i]<="z"; const before=arr[i];
+     if(low){ arr[i]=String.fromCharCode(arr[i].charCodeAt(0)-32); hit.push(i); }
+     S.push({label:`i=${i}`,cap:low?`<b>'${esc(before)}'</b> (${before.charCodeAt(0)}) is a small letter: ${before.charCodeAt(0)} − 32 = ${before.charCodeAt(0)-32} → <b>'${arr[i]}'</b>.`:`<b>'${esc(before)}'</b> is not a small letter: unchanged.`,hl:low?[0,1,2]:[0,1],A:A_(arr.slice(),{ascii:true,cur:i,hit:hit.slice(),tags:{[i]:"i"}}),vars:{}}); }
+   S.push({label:"done",cap:`Result: <b>${esc(arr.slice(0,a.length).join(""))}</b>. (<code>toupper(ch)</code> from <code>&lt;ctype.h&gt;</code> does the same, and is safer.)`,hl:[0],A:A_(arr.slice(),{ascii:true,hit}),vars:{}}); return S; }},
+ words:{name:"Word count",def:["I  love C"],amax:16,code:"int words = 0, inWord = 0;\nfor (int i = 0; s[i] != '\\0'; i++) {\n    if (s[i] != ' ') {\n        if (!inWord) { words++; inWord = 1; }\n    } else\n        inWord = 0;\n}",steps(a){
+   const arr=s2a(a),S=[{label:"start",cap:"A word <b>starts</b> when a non-space follows a space (or the start). <code>inWord</code> remembers whether we are inside a word.",hl:[0],A:A_(arr,{}),vars:{words:0,inWord:0}}]; let w=0,inW=0; const hit=[];
+   for(let i=0;i<a.length;i++){ const sp=a[i]===" "; let cap,hl;
+     if(!sp&&!inW){ w++; inW=1; hit.push(i); cap=`<b>'${esc(a[i])}'</b> is a letter and we were outside a word: a <b>new word</b> starts, words = ${w}.`; hl=[1,2,3]; }
+     else if(!sp){ cap=`<b>'${esc(a[i])}'</b> is a letter, still inside the same word.`; hl=[1,2,3]; }
+     else { inW=0; cap=`<b>␣</b> a space: we are outside a word now. <code>inWord = 0</code>.`; hl=[1,2,4,5]; }
+     S.push({label:`i=${i}`,cap,hl,A:A_(arr,{cur:i,hit:hit.slice(),tags:{[i]:"i"}}),vars:{words:w,inWord:inW}}); }
+   S.push({label:"done",cap:`<b>${w}</b> word${w===1?"":"s"}. Counting spaces would give the wrong answer when there are several in a row.`,hl:[1],A:A_(arr,{hit}),vars:{words:w,inWord:inW}}); return S; }},
+ count:{name:"Count a letter",b:true,bl:"letter",bmax:1,def:["Education","a"],code:"int count = 0;\nfor (int i = 0; s[i] != '\\0'; i++)\n    if (s[i] == ch)\n        count++;",steps(a,b){
+   const ch=b[0]||"a",arr=s2a(a),S=[{label:"start",cap:`Count how many times <b>'${esc(ch)}'</b> appears (case matters: 'A' ≠ 'a').`,hl:[0],A:A_(arr,{}),vars:{ch,count:0}}]; let n=0; const hit=[];
+   for(let i=0;i<a.length;i++){ const m=a[i]===ch; if(m){ n++; hit.push(i); }
+     S.push({label:`i=${i}`,cap:m?`<b>'${esc(a[i])}'</b> = <b>'${esc(ch)}'</b>: count++ → <b>${n}</b>.`:`<b>'${esc(a[i])}'</b> ≠ '${esc(ch)}'.`,hl:m?[1,2,3]:[1,2],A:A_(arr,{cur:i,hit:hit.slice(),tags:{[i]:"i"}}),vars:{ch,count:n}}); }
+   S.push({label:"done",cap:`<b>'${esc(ch)}'</b> appears <b>${n}</b> time${n===1?"":"s"}.`,hl:[1],A:A_(arr,{hit}),vars:{ch,count:n}}); return S; }},
+});
+
+});
+</script>
+</body>
+</html>
