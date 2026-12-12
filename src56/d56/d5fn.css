@@ -1,0 +1,9 @@
+.ppwrap{display:flex;flex-wrap:wrap;gap:var(--s4);margin:var(--s3) 0}
+.ppbox{min-width:190px;border:2px solid var(--line);border-radius:14px;background:var(--card2);padding:var(--s3) var(--s4);transition:border-color .25s,background .25s}
+.ppbox small{display:block;font:700 .74rem var(--mono);color:var(--ink3)}
+.ppbox b{display:block;font:800 1.6rem var(--mono);margin:4px 0}
+.ppbox span{font:600 .75rem var(--mono);color:var(--ink3)}
+.ppbox.cp{border-color:var(--accent)}
+.ppbox.chg{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card2))}
+.ppbox.gone{opacity:.4;border-style:dashed}
+.sw button.on{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 16%,var(--card))}

@@ -1,0 +1,323 @@
+<!-- ===================================================== what -->
+<section class="topic" id="what">
+  <h2><span class="num">00</span> Why structures?</h2>
+  <p class="lead">An array holds many values of <b>one</b> type. But a student is an <b>int</b> roll number, a <b>string</b> name and a <b>float</b> mark, all belonging together. A structure lets you pack different types into one named unit.</p>
+  <div class="defcard rv">
+    <div class="dh"><span>📘 Definition</span>{W("c_structs","C Structures")}</div>
+    <p>A <b>structure</b> (<code>struct</code>) is a user-defined type that groups variables of <b>different types</b> under one name. Each variable inside is a <b>member</b> (or field). You reach a member with the <b>dot operator</b>: <code>s1.marks</code>.</p>
+    <dl class="defs">
+      <dt>Declaration</dt><dd>Describes the shape only (the <i>template</i>). No memory is used yet.</dd>
+      <dt>Variable</dt><dd><code>struct Student s1;</code> creates a real box in memory that follows the template.</dd>
+      <dt>Member access</dt><dd><code>s1.roll</code>, <code>s1.name</code>, <code>s1.marks</code>.</dd>
+    </dl>
+  </div>
+<pre class="code" data-plain>
+struct Student {          // the template
+    int   roll;
+    char  name[20];
+    float marks;
+};
+
+struct Student s1 = {101, "Asha", 87.5};   // a real variable
+printf("%d %s %.1f", s1.roll, s1.name, s1.marks);
+</pre>
+  <div class="analogy rv"><span class="ico">🪪</span><div><b>Real-life picture: an ID card.</b> One card, several fields: photo, name, number, blood group. The card is the <code>struct</code>; each printed field is a member. You hand over the whole card, not five loose papers.</div></div>
+  <div class="grid2 rv">
+    <div class="callout"><b>Array</b>Same type, accessed by <b>index</b>: <code>a[2]</code>.</div>
+    <div class="callout"><b>Structure</b>Different types, accessed by <b>name</b>: <code>s1.marks</code>.</div>
+  </div>
+  <div class="predict rv" data-answer="No, it only describes the shape">
+    <div class="q">After <code>struct Student { int roll; float marks; };</code> (and no variable), is memory reserved?</div>
+    <div class="opts"><button>Yes, 8 bytes</button><button>No, it only describes the shape</button><button>Yes, 4 bytes</button><button>Only when printed</button></div>
+    <div class="why">A declaration is a blueprint. Memory is reserved only when you create a <b>variable</b> of that type.</div>
+  </div>
+</section>
+
+<!-- ===================================================== layout -->
+<section class="topic" id="layout">
+  <h2><span class="num">00</span> How a structure sits in memory</h2>
+  <p class="lead">Members are stored one after another in the order you declare them. The compiler may add <b>padding</b> bytes so each member starts at an address it likes, so <code>sizeof</code> can be bigger than the sum of the members.</p>
+  <h3><span class="lbl anim">Layout Lab</span> Pick a structure and see every byte</h3>
+  <div class="stage rv">
+    <div class="ctrls"><select id="lyS" aria-label="Structure"></select></div>
+    <pre class="code" id="lyCode" data-plain style="margin-top:var(--s3)"></pre>
+    <div class="bytes" id="lyBytes"></div>
+    <div class="legend" id="lyLeg"></div>
+    <div class="tbl-wrap"><table class="btab" id="lyTab"></table></div>
+    <div class="facts" id="lyFacts" style="margin-top:var(--s3)"></div>
+    <div class="eqline" id="lyNote" style="margin-top:var(--s3)"></div>
+  </div>
+  <div class="callout rv"><b>Rule of thumb</b>Each member starts at an address that is a multiple of its own size (an <code>int</code> at 0, 4, 8…). The whole structure is padded so arrays of it keep that rule. <b>Declare big members first</b> to waste fewer bytes. Compare the two <code>char / int / char</code> orders above.</div>
+  <div class="predict rv" data-answer="12">
+    <div class="q"><code>struct { char a; int b; char c; };</code> has <code>sizeof</code>…</div>
+    <div class="opts"><button>6</button><button>8</button><button>12</button><button>10</button></div>
+    <div class="why">a at 0, then 3 padding bytes, b at 4–7, c at 8, then 3 padding bytes to round up to a multiple of 4: <b>12</b>. Put <code>b</code> first and it drops to 8.</div>
+  </div>
+</section>
+
+<!-- ===================================================== nested -->
+<section class="topic" id="nested">
+  <h2><span class="num">00</span> Nested structures</h2>
+  <p class="lead">A member can itself be a structure. A date of birth is really three values (day, month, year) that belong together, so make <code>Date</code> its own structure and place it inside <code>Student</code>.</p>
+  <div class="defcard rv">
+    <div class="dh"><span>📘 Definition</span>{W("c_structs","Nested Structures")}</div>
+    <p>A <b>nested structure</b> is a structure that has another structure as a member. Reach the inner member by chaining dots, from the outside in: <code>s1.dob.year</code>.</p>
+  </div>
+<pre class="code" data-plain>
+struct Date    { int day, month, year; };
+struct Student {
+    int roll;
+    char name[20];
+    struct Date dob;          // a structure inside a structure
+    float marks;
+};
+struct Student s1 = {101, "Asha", {15, 8, 2005}, 87.5};
+</pre>
+  <h3><span class="lbl anim">Access Lab</span> Click a member and read the expression you must write</h3>
+  <div class="stage rv">
+    <div class="sw" id="nsBtns"></div>
+    <div class="eqline" id="nsExpr"></div>
+    <div class="bytes" id="nsBytes"></div>
+    <div class="facts" id="nsFacts" style="margin-top:var(--s3)"></div>
+  </div>
+  <div class="callout warn rv"><b>Read it from the outside in</b><code>s1.dob.year</code> means "in s1, take dob; in dob, take year". Writing <code>s1.year</code> is an error, because <code>year</code> lives inside <code>dob</code>, not directly in <code>s1</code>.</div>
+</section>
+
+<!-- ===================================================== arr -->
+<section class="topic" id="arr">
+  <h2><span class="num">00</span> Array of structures</h2>
+  <p class="lead">One student is a structure. A class is many students, so make an <b>array of structures</b>. Each element is a whole record, and a loop can walk all of them.</p>
+  <div class="defcard rv">
+    <div class="dh"><span>📘 Definition</span>{W("c_structs","C Structures")}</div>
+    <p>An <b>array of structures</b> stores several records of the same structure type side by side. <code>s[2].marks</code> means "the <code>marks</code> member of record number 2".</p>
+  </div>
+<pre class="code" data-plain>
+struct Student s[3] = {
+    {101, "Asha",  72.0},
+    {102, "Ravi",  91.5},
+    {103, "Meena", 65.0}
+};
+for (int i = 0; i &lt; 3; i++)
+    printf("%d %s %.1f\n", s[i].roll, s[i].name, s[i].marks);
+</pre>
+  <h3><span class="lbl anim">Record Lab</span> Run a loop over the records</h3>
+  <div class="stage rv">
+    <div class="ctrls">
+      <select id="arSel" aria-label="Operation"></select>
+      <label>marks (up to 5)</label><input type="text" id="arA" value="72 91 65 88" maxlength="20" style="width:190px">
+    </div>
+    <div class="fcwrap even" style="margin-top:var(--s3)">
+      <div><div id="arPlayer"></div></div>
+      <div class="fcside"><pre class="code" id="arCode" data-plain></pre></div>
+    </div>
+    <div class="tbl-wrap"><div id="arView"></div></div>
+    <div class="vt" id="arVars"></div>
+  </div>
+  <div class="callout rv"><b>The same patterns, now on records</b>Largest, total, count: they are the array patterns from Day 3. Only the access changes, from <code>a[i]</code> to <code>s[i].marks</code>.</div>
+</section>
+
+<!-- ===================================================== ptr -->
+<section class="topic" id="ptr">
+  <h2><span class="num">00</span> Pointer to a structure and the arrow</h2>
+  <p class="lead">Passing a structure to a function <b>copies every member</b>. To change the original, or to avoid copying a large record, pass its address. A pointer to a structure uses the <b>arrow operator</b> <code>-&gt;</code>.</p>
+  <div class="defcard rv">
+    <div class="dh"><span>📘 Definition</span>{W("c_structs_pointers","Structures and Pointers")}</div>
+    <p><code>p-&gt;marks</code> means "the <code>marks</code> member of the structure that <code>p</code> points to". It is a shorter way to write <code>(*p).marks</code>.</p>
+  </div>
+  <div class="tbl-wrap rv"><table class="t">
+    <tr><th>You have</th><th>Access a member</th></tr>
+    <tr><td>A structure variable <code>s</code></td><td><code>s.marks</code> (dot)</td></tr>
+    <tr><td>A pointer <code>p = &amp;s</code></td><td><code>p-&gt;marks</code> (arrow), the same as <code>(*p).marks</code></td></tr>
+  </table></div>
+  <h3><span class="lbl anim">Copy or Original?</span> Give a student bonus marks</h3>
+  <div class="stage rv">
+    <div class="ctrls">
+      <select id="ppSel" aria-label="Mode"></select>
+      <label>marks</label><input type="text" id="ppA" value="80" maxlength="3" style="width:70px">
+      <span id="ppBw"><label>bonus</label> <input type="text" id="ppB" value="5" maxlength="2" style="width:60px"></span>
+    </div>
+    <div class="fcwrap even" style="margin-top:var(--s3)">
+      <div><div id="ppPlayer"></div></div>
+      <div class="fcside"><pre class="code" id="ppCode" data-plain></pre></div>
+    </div>
+    <div id="ppView"></div>
+    <div class="vt" id="ppVars"></div>
+  </div>
+  <div class="callout warn rv"><b>Why the brackets in (*p).marks?</b>The dot binds tighter than <code>*</code>. Without brackets, <code>*p.marks</code> means <code>*(p.marks)</code>, and <code>p</code> has no member called <code>marks</code>, because it is a pointer. The arrow exists so you never write that by mistake.</div>
+  <div class="predict rv" data-answer="s.marks is still 80">
+    <div class="q"><code>void bonus(struct Student s) { s.marks += 5; }</code> is called as <code>bonus(s1);</code> with marks 80. Afterwards…</div>
+    <div class="opts"><button>s1.marks is 85</button><button>s.marks is still 80</button><button>compile error</button><button>s1.marks is 5</button></div>
+    <div class="why">The function got a <b>copy</b>. It changed the copy, which vanished when the function returned. Pass <code>&amp;s1</code> and use <code>p-&gt;marks</code> to change the original.</div>
+  </div>
+</section>
+
+<!-- ===================================================== union -->
+<section class="topic" id="union">
+  <h2><span class="num">00</span> Union: one box, many views</h2>
+  <p class="lead">A structure gives every member its own space. A <b>union</b> gives every member the <b>same</b> space, so only one member holds a meaningful value at a time. It is a favourite in embedded code for reading the same bytes in different ways.</p>
+  <div class="defcard rv">
+    <div class="dh"><span>📘 Definition</span>{W("c_unions","C Unions")}</div>
+    <p>A <b>union</b> is declared like a structure, but all its members <b>share one block of memory</b> as large as its biggest member. Writing one member overwrites the others.</p>
+  </div>
+<pre class="code" data-plain>
+union Data {
+    int   i;        // 4 bytes
+    float f;        // 4 bytes
+    char  c[4];     // 4 bytes
+};                  // sizeof(union Data) = 4
+</pre>
+  <h3><span class="lbl anim">Union Lab</span> Write one member, read all three</h3>
+  <div class="stage rv">
+    <div class="ctrls">
+      <select id="unM" aria-label="Write as"><option value="i">write i (int)</option><option value="f">write f (float)</option><option value="c">write c (4 letters)</option></select>
+      <label>value</label><input type="text" id="unV" value="1078530011" maxlength="14" style="width:150px">
+    </div>
+    <pre class="code" id="unCode" data-plain style="margin-top:var(--s3)"></pre>
+    <div class="rowlab">the 4 shared bytes (little-endian, lowest address first)</div>
+    <div class="bytes" id="unBytes"></div>
+    <div class="facts" id="unFacts" style="margin-top:var(--s3)"></div>
+    <div class="eqline" id="unNote" style="margin-top:var(--s3)"></div>
+  </div>
+  <div class="tbl-wrap rv"><table class="t">
+    <tr><th></th><th>struct</th><th>union</th></tr>
+    <tr><td>Memory</td><td>Sum of members (plus padding)</td><td>Size of the <b>largest</b> member</td></tr>
+    <tr><td>Members hold values</td><td>All at once</td><td>Only the last one written</td></tr>
+    <tr><td>Example <code>{int; float; char[4]}</code></td><td>12 bytes</td><td>4 bytes</td></tr>
+    <tr><td>Use</td><td>Records, grouped data</td><td>Saving memory, viewing the same bytes in different ways</td></tr>
+  </table></div>
+  <div class="predict rv" data-answer="The int value is damaged">
+    <div class="q">You store <code>d.i = 65;</code> and then <code>d.f = 2.5;</code>. What does <code>d.i</code> hold now?</div>
+    <div class="opts"><button>Still 65</button><button>The int value is damaged</button><button>2</button><button>0</button></div>
+    <div class="why">Both members use the same four bytes. Writing the float replaced them, so reading <code>d.i</code> shows the float's bit pattern as an integer (1075838976).</div>
+  </div>
+</section>
+
+<!-- ===================================================== tdef -->
+<section class="topic" id="tdef">
+  <h2><span class="num">00</span> typedef and enum</h2>
+  <p class="lead"><code>typedef</code> gives a type a shorter name. <code>enum</code> gives <b>names to integer constants</b>, so code says <code>RED</code> instead of a mystery <code>2</code>.</p>
+  <div class="defcard rv">
+    <div class="dh"><span>📘 Definition</span>{W("c_enums","C Enums")}</div>
+    <dl class="defs">
+      <dt>typedef</dt><dd>Creates an <b>alias</b> for a type. After <code>typedef struct {...} Student;</code> you write <code>Student s1;</code> without the word <code>struct</code>.</dd>
+      <dt>enum</dt><dd>A list of named integer constants. Names start at <b>0</b> and go up by 1, unless you give a value. The next name continues from the last value.</dd>
+    </dl>
+  </div>
+  <h3><span class="lbl anim">typedef</span> Before and after</h3>
+  <div class="stage rv">
+    <div class="sw"><button class="btn sm" id="tdA">without typedef</button><button class="btn sm" id="tdB">with typedef</button></div>
+    <pre class="code" id="tdCode" data-plain></pre>
+    <div class="eqline" id="tdNote" style="margin-top:var(--s3)"></div>
+  </div>
+  <h3><span class="lbl anim">Enum Lab</span> How names become numbers</h3>
+  <div class="stage rv">
+    <div class="ctrls"><select id="enS" aria-label="Enum"></select></div>
+    <pre class="code" id="enCode" data-plain style="margin-top:var(--s3)"></pre>
+    <div class="tbl-wrap"><table class="btab" id="enTab"></table></div>
+    <div class="facts" id="enFacts" style="margin-top:var(--s3)"></div>
+    <div class="eqline" id="enNote" style="margin-top:var(--s3)"></div>
+  </div>
+  <div class="callout rv"><b>Why use enum?</b><code>if (state == 2)</code> tells nobody anything. <code>if (state == RUNNING)</code> reads like English, and <code>switch</code> over an enum is the cleanest way to write a menu or a state machine in embedded code.</div>
+  <div class="predict rv" data-answer="12">
+    <div class="q"><code>enum E { A = 10, B, C };</code> What is the value of <code>C</code>?</div>
+    <div class="opts"><button>2</button><button>11</button><button>12</button><button>10</button></div>
+    <div class="why">A is 10; B continues at 11; C at <b>12</b>. Without a value, a name is the previous one plus 1.</div>
+  </div>
+</section>
+
+<!-- ===================================================== prob -->
+<section class="topic" id="prob">
+  <h2><span class="num">00</span> Class problems and Q&amp;A</h2>
+  <p class="lead">Six problems, easiest first. Students try each with the hints before the trainer key is opened.</p>
+
+  <details class="qa rv"><summary>P1 · Read a student's roll, name and marks into a structure and print them.</summary><div>
+    <div class="hint"><b>Hint 1</b> · Declare the structure first, then a variable of it.</div>
+    <div class="hint"><b>Hint 2</b> · Reach each member with the dot: <code>s.roll</code>. A string needs no <code>&amp;</code> in <code>scanf</code>.</div>
+    <details class="fold"><summary>Trainer key</summary><div class="body"><pre class="code" data-plain>
+#include &lt;stdio.h&gt;
+struct Student { int roll; char name[20]; float marks; };
+int main() {
+    struct Student s;
+    scanf("%d %19s %f", &amp;s.roll, s.name, &amp;s.marks);
+    printf("%d %s %.1f\n", s.roll, s.name, s.marks);
+    return 0;
+}
+</pre></div></details>
+  </div></details>
+
+  <details class="qa rv"><summary>P2 · Read marks of 5 students into an array of structures and print the topper.</summary><div>
+    <div class="hint"><b>Hint 1</b> · Pattern: <i>champion</i>. Keep the index of the best record so far.</div>
+    <div class="hint"><b>Hint 2</b> · Compare <code>s[i].marks</code> with <code>s[best].marks</code>.</div>
+    <div class="hint"><b>Hint 3</b> · Run Record Lab → <b>Topper</b>.</div>
+    <details class="fold"><summary>Trainer key</summary><div class="body"><pre class="code" data-plain>
+struct Student s[5];
+for (int i = 0; i &lt; 5; i++)
+    scanf("%d %19s %f", &amp;s[i].roll, s[i].name, &amp;s[i].marks);
+int best = 0;
+for (int i = 1; i &lt; 5; i++)
+    if (s[i].marks &gt; s[best].marks) best = i;
+printf("Topper: %s (%.1f)\n", s[best].name, s[best].marks);
+</pre></div></details>
+  </div></details>
+
+  <details class="qa rv"><summary>P3 · Add a nested <code>Date dob</code> to the student and print it as DD/MM/YYYY.</summary><div>
+    <div class="hint"><b>Hint 1</b> · Declare <code>struct Date</code> <b>before</b> <code>struct Student</code>.</div>
+    <div class="hint"><b>Hint 2</b> · Chain the dots: <code>s.dob.day</code>.</div>
+    <details class="fold"><summary>Trainer key</summary><div class="body"><pre class="code" data-plain>
+struct Date { int day, month, year; };
+struct Student { int roll; struct Date dob; };
+struct Student s = {101, {15, 8, 2005}};
+printf("%02d/%02d/%d\n", s.dob.day, s.dob.month, s.dob.year);
+</pre></div></details>
+  </div></details>
+
+  <details class="qa rv"><summary>P4 · Write <code>void grace(struct Student *p)</code> that adds 5 marks to the original student.</summary><div>
+    <div class="hint"><b>Hint 1</b> · To change the original you need its <b>address</b>.</div>
+    <div class="hint"><b>Hint 2</b> · Inside the function use the arrow: <code>p-&gt;marks</code>.</div>
+    <div class="hint"><b>Hint 3</b> · Call it with <code>grace(&amp;s1);</code>. Check it in Copy or Original?</div>
+    <details class="fold"><summary>Trainer key</summary><div class="body"><pre class="code" data-plain>
+void grace(struct Student *p) {
+    p-&gt;marks += 5;
+}
+/* in main */
+grace(&amp;s1);
+printf("%.1f", s1.marks);
+</pre></div></details>
+  </div></details>
+
+  <details class="qa rv"><summary>P5 · Use a union to print the four bytes of an <code>int</code> in hex.</summary><div>
+    <div class="hint"><b>Hint 1</b> · Make a union of an <code>int</code> and an array of 4 <code>unsigned char</code>.</div>
+    <div class="hint"><b>Hint 2</b> · Write the int, then print each byte of the array.</div>
+    <details class="fold"><summary>Trainer key</summary><div class="body"><pre class="code" data-plain>
+union U { int i; unsigned char b[4]; } u;
+u.i = 0x12345678;
+for (int k = 0; k &lt; 4; k++)
+    printf("%02X ", u.b[k]);   // 78 56 34 12 on a little-endian PC
+</pre></div></details>
+  </div></details>
+
+  <details class="qa rv"><summary>P6 · Make a menu with <code>enum Op { ADD = 1, SUB, MUL, DIV }</code> and a <code>switch</code> calculator.</summary><div>
+    <div class="hint"><b>Hint 1</b> · ADD is 1, so SUB is 2, MUL 3, DIV 4.</div>
+    <div class="hint"><b>Hint 2</b> · <code>switch (op)</code> with <code>case ADD:</code> and so on. Each case ends with <code>break</code>.</div>
+    <details class="fold"><summary>Trainer key</summary><div class="body"><pre class="code" data-plain>
+enum Op { ADD = 1, SUB, MUL, DIV };
+int op, a, b;
+scanf("%d %d %d", &amp;op, &amp;a, &amp;b);
+switch (op) {
+case ADD: printf("%d", a + b); break;
+case SUB: printf("%d", a - b); break;
+case MUL: printf("%d", a * b); break;
+case DIV: printf("%d", a / b); break;
+default:  printf("Invalid");
+}
+</pre></div></details>
+  </div></details>
+
+  <details class="qa rv"><summary>Why can't I compare two structures with <code>==</code>?</summary><div>C does not define <code>==</code> for structures. Padding bytes may differ even when the members match. Compare member by member, for example <code>a.roll == b.roll &amp;&amp; strcmp(a.name, b.name) == 0</code>.</div></details>
+  <details class="qa rv"><summary>Can I assign one structure to another?</summary><div>Yes: <code>s2 = s1;</code> copies every member. Even a char array inside it is copied. That is the only way to copy an array without a loop.</div></details>
+  <details class="qa rv"><summary>What is the difference between <code>.</code> and <code>-&gt;</code>?</summary><div>Dot is for a structure <b>variable</b>. Arrow is for a <b>pointer</b> to a structure. <code>p-&gt;x</code> is shorthand for <code>(*p).x</code>.</div></details>
+  <details class="qa rv"><summary>Why is sizeof my struct bigger than the sum of its members?</summary><div>Padding. The compiler aligns each member to an address that suits its size. Reorder members, biggest first, to waste less.</div></details>
+  <details class="qa rv"><summary>Which is safer to read from: the union member I wrote last or another one?</summary><div>The one you wrote last. Reading a different member gives the same bytes in another interpretation, which is useful for inspection but not a value you can rely on.</div></details>
+  <details class="qa rv"><summary>Is an enum constant a variable?</summary><div>No. It is a named integer constant. You cannot assign to it, and it takes no storage of its own.</div></details>
+  <details class="qa rv"><summary>Where are structures used in electronics?</summary><div>Sensor readings (<code>{id, value, timestamp}</code>), packets sent over UART or SPI, register maps (a struct mapped over hardware registers), and configuration blocks. Unions let you read the same register as a whole or as separate bit fields.</div></details>
+</section>

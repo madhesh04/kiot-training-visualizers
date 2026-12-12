@@ -1,0 +1,124 @@
+<section class="topic" id="map">
+  <h2><span class="num">00</span> Five days on one page</h2>
+  <p class="lead">Use this session to close gaps. Start with the map below, then test yourself, then ask about anything that is still unclear.</p>
+  <div class="tbl-wrap rv"><table class="t">
+    <tr><th>Day</th><th>You learned</th><th>The trap to remember</th></tr>
+    <tr><td><a href="../day-01/fn.html">Day 1</a></td><td>program structure, variables, <code>printf</code>/<code>scanf</code>, operators</td><td>integer division (<code>7/2 = 3</code>), <code>=</code> vs <code>==</code>, missing <code>&amp;</code> in <code>scanf</code></td></tr>
+    <tr><td><a href="../day-02/fn.html">Day 2</a></td><td><code>if</code>/<code>else</code>, <code>switch</code>, loops, <code>break</code>/<code>continue</code></td><td>missing <code>break</code> in <code>switch</code>; off-by-one in loop limits</td></tr>
+    <tr><td><a href="../day-03/fn.html">Day 3</a></td><td>functions, recursion, scope, storage classes</td><td>pass-by-value cannot change the caller's variable; <code>static</code> keeps its value</td></tr>
+    <tr><td><a href="../day-04/fn.html">Day 4</a></td><td>arrays, 2D arrays, strings, pointers</td><td>array index starts at 0; strings need room for <code>'\0'</code>; <code>sizeof</code> vs <code>strlen</code></td></tr>
+    <tr><td><a href="../day-05/fn.html">Day 5</a></td><td>structures, union, typedef, enum, file handling</td><td>padding makes <code>sizeof</code> bigger; <code>"w"</code> erases; always check <code>fopen</code> for NULL</td></tr>
+    <tr><td><a href="../day-06/fn.html">Day 6</a></td><td>linear and binary search, three sorts, Big-O</td><td>binary search needs sorted data; sorts are O(n²) in the worst case</td></tr>
+  </table></div>
+  <div class="grid2 rv">
+    <div class="callout"><b>Ten-second checks before you submit</b>Semicolons and braces · every variable initialised · loop limits (<code>&lt;</code> vs <code>&lt;=</code>) · <code>&amp;</code> in <code>scanf</code> · format specifier matches the type · string has room for <code>'\0'</code>.</div>
+    <div class="callout"><b>When output looks wrong</b>Trace with a table: one column per variable, one row per loop pass. Most output-prediction mistakes disappear when you write the values down.</div>
+  </div>
+</section>
+
+<section class="topic" id="predict">
+  <h2><span class="num">00</span> Placement-style output prediction</h2>
+  <p class="lead">These are the patterns recruiters love. Read the code, <b>predict before you click</b>, then read the reason. Assume a 64-bit PC where it matters.</p>
+  <div class="stage rv" id="qz">
+    <div class="ctrls">
+      <select id="qzSet" aria-label="Question set"><option value="out">Output prediction (12)</option><option value="bug">Spot the bug (6)</option></select>
+      <span class="mono" id="qzProg"></span><span class="mono" id="qzScore" style="margin-left:auto"></span>
+    </div>
+    <pre class="code" id="qzCode" data-plain style="margin-top:var(--s3)"></pre>
+    <div class="q" id="qzQ" style="margin-top:var(--s3)"></div>
+    <div class="opts" id="qzOpts" style="margin-top:var(--s2)"></div>
+    <div class="eqline" id="qzWhy" style="margin-top:var(--s3)"></div>
+    <div class="ctrls" style="margin-top:var(--s3)"><button class="btn sm" id="qzPrev">◀ Back</button><button class="btn" id="qzNext">Next ▶</button><button class="btn sm" id="qzRst">Restart</button></div>
+  </div>
+</section>
+
+<section class="topic" id="trace">
+  <h2><span class="num">00</span> Trace it yourself</h2>
+  <p class="lead">When an output surprises you, do what the compiler does: go line by line. Pick a snippet and step through it.</p>
+  <div class="stage rv">
+    <div class="ctrls"><select id="trSel" aria-label="Snippet"></select><input type="text" id="trA" style="display:none"><span id="trBw" style="display:none"><input type="text" id="trB"></span></div>
+    <div class="fcwrap even" style="margin-top:var(--s3)">
+      <div><div id="trPlayer"></div></div>
+      <div class="fcside"><pre class="code" id="trCode" data-plain></pre></div>
+    </div>
+    <div id="trView"></div>
+    <div class="vt" id="trVars"></div>
+  </div>
+</section>
+
+<section class="topic" id="prob">
+  <h2><span class="num">00</span> Mixed problem set</h2>
+  <p class="lead">One problem from each area. Try each on paper, then on the PC, then open the key.</p>
+  <details class="qa rv"><summary>M1 · Reverse an array in place and print it. <i>(arrays, swap)</i></summary><div>
+    <div class="hint"><b>Hint 1</b> · Swap <code>a[i]</code> with <code>a[n-1-i]</code>.</div>
+    <div class="hint"><b>Hint 2</b> · Only go to the middle: <code>i &lt; n/2</code>. Going further undoes the work.</div>
+    <details class="fold"><summary>Trainer key</summary><div class="body"><pre class="code" data-plain>
+for (int i = 0; i &lt; n / 2; i++) {
+    int t = a[i]; a[i] = a[n - 1 - i]; a[n - 1 - i] = t;
+}
+</pre></div></details></div></details>
+  <details class="qa rv"><summary>M2 · Count vowels in a string typed by the user. <i>(strings, loops)</i></summary><div>
+    <div class="hint"><b>Hint 1</b> · Loop until <code>'\0'</code>.</div>
+    <div class="hint"><b>Hint 2</b> · Convert with <code>tolower</code> so upper and lower case both count.</div>
+    <details class="fold"><summary>Trainer key</summary><div class="body"><pre class="code" data-plain>
+char s[100]; int v = 0;
+scanf("%99s", s);
+for (int i = 0; s[i] != '\0'; i++) {
+    char c = tolower(s[i]);
+    if (c=='a'||c=='e'||c=='i'||c=='o'||c=='u') v++;
+}
+</pre></div></details></div></details>
+  <details class="qa rv"><summary>M3 · Print the sum of the digits of a number. <i>(loops, operators)</i></summary><div>
+    <div class="hint"><b>Hint 1</b> · <code>n % 10</code> gives the last digit.</div>
+    <div class="hint"><b>Hint 2</b> · <code>n / 10</code> removes it.</div>
+    <details class="fold"><summary>Trainer key</summary><div class="body"><pre class="code" data-plain>
+int sum = 0;
+while (n &gt; 0) { sum += n % 10; n /= 10; }
+</pre></div></details></div></details>
+  <details class="qa rv"><summary>M4 · A function that returns the largest of an array. <i>(functions, arrays)</i></summary><div>
+    <div class="hint"><b>Hint 1</b> · An array arrives as a pointer, so pass the size too.</div>
+    <details class="fold"><summary>Trainer key</summary><div class="body"><pre class="code" data-plain>
+int largest(int a[], int n) {
+    int m = a[0];
+    for (int i = 1; i &lt; n; i++) if (a[i] &gt; m) m = a[i];
+    return m;
+}
+</pre></div></details></div></details>
+  <details class="qa rv"><summary>M5 · Store 3 students (roll, marks) and print the topper. <i>(structures)</i></summary><div>
+    <div class="hint"><b>Hint 1</b> · Use an array of structures and a loop with a "best so far" index.</div>
+    <details class="fold"><summary>Trainer key</summary><div class="body"><pre class="code" data-plain>
+struct Student { int roll; float marks; } s[3];
+int best = 0;
+for (int i = 0; i &lt; 3; i++) {
+    scanf("%d %f", &amp;s[i].roll, &amp;s[i].marks);
+    if (s[i].marks &gt; s[best].marks) best = i;
+}
+printf("Topper: %d (%.1f)\n", s[best].roll, s[best].marks);
+</pre></div></details></div></details>
+  <details class="qa rv"><summary>M6 · Sort 5 numbers, then write them to a file and read them back. <i>(sorting, files)</i></summary><div>
+    <div class="hint"><b>Hint 1</b> · Sort first (bubble sort), then <code>fprintf</code> in a loop.</div>
+    <div class="hint"><b>Hint 2</b> · Close the file, reopen with <code>"r"</code>, read with <code>while (fscanf(...) == 1)</code>.</div>
+    <details class="fold"><summary>Trainer key</summary><div class="body"><pre class="code" data-plain>
+/* bubble sort a[0..4] first */
+FILE *fp = fopen("sorted.txt", "w");
+for (int i = 0; i &lt; 5; i++) fprintf(fp, "%d\n", a[i]);
+fclose(fp);
+fp = fopen("sorted.txt", "r");
+int x;
+while (fscanf(fp, "%d", &amp;x) == 1) printf("%d ", x);
+fclose(fp);
+</pre></div></details></div></details>
+</section>
+
+<section class="topic" id="doubts">
+  <h2><span class="num">00</span> Doubt clearing</h2>
+  <p class="lead">Common questions from Days 1 to 5. Add your own on the board.</p>
+  <details class="qa rv"><summary>Why does <code>printf("%d", 7/2)</code> print 3 and not 3.5?</summary><div>Both operands are <code>int</code>, so C does integer division and drops the fraction. Make one operand a float: <code>7/2.0</code> or <code>(float)7/2</code>.</div></details>
+  <details class="qa rv"><summary>When do I use <code>&amp;</code> with <code>scanf</code>?</summary><div>For every normal variable (<code>int</code>, <code>float</code>, <code>char</code>), because <code>scanf</code> needs the <b>address</b> to store into. Not for a char array used as a string, because the array name already is an address.</div></details>
+  <details class="qa rv"><summary>What is the difference between <code>sizeof</code> and <code>strlen</code>?</summary><div><code>sizeof</code> gives the bytes the variable occupies (decided at compile time). <code>strlen</code> counts characters up to <code>'\0'</code>. For <code>char s[10] = "Hi"</code>: sizeof = 10, strlen = 2.</div></details>
+  <details class="qa rv"><summary>Why does a function not change my variable?</summary><div>C passes <b>copies</b> (pass by value). To change the original, pass its address and use a pointer, exactly as in the swap with pointers.</div></details>
+  <details class="qa rv"><summary>Array name vs pointer: are they the same?</summary><div>The array name behaves like a pointer to its first element in most expressions, but it is not a variable you can change (<code>a++</code> is illegal), and <code>sizeof(a)</code> gives the whole array while <code>sizeof(p)</code> gives the pointer size.</div></details>
+  <details class="qa rv"><summary>Why does my string print garbage after the text?</summary><div>The <code>'\0'</code> terminator is missing, usually because the array was one character too small. <code>char s[5] = "Hello"</code> has no room for it.</div></details>
+  <details class="qa rv"><summary>Which should I use: <code>struct</code> or <code>union</code>?</summary><div>Almost always <code>struct</code>. A union shares one block of memory between its members, which is useful in embedded code when only one interpretation is valid at a time.</div></details>
+  <details class="qa rv"><summary>What should I revise first for a placement test?</summary><div>Output prediction (operators, loops, pointers, strings), then arrays and strings coding, then structures, then searching and sorting. Practise tracing with a table.</div></details>
+</section>

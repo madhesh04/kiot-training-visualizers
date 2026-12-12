@@ -1,6 +1,6 @@
 import re, html, sys, os
-ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-LB=os.path.dirname(os.path.abspath(__file__))
+ROOT=__import__("os").path.dirname(__import__("os").path.dirname(__import__("os").path.abspath(__file__)))
+LB=__import__("os").path.dirname(__import__("os").path.abspath(__file__))
 CSS=open(f"{LB}/logic.css").read(); JS=open(f"{LB}/logic.js").read()
 def md(t):
     t=html.escape(t,quote=False).replace("&lt;b&gt;","<b>").replace("&lt;/b&gt;","</b>"); return re.sub(r"`([^`]+)`",r"<code>\1</code>",t)
@@ -142,6 +142,70 @@ D["04/an"]=dict(keys=["ptrsum","srev","swapptr","heap"],
  ("Count words using a `char *` pointer.","Walk with a pointer",["Move the pointer, not an index.","Use the in-word flag.","Stop at `'\\0'`."],"int w = 0, in = 0;\nfor (char *p = s; *p; p++) {\n    if (*p != ' ' && !in) { w++; in = 1; }\n    else if (*p == ' ') in = 0;\n}"),
  ("Write your own `strlen`, `strcpy` and `strcmp` with pointers.","Two pointers",["`strlen`: walk until `*p == 0`, subtract.","`strcpy`: copy until the terminator.","`strcmp`: walk both until they differ."],"int len(char *s) { char *p = s; while (*p) p++; return p - s; }"),
  ("Grow a dynamic array with `realloc` when it is full.","Allocate, use, free",["Keep the old pointer until realloc succeeds.","Double the capacity.","Never use a freed pointer."],"int *t = realloc(a, 2 * cap * sizeof(int));\nif (t == NULL) { free(a); return 1; }\na = t; cap *= 2;")])
+D["05/fn"]=dict(keys=["recbest","arrmax","swap","freq"],
+ lead="A structure problem is an array problem where each box holds <b>several fields</b>. Decide which field you compare, and keep the <b>index of the record</b>, so you can read its other fields afterwards.",
+ wp="Find the topper among 4 students.",
+ work=["“Given roll numbers and marks of students, print the roll number of the topper.”",
+  "Input: n records (roll, marks). Output: the roll of the highest marks.",
+  "72, 91, 65, 88: the best so far is 72, then 91 beats it, 65 and 88 do not. Topper = record 1.",
+  "<b>Champion</b> with an <b>index</b>: remember where the best one is, not just its value.",
+  "best = 0. For each next record, if its marks beat s[best].marks, best = i. Print s[best].roll.",
+  "Code the loop from 1. Trap: keeping only the max marks loses the roll number."],
+ probs=[
+ ("Read 5 students and print the average marks.","Accumulate",["A running total.","Add `s[i].marks` in a loop.","Divide by 5.0 for a decimal result."],"float sum = 0;\nfor (int i = 0; i < 5; i++) sum += s[i].marks;\nprintf(\"%.2f\", sum / 5);"),
+ ("Print students who scored above the class average.","Two passes",["First pass: compute the average.","Second pass: compare each record to it.","Print the name or roll."],"for (int i = 0; i < n; i++)\n    if (s[i].marks > avg) printf(\"%d\\n\", s[i].roll);"),
+ ("Find the student with the lowest marks.","Champion with an index",["Same as the topper.","Flip `>` to `<`.","Keep the index."],"int low = 0;\nfor (int i = 1; i < n; i++)\n    if (s[i].marks < s[low].marks) low = i;"),
+ ("Swap two whole records.","Swap",["A structure can be assigned in one go.","You need a spare record `tmp`.","`tmp = a; a = b; b = tmp;`"],"struct Student tmp = s[i];\ns[i] = s[j];\ns[j] = tmp;"),
+ ("Sort students by marks, highest first.","Swap neighbours",["Bubble sort on `s[j].marks`.","Swap the whole records.","Compare with `<` for descending order."],"for (int i = 0; i < n - 1; i++)\n    for (int j = 0; j < n - 1 - i; j++)\n        if (s[j].marks < s[j + 1].marks) {\n            struct Student t = s[j]; s[j] = s[j + 1]; s[j + 1] = t;\n        }"),
+ ("Add 5 grace marks to every student through a pointer.","Walk with a pointer",["`struct Student *p = s;`","Use `p->marks += 5;`","Move with `p++`."],"for (struct Student *p = s; p < s + n; p++)\n    p->marks += 5;")])
+D["05/an"]=dict(keys=["fileloop","freq","arrsum","search"],
+ lead="A file problem is a loop problem where the data comes from <b>disk</b> and the loop ends at the <b>end of the file</b>. Open, check, loop on the read's return value, close.",
+ wp="Add all the numbers stored in a file.",
+ work=["“A file nums.txt holds some integers. Print their sum.”",
+  "Input: the file. Output: one number, the sum.",
+  "File holds 10 20 30 40: read 10, 20, 30, 40, then nothing. Sum = 100.",
+  "<b>Read loop</b> with an accumulator: do the work on each value until the read fails.",
+  "Open for reading. sum = 0. While fscanf reads one number: add it. Close. Print.",
+  "Code it. Traps: no NULL check; `while (!feof(fp))` adds the last value twice; forgetting `fclose`."],
+ probs=[
+ ("Write the first 10 square numbers to a file, one per line.","Write loop",["Mode `\"w\"`.","`fprintf(fp, \"%d\\n\", i * i)`.","Close the file."],"FILE *fp = fopen(\"sq.txt\", \"w\");\nfor (int i = 1; i <= 10; i++) fprintf(fp, \"%d\\n\", i * i);\nfclose(fp);"),
+ ("Count the lines in a text file.","Read loop",["Read one character at a time.","Count `'\\n'`.","Stop at EOF."],"int ch, lines = 0;\nwhile ((ch = fgetc(fp)) != EOF)\n    if (ch == '\\n') lines++;"),
+ ("Find the largest number in a file.","Champion",["Read the first number to start.","Then compare each next one.","Handle the empty file."],"int x, max;\nif (fscanf(fp, \"%d\", &max) == 1)\n    while (fscanf(fp, \"%d\", &x) == 1)\n        if (x > max) max = x;"),
+ ("Count how often each letter appears in a file.","Frequency array",["`int f[26] = {0};`","Convert with `tolower`.","`f[ch - 'a']++` for letters only."],"int f[26] = {0}, ch;\nwhile ((ch = fgetc(fp)) != EOF) {\n    ch = tolower(ch);\n    if (ch >= 'a' && ch <= 'z') f[ch - 'a']++;\n}"),
+ ("Copy one file into another, names from the command line.","Read loop",["`argc` must be 3.","Open both and check both.","`fgetc` then `fputc` until EOF."],"int ch;\nwhile ((ch = fgetc(in)) != EOF)\n    fputc(ch, out);"),
+ ("Search a file of names for a given word.","Linear search",["Read word by word with `fscanf(\"%s\")`.","Compare with `strcmp`.","Stop when found."],"char w[50]; int found = 0;\nwhile (fscanf(fp, \"%49s\", w) == 1)\n    if (strcmp(w, key) == 0) { found = 1; break; }")])
+D["06/fn"]=dict(keys=["bsearch","bubble","insertion","search"],
+ lead="Searching and sorting are about <b>fewer comparisons</b>. Ask: what do I know about the data? If it is sorted, halve the range. If not, compare and move values until it is.",
+ wp="Find 23 in a sorted list with binary search.",
+ work=["“The array is sorted. Tell me the index of 23, or -1.”",
+  "Input: sorted array and a key. Output: the index or -1.",
+  "2 5 8 12 16 23 38 56: middle is 12, 23 is bigger, so keep the right half.",
+  "<b>Halve the range</b>: compare with the middle, throw away half every time.",
+  "low = 0, high = n-1. While low <= high: mid, compare, move low or high.",
+  "Code it. Traps: `low < high` instead of `<=`; forgetting `mid + 1` / `mid - 1` (endless loop); unsorted data."],
+ probs=[
+ ("Print the position of the first occurrence of a value, or -1.","Linear search",["Loop and stop at the first match.","Use `break`.","Start with `pos = -1`."],"int pos = -1;\nfor (int i = 0; i < n; i++)\n    if (a[i] == key) { pos = i; break; }"),
+ ("Count the comparisons made by a linear search.","Linear search",["Add a counter.","Increase it before every compare.","Print it after the loop."],"int c = 0;\nfor (int i = 0; i < n; i++) {\n    c++;\n    if (a[i] == key) break;\n}"),
+ ("Sort 5 numbers with bubble sort and print them.","Swap neighbours",["Two nested loops.","Compare `a[j]` and `a[j+1]`.","Swap through a spare variable."],"for (int i = 0; i < n - 1; i++)\n    for (int j = 0; j < n - 1 - i; j++)\n        if (a[j] > a[j + 1]) { int t = a[j]; a[j] = a[j + 1]; a[j + 1] = t; }"),
+ ("Sort with selection sort and count the swaps.","Pick the smallest",["Find `min` of the rest.","Swap only if `min != i`.","Count each swap."],"for (int i = 0; i < n - 1; i++) {\n    int m = i;\n    for (int j = i + 1; j < n; j++) if (a[j] < a[m]) m = j;\n    if (m != i) { int t = a[i]; a[i] = a[m]; a[m] = t; swaps++; }\n}"),
+ ("Insert a new value into an already sorted array.","Slide into place",["Start from the last element.","Shift larger values right.","Put the new value in the gap."],"int j = n - 1;\nwhile (j >= 0 && a[j] > v) { a[j + 1] = a[j]; j--; }\na[j + 1] = v; n++;"),
+ ("Write binary search as a recursive function.","Halve the range",["Parameters: `a, low, high, key`.","Base case: `low > high` returns -1.","Call with `mid + 1` or `mid - 1`."],"int bs(int a[], int lo, int hi, int key) {\n    if (lo > hi) return -1;\n    int mid = (lo + hi) / 2;\n    if (a[mid] == key) return mid;\n    if (a[mid] < key) return bs(a, mid + 1, hi, key);\n    return bs(a, lo, mid - 1, key);\n}")])
+D["06/an"]=dict(keys=["digits","swap","palin","freq"],
+ lead="Revision day: most exam problems are a <b>small number of patterns in disguise</b>. Before coding, name the pattern, then trace it with a table.",
+ wp="Is 12321 a palindrome number?",
+ work=["“Print Yes if the number reads the same forwards and backwards.”",
+  "Input: an integer. Output: Yes or No.",
+  "12321 reversed is 12321: Yes. 1234 reversed is 4321: No.",
+  "<b>Extract digits</b> and rebuild the number backwards, then compare.",
+  "Keep the original. rev = 0. While n > 0: take the last digit, rev = rev * 10 + digit. Compare rev with the original.",
+  "Code it. Trap: reducing the same variable you want to compare with later."],
+ probs=[
+ ("Swap two numbers without a third variable.","Swap",["Use + and -.","a = a + b; b = a - b; a = a - b;","Beware of overflow with huge values."],"a = a + b;\nb = a - b;\na = a - b;"),
+ ("Count the digits of a number.","Extract digits",["Divide by 10 until zero.","Count the rounds.","Special case: 0 has one digit."],"int c = 0;\ndo { c++; n /= 10; } while (n > 0);"),
+ ("Check whether a string is a palindrome.","Two indices",["Compare first and last.","Move both inward.","Stop when they meet."],"int i = 0, j = strlen(s) - 1, ok = 1;\nwhile (i < j) { if (s[i++] != s[j--]) { ok = 0; break; } }"),
+ ("Find the most frequent letter in a word.","Frequency array",["26 counters.","`f[c - 'a']++`.","Then find the biggest counter."],"int f[26] = {0};\nfor (int i = 0; s[i]; i++) f[tolower(s[i]) - 'a']++;"),
+ ("Print the sum of digits until a single digit remains.","Extract digits",["Outer loop: while sum > 9.","Inner loop: add the digits.","Replace n with the sum."],"while (n > 9) {\n    int s = 0;\n    while (n > 0) { s += n % 10; n /= 10; }\n    n = s;\n}"),
+ ("Rotate an array left by one place.","Swap",["Keep a[0] aside.","Shift everything left.","Put the saved value at the end."],"int t = a[0];\nfor (int i = 0; i < n - 1; i++) a[i] = a[i + 1];\na[n - 1] = t;")])
 PATLABEL={"Input → process → output":"formula","Swap":"swap","Order of evaluation":"expr","Test with %":"classify","Extract digits":"digits"}
 
 def section(key,num,d):

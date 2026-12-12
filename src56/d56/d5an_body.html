@@ -1,0 +1,337 @@
+<!-- ===================================================== what -->
+<section class="topic" id="what">
+  <h2><span class="num">00</span> Why files? The life of a FILE pointer</h2>
+  <p class="lead">Variables live in RAM and vanish when the program ends. A <b>file</b> lives on disk and survives. Every file program follows the same four steps: <b>open, check, use, close</b>.</p>
+  <div class="defcard rv">
+    <div class="dh"><span>📘 Definition</span>{W("c_files","C Files")}</div>
+    <p>A <b>file</b> is a named block of data on disk. In C you work through a <b>file pointer</b> of type <code>FILE *</code>. <code>fopen</code> returns it, every read/write function takes it, and <code>fclose</code> releases it. The file pointer also remembers the <b>current position</b> (where the next read or write happens).</p>
+  </div>
+  <div class="grid2 rv">
+    <div class="callout"><b>Text file</b>Characters, readable in Notepad. Lines end with <code>\n</code>. Use <code>fprintf</code>, <code>fscanf</code>, <code>fgets</code>, <code>fputs</code>.</div>
+    <div class="callout"><b>Binary file</b>Raw bytes, exactly as in memory. Use <code>fwrite</code> and <code>fread</code>. Compact and fast, but not readable.</div>
+  </div>
+<pre class="code" data-plain>
+#include &lt;stdio.h&gt;
+int main() {
+    FILE *fp = fopen("notes.txt", "w");      // 1. open
+    if (fp == NULL) {                        // 2. check
+        perror("fopen");
+        return 1;
+    }
+    fprintf(fp, "Hello KIOT\n");             // 3. use
+    fclose(fp);                              // 4. close (flushes the data)
+    return 0;
+}
+</pre>
+  <div class="analogy rv"><span class="ico">📒</span><div><b>Real-life picture: a notebook with a bookmark.</b> <code>fopen</code> opens the notebook and places the bookmark (position). Reading or writing moves the bookmark forward. <code>fclose</code> shuts the notebook so nothing is left half-written.</div></div>
+  <div class="predict rv" data-answer="NULL">
+    <div class="q">What does <code>fopen</code> return when it cannot open the file?</div>
+    <div class="opts"><button>0 bytes</button><button>NULL</button><button>-1</button><button>EOF</button></div>
+    <div class="why"><code>fopen</code> returns a <code>FILE *</code>, so failure is the null pointer <b>NULL</b>. Always test it before using the pointer.</div>
+  </div>
+</section>
+
+<!-- ===================================================== modes -->
+<section class="topic" id="modes">
+  <h2><span class="num">00</span> fopen modes</h2>
+  <p class="lead">The second argument of <code>fopen</code> decides what you may do, and what happens to data already in the file. Choosing <code>"w"</code> by mistake is the classic way to destroy a file.</p>
+  <div class="tbl-wrap rv"><table class="t">
+    <tr><th>Mode</th><th>Meaning</th><th>If the file is missing</th><th>If it exists</th></tr>
+    <tr><td><code>"r"</code></td><td>read</td><td>returns <b>NULL</b></td><td>opens at the start</td></tr>
+    <tr><td><code>"w"</code></td><td>write</td><td>creates it</td><td><b>erases everything</b></td></tr>
+    <tr><td><code>"a"</code></td><td>append</td><td>creates it</td><td>keeps data, writes at the <b>end</b></td></tr>
+    <tr><td><code>"r+"</code></td><td>read and write</td><td>returns NULL</td><td>keeps data</td></tr>
+    <tr><td><code>"w+"</code></td><td>write and read</td><td>creates it</td><td><b>erases everything</b></td></tr>
+    <tr><td><code>"a+"</code></td><td>append and read</td><td>creates it</td><td>keeps data; writes still go to the end</td></tr>
+  </table></div>
+  <h3><span class="lbl anim">Mode Lab</span> What happens when you open it?</h3>
+  <div class="stage rv">
+    <div class="ctrls">
+      <select id="mdS" aria-label="Mode"><option>r</option><option>w</option><option>a</option><option>r+</option><option>w+</option><option>a+</option></select>
+      <label><input type="checkbox" id="mdE" checked> file already exists (contains "Hello KIOT")</label>
+    </div>
+    <pre class="code" id="mdCode" data-plain style="margin-top:var(--s3)"></pre>
+    <div class="rowlab">file on disk after fopen</div>
+    <div class="bytes" id="mdBytes"></div>
+    <div class="facts" id="mdFacts" style="margin-top:var(--s3)"></div>
+    <div class="eqline" id="mdNote" style="margin-top:var(--s3)"></div>
+  </div>
+  <div class="callout warn rv"><b>The "b" suffix</b><code>"rb"</code>, <code>"wb"</code>, <code>"ab"</code> mean the same thing in <b>binary</b> mode. Use them with <code>fread</code>/<code>fwrite</code>. On Windows, text mode also converts <code>\n</code> to <code>\r\n</code>, which binary mode does not.</div>
+  <div class="predict rv" data-answer="The old content is erased">
+    <div class="q">A file holds 100 lines. You run <code>fopen("data.txt", "w");</code> and immediately <code>fclose</code>. The file now…</div>
+    <div class="opts"><button>Has 101 lines</button><button>The old content is erased</button><button>Is unchanged</button><button>Is read-only</button></div>
+    <div class="why">Mode <code>"w"</code> truncates the file to zero length the moment it opens. Use <code>"a"</code> to add to the end instead.</div>
+  </div>
+</section>
+
+<!-- ===================================================== hands -->
+<section class="topic" id="hands">
+  <h2><span class="num">00</span> Hands-on File Lab</h2>
+  <p class="lead">Perform file handling yourself. Choose a statement, run it, and watch the <b>disk</b>, the <b>buffer</b> and the <b>file position</b> change. The lab keeps a real-looking virtual disk, and it writes the C program for everything you do, so you can copy it and run it on your own PC.</p>
+  <div class="defcard rv">
+    <div class="dh"><span>📘 Two things most students miss</span></div>
+    <dl class="defs">
+      <dt>The buffer</dt><dd>Writes first go into a memory <b>buffer</b>, not straight to disk. The data reaches the disk on <code>fclose</code>, <code>fflush</code> or <code>fseek</code>. If the program crashes before that, the buffered data is <b>lost</b>.</dd>
+      <dt>The position</dt><dd>Each read or write starts at the current position and moves it forward. <code>fseek</code>, <code>rewind</code> and <code>ftell</code> control and report it.</dd>
+    </dl>
+  </div>
+  <div class="stage rv" id="flLab">
+    <div class="ctrls">
+      <label>quick start</label><select id="flRec" aria-label="Recipe"></select>
+      <button class="btn sm" id="flRunRec">Run recipe</button>
+      <button class="btn sm" id="flReset">Reset disk</button>
+    </div>
+    <div class="ctrls" style="margin-top:var(--s3)">
+      <label>statement</label><select id="flOp" aria-label="Statement"></select>
+      <span id="flF1w"><label id="flL1">arg 1</label> <input type="text" id="flP1" maxlength="30" style="width:150px" list="flFiles"></span>
+      <span id="flF2w"><label id="flL2">arg 2</label> <input type="text" id="flP2" maxlength="12" style="width:110px" list="flModes"></span>
+      <button class="btn" id="flRun">Run ▶</button>
+    </div>
+    <datalist id="flFiles"><option>notes.txt</option><option>nums.txt</option><option>log.txt</option><option>missing.txt</option></datalist>
+    <datalist id="flModes"><option>r</option><option>w</option><option>a</option><option>r+</option><option>w+</option><option>a+</option></datalist>
+    <div class="eqline" id="flRet" style="margin-top:var(--s3)"></div>
+    <div class="rowlab">file handle</div>
+    <div class="facts" id="flHandle"></div>
+    <div class="rowlab">disk</div>
+    <div id="flDisk"></div>
+    <div class="rowlab">buffer (written by the program, not on disk yet)</div>
+    <div class="bytes" id="flBuf"></div>
+    <div class="rowlab">the program so far <button class="btn sm" id="flCopy" style="margin-left:8px">Copy program</button></div>
+    <pre class="codebox" id="flProg"></pre>
+  </div>
+  <div class="callout rv"><b>Try this</b>1) Run recipe <b>Forget fclose</b>: the text sits in the buffer and the disk stays empty. 2) Run <b>w erases data</b>: <code>notes.txt</code> is emptied the moment it opens. 3) Run <b>Read line by line</b> and watch the position (the ▼ marker) move, then read once more at the end.</div>
+  <div class="predict rv" data-answer="Nothing: it is still in the buffer">
+    <div class="q">A program calls <code>fprintf(fp, "Hi")</code> and then crashes before <code>fclose</code>. What is in the file?</div>
+    <div class="opts"><button>Hi</button><button>Nothing: it is still in the buffer</button><button>Hi plus garbage</button><button>The file is deleted</button></div>
+    <div class="why">The text was only in the buffer. <code>fclose</code> (or <code>fflush</code>) is what pushes it to the disk. A normal <code>return</code> from <code>main</code> also closes files, but a crash does not.</div>
+  </div>
+</section>
+
+<!-- ===================================================== text -->
+<section class="topic" id="text">
+  <h2><span class="num">00</span> Text files: fprintf, fscanf, fgets, fputs</h2>
+  <p class="lead">These work exactly like <code>printf</code>, <code>scanf</code>, <code>gets</code> and <code>puts</code>, with the file pointer as an extra first (or last) argument.</p>
+  <div class="tbl-wrap rv"><table class="t">
+    <tr><th>Function</th><th>Does</th><th>Same idea as</th></tr>
+    <tr><td><code>fprintf(fp, "%d %s\n", n, s)</code></td><td>formatted write</td><td><code>printf</code></td></tr>
+    <tr><td><code>fscanf(fp, "%d", &amp;n)</code></td><td>formatted read; returns how many items it read, or <b>EOF</b></td><td><code>scanf</code></td></tr>
+    <tr><td><code>fputs("text", fp)</code></td><td>write a string, no newline added</td><td><code>puts</code></td></tr>
+    <tr><td><code>fgets(buf, n, fp)</code></td><td>read one line (at most n−1 chars). Returns <b>NULL</b> at the end</td><td><code>gets</code>, but safe</td></tr>
+    <tr><td><code>fputc(ch, fp)</code> / <code>fgetc(fp)</code></td><td>one character at a time; <code>fgetc</code> returns <b>EOF</b> at the end</td><td><code>putchar</code> / <code>getchar</code></td></tr>
+  </table></div>
+  <h3><span class="lbl anim">Read / Write Lab</span> Step through a typical file loop</h3>
+  <div class="stage rv">
+    <div class="ctrls">
+      <select id="txSel" aria-label="Loop"></select>
+      <label id="txAl">file</label><input type="text" id="txA" value="Hello|KIOT|C is fun" maxlength="40" style="width:230px">
+      <span id="txBw"><label id="txBl">second</label> <input type="text" id="txB" maxlength="30" style="width:170px"></span>
+    </div>
+    <div class="note" style="margin-top:var(--s2)">In the file box, <code>|</code> stands for a new line.</div>
+    <div class="fcwrap even" style="margin-top:var(--s3)">
+      <div><div id="txPlayer"></div></div>
+      <div class="fcside"><pre class="code" id="txCode" data-plain></pre></div>
+    </div>
+    <div id="txView"></div>
+    <div id="txView2"></div>
+    <div class="vt" id="txVars"></div>
+  </div>
+  <div class="callout warn rv"><b>Never write <code>while (!feof(fp))</code></b><code>feof</code> becomes true only <i>after</i> a read has already failed, so the loop runs one extra time and the last value appears twice. Test the <b>return value of the read</b> instead. Run <b>The feof bug</b> above to see it.</div>
+  <div class="predict rv" data-answer="while (fgets(line, 50, fp) != NULL)">
+    <div class="q">The correct way to read a file line by line is…</div>
+    <div class="opts"><button>while (!feof(fp))</button><button>while (fgets(line, 50, fp) != NULL)</button><button>while (fp != NULL)</button><button>for (;;) fgets(line, 50, fp);</button></div>
+    <div class="why"><code>fgets</code> returns NULL exactly when there is nothing left, so the loop ends at the right moment.</div>
+  </div>
+</section>
+
+<!-- ===================================================== binary -->
+<section class="topic" id="binary">
+  <h2><span class="num">00</span> Binary files: fwrite and fread</h2>
+  <p class="lead">A text file stores the <i>characters</i> of a number. A binary file stores the number's <i>bytes</i> exactly as they are in memory. That makes records fixed-size, so you can jump straight to record n with <code>fseek</code>.</p>
+  <div class="defcard rv">
+    <div class="dh"><span>📘 Definition</span>{W("c_files","C Files")}</div>
+    <p><code>fwrite(&amp;x, size, count, fp)</code> writes <code>count</code> items of <code>size</code> bytes from memory to the file. <code>fread(&amp;x, size, count, fp)</code> reads them back and returns how many items it read.</p>
+  </div>
+  <h3><span class="lbl anim">Text vs Binary</span> How is a number stored?</h3>
+  <div class="stage rv">
+    <div class="ctrls"><label>int</label><input type="text" id="tbN" value="12345" maxlength="10" style="width:130px"></div>
+    <div class="rowlab">text file: <code>fprintf(fp, "%d\n", n)</code></div>
+    <div class="bytes" id="tbText"></div>
+    <div class="rowlab">binary file: <code>fwrite(&amp;n, sizeof(int), 1, fp)</code></div>
+    <div class="bytes" id="tbBin"></div>
+    <div class="facts" id="tbFacts" style="margin-top:var(--s3)"></div>
+  </div>
+  <h3><span class="lbl anim">Record Lab</span> Jump to record n with fseek</h3>
+  <div class="stage rv">
+    <div class="ctrls"><label>record number</label><input type="range" id="rcN" min="1" max="4" value="3" style="width:150px"><b class="mono" id="rcNv">3</b></div>
+<pre class="code" id="rcCode" data-plain style="margin-top:var(--s3)"></pre>
+    <div class="bytes" id="rcBytes"></div>
+    <div class="legend" id="rcLeg"></div>
+    <div class="facts" id="rcFacts" style="margin-top:var(--s3)"></div>
+  </div>
+  <div class="callout rv"><b>Always open binary files in binary mode</b>Use <code>"rb"</code>, <code>"wb"</code>, <code>"ab"</code>, and check that <code>fread</code>/<code>fwrite</code> returned the number of items you asked for.</div>
+  <div class="predict rv" data-answer="4">
+    <div class="q">How many bytes does <code>fwrite(&amp;n, sizeof(int), 1, fp)</code> write for <code>n = 5</code> (on a PC)?</div>
+    <div class="opts"><button>1</button><button>2</button><button>4</button><button>5</button></div>
+    <div class="why">An <code>int</code> is 4 bytes, so always 4, whether it is 5 or 2000000000. The text form would take 2 bytes for "5\n" but 11 for a big number.</div>
+  </div>
+</section>
+
+<!-- ===================================================== errors -->
+<section class="topic" id="errors">
+  <h2><span class="num">00</span> Error handling</h2>
+  <p class="lead">Files can fail: a missing name, no permission, a full disk. A program that does not check will crash or silently lose data.</p>
+  <div class="tbl-wrap rv"><table class="t">
+    <tr><th>Check</th><th>How</th></tr>
+    <tr><td><code>fopen</code> failed?</td><td><code>if (fp == NULL)</code>, then <code>perror("fopen")</code> prints a reason such as <i>No such file or directory</i></td></tr>
+    <tr><td>read finished or failed?</td><td>look at the return value: <code>fgets</code> → NULL, <code>fscanf</code> → fewer items than asked, <code>fgetc</code> → EOF</td></tr>
+    <tr><td><code>fread</code> / <code>fwrite</code> complete?</td><td>compare the returned count with the count you asked for</td></tr>
+    <tr><td>Why did it stop?</td><td><code>feof(fp)</code> (end reached) or <code>ferror(fp)</code> (a real error), asked <b>after</b> the failure</td></tr>
+  </table></div>
+  <h3><span class="lbl anim">Error Lab</span> What happens with and without the check?</h3>
+  <div class="stage rv">
+    <div class="ctrls"><select id="erS" aria-label="Scenario"></select></div>
+    <pre class="code" id="erCode" data-plain style="margin-top:var(--s3)"></pre>
+    <div class="rowlab">console</div>
+    <pre class="codebox" id="erOut"></pre>
+    <div class="facts" id="erFacts" style="margin-top:var(--s3)"></div>
+    <div class="eqline" id="erNote" style="margin-top:var(--s3)"></div>
+  </div>
+</section>
+
+<!-- ===================================================== cmd -->
+<section class="topic" id="cmd">
+  <h2><span class="num">00</span> Command-line arguments</h2>
+  <p class="lead">Programs like <code>copy a.txt b.txt</code> get their file names from the command line, not from <code>scanf</code>. C hands them to <code>main</code> as <code>argc</code> and <code>argv</code>.</p>
+  <div class="defcard rv">
+    <div class="dh"><span>📘 Definition</span></div>
+    <dl class="defs">
+      <dt><code>argc</code></dt><dd><b>arg count</b>: how many words were typed, including the program name.</dd>
+      <dt><code>argv</code></dt><dd><b>arg vector</b>: an array of strings. <code>argv[0]</code> is the program name, <code>argv[1]</code> the first argument, and so on.</dd>
+    </dl>
+  </div>
+  <h3><span class="lbl anim">Command Lab</span> Type a command and see argc and argv</h3>
+  <div class="stage rv">
+    <div class="ctrls"><label>command</label><input type="text" id="cmI" value="./copy notes.txt backup.txt" maxlength="60" style="width:340px"></div>
+<pre class="code" id="cmCode" data-plain style="margin-top:var(--s3)">int main(int argc, char *argv[]) {
+    if (argc != 3) {
+        printf("Usage: %s source dest\n", argv[0]);
+        return 1;
+    }
+    FILE *in  = fopen(argv[1], "r");
+    FILE *out = fopen(argv[2], "w");
+    /* ... copy ... */
+}</pre>
+    <div class="facts" id="cmFacts" style="margin-top:var(--s3)"></div>
+    <div class="tbl-wrap"><table class="btab" id="cmTab"></table></div>
+    <div class="eqline" id="cmNote" style="margin-top:var(--s3)"></div>
+  </div>
+  <div class="callout rv"><b>Quotes keep spaces together</b><code>./copy "my notes.txt" out.txt</code> is 3 arguments, because the quotes make <code>my notes.txt</code> one word. Try it in the lab.</div>
+  <div class="predict rv" data-answer="3">
+    <div class="q">You run <code>./prog a b</code>. What is <code>argc</code>?</div>
+    <div class="opts"><button>2</button><button>3</button><button>1</button><button>0</button></div>
+    <div class="why">The program name counts: <code>argv[0]</code> = "./prog", <code>argv[1]</code> = "a", <code>argv[2]</code> = "b". So argc is <b>3</b>.</div>
+  </div>
+</section>
+
+<!-- ===================================================== prob -->
+<section class="topic" id="prob">
+  <h2><span class="num">00</span> Class problems and Q&amp;A</h2>
+  <p class="lead">Six problems, easiest first. Students try each with the hints before the trainer key is opened. Run each solution on a PC and open the file it creates.</p>
+
+  <details class="qa rv"><summary>P1 · Write the numbers 1 to 10 to <code>nums.txt</code>, one per line.</summary><div>
+    <div class="hint"><b>Hint 1</b> · Open with a mode that creates and writes.</div>
+    <div class="hint"><b>Hint 2</b> · <code>fprintf(fp, "%d\n", i)</code> inside a loop. Don't forget <code>fclose</code>.</div>
+    <details class="fold"><summary>Trainer key</summary><div class="body"><pre class="code" data-plain>
+FILE *fp = fopen("nums.txt", "w");
+if (fp == NULL) { perror("fopen"); return 1; }
+for (int i = 1; i &lt;= 10; i++)
+    fprintf(fp, "%d\n", i);
+fclose(fp);
+</pre></div></details>
+  </div></details>
+
+  <details class="qa rv"><summary>P2 · Read <code>nums.txt</code> and print the sum of all numbers.</summary><div>
+    <div class="hint"><b>Hint 1</b> · Pattern: <i>accumulate</i>, but the loop ends at the end of the file.</div>
+    <div class="hint"><b>Hint 2</b> · <code>fscanf</code> returns 1 each time it reads a number. Use that in the loop test.</div>
+    <div class="hint"><b>Hint 3</b> · Run the Read / Write Lab → <b>Read numbers and add</b>.</div>
+    <details class="fold"><summary>Trainer key</summary><div class="body"><pre class="code" data-plain>
+FILE *fp = fopen("nums.txt", "r");
+if (fp == NULL) { perror("fopen"); return 1; }
+int x, sum = 0;
+while (fscanf(fp, "%d", &amp;x) == 1)
+    sum += x;
+fclose(fp);
+printf("Sum = %d\n", sum);
+</pre></div></details>
+  </div></details>
+
+  <details class="qa rv"><summary>P3 · Add a line to <code>log.txt</code> each time the program runs, without losing old lines.</summary><div>
+    <div class="hint"><b>Hint 1</b> · Which mode keeps old data and writes at the end?</div>
+    <div class="hint"><b>Hint 2</b> · Run it twice and open the file. Try the same with <code>"w"</code> to see the difference.</div>
+    <details class="fold"><summary>Trainer key</summary><div class="body"><pre class="code" data-plain>
+FILE *fp = fopen("log.txt", "a");
+if (fp == NULL) { perror("fopen"); return 1; }
+fprintf(fp, "Program started\n");
+fclose(fp);
+</pre></div></details>
+  </div></details>
+
+  <details class="qa rv"><summary>P4 · Count the lines, words and characters in a text file.</summary><div>
+    <div class="hint"><b>Hint 1</b> · Read one character at a time with <code>fgetc</code> until EOF.</div>
+    <div class="hint"><b>Hint 2</b> · Lines: count <code>'\n'</code>. Words: use the in-word flag from Day 4.</div>
+    <details class="fold"><summary>Trainer key</summary><div class="body"><pre class="code" data-plain>
+int ch, lines = 0, words = 0, chars = 0, in = 0;
+while ((ch = fgetc(fp)) != EOF) {
+    chars++;
+    if (ch == '\n') lines++;
+    if (ch == ' ' || ch == '\n' || ch == '\t') in = 0;
+    else if (!in) { in = 1; words++; }
+}
+printf("%d %d %d\n", lines, words, chars);
+</pre></div></details>
+  </div></details>
+
+  <details class="qa rv"><summary>P5 · Copy one file to another, with the file names given on the command line.</summary><div>
+    <div class="hint"><b>Hint 1</b> · <code>argc</code> must be 3. Print a usage message otherwise.</div>
+    <div class="hint"><b>Hint 2</b> · Open <code>argv[1]</code> for reading and <code>argv[2]</code> for writing, and check both.</div>
+    <div class="hint"><b>Hint 3</b> · Read a character, write it, until EOF.</div>
+    <details class="fold"><summary>Trainer key</summary><div class="body"><pre class="code" data-plain>
+int main(int argc, char *argv[]) {
+    if (argc != 3) { printf("Usage: %s src dst\n", argv[0]); return 1; }
+    FILE *in  = fopen(argv[1], "r");
+    FILE *out = fopen(argv[2], "w");
+    if (in == NULL || out == NULL) { perror("fopen"); return 1; }
+    int ch;
+    while ((ch = fgetc(in)) != EOF)
+        fputc(ch, out);
+    fclose(in); fclose(out);
+    return 0;
+}
+</pre></div></details>
+  </div></details>
+
+  <details class="qa rv"><summary>P6 · Store 3 students in a binary file, then read back only the 2nd.</summary><div>
+    <div class="hint"><b>Hint 1</b> · Use the <code>struct Student</code> from the forenoon and mode <code>"wb"</code>.</div>
+    <div class="hint"><b>Hint 2</b> · <code>fwrite(s, sizeof(struct Student), 3, fp)</code> writes all three at once.</div>
+    <div class="hint"><b>Hint 3</b> · To read record 2: <code>fseek(fp, 1 * sizeof(struct Student), SEEK_SET)</code>. Try it in the Record Lab.</div>
+    <details class="fold"><summary>Trainer key</summary><div class="body"><pre class="code" data-plain>
+struct Student { int roll; float marks; };
+struct Student s[3] = {{101, 72.5}, {102, 91.0}, {103, 65.5}}, t;
+FILE *fp = fopen("stu.dat", "wb");
+fwrite(s, sizeof(struct Student), 3, fp);
+fclose(fp);
+fp = fopen("stu.dat", "rb");
+fseek(fp, 1 * sizeof(struct Student), SEEK_SET);
+fread(&amp;t, sizeof(struct Student), 1, fp);
+printf("%d %.1f\n", t.roll, t.marks);   // 102 91.0
+fclose(fp);
+</pre></div></details>
+  </div></details>
+
+  <details class="qa rv"><summary>Why does my data not appear in the file until the program ends?</summary><div>Output is <b>buffered</b>. It reaches the disk on <code>fclose</code>, <code>fflush</code>, or when the buffer fills. Always call <code>fclose</code>.</div></details>
+  <details class="qa rv"><summary>What is the difference between <code>fgets</code> and <code>fscanf("%s")</code>?</summary><div><code>fscanf("%s")</code> stops at the first space, so it reads a word. <code>fgets</code> reads the whole line, spaces and the newline included.</div></details>
+  <details class="qa rv"><summary>What does EOF mean? Is it a character in the file?</summary><div>No. <b>EOF</b> is a special return value (usually −1) that read functions give when there is nothing more to read. That is why <code>fgetc</code> returns an <code>int</code>, not a <code>char</code>.</div></details>
+  <details class="qa rv"><summary>Why does the path with backslashes fail on Windows?</summary><div>In a C string, <code>\n</code> and <code>\t</code> are escapes. Write <code>"C:\\data\\a.txt"</code> (doubled) or use forward slashes.</div></details>
+  <details class="qa rv"><summary>Where does the program look for a file named only <code>notes.txt</code>?</summary><div>In the <b>current working directory</b>, which is where you ran the program from, not necessarily where the <code>.c</code> file is.</div></details>
+  <details class="qa rv"><summary>Where is file handling used in electronics?</summary><div>Data loggers (sensor readings saved to an SD card), configuration files, firmware images, and logs of events. Binary records of fixed size are common because they are small and fast.</div></details>
+</section>

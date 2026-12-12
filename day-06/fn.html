@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 6 · FN — Searching & Sorting | KIOT Training</title>
+<style>
+/* KIOT Training Visualizers — shared styles (v2: spacing & rhythm pass)
+   Projector-first: big type, high contrast, generous whitespace. Dark default + light toggle. */
+:root{
+  --bg:#0b1210; --bg2:#0e1714; --card:#121c18; --card2:#18251f; --line:#25362e; --line2:#1c2a24;
+  --ink:#ecf4ee; --ink2:#b3c4ba; --ink3:#7f9389;
+  --brand:#34d399; --brand-ink:#04130c; --brand2:#a3e635; --accent:#67e8f9; --ok:#4ade80; --warn:#fbbf24; --bad:#f87171; --pink:#f0abfc;
+  --grad:linear-gradient(135deg,#10b981 0%,#34d399 45%,#a3e635 100%);
+  --c-kw:#c4b5fd; --c-type:#67e8f9; --c-num:#fcd34d; --c-str:#bef264; --c-com:#6b8379; --c-fn:#93c5fd;
+  --radius:16px; --radius-sm:10px; --shadow:0 12px 32px rgba(0,0,0,.3);
+  --mono:"JetBrains Mono","Cascadia Code",Consolas,"Courier New",monospace;
+  --sans:"Inter","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  --s1:6px; --s2:10px; --s3:14px; --s4:20px; --s5:28px; --s6:40px; --s7:64px; --s8:96px;
+  --bar:64px; --read:1120px;
+}
+html[data-theme="light"]{
+  --bg:#f4f8f5; --bg2:#eaf2ec; --card:#ffffff; --card2:#f1f7f3; --line:#d3e2d8; --line2:#e3ede6;
+  --ink:#10201a; --ink2:#3f5a4c; --ink3:#6f8679;
+  --brand:#059669; --brand-ink:#ffffff; --brand2:#65a30d; --accent:#0e7490;
+  --c-kw:#6d28d9; --c-type:#0e7490; --c-num:#b45309; --c-str:#3f6212; --c-com:#94a3b8; --c-fn:#1d4ed8;
+  --shadow:0 8px 24px rgba(16,32,26,.07);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--bar) + 20px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--brand2)}
+p{margin:0 0 var(--s3)}
+ul{margin:0;padding-left:1.2em} li+li{margin-top:6px}
+code,kbd,pre{font-family:var(--mono)}
+:not(pre)>code{background:var(--card2);border:1px solid var(--line);padding:.08em .42em;border-radius:6px;font-size:.88em;white-space:nowrap}
+kbd{display:inline-block;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:0 6px;font-size:.85em;background:var(--card2)}
+
+/* ---------- top bar ---------- */
+.topbar{position:sticky;top:0;z-index:50;height:var(--bar);display:flex;align-items:center;gap:var(--s3);padding:0 var(--s5);
+  background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line2)}
+.brand{display:flex;align-items:center;gap:var(--s2);font-weight:800;letter-spacing:.2px;text-decoration:none;color:var(--ink);white-space:nowrap}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--grad);display:grid;place-items:center;color:#04130c;font:800 14px var(--mono);flex:none}
+.crumb{color:var(--ink3);font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:var(--s3);border-left:1px solid var(--line)}
+.spacer{flex:1}
+.topbar .btn{white-space:nowrap}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 16px;border-radius:var(--radius-sm);
+  cursor:pointer;font:600 .92rem var(--sans);text-decoration:none;transition:border-color .15s,transform .15s,background .15s;line-height:1.2}
+.btn:hover{border-color:var(--brand);transform:translateY(-1px)}
+.btn.primary{background:var(--grad);border-color:transparent;color:#04130c;font-weight:700}
+.btn.sm{padding:7px 13px;font-size:.86rem}
+.btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
+.btn.on{background:color-mix(in srgb,var(--brand) 22%,var(--card));color:var(--ink);border-color:var(--brand)}
+.btn.icon{width:38px;justify-content:center;padding-left:0;padding-right:0}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:272px minmax(0,1fr);max-width:1520px;margin:0 auto}
+.toc{position:sticky;top:var(--bar);height:calc(100vh - var(--bar));overflow:auto;padding:var(--s6) var(--s4) var(--s6) var(--s5);border-right:1px solid var(--line2)}
+.toc h4{margin:0 0 var(--s3);font-size:.72rem;text-transform:uppercase;letter-spacing:1.6px;color:var(--ink3)}
+.toc h4:not(:first-child){margin-top:var(--s6)}
+.toc a{display:block;padding:8px 12px;margin:2px 0;border-radius:8px;color:var(--ink2);text-decoration:none;font-size:.92rem;line-height:1.4;border-left:3px solid transparent}
+.toc a:hover{background:var(--card)}
+.toc a.active{color:var(--ink);background:var(--card);border-left-color:var(--brand);font-weight:600}
+main{width:100%;max-width:calc(var(--read) + 2*var(--s7));margin:0 auto;padding:var(--s6) var(--s7) 160px;min-width:0}
+@media (max-width:1100px){main{padding:var(--s6) var(--s5) 120px}}
+@media (max-width:980px){.layout{grid-template-columns:1fr}.toc{display:none}}
+@media (max-width:700px){
+  :root{--bar:56px}
+  body{font-size:16px}
+  .topbar{padding:0 var(--s3);gap:var(--s2)}
+  .crumb,.brand .txt{display:none}
+  main{padding:var(--s5) var(--s3) 100px}
+}
+
+/* ---------- hero ---------- */
+.hero{position:relative;isolation:isolate;overflow:hidden;padding:var(--s6) var(--s6) var(--s5);border-radius:24px;background:
+  radial-gradient(700px 320px at 95% 0%,color-mix(in srgb,var(--brand) 30%,transparent),transparent 70%),
+  radial-gradient(600px 280px at 0% 120%,color-mix(in srgb,var(--brand2) 16%,transparent),transparent 70%),var(--card);
+  border:1px solid color-mix(in srgb,var(--brand) 30%,var(--line));margin-bottom:var(--s6);box-shadow:var(--shadow)}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background-image:linear-gradient(color-mix(in srgb,var(--brand) 9%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--brand) 9%,transparent) 1px,transparent 1px);
+  background-size:24px 24px;-webkit-mask-image:linear-gradient(90deg,transparent 35%,#000);mask-image:linear-gradient(90deg,transparent 35%,#000)}
+.hero h1 .g,.grad-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .tag{display:inline-block;font:700 .74rem var(--mono);letter-spacing:1.4px;text-transform:uppercase;color:var(--brand);margin-bottom:var(--s3)}
+.hero h1{margin:0 0 var(--s3);font-size:2.6rem;line-height:1.15;letter-spacing:-.5px}
+.hero p{margin:0;color:var(--ink2);max-width:68ch;font-size:1.06rem}
+.chips{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s5)}
+.chip{font:600 .8rem var(--mono);padding:5px 12px;border-radius:999px;background:var(--card2);border:1px solid var(--line);color:var(--ink2)}
+@media (max-width:700px){.hero{padding:var(--s5) var(--s4)}.hero h1{font-size:1.9rem}}
+
+/* ---------- sections & vertical rhythm ---------- */
+section.topic{margin:0;padding:var(--s7) 0 var(--s4);border-top:1px solid var(--line2)}
+section.topic:first-of-type{border-top:0;padding-top:0}
+.topic>h2{font-size:1.9rem;line-height:1.25;margin:0 0 var(--s3);display:flex;align-items:center;gap:var(--s3);letter-spacing:-.3px}
+.num{font:800 .95rem var(--mono);background:var(--grad);color:#04130c;border-radius:10px;padding:5px 11px;flex:none}
+.lead{color:var(--ink2);margin:0 0 var(--s2);font-size:1.08rem;max-width:72ch}
+h3{font-size:1.18rem;line-height:1.35;margin:var(--s6) 0 0;display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap}
+/* every block inside a topic gets the same top gap */
+.topic>:is(.card,.stage,.tbl-wrap,.grid2,.grid3,.callout,.analogy,.predict,pre,.codewrap,details,.anat,.ladder,p:not(.lead)){margin-top:var(--s4)}
+.topic>details+details{margin-top:var(--s2)}
+.topic>:is(.callout,.analogy)+:is(.callout,.analogy,.predict){margin-top:var(--s3)}
+.topic>p{max-width:78ch;color:var(--ink2)}
+
+.lbl{font:700 .68rem var(--mono);text-transform:uppercase;letter-spacing:1.2px;padding:4px 9px;border-radius:6px}
+.lbl.concept{background:color-mix(in srgb,var(--c-kw) 18%,transparent);color:var(--c-kw)}
+.lbl.tech{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.lbl.real{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.lbl.anim{background:color-mix(in srgb,var(--pink) 18%,transparent);color:var(--pink)}
+.lbl.ex{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+html[data-theme="light"] .lbl.real{color:#047857}
+html[data-theme="light"] .lbl.ex{color:#b45309}
+html[data-theme="light"] .lbl.concept{color:#6d28d9}
+html[data-theme="light"] .lbl.tech{color:#0e7490}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:var(--s4) var(--s5);box-shadow:var(--shadow)}
+.card>b:first-child{display:block;margin-bottom:var(--s2);font-size:1.02rem}
+.card p{color:var(--ink2)}
+.card>:last-child{margin-bottom:0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s4)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s4)}
+.grid2>pre,.grid3>pre,.grid2>.codewrap{margin:0}
+@media (max-width:900px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+
+.callout{border-left:4px solid var(--brand);background:var(--card2);padding:var(--s3) var(--s4);border-radius:0 var(--radius-sm) var(--radius-sm) 0;color:var(--ink2)}
+.callout.warn{border-color:var(--warn)} .callout.bad{border-color:var(--bad)} .callout.ok{border-color:var(--ok)}
+.callout>b:first-child{display:block;margin-bottom:4px;color:var(--ink)}
+.analogy{display:flex;gap:var(--s4);align-items:flex-start;background:linear-gradient(90deg,color-mix(in srgb,var(--ok) 10%,transparent),transparent 80%);
+  border:1px solid color-mix(in srgb,var(--ok) 30%,var(--line));border-radius:var(--radius);padding:var(--s4) var(--s5);color:var(--ink2)}
+.analogy b{color:var(--ink)}
+.analogy .ico{font-size:1.8rem;line-height:1;flex:none;margin-top:2px}
+
+/* ---------- tables ---------- */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--card)}
+table.t{width:100%;border-collapse:collapse;font-size:.95rem}
+table.t th{background:var(--card2);text-align:left;font-weight:700;color:var(--ink3);font-size:.74rem;text-transform:uppercase;letter-spacing:1px;white-space:nowrap}
+table.t th,table.t td{padding:13px 18px;border-bottom:1px solid var(--line2);vertical-align:top}
+table.t tr:last-child td{border-bottom:0}
+table.t tbody tr:hover td,table.t tr:hover td{background:color-mix(in srgb,var(--brand) 6%,transparent)}
+table.t td:first-child{white-space:nowrap}
+
+/* ---------- code ---------- */
+pre.code{background:#08100d;color:#e6e9f5;border:1px solid var(--line);border-radius:var(--radius);padding:var(--s4) var(--s4);overflow:auto;font-size:.92rem;line-height:1.75;margin:0;position:relative;tab-size:4}
+html[data-theme="light"] pre.code{background:#0d1a15}
+pre.code .ln{display:block;padding:0 10px;margin:0 -10px;border-radius:6px;transition:background .25s}
+pre.code .ln.hl{background:rgba(52,211,153,.18);box-shadow:inset 3px 0 0 var(--brand)}
+.tk-kw{color:#c4b5fd}.tk-ty{color:#67e8f9}.tk-num{color:#fcd34d}.tk-str{color:#bef264}.tk-com{color:#6b8379;font-style:italic}.tk-fn{color:#93c5fd}.tk-pp{color:#f0abfc}
+.out{background:#050b08;color:#a7f3c0;border-radius:var(--radius-sm);padding:12px 16px;font:.92rem/1.7 var(--mono);border:1px solid #1d2f27;white-space:pre-wrap;min-height:2.6em}
+.out::before{content:"OUTPUT";display:block;font:700 .66rem var(--mono);letter-spacing:1.4px;color:#475569;margin-bottom:4px}
+.grid2 .out{align-self:start}
+.note{color:var(--ink3);font-size:.92rem;margin-top:var(--s3)}
+
+/* ---------- animation stage & player ---------- */
+.stage{background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:var(--s5);position:relative;overflow:hidden}
+.stage>*+*{margin-top:var(--s4)}
+.stage>.ctrls+*{margin-top:var(--s4)}
+@media (max-width:700px){.stage{padding:var(--s4)}}
+.player{margin-top:var(--s5)!important;padding-top:var(--s4);border-top:1px dashed var(--line)}
+.player .cap{font-size:1rem;line-height:1.6;color:var(--ink);background:var(--card);border:1px solid var(--line);border-left:4px solid var(--brand);border-radius:var(--radius-sm);padding:12px 16px;min-height:52px}
+.player .pctl{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap;margin-top:var(--s3)}
+.player .cnt{font:600 .82rem var(--mono);color:var(--ink3);margin-left:var(--s2)}
+.dots{display:flex;gap:6px;margin-left:auto}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--line);transition:.2s}
+.dots i.on{background:var(--brand)}
+.ctrls{display:flex;flex-wrap:wrap;gap:var(--s3);align-items:center}
+.ctrls label{font-size:.9rem;color:var(--ink2)}
+.ctrls .muted{font-size:.88rem}
+input[type=number],input[type=text],select{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius-sm);padding:8px 12px;font:.95rem var(--mono);min-height:40px}
+input:focus,select:focus,.btn:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+input[type=range]{accent-color:var(--brand)}
+
+/* ---------- predict quiz ---------- */
+.predict{background:linear-gradient(135deg,color-mix(in srgb,var(--warn) 9%,var(--card)),var(--card));border:1px solid color-mix(in srgb,var(--warn) 35%,var(--line));border-radius:var(--radius);padding:var(--s4) var(--s5)}
+.predict .q{font-weight:600;line-height:1.6}
+.predict .q::before{content:"🤔 Predict  ";color:var(--warn);font-weight:800}
+.opts{display:flex;flex-wrap:wrap;gap:var(--s3);margin-top:var(--s4)}
+.opts button{font:600 .98rem var(--mono);padding:10px 20px;min-width:72px;border-radius:var(--radius-sm);border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;transition:.15s}
+.opts button:hover{border-color:var(--warn);transform:translateY(-1px)}
+.opts button.right{background:color-mix(in srgb,var(--ok) 25%,var(--card));border-color:var(--ok)}
+.opts button.wrong{background:color-mix(in srgb,var(--bad) 22%,var(--card));border-color:var(--bad);animation:shake .35s}
+.predict .why{display:none;margin-top:var(--s4);padding:var(--s3) var(--s4);border-radius:var(--radius-sm);background:var(--card2);border:1px dashed var(--line);color:var(--ink2)}
+.predict.done .why{display:block;animation:fade .4s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--brand) 55%,transparent)}50%{box-shadow:0 0 0 8px transparent}}
+
+/* ---------- Q&A ---------- */
+details.qa{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-sm);padding:0 var(--s4);transition:border-color .2s}
+details.qa[open]{border-color:color-mix(in srgb,var(--brand) 45%,var(--line))}
+details.qa summary{cursor:pointer;padding:var(--s3) 0;font-weight:600;list-style:none;display:flex;gap:var(--s2);align-items:baseline}
+details.qa summary::-webkit-details-marker{display:none}
+details.qa summary::before{content:"Q";font:800 .8rem var(--mono);color:var(--brand2);flex:none;width:18px}
+details.qa summary::after{content:"+";margin-left:auto;color:var(--ink3);font:700 1.1rem var(--mono);flex:none;padding-left:var(--s3)}
+details.qa[open] summary::after{content:"–"}
+details.qa[open] summary{border-bottom:1px dashed var(--line)}
+details.qa>div{padding:var(--s3) 0 var(--s4);color:var(--ink2)}
+details.qa>div>pre{margin:var(--s2) 0 var(--s3)}
+details.qa>div>p:last-child{margin-bottom:0}
+
+/* ---------- reveal on scroll ---------- */
+.rv{opacity:0;transform:translateY(14px);transition:opacity .55s,transform .55s}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}*{animation-duration:.01ms!important}}
+
+/* ---------- index page ---------- */
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:var(--s4)}
+.day{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:var(--s4) var(--s4) var(--s4);text-decoration:none;color:var(--ink);transition:.2s;display:flex;flex-direction:column;gap:var(--s2);min-height:210px}
+.day:not(.locked):hover{transform:translateY(-3px);border-color:var(--brand);box-shadow:var(--shadow)}
+.day .d{font:800 .78rem var(--mono);color:var(--brand2);letter-spacing:1.2px}
+.day h3{margin:0 0 var(--s1);font-size:1.12rem;line-height:1.35}
+.day .s{font-size:.86rem;color:var(--ink2);line-height:1.5;display:grid;grid-template-columns:28px 1fr;gap:6px}
+.day .s b{color:var(--ink);font:700 .78rem var(--mono);padding-top:2px}
+.day .st{position:absolute;top:var(--s4);right:var(--s4);font:700 .64rem var(--mono);padding:4px 9px;border-radius:999px;text-transform:uppercase;letter-spacing:.8px}
+.st.live{background:color-mix(in srgb,var(--ok) 20%,transparent);color:var(--ok)}
+.st.soon{background:var(--card2);color:var(--ink3)}
+.st.test{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn)}
+.day.locked{opacity:.6}
+.day.live{border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
+.day .links{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2);margin-top:auto;padding-top:var(--s3)}
+.day .links .btn{justify-content:center}
+.track{margin:var(--s7) 0 var(--s4);display:flex;align-items:center;gap:var(--s3);font-size:1.25rem}
+.track .bar{flex:1;height:1px;background:var(--line)}
+footer{color:var(--ink3);font-size:.88rem;text-align:center;padding:var(--s7) 0 var(--s5);line-height:1.9}
+
+/* pager */
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:var(--s4);margin-top:var(--s7)}
+.pager a{text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:var(--s4);color:var(--ink);font-weight:600;transition:.15s}
+.pager a:hover{border-color:var(--brand);transform:translateY(-2px)}
+.pager small{display:block;color:var(--ink3);font-weight:500;margin-bottom:2px}
+
+.progress{position:fixed;top:0;left:0;height:3px;background:var(--grad);z-index:60;width:0}
+.totop{position:fixed;right:24px;bottom:24px;z-index:40;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:1.1rem;cursor:pointer;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.25s}
+.totop.show{opacity:1;pointer-events:auto}
+.mono{font-family:var(--mono)}
+.muted{color:var(--ink3)}
+.hide{display:none!important}
+
+/* ===================== v2 components ===================== */
+.skiplink{position:absolute;left:12px;top:-80px;z-index:100;padding:10px 14px;border-radius:8px;background:var(--card);border:1px solid var(--brand);color:var(--ink)}
+.skiplink:focus{top:10px}
+
+/* one-topic-at-a-time mode */
+body.one-topic section.topic:not(.current){display:none}
+body.one-topic section.topic{border-top:0;padding-top:0;animation:fade .35s}
+body.one-topic .hero{margin-bottom:var(--s6)}
+body.one-topic:not(.first-topic) .hero{display:none}
+.lesson-eyebrow{display:none;font:700 .74rem var(--mono);letter-spacing:1.4px;text-transform:uppercase;color:var(--brand);margin:0 0 var(--s3)}
+body.one-topic .lesson-eyebrow{display:block}
+.topic-nav{display:grid;grid-template-columns:1fr 1fr;gap:var(--s4);margin-top:var(--s7);padding-top:var(--s5);border-top:1px solid var(--line2)}
+.topic-nav a{display:block;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:var(--s4);color:var(--ink);font-weight:600;transition:.15s}
+.topic-nav a:hover{border-color:var(--brand);transform:translateY(-2px)}
+.topic-nav a.next{text-align:right}
+.topic-nav small{display:block;color:var(--ink3);font-weight:500;margin-bottom:2px}
+body:not(.one-topic) .topic-nav{display:none}
+.toc .num-i{display:inline-block;min-width:24px;font:700 .75rem var(--mono);color:var(--ink3)}
+.toc a.active .num-i{color:var(--brand)}
+.msel{display:none;width:100%;margin-bottom:var(--s5)}
+@media (max-width:980px){.msel{display:block}}
+.viewtoggle .lbl-all{display:none} body:not(.one-topic) .viewtoggle .lbl-all{display:inline} body:not(.one-topic) .viewtoggle .lbl-one{display:none}
+@media (max-width:700px){.viewtoggle{display:none}}
+
+/* step chips inside a player */
+.schips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:var(--s3);scrollbar-width:thin}
+.schips button{flex:none;display:inline-flex;align-items:center;gap:7px;font:600 .8rem var(--mono);padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink2);cursor:pointer;transition:.15s}
+.schips button i{font-style:normal;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--card2);color:var(--ink3);font-size:.72rem}
+.schips button:hover{border-color:var(--brand)}
+.schips button.seen{color:var(--ink)} .schips button.seen i{background:color-mix(in srgb,var(--brand) 25%,var(--card2));color:var(--brand)}
+.schips button.cur{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 14%,var(--card));color:var(--ink)}
+.schips button.cur i{background:var(--grad);color:#04130c}
+
+/* code: line numbers + copy */
+.codewrap{position:relative}
+.codewrap>pre.code{margin:0}
+pre.code.nums{counter-reset:ln;padding-left:0}
+pre.code.nums .ln{counter-increment:ln;padding-left:52px;margin-left:0;position:relative}
+pre.code.nums .ln::before{content:counter(ln);position:absolute;left:0;width:36px;text-align:right;color:#4d6359;user-select:none}
+.copy{position:absolute;top:10px;right:10px;z-index:2;font:600 .74rem var(--sans);padding:5px 10px;border-radius:8px;border:1px solid #2b4238;background:#0f1b16;color:#b3c4ba;cursor:pointer;opacity:0;transition:.15s}
+.codewrap:hover .copy,.copy:focus-visible{opacity:1}
+.copy.done{color:var(--brand);border-color:var(--brand)}
+
+/* collapsible reference block */
+details.fold{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:0 var(--s4)}
+details.fold>summary{cursor:pointer;list-style:none;padding:var(--s3) 0;font-weight:700;display:flex;align-items:center;gap:var(--s2)}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::before{content:"▸";color:var(--brand);transition:transform .2s;display:inline-block}
+details.fold[open]>summary::before{transform:rotate(90deg)}
+details.fold>summary .muted{font-weight:500;font-size:.86rem;margin-left:auto}
+details.fold[open]>summary{border-bottom:1px solid var(--line2)}
+details.fold>.body{padding:var(--s4) 0}
+details.fold .tbl-wrap{border:0;border-radius:0;background:none}
+.kwgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px}
+.kwgrid code{display:block;text-align:center;padding:8px 6px!important;font-size:.88rem!important;color:var(--c-kw)}
+
+/* definition / example pair */
+.defs{display:grid;gap:var(--s3);margin:0}
+.defs dt{font-weight:700;color:var(--ink)}
+.defs dd{margin:2px 0 0;color:var(--ink2)}
+
+/* print: show everything */
+@media print{
+  body{background:#fff;color:#111}
+  .topbar,.toc,.player,.ctrls,.predict .opts,.totop,.progress,.topic-nav,.msel,.copy{display:none!important}
+  .layout{display:block} main{max-width:none;padding:0}
+  body.one-topic section.topic{display:block!important}
+  .hero,.card,.stage,.callout,.analogy,.predict,details,.tbl-wrap{background:#fff!important;color:#111;border-color:#bbb;box-shadow:none}
+  details>*{display:block}
+}
+body.one-topic:not(.first-topic) .intro{display:none}
+@media (max-width:700px){
+  .topic>h2{font-size:1.45rem;align-items:flex-start}
+  .topic>h2 .num{margin-top:3px;font-size:.85rem}
+  details.fold>summary .muted{display:none}
+  .topic-nav{grid-template-columns:1fr}
+  .topic-nav a.next{text-align:left}
+  .analogy{flex-direction:column;gap:var(--s2)}
+}
+
+/* ===================== v3: definition cards (W3Schools-aligned) ===================== */
+.defcard{position:relative;background:linear-gradient(135deg,color-mix(in srgb,var(--brand) 10%,var(--card)),var(--card) 60%);border:1px solid color-mix(in srgb,var(--brand) 35%,var(--line));border-radius:var(--radius);padding:var(--s4) var(--s5);box-shadow:var(--shadow)}
+.defcard .dh{display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap;margin-bottom:var(--s2)}
+.defcard .dh>span{font:800 .72rem var(--mono);letter-spacing:1.4px;text-transform:uppercase;color:var(--brand)}
+.defcard>p{font-size:1.06rem;line-height:1.75;color:var(--ink);margin:0;max-width:80ch}
+.defcard>p+p{margin-top:var(--s2)}
+.defcard dl.defs{margin-top:var(--s4);padding-top:var(--s4);border-top:1px dashed var(--line);grid-template-columns:minmax(120px,max-content) 1fr;column-gap:var(--s4);row-gap:var(--s2)}
+.defcard dl.defs dt{font:700 .9rem var(--mono);color:var(--brand)}
+.defcard dl.defs dd{margin:0}
+.w3{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font:600 .8rem var(--sans);padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--ink2);text-decoration:none;white-space:nowrap;transition:.15s}
+.w3:hover{border-color:var(--brand);color:var(--ink)}
+.w3 b{font:800 .7rem var(--mono);color:#04130c;background:var(--grad);border-radius:5px;padding:1px 5px}
+.w3list{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s3)}
+.w3list .w3{margin-left:0}
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:var(--s3)}
+.fact{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-sm);padding:var(--s3) var(--s4)}
+.fact small{display:block;font:700 .68rem var(--mono);letter-spacing:1.2px;text-transform:uppercase;color:var(--ink3);margin-bottom:4px}
+.fact b{display:block;font-size:1.05rem;line-height:1.4}
+.fact span{color:var(--ink2);font-size:.9rem}
+.try{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:var(--s4);align-items:start}
+.try .out{margin:0}
+@media (max-width:900px){.try{grid-template-columns:minmax(0,1fr)}.defcard dl.defs{grid-template-columns:1fr}.defcard dl.defs dd{margin-bottom:var(--s2)}}
+.topic>:is(.defcard,.facts,.try,.w3list){margin-top:var(--s4)}
+@media print{.defcard{background:#fff!important}}
+
+/* ===================== scrollbars ===================== */
+/* Firefox */
+html{scrollbar-color:color-mix(in srgb,var(--brand) 55%,var(--line)) var(--bg);scrollbar-width:thin}
+.toc,.tbl-wrap,pre.code,.schips,.reg8,.out{scrollbar-color:color-mix(in srgb,var(--brand) 45%,var(--line)) transparent;scrollbar-width:thin}
+/* Chromium / Edge / Safari */
+::-webkit-scrollbar{width:12px;height:10px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#10b981,#34d399 55%,#a3e635);border-radius:999px;border:3px solid var(--bg)}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#34d399,#a3e635);border-width:2px}
+::-webkit-scrollbar-corner{background:transparent}
+/* inner scroll areas: slimmer, track blends into the surface */
+:is(.toc,.tbl-wrap,pre.code,.schips,.reg8,.out)::-webkit-scrollbar{width:8px;height:8px}
+:is(.toc,.tbl-wrap,pre.code,.schips,.reg8,.out)::-webkit-scrollbar-track{background:transparent}
+:is(.toc,.tbl-wrap,pre.code,.schips,.reg8,.out)::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--brand) 45%,var(--line));border:2px solid transparent;background-clip:padding-box}
+:is(.toc,.tbl-wrap,pre.code,.schips,.reg8,.out)::-webkit-scrollbar-thumb:hover{background:var(--brand);background-clip:padding-box}
+pre.code::-webkit-scrollbar-thumb{background:#2f5a47;background-clip:padding-box}
+pre.code::-webkit-scrollbar-thumb:hover{background:#34d399;background-clip:padding-box}
+html[data-theme="light"] ::-webkit-scrollbar-thumb{border-color:var(--bg)}
+::selection{background:color-mix(in srgb,var(--brand) 35%,transparent)}
+.defcard .dh .w3 + .w3{margin-left:0}
+.predict .q code{white-space:normal;word-break:break-word}
+
+/* ===================== v4: shared interactive components ===================== */
+/* dropdowns */
+select{appearance:none;-webkit-appearance:none;cursor:pointer;font:600 .92rem var(--sans);color:var(--ink);
+  padding:9px 40px 9px 14px;min-height:42px;border-radius:var(--radius-sm);border:1px solid var(--line);
+  background-color:var(--card);
+  background-image:linear-gradient(45deg,transparent 50%,var(--brand) 50%),linear-gradient(135deg,var(--brand) 50%,transparent 50%);
+  background-position:calc(100% - 20px) 52%,calc(100% - 14px) 52%;background-size:6px 6px,6px 6px;background-repeat:no-repeat;
+  transition:border-color .15s,box-shadow .15s;max-width:100%}
+select:hover{border-color:color-mix(in srgb,var(--brand) 60%,var(--line))}
+select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 22%,transparent)}
+select option{background:var(--card);color:var(--ink)}
+input[type=number],input[type=text]{min-height:42px;transition:border-color .15s,box-shadow .15s}
+input[type=number]:focus,input[type=text]:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 22%,transparent)}
+input[type=range]{height:6px;cursor:pointer}
+.ctrls{row-gap:var(--s3)}
+.ctrls b.mono{min-width:2.2em;display:inline-block}
+
+/* segmented toggle */
+.toggle{display:inline-flex;border:1px solid var(--line);border-radius:var(--radius-sm);overflow:hidden;background:var(--card);flex-wrap:wrap}
+.toggle button{border:0;border-right:1px solid var(--line);background:transparent;color:var(--ink2);padding:10px 16px;font:600 .88rem var(--sans);cursor:pointer;transition:.15s;min-height:42px}
+.toggle button:last-child{border-right:0}
+.toggle button:hover{color:var(--ink);background:var(--card2)}
+.toggle button.on{background:color-mix(in srgb,var(--brand) 22%,var(--card));color:var(--ink);box-shadow:inset 0 -2px 0 var(--brand)}
+.toggle button code{background:none;border:0;padding:0;font-size:.86em}
+.keys{display:inline-flex;flex-wrap:wrap;gap:8px}
+.keys .btn{min-width:56px;justify-content:center;font-family:var(--mono)}
+
+/* two-column demo layout */
+.fcwrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:var(--s5);align-items:start}
+.fcwrap.even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media(max-width:1000px){.fcwrap,.fcwrap.even{grid-template-columns:minmax(0,1fr)}}
+.fcside{display:flex;flex-direction:column;gap:var(--s3)}
+.fcside .note{margin:0}
+
+/* step / shape / method cards */
+.steps7{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:var(--s3)}
+.st7{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:var(--s4) var(--s4) var(--s4);position:relative}
+.st7 i{font-style:normal;position:absolute;top:14px;right:16px;font:800 1.6rem var(--mono);color:color-mix(in srgb,var(--brand) 45%,transparent)}
+.st7 b{display:block;margin:0 30px 6px 0;font-size:1.05rem}
+.st7 span{color:var(--ink2);font-size:.94rem;line-height:1.55;display:block}
+.term{background:#050b08;border:1px solid #1d2f27;border-radius:12px;padding:14px 18px;font:.92rem/1.7 var(--mono);color:#a7f3c0;min-height:260px;max-height:340px;overflow:auto;white-space:pre-wrap}
+.term .in{color:#fcd34d}.term .dim{color:#5b7a6c}
+
+/* every block that follows an h3 gets the same breathing room */
+.topic>h3+*{margin-top:var(--s4)!important}
+.topic>:is(.steps7,.shapes,.race,.fcwrap,.chiprow,.keys){margin-top:var(--s4)}
+.stage>.ctrls+*{margin-top:var(--s5)}
+.mt20{margin-top:var(--s4)!important}
+@media(max-width:700px){.toggle{width:100%}.toggle button{flex:1 1 auto}}
+/* long inline code may wrap instead of overflowing (tables keep nowrap) */
+:not(pre)>code{white-space:normal;overflow-wrap:anywhere}
+table.t code,.toggle code,.chip code{white-space:nowrap;overflow-wrap:normal}
+.scrollx{overflow-x:auto;border-radius:14px}
+@media(max-width:700px){.scrollx>svg.fc{min-width:560px}}
+html[data-theme="light"] .lbl.anim{color:#a21caf;background:color-mix(in srgb,#a21caf 12%,transparent)}
+html[data-theme="light"] .predict .q::before{color:#b45309}
+</style>
+<style>
+/* ---- memory strip ---- */
+.mem{display:flex;gap:6px;overflow-x:auto;padding:var(--s3) 2px var(--s3)}
+.mc{flex:0 0 auto;min-width:64px;text-align:center}
+.mc.sep{margin-left:16px}
+.mc .tg{min-height:20px;font:800 .72rem var(--mono);color:var(--accent)}
+.mc .ix{font:700 .76rem var(--mono);color:var(--ink3);margin-bottom:4px;white-space:nowrap}
+.mc .bx{border:2px solid var(--line);background:var(--card2);border-radius:10px;padding:10px 6px;font:800 1.1rem var(--mono);transition:border-color .25s,background .25s,opacity .25s;min-height:46px;display:grid;place-items:center}
+.mc .ad{font:600 .7rem var(--mono);color:var(--ink3);margin-top:5px}
+.mc.cur .bx{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 18%,var(--card2))}
+.mc.hit .bx{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card2))}
+.mc.dim .bx{opacity:.38}
+.mc.sorted .bx{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 16%,var(--card2))}
+.mc.cmp2 .bx{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--card2))}
+.mc.empty .bx{color:var(--ink3);font-weight:600}
+.mc.oob .bx{border-style:dashed;border-color:var(--bad);color:var(--bad);background:transparent}
+.mc.oob .ix{color:var(--bad)}
+/* variable tracker tiles */
+.vt{display:flex;flex-wrap:wrap;gap:8px;margin:var(--s2) 0}
+.vt span{display:inline-flex;gap:8px;align-items:baseline;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 12px;font:700 .95rem var(--mono)}
+.vt span b{color:var(--ink3);font-weight:700}
+.vt span em{font-style:normal;color:var(--brand);font-weight:800}
+/* bars for "why arrays" */
+.cmpbar{display:grid;grid-template-columns:130px minmax(0,1fr) 70px;gap:10px;align-items:center;font:700 .9rem var(--mono);margin:6px 0}
+.cmpbar .tr{height:16px;background:var(--card2);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.cmpbar .tr i{display:block;height:100%;background:var(--grad);border-radius:99px;transition:width .3s}
+.cmpbar .tr i.bad{background:linear-gradient(90deg,var(--bad),var(--accent))}
+/* 2D grids */
+.mg{display:inline-grid;gap:6px;align-items:center}
+.mg .c,.mg .hd{display:grid;place-items:center;border-radius:10px;font:800 1.05rem var(--mono)}
+.mg .hd{color:var(--ink3);font-size:.76rem;font-weight:700;min-height:20px}
+.mg .c{width:62px;height:52px;border:2px solid var(--line);background:var(--card2);transition:border-color .25s,background .25s;cursor:default;position:relative}
+.mg.pick .c{cursor:pointer}
+.mg.pick .c:hover{border-color:var(--brand)}
+.mg.sm .c{width:50px;height:42px;font-size:.95rem}
+.mg .c.row{border-color:color-mix(in srgb,var(--brand) 70%,var(--line));background:color-mix(in srgb,var(--brand) 10%,var(--card2))}
+.mg .c.col{border-color:color-mix(in srgb,var(--accent) 70%,var(--line));background:color-mix(in srgb,var(--accent) 10%,var(--card2))}
+.mg .c.cur{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 24%,var(--card2));transform:scale(1.06)}
+.mg .c.done{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card2))}
+.mg .c.q{color:var(--ink3);font-weight:600}
+.mrow{display:flex;flex-wrap:wrap;gap:var(--s5);align-items:flex-start;margin:var(--s3) 0}
+.mrow figure{margin:0}
+.mrow figcaption{font:700 .78rem var(--mono);color:var(--ink3);margin-bottom:8px;letter-spacing:.5px}
+.mrow .op{align-self:center;font:800 1.8rem var(--mono);color:var(--ink3)}
+.eqline{font:700 1rem var(--mono);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:var(--s3) var(--s4);min-height:50px;overflow-wrap:anywhere}
+.eqline b{color:var(--brand)}
+.warnline{color:var(--bad);font-weight:700}
+.hint{border-left:3px solid var(--brand);padding:4px 0 4px var(--s3);margin:var(--s2) 0;color:var(--ink2)}
+.hint b{color:var(--ink)}
+@media(max-width:700px){.cmpbar{grid-template-columns:90px minmax(0,1fr) 54px}.mg .c{width:50px;height:44px}.mg.sm .c{width:42px;height:38px}}
+.mg button.c{color:var(--ink);padding:0;font-family:var(--mono)}
+table.t.trace th{text-transform:none;letter-spacing:0}
+/* ---- character cells ---- */
+.mc.ch .bx{min-height:44px;font-size:1.15rem}
+.mc.nul .bx{border-color:var(--bad);color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--card2));font-size:.95rem}
+.mc.nl .bx{border-color:var(--accent);color:var(--accent);font-size:.95rem}
+.mc.ch .ad{color:var(--ink3)}
+.mg .c.nul{color:var(--bad);border-style:dashed;font-size:.85rem}
+.mg .c.ch2{font-size:1.05rem}
+.fcol{display:flex;flex-direction:column;gap:var(--s2)}
+.rowlab{font:700 .72rem var(--mono);letter-spacing:1px;text-transform:uppercase;color:var(--ink3);margin:var(--s3) 0 0}
+.cmptab{width:100%;border-collapse:collapse;font:700 .95rem var(--mono)}
+.cmptab td,.cmptab th{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top}
+.sgn{font:800 1.4rem var(--mono);color:var(--brand)}
+.opts button code{background:none;padding:0}
+table.t.trace th{text-transform:none;letter-spacing:0}
+/* bars */
+.cmpbar{display:grid;grid-template-columns:150px minmax(0,1fr) 80px;gap:10px;align-items:center;font:700 .9rem var(--mono);margin:6px 0}
+.cmpbar .tr{height:16px;background:var(--card2);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.cmpbar .tr i{display:block;height:100%;background:var(--grad);border-radius:99px;transition:width .3s}
+.cmpbar .tr i.bad{background:linear-gradient(90deg,var(--bad),var(--accent))}
+.warnline{color:var(--bad);font-weight:700}
+.eqline{font:700 1rem var(--mono);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:var(--s3) var(--s4);min-height:50px;overflow-wrap:anywhere}
+.eqline b{color:var(--brand)}
+.hint{border-left:3px solid var(--brand);padding:4px 0 4px var(--s3);margin:var(--s2) 0;color:var(--ink2)}
+.hint b{color:var(--ink)}
+/* anatomy */
+.sig{font:700 1.15rem/1.8 var(--mono);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:var(--s4) var(--s5);overflow-x:auto;white-space:pre}
+.sig .pt{border-radius:6px;padding:1px 4px;transition:background .25s,box-shadow .25s}
+.sig .pt.on{background:color-mix(in srgb,var(--accent) 28%,transparent);box-shadow:0 0 0 2px var(--accent)}
+.chiprow{display:flex;flex-wrap:wrap;gap:8px;margin:var(--s3) 0}
+.chiprow button{font:700 .85rem var(--mono);background:var(--card);color:var(--ink2);border:1px solid var(--line);border-radius:99px;padding:6px 14px;cursor:pointer;transition:.2s}
+.chiprow button:hover{border-color:var(--brand);color:var(--ink)}
+.chiprow button.on{background:var(--grad);color:#04140c;border-color:transparent}
+/* stack frames */
+.stackview{display:flex;flex-direction:column-reverse;gap:8px;min-height:60px}
+.stk-title{font:700 .72rem var(--mono);letter-spacing:1px;text-transform:uppercase;color:var(--ink3);margin-bottom:6px}
+.fr{border:2px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--card2);transition:border-color .25s,background .25s}
+.fr.act{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--card2))}
+.fr h5{margin:0 0 6px;font:800 .95rem var(--mono);color:var(--ink)}
+.fr h5 small{font:600 .72rem var(--sans);color:var(--ink3);margin-left:8px}
+.fr .v{display:flex;gap:10px;align-items:baseline;font:700 .95rem var(--mono);padding:2px 0}
+.fr .v i{font-style:normal;color:var(--ink3);width:60px}
+.fr .v em{font-style:normal;color:var(--brand);min-width:48px}
+.fr .v u{text-decoration:none;font:600 .72rem var(--mono);color:var(--ink3)}
+.fr .v.chg em{color:var(--accent)}
+.fr .v.q em{color:var(--ink3)}
+/* function machine */
+.fm{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:var(--s4);align-items:center;margin-top:var(--s3)}
+.fm .fin,.fm .fout{display:flex;flex-direction:column;gap:8px;align-items:center;min-height:64px;justify-content:center}
+.fm .tok{font:800 1.1rem var(--mono);background:var(--card2);border:2px solid var(--line);border-radius:10px;padding:8px 16px;min-width:64px;text-align:center}
+.fm .fbox{border:2px solid var(--brand);border-radius:16px;padding:var(--s4) var(--s5);text-align:center;background:color-mix(in srgb,var(--brand) 8%,var(--card));transition:transform .3s,box-shadow .3s}
+.fm .fbox.go{transform:scale(1.07);box-shadow:0 0 0 4px color-mix(in srgb,var(--brand) 30%,transparent)}
+.fm .fbox b{display:block;font:800 1.1rem var(--mono)}
+.fm .fbox small{font:600 .76rem var(--sans);color:var(--ink3)}
+.fm .tok.res{border-color:var(--ok);color:var(--ok)}
+.fm .tok.none{border-style:dashed;color:var(--ink3);font-weight:600;font-size:.85rem}
+.fm .arrow{font:800 1.4rem var(--mono);color:var(--ink3)}
+@media(max-width:700px){.fm{grid-template-columns:1fr}}
+/* pointer lab */
+.cells{display:flex;flex-wrap:wrap;gap:var(--s5);margin:var(--s3) 0}
+.cell{min-width:150px;border:2px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--card2);transition:border-color .25s}
+.cell.hot{border-color:var(--accent)}
+.cell small{display:block;font:700 .72rem var(--mono);color:var(--ink3)}
+.cell b{display:block;font:800 1.5rem var(--mono);color:var(--brand)}
+.cell span{font:600 .72rem var(--mono);color:var(--ink3)}
+/* recursion tree */
+svg.rt{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;min-width:100%}
+svg.rt .e{stroke:var(--line);stroke-width:2;opacity:.18;transition:opacity .3s}
+svg.rt .e.on{opacity:1}
+svg.rt .n rect{fill:var(--card2);stroke:var(--ink3);stroke-dasharray:4 4;stroke-width:2;transition:.3s}
+svg.rt .n{opacity:.2;transition:opacity .3s}
+svg.rt .n.seen{opacity:1}
+svg.rt .n.seen rect{stroke-dasharray:none;stroke:var(--line)}
+svg.rt .n.act rect{stroke:var(--accent);stroke-width:3;fill:color-mix(in srgb,var(--accent) 16%,var(--card2))}
+svg.rt .n.ret rect{stroke:var(--ok);fill:color-mix(in srgb,var(--ok) 14%,var(--card2))}
+svg.rt text{fill:var(--ink);font:700 13px var(--mono);text-anchor:middle;dominant-baseline:central}
+svg.rt .rv{fill:var(--ok);font-weight:800}
+.stat3{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:var(--s3);margin:var(--s3) 0}
+.stat3 div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px}
+.stat3 small{display:block;font:700 .68rem var(--mono);letter-spacing:1px;text-transform:uppercase;color:var(--ink3)}
+.stat3 b{font:800 1.4rem var(--mono);color:var(--brand)}
+.stk-list{display:flex;flex-direction:column-reverse;gap:6px;min-height:40px}
+.stk-list div{border:2px solid var(--line);border-radius:10px;padding:6px 12px;font:700 .9rem var(--mono);background:var(--card2)}
+.stk-list div:last-child{border-color:var(--accent)}
+/* memory map */
+.mmap{display:flex;flex-direction:column;gap:6px;max-width:460px}
+.seg{border:2px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--card2);transition:border-color .25s}
+.seg h5{margin:0 0 4px;font:800 .8rem var(--mono);letter-spacing:1px;text-transform:uppercase;color:var(--ink3)}
+.seg.hot{border-color:var(--accent)}
+.seg.dim{opacity:.5}
+.seg .v{font:700 .95rem var(--mono)}
+.seg .v em{font-style:normal;color:var(--brand)}
+@media(max-width:700px){.cmpbar{grid-template-columns:100px minmax(0,1fr) 60px}}
+.cell.ptr{border-style:dashed;border-color:color-mix(in srgb,var(--brand) 60%,var(--line))}
+.cell.ptr.hot,.cell.hot{border-color:var(--accent);border-style:solid}
+.cells{gap:var(--s4)}
+.mc.ch .ix{min-height:12px}
+/* ---- Day 5/6 shared ---- */
+.bars{display:flex;align-items:flex-end;gap:6px;height:210px;padding:var(--s3) 2px;overflow-x:auto}
+.bar{flex:1 0 34px;max-width:70px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;position:relative}
+.bar i{display:block;width:100%;border-radius:8px 8px 3px 3px;background:color-mix(in srgb,var(--brand) 32%,var(--card2));border:2px solid var(--line);transition:height .35s,background .25s,border-color .25s;order:2}
+.bar .bv{order:1;font:800 .85rem var(--mono);color:var(--ink)}
+.bar .bi{order:3;font:700 .72rem var(--mono);color:var(--ink3)}
+.bar .bt{order:0;font:800 .7rem var(--mono);color:var(--accent);min-height:16px;white-space:nowrap}
+.bar.cur i{background:color-mix(in srgb,var(--accent) 55%,var(--card2));border-color:var(--accent)}
+.bar.cmp i{background:color-mix(in srgb,var(--warn) 45%,var(--card2));border-color:var(--warn)}
+.bar.hit i{background:color-mix(in srgb,var(--ok) 55%,var(--card2));border-color:var(--ok)}
+.bar.sorted i{background:color-mix(in srgb,var(--brand) 60%,var(--card2));border-color:var(--brand)}
+.bar.dim{opacity:.3}
+.btab{width:100%;border-collapse:collapse;font:700 .92rem var(--mono)}
+.btab th,.btab td{border:1px solid var(--line);padding:7px 11px;text-align:left}
+.btab th{color:var(--ink3);font-size:.74rem;text-transform:uppercase;letter-spacing:.5px;background:var(--card)}
+.btab tr.cur td{background:color-mix(in srgb,var(--accent) 18%,var(--card2));border-color:var(--accent)}
+.btab tr.hit td{background:color-mix(in srgb,var(--ok) 16%,var(--card2))}
+.btab td.chg{color:var(--brand);font-weight:800}
+.bytes{display:flex;flex-wrap:wrap;gap:3px;margin:var(--s2) 0}
+.by{min-width:34px;text-align:center;border:2px solid var(--line);border-radius:7px;background:var(--card2);padding:3px 2px;font:800 .82rem var(--mono)}
+.by small{display:block;font:600 .62rem var(--mono);color:var(--ink3)}
+.by.f0{border-color:var(--brand)} .by.f1{border-color:var(--accent)} .by.f2{border-color:var(--warn)} .by.f3{border-color:var(--pink)} .by.f4{border-color:var(--ok)}
+.by.pad{border-style:dashed;color:var(--ink3);background:repeating-linear-gradient(45deg,transparent 0 4px,color-mix(in srgb,var(--ink3) 18%,transparent) 4px 8px)}
+.by.cur{background:color-mix(in srgb,var(--accent) 24%,var(--card2));transform:scale(1.08)}
+.by.hit{background:color-mix(in srgb,var(--ok) 20%,var(--card2))}
+.legend{display:flex;flex-wrap:wrap;gap:var(--s3);font:700 .78rem var(--mono);color:var(--ink2);margin:var(--s2) 0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;border:2px solid var(--line);margin-right:6px;vertical-align:-1px}
+.codebox{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:var(--s3) var(--s4);font:600 .9rem/1.55 var(--mono);white-space:pre-wrap;overflow-x:auto}
+.tag2{display:inline-block;padding:1px 9px;border-radius:999px;border:1px solid var(--line);font:700 .72rem var(--mono);color:var(--brand)}
+.sw{display:flex;gap:var(--s2);flex-wrap:wrap;margin:var(--s2) 0}
+.sw button{font:700 .85rem var(--mono)}
+
+</style>
+<!-- LBCSS:BEGIN --><style>
+/* ===== Logic Building (shared) ===== */
+.lbsteps{counter-reset:s;list-style:none;margin:var(--s3) 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:var(--s3)}
+.lbsteps li{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:var(--s3) var(--s4);color:var(--ink2);font-size:.95rem}
+.lbsteps li::before{content:counter(s);display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--grad);color:#04140c;font:800 .85rem var(--mono);margin-right:8px}
+.lbsteps li b{color:var(--ink)}
+.lbgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--s3);margin:var(--s3) 0}
+.lbcard{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:var(--s3) var(--s4);cursor:pointer;color:var(--ink2);font:500 .9rem/1.4 var(--sans);transition:border-color .2s,transform .2s}
+.lbcard:hover,.lbcard.on{border-color:var(--brand);transform:translateY(-2px)}
+.lbcard b{display:block;color:var(--ink);font:800 .95rem var(--sans);margin-bottom:4px}
+.lbcard span{display:block}
+.lbcard em{display:block;margin-top:6px;font:700 .72rem var(--mono);letter-spacing:.5px;color:var(--brand);font-style:normal}
+.lbrow{display:flex;flex-wrap:wrap;gap:8px;margin:var(--s3) 0;min-height:70px;align-items:flex-end}
+.lbc{display:flex;flex-direction:column;align-items:center;min-width:52px}
+.lbc .lt{font:800 .72rem var(--mono);color:var(--accent);min-height:14px}
+.lbc .lx{font:600 .68rem var(--mono);color:var(--ink3)}
+.lbc .lv{min-width:52px;min-height:44px;display:grid;place-items:center;padding:0 6px;border:2px solid var(--line);border-radius:10px;background:var(--card2);font:800 1.05rem var(--mono);color:var(--ink);transition:border-color .25s,background .25s,transform .25s}
+.lbc.hit .lv{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 14%,var(--card2))}
+.lbc.cur .lv{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 22%,var(--card2));transform:scale(1.08)}
+.lbc.cmp .lv{border-color:var(--accent);border-style:dashed}
+.lbc.dim{opacity:.45}
+.lbc.nul .lv{border-color:var(--bad);color:var(--bad);border-style:dashed;font-size:.9rem}
+.lbvars{display:flex;flex-wrap:wrap;gap:8px;margin:var(--s2) 0}
+.lbvars span{display:inline-flex;gap:8px;align-items:baseline;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:5px 12px;font:700 .9rem var(--mono)}
+.lbvars b{color:var(--ink3);font-weight:700}
+.lbvars em{font-style:normal;color:var(--brand)}
+.lbout{font:700 1rem var(--mono);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:var(--s3) var(--s4);min-height:48px;white-space:pre-wrap;overflow-wrap:anywhere}
+.lbout b{color:var(--brand)}
+.lbwork{width:100%;border-collapse:collapse;margin-top:var(--s3)}
+.lbwork td,.lbwork th{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top;font-size:.93rem}
+.lbwork th{width:170px;color:var(--brand);font:800 .8rem var(--mono);text-transform:uppercase;letter-spacing:.5px;background:var(--card)}
+.lbtag{display:inline-block;font:700 .7rem var(--mono);letter-spacing:.5px;color:var(--brand);border:1px solid var(--line);border-radius:99px;padding:1px 10px;margin-left:8px;vertical-align:middle}
+#lbLab .fcwrap{grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){#lbLab .fcwrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+#lbLab .fcwrap>*,#lbLab .player,#lbLab .stage{min-width:0}
+.lbtag{display:inline-block;margin-left:8px;padding:1px 9px;border-radius:999px;border:1px solid var(--line);font:700 .68rem var(--mono);color:var(--brand);vertical-align:middle}
+
+</style><!-- LBCSS:END -->
+</head>
+<body data-lesson="Day 6 · Forenoon" data-next="an.html" data-next-title="Day 6 · Afternoon: Revision & Output Prediction">
+<a class="skiplink" href="#main">Skip to lesson</a>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="logo">{ }</span><span class="txt">KIOT Visualizers</span></a>
+  <span class="crumb">Day 6 · Forenoon · Searching & Sorting</span>
+  <span class="spacer"></span>
+  <button class="btn sm viewtoggle" data-view-toggle title="Switch between one topic at a time and all topics on one page"><span class="lbl-one">☰ Show all topics</span><span class="lbl-all">▣ One topic at a time</span></button>
+  <a class="btn sm" href="an.html">AN: Revision ▶</a>
+  <button class="btn sm icon" data-theme-toggle title="Light / dark theme" aria-label="Toggle theme">◐</button>
+</header>
+
+<div class="layout">
+<nav class="toc">
+  <h4>Day 6 · Forenoon</h4>
+  <a href="#what">1 · Finding and ordering data</a>
+  <a href="#search">2 · Linear and binary search</a>
+  <a href="#sorts">3 · Bubble, selection and insertion sort</a>
+  <a href="#race">4 · Sort race and Big-O</a>
+  <a href="#prob">5 · Class problems and Q&amp;A</a>
+  <a href="#logic">6 · Logic Building</a>
+  <h4>Jump</h4>
+  <a href="an.html">Day 6 · AN — Revision →</a>
+  <a href="../day-05/an.html">← Day 5 · AN — File Handling</a>
+  <a href="../index.html">All days</a>
+</nav>
+
+<main id="main">
+<div class="hero rv">
+  <div class="tag">Day 06 · Forenoon · 9:00 AM – 12:15 PM</div>
+  <h1>C Programming — <span class="g">Searching &amp; Sorting</span></h1>
+  <p>Finding a value and putting values in order are everyday jobs. You'll watch <b>linear and binary search</b>, then <b>bubble, selection and insertion sort</b> step by step, count their comparisons in a race, and meet <b>Big-O</b> to see why some methods scale and others do not.</p>
+  <div class="chips"><span class="chip">linear search</span><span class="chip">binary search</span><span class="chip">bubble sort</span><span class="chip">selection sort</span><span class="chip">insertion sort</span><span class="chip">Big-O</span></div>
+</div>
+
+<section class="topic" id="what">
+  <h2><span class="num">01</span> Finding and ordering data</h2>
+  <p class="lead">Two jobs come up in almost every program: <b>find</b> a value in a list, and <b>arrange</b> a list in order. This session shows how each method works, step by step, and how to compare their speed.</p>
+  <div class="grid2 rv">
+    <div class="callout"><b>Searching</b>Is <code>42</code> in the array? At which index? <b>Linear search</b> checks one by one. <b>Binary search</b> halves the problem each time, but needs a <i>sorted</i> array.</div>
+    <div class="callout"><b>Sorting</b>Arrange the array in order. <b>Bubble</b>, <b>selection</b> and <b>insertion</b> sort are the three simple methods every exam and interview asks about.</div>
+  </div>
+  <div class="analogy rv"><span class="ico">📖</span><div><b>Real-life picture: a dictionary.</b> To find a word you do not read from page 1 (linear). You open the middle, decide left or right, and repeat (binary). That only works because the words are <b>already in order</b>.</div></div>
+  <div class="predict rv" data-answer="Binary search">
+    <div class="q">Which search needs the array to be sorted?</div>
+    <div class="opts"><button>Linear search</button><button>Binary search</button><button>Both</button><button>Neither</button></div>
+    <div class="why">Binary search throws away half the array using "bigger or smaller", which only makes sense when the data is in order.</div>
+  </div>
+</section>
+
+<section class="topic" id="search">
+  <h2><span class="num">02</span> Linear and binary search</h2>
+  <p class="lead">Linear search compares with every element until it finds the target. Binary search compares with the <b>middle</b>, then keeps only the half that can still hold the target.</p>
+  <div class="defcard rv"><div class="dh"><span>📘 Definition</span></div>
+    <dl class="defs">
+      <dt>Linear search</dt><dd>Check <code>a[0]</code>, <code>a[1]</code>, … until the target is found or the array ends. Works on any array.</dd>
+      <dt>Binary search</dt><dd>Keep <code>low</code> and <code>high</code>. Look at <code>mid = (low + high) / 2</code>. If the target is bigger, <code>low = mid + 1</code>; if smaller, <code>high = mid - 1</code>. Needs a sorted array.</dd>
+    </dl>
+  </div>
+  <h3><span class="lbl anim">Search Lab</span> Watch the comparisons</h3>
+  <div class="stage rv">
+    <div class="ctrls">
+      <select id="srSel" aria-label="Method"></select>
+      <label id="srAl">array</label><input type="text" id="srA" maxlength="40" style="width:240px">
+      <span id="srBw"><label id="srBl">target</label> <input type="text" id="srB" maxlength="5" style="width:70px"></span>
+    </div>
+    <div class="fcwrap even" style="margin-top:var(--s3)">
+      <div><div id="srPlayer"></div></div>
+      <div class="fcside"><pre class="code" id="srCode" data-plain></pre></div>
+    </div>
+    <div id="srView"></div>
+    <div class="vt" id="srVars"></div>
+  </div>
+  <div class="callout warn rv"><b>Binary search on unsorted data gives wrong answers</b>Pick <b>Binary on UNSORTED array</b> in the lab above: the target is in the array, yet the search says "not found".</div>
+  <div class="predict rv" data-answer="3">
+    <div class="q">Binary search in a sorted array of 8 elements needs at most how many comparisons?</div>
+    <div class="opts"><button>8</button><button>4</button><button>3</button><button>2</button></div>
+    <div class="why">8 → 4 → 2 → 1: the array halves each time, so about log₂ 8 = <b>3</b> comparisons.</div>
+  </div>
+</section>
+
+<section class="topic" id="sorts">
+  <h2><span class="num">03</span> Bubble, selection and insertion sort</h2>
+  <p class="lead">All three sort in place using two loops, so all three take about n² steps on n items. What differs is <i>how</i> they move the values.</p>
+  <div class="tbl-wrap rv"><table class="t">
+    <tr><th>Sort</th><th>Idea</th><th>Moves</th><th>Best case</th></tr>
+    <tr><td><b>Bubble</b></td><td>Compare neighbours and swap if out of order. The biggest value "bubbles" to the end each pass.</td><td>many swaps</td><td>O(n) with an early-exit flag</td></tr>
+    <tr><td><b>Selection</b></td><td>Find the smallest of the rest, swap it into the next place.</td><td>at most n−1 swaps</td><td>still O(n²)</td></tr>
+    <tr><td><b>Insertion</b></td><td>Take the next value and slide it left into the sorted part, like arranging playing cards.</td><td>shifts values</td><td>O(n) if nearly sorted</td></tr>
+  </table></div>
+  <h3><span class="lbl anim">Sort Lab</span> Step through each algorithm</h3>
+  <div class="stage rv">
+    <div class="ctrls">
+      <select id="soSel" aria-label="Sort"></select>
+      <label>array</label><input type="text" id="soA" maxlength="40" style="width:240px">
+      <span id="soBw" style="display:none"><input type="text" id="soB"></span>
+    </div>
+    <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>current</span><span><i class="sw" style="background:var(--warn,#e5a50a)"></i>being compared</span><span><i class="sw" style="background:var(--ok,#22a06b)"></i>sorted</span></div>
+    <div class="fcwrap even" style="margin-top:var(--s3)">
+      <div><div id="soPlayer"></div></div>
+      <div class="fcside"><pre class="code" id="soCode" data-plain></pre></div>
+    </div>
+    <div id="soView"></div>
+    <div class="vt" id="soVars"></div>
+  </div>
+  <div class="predict rv" data-answer="9 at the end">
+    <div class="q">After the <b>first pass</b> of bubble sort on <code>5 1 4 2 9</code>, where does the largest value (9) stand?</div>
+    <div class="opts"><button>9 at the end</button><button>9 at the start</button><button>Unchanged</button><button>Sorted fully</button></div>
+    <div class="why">Each pass carries the largest remaining value to the end of the unsorted part. Here 9 is already last.</div>
+  </div>
+</section>
+
+<section class="topic" id="race">
+  <h2><span class="num">04</span> Sort race and Big-O</h2>
+  <p class="lead"><b>Big-O</b> describes how the work grows when n grows. It ignores machine speed and counts the steps. Type any array and see how many comparisons and moves each sort really needs.</p>
+  <h3><span class="lbl anim">Race Lab</span> Count comparisons and moves</h3>
+  <div class="stage rv">
+    <div class="ctrls"><label>array</label><input type="text" id="rcA" value="9 3 7 1 8 2 6 5" maxlength="60" style="width:280px">
+      <button class="btn sm" id="rcSorted">Already sorted</button><button class="btn sm" id="rcRev">Reversed</button></div>
+    <div class="tbl-wrap"><table class="btab" id="rcTab"></table></div>
+    <div class="eqline" id="rcNote" style="margin-top:var(--s3)"></div>
+  </div>
+  <h3><span class="lbl anim">Growth Lab</span> How fast does the work grow?</h3>
+  <div class="stage rv">
+    <div class="ctrls"><label>n (items)</label><input type="range" id="bgN" min="2" max="1000" value="16" style="width:220px"><b class="mono" id="bgNv">16</b></div>
+    <div class="tbl-wrap"><table class="btab" id="bgTab"></table></div>
+    <div class="eqline" id="bgNote" style="margin-top:var(--s3)"></div>
+  </div>
+  <div class="tbl-wrap rv"><table class="t">
+    <tr><th>Big-O</th><th>Name</th><th>Example</th></tr>
+    <tr><td><code>O(1)</code></td><td>constant</td><td>reading <code>a[5]</code></td></tr>
+    <tr><td><code>O(log n)</code></td><td>logarithmic</td><td>binary search</td></tr>
+    <tr><td><code>O(n)</code></td><td>linear</td><td>linear search, sum of an array</td></tr>
+    <tr><td><code>O(n²)</code></td><td>quadratic</td><td>bubble, selection, insertion (worst case)</td></tr>
+  </table></div>
+  <div class="predict rv" data-answer="About 100 times">
+    <div class="q">You multiply n by 10. A O(n²) sort now does roughly…</div>
+    <div class="opts"><button>10 times the work</button><button>About 100 times</button><button>The same</button><button>1000 times</button></div>
+    <div class="why">(10n)² = 100·n². That is why quadratic sorts become unusable on big data.</div>
+  </div>
+</section>
+
+<section class="topic" id="prob">
+  <h2><span class="num">05</span> Class problems and Q&amp;A</h2>
+  <p class="lead">Six problems, easiest first. Use the labs above to check your idea before looking at the trainer key.</p>
+  <details class="qa rv"><summary>P1 · Linear search: print the index of a value, or "Not found".</summary><div>
+    <div class="hint"><b>Hint 1</b> · Loop over the array and compare each element with the key.</div>
+    <div class="hint"><b>Hint 2</b> · Remember the index in a variable that starts at -1.</div>
+    <details class="fold"><summary>Trainer key</summary><div class="body"><pre class="code" data-plain>
+int pos = -1;
+for (int i = 0; i &lt; n; i++)
+    if (a[i] == key) { pos = i; break; }
+if (pos == -1) printf("Not found\n");
+else printf("Found at index %d\n", pos);
+</pre></div></details></div></details>
+  <details class="qa rv"><summary>P2 · Count how many times a value occurs in an array.</summary><div>
+    <div class="hint"><b>Hint 1</b> · Same loop as P1, but do not stop at the first match.</div>
+    <details class="fold"><summary>Trainer key</summary><div class="body"><pre class="code" data-plain>
+int count = 0;
+for (int i = 0; i &lt; n; i++)
+    if (a[i] == key) count++;
+printf("%d\n", count);
+</pre></div></details></div></details>
+  <details class="qa rv"><summary>P3 · Binary search on a sorted array.</summary><div>
+    <div class="hint"><b>Hint 1</b> · Start with <code>low = 0</code>, <code>high = n - 1</code>.</div>
+    <div class="hint"><b>Hint 2</b> · Loop while <code>low &lt;= high</code>. Compute <code>mid</code> inside the loop.</div>
+    <div class="hint"><b>Hint 3</b> · Equal: found. Key bigger: <code>low = mid + 1</code>. Key smaller: <code>high = mid - 1</code>.</div>
+    <details class="fold"><summary>Trainer key</summary><div class="body"><pre class="code" data-plain>
+int low = 0, high = n - 1, pos = -1;
+while (low &lt;= high) {
+    int mid = (low + high) / 2;
+    if (a[mid] == key)      { pos = mid; break; }
+    else if (a[mid] &lt; key)  low = mid + 1;
+    else                    high = mid - 1;
+}
+</pre></div></details></div></details>
+  <details class="qa rv"><summary>P4 · Sort an array in ascending order with bubble sort and print it.</summary><div>
+    <div class="hint"><b>Hint 1</b> · Outer loop for passes, inner loop compares <code>a[j]</code> with <code>a[j+1]</code>.</div>
+    <div class="hint"><b>Hint 2</b> · Swap needs a temporary variable (Day 1 swap).</div>
+    <div class="hint"><b>Hint 3</b> · The inner loop can stop earlier each pass: <code>j &lt; n - 1 - i</code>.</div>
+    <details class="fold"><summary>Trainer key</summary><div class="body"><pre class="code" data-plain>
+for (int i = 0; i &lt; n - 1; i++)
+    for (int j = 0; j &lt; n - 1 - i; j++)
+        if (a[j] &gt; a[j + 1]) {
+            int t = a[j]; a[j] = a[j + 1]; a[j + 1] = t;
+        }
+</pre></div></details></div></details>
+  <details class="qa rv"><summary>P5 · Find the second largest element without sorting.</summary><div>
+    <div class="hint"><b>Hint 1</b> · Keep two variables, <code>max1</code> and <code>max2</code>.</div>
+    <div class="hint"><b>Hint 2</b> · A new biggest value pushes the old biggest down to second place.</div>
+    <details class="fold"><summary>Trainer key</summary><div class="body"><pre class="code" data-plain>
+int max1 = a[0], max2 = -2147483647;
+for (int i = 1; i &lt; n; i++) {
+    if (a[i] &gt; max1)                    { max2 = max1; max1 = a[i]; }
+    else if (a[i] &gt; max2 &amp;&amp; a[i] != max1) max2 = a[i];
+}
+</pre></div></details></div></details>
+  <details class="qa rv"><summary>P6 · Insertion sort, then use binary search to look up a number.</summary><div>
+    <div class="hint"><b>Hint 1</b> · Insertion sort first: it creates the sorted array binary search needs.</div>
+    <div class="hint"><b>Hint 2</b> · Shift larger values right, then drop the key into the gap.</div>
+    <details class="fold"><summary>Trainer key</summary><div class="body"><pre class="code" data-plain>
+for (int i = 1; i &lt; n; i++) {
+    int key = a[i], j = i - 1;
+    while (j &gt;= 0 &amp;&amp; a[j] &gt; key) { a[j + 1] = a[j]; j--; }
+    a[j + 1] = key;
+}
+/* now run the binary search from P3 */
+</pre></div></details></div></details>
+  <details class="qa rv"><summary>Which sort is best?</summary><div>For small or nearly sorted data, insertion sort is simple and fast. Bubble sort is mainly for learning. For large data, C provides <code>qsort()</code> in <code>&lt;stdlib.h&gt;</code>, which runs in about n log n.</div></details>
+  <details class="qa rv"><summary>Why is <code>mid = (low + high) / 2</code> sometimes written <code>low + (high - low) / 2</code>?</summary><div>With huge arrays, <code>low + high</code> can overflow an <code>int</code>. The second form never does.</div></details>
+  <details class="qa rv"><summary>What happens when the array has duplicates?</summary><div>Linear search returns the <b>first</b> match. Binary search returns <b>some</b> match, not necessarily the first. Sorting works normally.</div></details>
+  <details class="qa rv"><summary>Where is searching and sorting used in electronics?</summary><div>Sorting sensor readings to find the median (noise filtering), searching a lookup table of calibration values, and ordering events by time stamp in a data logger.</div></details>
+</section>
+
+<!-- LB:BEGIN -->
+<section class="topic" id="logic">
+  <h2><span class="num">06</span> Logic Building</h2>
+  <p class="lead">Searching and sorting are about <b>fewer comparisons</b>. Ask: what do I know about the data? If it is sorted, halve the range. If not, compare and move values until it is.</p>
+
+  <div class="defcard rv"><b>How to build logic: six steps for any problem</b>
+    <ol class="lbsteps"><li><b>Read the problem.</b> Underline what is given and what is asked.</li><li><b>Write input and output.</b> Name the variables and their types before any code.</li><li><b>Solve one example by hand.</b> Use a small case. Notice every move you make.</li><li><b>Spot the pattern.</b> Is it a swap, a counter, a total, a champion, a flag?</li><li><b>Write the steps in words.</b> Plain sentences, no C yet.</li><li><b>Code it, then dry-run.</b> Trace with the example, then try 0, 1 and the biggest case.</li></ol>
+  </div>
+
+  <h3><span class="lbl tech">Worked example</span> Find 23 in a sorted list with binary search.</h3>
+  <div class="tbl-wrap rv"><table class="lbwork"><tr><th>Read the problem</th><td>“The array is sorted. Tell me the index of 23, or -1.”</td></tr><tr><th>Write input and output</th><td>Input: sorted array and a key. Output: the index or -1.</td></tr><tr><th>Solve one example by hand</th><td>2 5 8 12 16 23 38 56: middle is 12, 23 is bigger, so keep the right half.</td></tr><tr><th>Spot the pattern</th><td><b>Halve the range</b>: compare with the middle, throw away half every time.</td></tr><tr><th>Write the steps in words</th><td>low = 0, high = n-1. While low &lt;= high: mid, compare, move low or high.</td></tr><tr><th>Code it, then dry-run</th><td>Code it. Traps: <code>low &lt; high</code> instead of <code>&lt;=</code>; forgetting <code>mid + 1</code> / <code>mid - 1</code> (endless loop); unsorted data.</td></tr></table></div>
+
+  <h3><span class="lbl tech">Patterns</span> Which pattern fits? Click one to run it</h3>
+  <div class="lbgrid" id="lbCards"></div>
+
+  <h3><span class="lbl anim">Pattern Lab</span> Watch the pattern run, step by step</h3>
+  <div class="stage rv" id="lbLab">
+    <div class="ctrls">
+      <select id="lbSel" aria-label="Pattern"></select>
+      <span id="lbInWrap"><label id="lbAl">input</label> <input type="text" id="lbA" maxlength="24" aria-label="Input"></span>
+      <span id="lbBw" style="display:none"><label id="lbBl">input 2</label> <input type="text" id="lbB" maxlength="8" style="width:90px" aria-label="Second input"></span>
+    </div>
+    <div class="fcwrap even" style="margin-top:var(--s3)">
+      <div><div id="lbPlayer"></div></div>
+      <div class="fcside"><pre class="code" id="lbCode" data-plain></pre></div>
+    </div>
+    <div id="lbCells" class="lbrow"></div>
+    <div id="lbVars" class="lbvars"></div>
+    <div id="lbOut" class="lbout"></div>
+  </div>
+
+  <h3><span class="lbl tech">Problem ladder</span> Six problems, easy to hard</h3>
+  <p class="lead">Extra practice for the evening, separate from the class problems. Each is tagged with its <b>pattern</b>. Try, use a hint, then open the trainer key.</p>
+  <details class="qa rv"><summary><span>L1 · Print the position of the first occurrence of a value, or -1. <span class="lbtag">Linear search</span></span></summary><div>
+    <div class="hint"><b>Hint 1</b> · Loop and stop at the first match.</div><div class="hint"><b>Hint 2</b> · Use <code>break</code>.</div><div class="hint"><b>Hint 3</b> · Start with <code>pos = -1</code>.</div>
+    <details class="fold"><summary>Trainer key</summary><div class="body"><pre class="code" data-plain>int pos = -1;
+for (int i = 0; i &lt; n; i++)
+    if (a[i] == key) { pos = i; break; }</pre></div></details>
+  </div></details>
+  <details class="qa rv"><summary><span>L2 · Count the comparisons made by a linear search. <span class="lbtag">Linear search</span></span></summary><div>
+    <div class="hint"><b>Hint 1</b> · Add a counter.</div><div class="hint"><b>Hint 2</b> · Increase it before every compare.</div><div class="hint"><b>Hint 3</b> · Print it after the loop.</div>
+    <details class="fold"><summary>Trainer key</summary><div class="body"><pre class="code" data-plain>int c = 0;
+for (int i = 0; i &lt; n; i++) {
+    c++;
+    if (a[i] == key) break;
+}</pre></div></details>
+  </div></details>
+  <details class="qa rv"><summary><span>L3 · Sort 5 numbers with bubble sort and print them. <span class="lbtag">Swap neighbours</span></span></summary><div>
+    <div class="hint"><b>Hint 1</b> · Two nested loops.</div><div class="hint"><b>Hint 2</b> · Compare <code>a[j]</code> and <code>a[j+1]</code>.</div><div class="hint"><b>Hint 3</b> · Swap through a spare variable.</div>
+    <details class="fold"><summary>Trainer key</summary><div class="body"><pre class="code" data-plain>for (int i = 0; i &lt; n - 1; i++)
+    for (int j = 0; j &lt; n - 1 - i; j++)
+        if (a[j] &gt; a[j + 1]) { int t = a[j]; a[j] = a[j + 1]; a[j + 1] = t; }</pre></div></details>
+  </div></details>
+  <details class="qa rv"><summary><span>L4 · Sort with selection sort and count the swaps. <span class="lbtag">Pick the smallest</span></span></summary><div>
+    <div class="hint"><b>Hint 1</b> · Find <code>min</code> of the rest.</div><div class="hint"><b>Hint 2</b> · Swap only if <code>min != i</code>.</div><div class="hint"><b>Hint 3</b> · Count each swap.</div>
+    <details class="fold"><summary>Trainer key</summary><div class="body"><pre class="code" data-plain>for (int i = 0; i &lt; n - 1; i++) {
+    int m = i;
+    for (int j = i + 1; j &lt; n; j++) if (a[j] &lt; a[m]) m = j;
+    if (m != i) { int t = a[i]; a[i] = a[m]; a[m] = t; swaps++; }
+}</pre></div></details>
+  </div></details>
+  <details class="qa rv"><summary><span>L5 · Insert a new value into an already sorted array. <span class="lbtag">Slide into place</span></span></summary><div>
+    <div class="hint"><b>Hint 1</b> · Start from the last element.</div><div class="hint"><b>Hint 2</b> · Shift larger values right.</div><div class="hint"><b>Hint 3</b> · Put the new value in the gap.</div>
+    <details class="fold"><summary>Trainer key</summary><div class="body"><pre class="code" data-plain>int j = n - 1;
+while (j &gt;= 0 &amp;&amp; a[j] &gt; v) { a[j + 1] = a[j]; j--; }
+a[j + 1] = v; n++;</pre></div></details>
+  </div></details>
+  <details class="qa rv"><summary><span>L6 · Write binary search as a recursive function. <span class="lbtag">Halve the range</span></span></summary><div>
+    <div class="hint"><b>Hint 1</b> · Parameters: <code>a, low, high, key</code>.</div><div class="hint"><b>Hint 2</b> · Base case: <code>low &gt; high</code> returns -1.</div><div class="hint"><b>Hint 3</b> · Call with <code>mid + 1</code> or <code>mid - 1</code>.</div>
+    <details class="fold"><summary>Trainer key</summary><div class="body"><pre class="code" data-plain>int bs(int a[], int lo, int hi, int key) {
+    if (lo &gt; hi) return -1;
+    int mid = (lo + hi) / 2;
+    if (a[mid] == key) return mid;
+    if (a[mid] &lt; key) return bs(a, mid + 1, hi, key);
+    return bs(a, lo, mid - 1, key);
+}</pre></div></details>
+  </div></details>
+</section>
+<!-- LB:END -->
+
+</main>
+</div>
+
+<script>
+/* KIOT Training Visualizers — shared behaviour */
+(function () {
+  const root = document.documentElement;
+
+  /* ---------- theme ---------- */
+  let saved = null;
+  try { saved = localStorage.getItem("kiot-theme"); } catch (e) {}
+  if (saved) root.dataset.theme = saved;
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-theme-toggle]");
+    if (!b) return;
+    root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
+    try { localStorage.setItem("kiot-theme", root.dataset.theme); } catch (e) {}
+  });
+
+  /* ---------- C syntax highlighter ---------- */
+  const KW = new Set("auto break case const continue default do else enum extern for goto if register return signed sizeof static struct switch typedef union unsigned volatile while".split(" "));
+  const TY = new Set("int char float double long short void FILE size_t".split(" "));
+  const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  function hlLine(line) {
+    if (/^\s*#/.test(line)) return `<span class="tk-pp">${esc(line)}</span>`;
+    const re = /(\/\/.*$|\/\*.*?\*\/)|("(?:\\.|[^"\\])*")|('(?:\\.|[^'\\])*')|(\b\d+(?:\.\d+)?[fFuUlL]*\b|\b0x[0-9a-fA-F]+\b)|([A-Za-z_]\w*)(?=\s*\()|([A-Za-z_]\w*)/g;
+    let out = "", last = 0, m;
+    while ((m = re.exec(line))) {
+      out += esc(line.slice(last, m.index));
+      const t = m[0];
+      if (m[1]) out += `<span class="tk-com">${esc(t)}</span>`;
+      else if (m[2] || m[3]) out += `<span class="tk-str">${esc(t)}</span>`;
+      else if (m[4]) out += `<span class="tk-num">${esc(t)}</span>`;
+      else if (m[5]) out += KW.has(t) ? `<span class="tk-kw">${t}</span>` : TY.has(t) ? `<span class="tk-ty">${t}</span>` : `<span class="tk-fn">${t}</span>`;
+      else out += KW.has(t) ? `<span class="tk-kw">${t}</span>` : TY.has(t) ? `<span class="tk-ty">${t}</span>` : t;
+      last = re.lastIndex;
+    }
+    return out + esc(line.slice(last));
+  }
+  function highlight(pre) {
+    const src = pre.textContent.replace(/^\n/, "").replace(/\s+$/, "");
+    pre.innerHTML = src.split("\n").map((l) => `<span class="ln">${hlLine(l) || " "}</span>`).join("");
+  }
+  window.KIOT = window.KIOT || {};
+  KIOT.highlight = highlight;
+  KIOT.hlLine = hlLine;
+  KIOT.esc = esc;
+
+  /* ---------- Step player ----------
+     KIOT.player(container, {steps:[{cap, hl:[lineIdx]}], render(i), code: preEl, auto:ms}) */
+  KIOT.player = function (host, opt) {
+    const steps = opt.steps;
+    host.classList.add("player");
+    host.innerHTML = `
+      <div class="schips" role="group" aria-label="Animation steps">${steps.map((st, k) => `<button type="button" data-k="${k}"><i>${k + 1}</i>${st.label || "Step " + (k + 1)}</button>`).join("")}</div>
+      <div class="cap" aria-live="polite"></div>
+      <div class="pctl">
+        <button class="btn sm icon" data-a="reset" title="Restart" aria-label="Restart">⏮</button>
+        <button class="btn sm" data-a="prev" title="Previous step (←)">◀ Back</button>
+        <button class="btn sm primary" data-a="next" title="Next step (→)">Next ▶</button>
+        <button class="btn sm" data-a="play" title="Auto-play">⏯ Auto-play</button>
+        <span class="cnt"></span>
+      </div>`;
+    const cap = host.querySelector(".cap"), cnt = host.querySelector(".cnt"), chips = [...host.querySelectorAll(".schips button")];
+    let i = 0, timer = null;
+    function go(n) {
+      i = Math.max(0, Math.min(steps.length - 1, n));
+      const s = steps[i];
+      cap.innerHTML = s.cap;
+      cnt.textContent = `Step ${i + 1} of ${steps.length}`;
+      chips.forEach((c, k) => { c.classList.toggle("seen", k < i); c.classList.toggle("cur", k === i); });
+      const cc = chips[i]; if (cc && cc.parentElement.scrollWidth > cc.parentElement.clientWidth) cc.parentElement.scrollTo({ left: cc.offsetLeft - 40, behavior: "smooth" });
+      if (opt.code) {
+        const lines = opt.code.querySelectorAll(".ln");
+        lines.forEach((l, k) => l.classList.toggle("hl", (s.hl || []).includes(k)));
+      }
+      host.querySelector('[data-a="prev"]').disabled = i === 0;
+      host.querySelector('[data-a="next"]').disabled = i === steps.length - 1;
+      opt.render(i, s);
+    }
+    function stop() { clearInterval(timer); timer = null; host.querySelector('[data-a="play"]').classList.remove("on"); }
+    host.addEventListener("click", (e) => {
+      const chip = e.target.closest(".schips button"); if (chip) { stop(); go(+chip.dataset.k); return; }
+      const a = e.target.closest("[data-a]"); if (!a) return;
+      const act = a.dataset.a;
+      if (act === "reset") { stop(); go(0); }
+      if (act === "prev") { stop(); go(i - 1); }
+      if (act === "next") { stop(); go(i + 1); }
+      if (act === "play") {
+        if (timer) return stop();
+        if (i === steps.length - 1) go(0);
+        a.classList.add("on");
+        timer = setInterval(() => { if (i >= steps.length - 1) stop(); else go(i + 1); }, opt.auto || 2200);
+      }
+    });
+    go(0);
+    return { go, get i() { return i; } };
+  };
+
+  /* ---------- predict-then-reveal ---------- */
+  function wirePredict(p) {
+    const ans = p.dataset.answer;
+    p.querySelectorAll(".opts button").forEach((b) => {
+      b.addEventListener("click", () => {
+        if (b.textContent.trim() === ans) {
+          b.classList.add("right");
+          p.querySelectorAll(".opts button").forEach((x) => { if (x.textContent.trim() === ans) x.classList.add("right"); });
+          p.classList.add("done");
+        } else {
+          b.classList.add("wrong");
+          setTimeout(() => b.classList.remove("wrong"), 400);
+          p.dataset.tries = (+p.dataset.tries || 0) + 1;
+          if (+p.dataset.tries >= 2) { p.querySelectorAll(".opts button").forEach((x) => { if (x.textContent.trim() === ans) x.classList.add("right"); }); p.classList.add("done"); }
+        }
+      });
+    });
+  }
+
+  /* ---------- one-topic-at-a-time lessons ---------- */
+  function setupLessons() {
+    const secs = [...document.querySelectorAll("main section.topic[id]")];
+    const toc = document.querySelector(".toc");
+    if (!secs.length || !toc) return;
+    const title = (sec) => sec.querySelector("h2").textContent.replace(/^\s*\d+\s*/, "").trim();
+    let pref = "one"; try { pref = localStorage.getItem("kiot-view") || "one"; } catch (e) {}
+    document.body.classList.toggle("one-topic", pref === "one");
+    secs.forEach((sec, k) => {
+      const eb = document.createElement("div"); eb.className = "lesson-eyebrow";
+      eb.textContent = `${document.body.dataset.lesson || "Lesson"} · Topic ${k + 1} of ${secs.length}`;
+      sec.prepend(eb);
+      const prev = secs[k - 1], next = secs[k + 1];
+      const nav = document.createElement("nav"); nav.className = "topic-nav"; nav.setAttribute("aria-label", "Previous and next topic");
+      nav.innerHTML = (prev ? `<a href="#${prev.id}"><small>← Previous</small>${title(prev)}</a>` : `<span></span>`) +
+        (next ? `<a class="next" href="#${next.id}"><small>Next →</small>${title(next)}</a>` : (document.body.dataset.next ? `<a class="next" href="${document.body.dataset.next}"><small>Up next →</small>${document.body.dataset.nextTitle || "Next session"}</a>` : `<span></span>`));
+      sec.appendChild(nav);
+    });
+    const tocLinks = [...toc.querySelectorAll("a[href^='#']")];
+    tocLinks.forEach((a) => { const k = secs.findIndex((x) => "#" + x.id === a.getAttribute("href")); if (k >= 0 && !a.querySelector(".num-i")) a.innerHTML = `<span class="num-i">${String(k + 1).padStart(2, "0")}</span>` + a.textContent.replace(/^\s*\d+\s*·\s*/, ""); });
+    const main = document.querySelector("main");
+    const sel = document.createElement("select"); sel.className = "msel"; sel.setAttribute("aria-label", "Choose topic");
+    sel.innerHTML = secs.map((x, k) => `<option value="${x.id}">${k + 1}. ${title(x)}</option>`).join("");
+    sel.onchange = () => { location.hash = sel.value; };
+    main.prepend(sel);
+    function show(scroll) {
+      const id = location.hash.slice(1);
+      let k = secs.findIndex((x) => x.id === id);
+      if (k < 0) {
+        if (id && document.getElementById(id) && document.body.classList.contains("one-topic")) { // deep link inside a section
+          const host = document.getElementById(id).closest("section.topic"); k = secs.indexOf(host);
+        }
+        if (k < 0) k = 0;
+      }
+      secs.forEach((x, j) => x.classList.toggle("current", j === k));
+      document.body.classList.toggle("first-topic", k === 0);
+      tocLinks.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#" + secs[k].id));
+      sel.value = secs[k].id;
+      if (scroll && document.body.classList.contains("one-topic")) scrollTo({ top: 0, behavior: "auto" });
+      else if (scroll) secs[k].scrollIntoView();
+      document.querySelectorAll("section.topic.current .rv").forEach((el) => el.classList.add("in"));
+    }
+    addEventListener("hashchange", () => show(true));
+    show(false);
+    document.querySelectorAll("[data-view-toggle]").forEach((b) => b.addEventListener("click", () => {
+      const one = !document.body.classList.contains("one-topic");
+      document.body.classList.toggle("one-topic", one);
+      try { localStorage.setItem("kiot-view", one ? "one" : "all"); } catch (e) {}
+      show(true);
+    }));
+    KIOT.lessonMode = () => document.body.classList.contains("one-topic");
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll("pre.code").forEach((pre) => {
+      highlight(pre);
+      if (pre.hasAttribute("data-plain")) return;
+      pre.classList.add("nums");
+      const raw = pre.innerText;
+      const w = document.createElement("div"); w.className = "codewrap";
+      pre.replaceWith(w); w.appendChild(pre);
+      const b = document.createElement("button"); b.type = "button"; b.className = "copy"; b.textContent = "Copy";
+      b.onclick = async () => {
+        try { await navigator.clipboard.writeText(raw); }
+        catch (e) { const r = document.createRange(); r.selectNodeContents(pre); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }
+        b.textContent = "Copied ✓"; b.classList.add("done"); setTimeout(() => { b.textContent = "Copy"; b.classList.remove("done"); }, 1500);
+      };
+      w.appendChild(b);
+    });
+    setupLessons();
+    document.querySelectorAll(".predict").forEach(wirePredict);
+
+    /* reading progress */
+    const bar = document.createElement("div"); bar.className = "progress"; document.body.appendChild(bar);
+    const onScroll = () => {
+      const h = document.documentElement.scrollHeight - innerHeight;
+      bar.style.width = (h > 0 ? (scrollY / h) * 100 : 0) + "%";
+    };
+    const top = document.createElement("button"); top.className = "totop"; top.title = "Back to top"; top.setAttribute("aria-label", "Back to top"); top.textContent = "↑";
+    top.onclick = () => scrollTo({ top: 0, behavior: "smooth" }); document.body.appendChild(top);
+    addEventListener("scroll", () => { onScroll(); top.classList.toggle("show", scrollY > 900); }, { passive: true }); onScroll();
+
+    /* TOC scroll-spy */
+    const links = [...document.querySelectorAll(".toc a[href^='#']")];
+    if (links.length && "IntersectionObserver" in window) {
+      const map = new Map(links.map((a) => [a.getAttribute("href").slice(1), a]));
+      const io = new IntersectionObserver((ents) => {
+        ents.forEach((en) => {
+          if (en.isIntersecting && !document.body.classList.contains("one-topic")) { links.forEach((l) => l.classList.remove("active")); const a = map.get(en.target.id); if (a) a.classList.add("active"); }
+        });
+      }, { rootMargin: "-30% 0px -60% 0px" });
+      map.forEach((_, id) => { const s = document.getElementById(id); if (s) io.observe(s); });
+    }
+
+    /* reveal on scroll */
+    if ("IntersectionObserver" in window) {
+      const rio = new IntersectionObserver((ents) => ents.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("in"); rio.unobserve(en.target); } }), { threshold: 0.08 });
+      document.querySelectorAll(".rv").forEach((el) => rio.observe(el));
+    } else document.querySelectorAll(".rv").forEach((el) => el.classList.add("in"));
+
+    /* keyboard: → / ← drive the player nearest the viewport centre */
+    addEventListener("keydown", (e) => {
+      if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      const ps = [...document.querySelectorAll(".player")];
+      let best = null, bd = 1e9;
+      ps.forEach((p) => { const r = p.getBoundingClientRect(); const d = Math.abs(r.top + r.height / 2 - innerHeight / 2); if (r.bottom > 0 && r.top < innerHeight && d < bd) { bd = d; best = p; } });
+      if (!best) return;
+      e.preventDefault();
+      best.querySelector(e.key === "ArrowRight" ? '[data-a="next"]' : '[data-a="prev"]').click();
+    });
+  });
+})();
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
+const esc = KIOT.esc;
+const NUL = "\u0000";
+function setCode(pre, code){ pre.textContent = code; KIOT.highlight(pre); pre.classList.add("nums"); }
+const range = (a,b)=>{ const r=[]; for(let k=a;k<=b;k++) r.push(k); return r; };
+function freshHost(id){ const old=document.getElementById(id), h=document.createElement("div"); h.id=id; old.replaceWith(h); return h; }
+function tiles(host, vars){
+  host.innerHTML = Object.entries(vars||{}).map(([k,v])=>`<span><b>${esc(k)}</b><em>${esc(String(v))}</em></span>`).join("");
+}
+/* generic memory strip for numbers: vals[], opts {base,size,name,cur,hit,dim,oob,sorted,cmp,tags,w,lab} */
+function strip(host, vals, o){
+  o = o || {}; const nm = o.name || "a";
+  host.className = "mem";
+  host.innerHTML = vals.map((v,i)=>{
+    const c=["mc"];
+    if(o.cur===i) c.push("cur");
+    if((o.hit||[]).includes(i)) c.push("hit");
+    if((o.dim||[]).includes(i)) c.push("dim");
+    if((o.oob||[]).includes(i)) c.push("oob");
+    if((o.sorted||[]).includes(i)) c.push("sorted");
+    if((o.cmp||[]).includes(i)) c.push("cmp2");
+    if(v==null) c.push("empty");
+    const ad = o.base!=null ? `<div class="ad">${o.base+i*(o.size||4)}</div>` : "";
+    const tg = o.tags ? `<div class="tg">${o.tags[i]||""}</div>` : "";
+    const lab = o.lab ? o.lab(i) : `${nm}[${i}]`;
+    const st = o.w ? ` style="min-width:${o.w}px"` : "";
+    return `<div class="${c.join(" ")}"${st}>${tg}<div class="ix">${lab}</div><div class="bx">${v==null?"??":esc(String(v))}</div>${ad}</div>`;
+  }).join("");
+}
+/* character strip: arr of 1-char strings; NUL = terminator, "\n" = newline, null = garbage */
+function chars(host, arr, o){
+  o = o || {}; const nm = o.name || "s";
+  host.className = "mem";
+  if(!arr || !arr.length){ host.innerHTML=""; return; }
+  host.innerHTML = arr.map((v,i)=>{
+    const c=["mc","ch"];
+    if(o.cur===i) c.push("cur");
+    if((o.hit||[]).includes(i)) c.push("hit");
+    if((o.dim||[]).includes(i)) c.push("dim");
+    if((o.oob||[]).includes(i)) c.push("oob");
+    if((o.cmp||[]).includes(i)) c.push("cmp2");
+    if(v===NUL) c.push("nul");
+    if(v==="\n") c.push("nl");
+    if(v==null) c.push("empty");
+    const shown = v==null ? "??" : v===NUL ? "\\0" : v==="\n" ? "\\n" : v===" " ? "␣" : esc(v);
+    const ad = o.ascii ? `<div class="ad">${v==null?"?":v.charCodeAt(0)}</div>` : (o.base!=null ? `<div class="ad">${o.base+i}</div>` : "");
+    const tg = o.tags ? `<div class="tg">${o.tags[i]||""}</div>` : `<div class="tg"></div>`;
+    const lab = o.lab ? o.lab(i) : `${nm}[${i}]`;
+    return `<div class="${c.join(" ")}" style="min-width:${o.w||50}px">${tg}<div class="ix">${lab}</div><div class="bx">${shown}</div>${ad}</div>`;
+  }).join("");
+}
+/* string -> array of chars + terminator (+ extra padding of terminators or garbage) */
+function s2a(s, total, pad){
+  const a = s.split("").concat([NUL]);
+  while(total && a.length<total) a.push(pad===undefined ? NUL : pad);
+  return a;
+}
+/* ---- Day 5/6 shared helpers ---- */
+const parseNums = (s,def,max)=>{ const a=(s||"").split(/[\s,;]+/).filter(Boolean).map(Number).filter(Number.isFinite).map(Math.trunc).slice(0,max||10); return a.length?a:def.slice(); };
+const hex2 = n => (n&255).toString(16).padStart(2,"0").toUpperCase();
+const fact = (k,v,s)=>`<div class="fact"><small>${k}</small><b>${v}</b><span>${s||""}</span></div>`;
+/* vertical bars for sorting / searching: o {cur,cmp,sorted,hit,dim,lo,hi,mid,tags:{i:'text'}} */
+function bars(host, arr, o){
+  o=o||{}; host.className="bars";
+  const mx=Math.max(...arr.map(Math.abs),1);
+  host.innerHTML=arr.map((v,i)=>{
+    const c=["bar"];
+    if(o.cur===i)c.push("cur"); if((o.cmp||[]).includes(i))c.push("cmp"); if((o.sorted||[]).includes(i))c.push("sorted");
+    if((o.hit||[]).includes(i))c.push("hit"); if((o.dim||[]).includes(i))c.push("dim");
+    const tg=(o.tags&&o.tags[i])||"";
+    return `<div class="${c.join(" ")}"><div class="bt">${tg}</div><div class="bv">${v}</div><i style="height:${Math.max(6,Math.abs(v)/mx*100)}%"></i><div class="bi">${i}</div></div>`;
+  }).join("");
+}
+/* generic step lab: ops {key:{name,def:[a,b],code,steps(a,b)->[{label,cap,hl,view(host),vars}],auto}}; elements #pSel #pA #pB #pPlayer #pCode #pView #pVars */
+function lab(p, ops, cfg){
+  cfg=cfg||{}; const sel=$("#"+p+"Sel"), A=$("#"+p+"A"), B=$("#"+p+"B"), Bw=$("#"+p+"Bw");
+  Object.entries(ops).forEach(([k,O])=>sel.insertAdjacentHTML("beforeend",`<option value="${k}">${esc(O.name)}</option>`));
+  function build(){
+    const O=ops[sel.value]; setCode($("#"+p+"Code"),O.code);
+    const S=O.steps(A.value, B?B.value:"");
+    KIOT.player(freshHost(p+"Player"),{code:$("#"+p+"Code"),steps:S,auto:O.auto||1300,render(i,s){
+      if(s.view) s.view($("#"+p+"View")); const v2=$("#"+p+"View2"); if(v2){ if(s.view2) s.view2(v2); else v2.innerHTML=""; }
+      tiles($("#"+p+"Vars"),s.vars||{});
+    }});
+  }
+  function change(){ const O=ops[sel.value]; A.value=O.def[0]; if(B){ B.value=O.def[1]||""; Bw.style.display=O.b?"":"none"; if(O.bl&&$("#"+p+"Bl")) $("#"+p+"Bl").textContent=O.bl; } if($("#"+p+"Al")) $("#"+p+"Al").textContent=O.al||"input"; build(); }
+  sel.onchange=change; A.oninput=build; if(B) B.oninput=build; change();
+  return {build};
+}
+
+const fa=(s,def)=>parseNums(s,def,12);
+/* ===== search & sort labs ===== */
+function row(arr,o){ const host=document.createElement("div"); bars(host,arr,o); return host.innerHTML; }
+function barsView(arr,o,extra){ return h=>{ const d=document.createElement("div"); bars(d,arr,o); h.innerHTML=`<div class="bars">${d.innerHTML}</div>`+(extra?`<div class="eqline" style="margin-top:8px">${extra}</div>`:""); }; }
+const sortedCopy=a=>[...a].sort((x,y)=>x-y);
+lab("sr",{
+ lin:{name:"Linear search",b:true,bl:"target",al:"array",def:["8 3 7 1 9 4","9"],auto:1000,code:"for (int i = 0; i < n; i++) {\n    if (a[i] == key) {\n        pos = i;\n        break;\n    }\n}",steps(A,B){
+   const a=fa(A,[8,3,7,1,9,4]), k=+B; const S=[{label:"start",cap:`Look for <b>${k}</b>. Check each element from the left.`,hl:[0],view:barsView(a,{},""),vars:{key:k,i:"-",compares:0}}];
+   for(let i=0;i<a.length;i++){ const eq=a[i]===k; S.push({label:`i=${i}`,cap:`<code>a[${i}] == ${k}</code>? ${a[i]} vs ${k}: <b>${eq?"yes":"no"}</b>.`,hl:[0,1],view:barsView(a,{cmp:[i],hit:eq?[i]:[],dim:range(0,i-1)},""),vars:{key:k,i,compares:i+1}});
+     if(eq){ S.push({label:"found",cap:`Found at index <b>${i}</b> after ${i+1} comparison${i?"s":""}.`,hl:[2,3],view:barsView(a,{hit:[i]},`Found at index ${i}`),vars:{pos:i,compares:i+1}}); return S; } }
+   S.push({label:"not found",cap:`Reached the end after <b>${a.length}</b> comparisons: not in the array.`,hl:[0],view:barsView(a,{dim:range(0,a.length-1)},"Not found"),vars:{pos:-1,compares:a.length}}); return S; }},
+ bin:{name:"Binary search (sorted)",b:true,bl:"target",al:"array (auto-sorted)",def:["2 5 8 12 16 23 38 56","23"],auto:1300,code:"int low = 0, high = n - 1;\nwhile (low <= high) {\n    int mid = (low + high) / 2;\n    if (a[mid] == key) { pos = mid; break; }\n    else if (a[mid] < key) low = mid + 1;\n    else high = mid - 1;\n}",steps(A,B){
+   const a=sortedCopy(fa(A,[2,5,8,12,16,23,38,56])), k=+B; return binSteps(a,k); }},
+ bad:{name:"Binary on UNSORTED array",b:true,bl:"target",al:"array (not sorted!)",def:["9 3 7 1 8 2 6","1"],auto:1300,code:"int low = 0, high = n - 1;\nwhile (low <= high) {\n    int mid = (low + high) / 2;\n    if (a[mid] == key) { pos = mid; break; }\n    else if (a[mid] < key) low = mid + 1;\n    else high = mid - 1;\n}",steps(A,B){
+   const a=fa(A,[9,3,7,1,8,2,6]), k=+B; const S=binSteps(a,k); const inArr=a.includes(k); const last=S[S.length-1];
+   if(inArr&&last.vars.pos===-1) last.cap+=` <span class="warnline">But ${k} IS in the array: binary search needs sorted data.</span>`; return S; }},
+});
+function binSteps(a,k){ const S=[]; let low=0,high=a.length-1,c=0;
+  S.push({label:"start",cap:`Search <b>${k}</b>. low = 0, high = ${high}.`,hl:[0],view:barsView(a,{},""),vars:{low,high,mid:"-",compares:0}});
+  while(low<=high){ const mid=Math.floor((low+high)/2); c++;
+    const out=[...range(0,low-1),...range(high+1,a.length-1)];
+    S.push({label:`mid=${mid}`,cap:`mid = (${low} + ${high}) / 2 = <b>${mid}</b>. Compare <code>a[${mid}]</code> = ${a[mid]} with ${k}.`,hl:[1,2],view:barsView(a,{cur:mid,dim:out},""),vars:{low,high,mid,compares:c}});
+    if(a[mid]===k){ S.push({label:"found",cap:`Equal: found at index <b>${mid}</b> in ${c} comparison${c>1?"s":""}.`,hl:[3],view:barsView(a,{hit:[mid]},`Found at index ${mid}`),vars:{pos:mid,compares:c}}); return S; }
+    if(a[mid]<k){ S.push({label:"go right",cap:`${a[mid]} &lt; ${k}: the target is on the right. <code>low = ${mid+1}</code>.`,hl:[4],view:barsView(a,{cmp:[mid],dim:range(0,mid)},""),vars:{low:mid+1,high,compares:c}}); low=mid+1; }
+    else { S.push({label:"go left",cap:`${a[mid]} &gt; ${k}: the target is on the left. <code>high = ${mid-1}</code>.`,hl:[5],view:barsView(a,{cmp:[mid],dim:range(mid,a.length-1)},""),vars:{low,high:mid-1,compares:c}}); high=mid-1; } }
+  S.push({label:"not found",cap:`low &gt; high: the range is empty. <b>${k}</b> is not found (${c} comparisons).`,hl:[1],view:barsView(a,{dim:range(0,a.length-1)},"Not found"),vars:{pos:-1,compares:c}}); return S; }
+
+function sortSteps(kind,a0){ const a=[...a0], n=a.length, S=[]; let cmp=0,sw=0; const snap=(o,ex)=>barsView([...a],o,ex);
+  const V=()=>({compares:cmp,swaps:sw});
+  S.push({label:"start",cap:"Unsorted array.",hl:[0],view:snap({}),vars:V()});
+  if(kind==="bubble"){
+    for(let i=0;i<n-1;i++){ let swapped=false;
+      for(let j=0;j<n-1-i;j++){ cmp++;
+        S.push({label:`p${i+1} j=${j}`,cap:`Pass ${i+1}: compare <code>a[${j}]</code>=${a[j]} and <code>a[${j+1}]</code>=${a[j+1]}.`,hl:[1,2],view:snap({cmp:[j,j+1],sorted:range(n-i,n-1)}),vars:{...V(),i,j}});
+        if(a[j]>a[j+1]){ [a[j],a[j+1]]=[a[j+1],a[j]]; sw++; swapped=true; S.push({label:"swap",cap:`${a[j+1]} &gt; ${a[j]}: <b>swap</b>.`,hl:[3],view:snap({cur:j+1,sorted:range(n-i,n-1)}),vars:{...V(),i,j}}); } }
+      S.push({label:`end p${i+1}`,cap:`End of pass ${i+1}: <b>${a[n-1-i]}</b> is now in its final place.`,hl:[0],view:snap({sorted:range(n-1-i,n-1)}),vars:{...V(),i}});
+      if(!swapped){ S.push({label:"early exit",cap:"No swap in this pass: the array is already sorted, so we can stop.",hl:[0],view:snap({sorted:range(0,n-1)}),vars:V()}); return S; } }
+  } else if(kind==="selection"){
+    for(let i=0;i<n-1;i++){ let m=i;
+      S.push({label:`i=${i}`,cap:`Find the smallest value in positions ${i}..${n-1}. Assume <code>a[${i}]</code>=${a[i]} for now.`,hl:[0,1],view:snap({cur:i,sorted:range(0,i-1)}),vars:{...V(),i,min:m}});
+      for(let j=i+1;j<n;j++){ cmp++; const better=a[j]<a[m]; if(better) m=j;
+        S.push({label:`j=${j}`,cap:`Compare ${a[j]} with the smallest so far (${a[m]===a[j]&&better?"new smallest!":a[m]}).`,hl:[2,3],view:snap({cur:m,cmp:[j],sorted:range(0,i-1)}),vars:{...V(),i,j,min:m}}); }
+      if(m!==i){ [a[i],a[m]]=[a[m],a[i]]; sw++; }
+      S.push({label:"place",cap:m!==i?`Swap the smallest (${a[i]}) into position ${i}.`:`${a[i]} is already in place.`,hl:[4],view:snap({sorted:range(0,i)}),vars:{...V(),i,min:m}}); }
+  } else {
+    for(let i=1;i<n;i++){ const key=a[i]; let j=i-1;
+      S.push({label:`key=${key}`,cap:`Take <b>${key}</b> (index ${i}) and slide it left into the sorted part.`,hl:[0],view:snap({cur:i,sorted:range(0,i-1)}),vars:{...V(),i,key}});
+      while(j>=0){ cmp++; if(a[j]>key){ a[j+1]=a[j]; sw++; S.push({label:"shift",cap:`${a[j+1]} &gt; ${key}: shift it one place right.`,hl:[1,2],view:snap({cmp:[j,j+1],sorted:range(0,i)}),vars:{...V(),j,key}}); j--; } else break; }
+      a[j+1]=key; S.push({label:"insert",cap:`Drop ${key} into position ${j+1}.`,hl:[3],view:snap({hit:[j+1],sorted:range(0,i)}),vars:{...V(),key}}); }
+  }
+  S.push({label:"sorted",cap:`Sorted: ${a.join(" ")}. ${cmp} comparisons, ${sw} ${kind==="insertion"?"shifts":"swaps"}.`,hl:[0],view:snap({sorted:range(0,n-1)},a.join(" ")),vars:V()}); return S; }
+const SC={
+ bubble:"for (int i = 0; i < n - 1; i++)\n    for (int j = 0; j < n - 1 - i; j++)\n        if (a[j] > a[j + 1]) {\n            int t = a[j]; a[j] = a[j+1]; a[j+1] = t;\n        }",
+ selection:"for (int i = 0; i < n - 1; i++) {\n    int min = i;\n    for (int j = i + 1; j < n; j++)\n        if (a[j] < a[min]) min = j;\n    int t = a[i]; a[i] = a[min]; a[min] = t;\n}",
+ insertion:"for (int i = 1; i < n; i++) {\n    int key = a[i], j = i - 1;\n    while (j >= 0 && a[j] > key) {\n        a[j + 1] = a[j]; j--;\n    }\n    a[j + 1] = key;\n}"};
+lab("so",{
+ bubble:{name:"Bubble sort",def:["5 1 4 2 8 3"],auto:900,code:SC.bubble,steps:A=>sortSteps("bubble",fa(A,[5,1,4,2,8,3]).slice(0,9))},
+ selection:{name:"Selection sort",def:["5 1 4 2 8 3"],auto:1000,code:SC.selection,steps:A=>sortSteps("selection",fa(A,[5,1,4,2,8,3]).slice(0,9))},
+ insertion:{name:"Insertion sort",def:["5 1 4 2 8 3"],auto:1000,code:SC.insertion,steps:A=>sortSteps("insertion",fa(A,[5,1,4,2,8,3]).slice(0,9))},
+});
+/* ===== race ===== */
+function raceUpdate(){ const a=parseNums($("#rcA").value,[9,3,7,1,8,2,6,5],14);
+  const R=["bubble","selection","insertion"].map(k=>{ const S=sortSteps(k,a); const v=S[S.length-1].vars; return [k,v.compares,v.swaps]; });
+  const best=Math.min(...R.map(r=>r[1]));
+  $("#rcTab").innerHTML=`<tr><th>sort</th><th>comparisons</th><th>swaps / shifts</th></tr>`+R.map(r=>`<tr class="${r[1]===best?"hit":""}"><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("");
+  const n=a.length; const isSorted=a.every((v,i)=>!i||a[i-1]<=v);
+  $("#rcNote").innerHTML=`n = <b>${n}</b>. n² = ${n*n}. `+(isSorted?"Already sorted: insertion and bubble (with early exit) finish in about n comparisons; selection still does n²/2.":"Selection sort always makes about n(n−1)/2 comparisons but very few swaps. Insertion sort shifts values instead."); }
+$("#rcA").oninput=raceUpdate; raceUpdate();
+$("#rcSorted").onclick=()=>{ const a=sortedCopy(parseNums($("#rcA").value,[1,2,3],14)); $("#rcA").value=a.join(" "); raceUpdate(); };
+$("#rcRev").onclick=()=>{ const a=sortedCopy(parseNums($("#rcA").value,[1,2,3],14)).reverse(); $("#rcA").value=a.join(" "); raceUpdate(); };
+function bgUpdate(){ const n=+$("#bgN").value; $("#bgNv").textContent=n;
+  const L=[["O(1)",1],["O(log n)",Math.ceil(Math.log2(n))],["O(n)",n],["O(n log n)",Math.round(n*Math.log2(n))],["O(n²)",n*n]]; const mx=n*n;
+  $("#bgTab").innerHTML=`<tr><th>growth</th><th>steps</th><th></th></tr>`+L.map(r=>`<tr><td>${r[0]}</td><td>${r[1].toLocaleString()}</td><td style="width:50%"><div style="height:10px;border-radius:5px;background:var(--accent);width:${Math.max(1,r[1]/mx*100)}%"></div></td></tr>`).join("");
+  $("#bgNote").innerHTML=`With n = <b>${n}</b>, linear search takes up to ${n} steps, binary search only <b>${Math.ceil(Math.log2(n))}</b>.`; }
+$("#bgN").oninput=bgUpdate; bgUpdate();
+
+});
+</script>
+<!-- LBJS:BEGIN --><script>
+window.LB_KEYS=["bsearch", "bubble", "insertion", "search"];
+document.addEventListener('DOMContentLoaded',function(){
+const $$=s=>document.querySelectorAll(s);
+/* ===== Logic Building engine (shared, self-contained) ===== */
+(function(){
+const $=s=>document.querySelector(s);
+const esc=KIOT.esc, NUL="\\0";
+const range=(a,b)=>{const r=[];for(let k=a;k<=b;k++)r.push(k);return r;};
+const nums=(s,d)=>{const a=(s||"").split(/[\s,;]+/).filter(Boolean).map(Number).filter(Number.isFinite).map(Math.trunc).slice(0,8);return a.length?a:d.slice();};
+const int=(s,d,lo,hi)=>{let n=parseInt(s);if(!Number.isFinite(n))n=d;return Math.max(lo,Math.min(hi,n));};
+const str=(s,d)=>{s=(s||"").replace(/["\\\n]/g,"").slice(0,12);return s.length?s:d;};
+const S=(label,cap,hl,cells,o,vars,out)=>({label,cap,hl:hl||[],cells:cells||[],o:o||{},vars:vars||{},out:out==null?"":out});
+const chars=s=>s.split("").concat([NUL]);
+
+function draw(host,cells,o){
+  o=o||{}; host.className="lbrow";
+  host.innerHTML=(cells||[]).map((v,i)=>{
+    const c=["lbc"]; if(o.cur===i)c.push("cur"); if((o.hit||[]).includes(i))c.push("hit"); if((o.dim||[]).includes(i))c.push("dim"); if((o.cmp||[]).includes(i))c.push("cmp"); if(v===NUL)c.push("nul");
+    const lab=o.labs?o.labs[i]:i, tg=(o.tags&&o.tags[i])||"";
+    return `<div class="${c.join(" ")}"><div class="lt">${esc(String(tg))}</div><div class="lx">${esc(String(lab))}</div><div class="lv">${esc(v===" "?"␣":String(v))}</div></div>`;
+  }).join("");
+}
+const tiles=(host,vars)=>{host.className="lbvars";host.innerHTML=Object.entries(vars||{}).map(([k,v])=>`<span><b>${esc(k)}</b><em>${esc(String(v))}</em></span>`).join("");};
+
+/* shared step builders */
+function revSteps(arr,isStr,a,b){ /* two indices closing in */
+  const A=arr.slice(), n=A.length, out=[]; let i=0,j=n-1; const withNul=isStr?A.concat([NUL]):A;
+  const show=(o)=>withNul.slice(); const cells=()=>isStr?A.concat([NUL]):A.slice();
+  out.push(S("start",`<code>${a}</code> = 0 (first), <code>${b}</code> = ${j} (last${isStr?" letter, not the \\0":""}). Swap the two ends, then move inward.`,[0],cells(),{cur:i,cmp:[j],tags:{[i]:a,[j]:b}},{[a]:i,[b]:j}));
+  while(i<j){ const t=A[i]; A[i]=A[j]; A[j]=t;
+    out.push(S(`swap ${i},${j}`,`Swap <b>${i}</b> and <b>${j}</b>, then ${a}++ and ${b}--.`,[1,2,3,4,5],cells(),{hit:[i,j],tags:{[i]:a,[j]:b}},{[a]:i+1,[b]:j-1,t:String(t)})); i++; j--; }
+  out.push(S("done",`<code>${a} &lt; ${b}</code> is false: the ends have met. Reversed.`,[1],cells(),{hit:range(0,n-1)},{[a]:i,[b]:j},A.join(" ")));
+  return out;
+}
+function recSteps(N,f,comb,base){ /* recursion with a stack of calls */
+  const calls=range(1,N).reverse(), name=v=>`${f}(${v})`, out=[];
+  for(let i=0;i<N;i++){ const v=calls[i];
+    out.push(S(`${name(v)}`,v===1?`<code>${name(1)}</code>: the <b>base case</b>. No more calls, it returns ${base}.`:`<code>${name(v)}</code> is called. It is not the base case, so it waits for <code>${name(v-1)}</code>.`,[v===1?1:2],calls.slice(0,i+1).map(name),{cur:i,labs:range(1,i+1).map(k=>"call "+k)},{n:v})); }
+  let res=base; out.push(S("return 1",`<code>${name(1)}</code> returns <b>${base}</b> to the call below it.`,[1],calls.map((v,i)=>i===N-1?name(v)+" = "+res:name(v)),{hit:[N-1],labs:range(1,N).map(k=>"call "+k)},{result:res}));
+  for(let k=2;k<=N;k++){ const prev=res; res=comb(k,res);
+    out.push(S(`${name(k)} = ${res}`,`<code>${name(k)}</code> = ${comb.txt(k,prev)} = <b>${res}</b>, and returns it.`,[2],calls.slice(0,N-k+1).map((v,i)=>i===N-k?name(v)+" = "+res:name(v)),{hit:[N-k],labs:range(1,N-k+1).map(x=>"call "+x)},{result:res})); }
+  return out;
+}
+const fact=(k,r)=>k*r; fact.txt=(k,r)=>`${k} × ${r}`;
+const rsum=(k,r)=>k+r; rsum.txt=(k,r)=>`${k} + ${r}`;
+const isV=c=>"aeiou".includes(c.toLowerCase())&&/[a-z]/i.test(c);
+
+const P={
+ swap:{n:"Swap two values",use:"Exchange two variables, put two numbers in order.",in:{k:"nums",d:"5 9",l:"a and b"},code:["int t = a;","a = b;","b = t;"],
+  make(x){const [a,b]=nums(x,[5,9]).concat([0,0]);const L=["a","b"];let A=a,B=b,t;const o=[];
+   o.push(S("start",`a = ${A}, b = ${B}. Writing <code>a = b</code> straight away would <b>lose</b> a's value.`,[],[A,B],{labs:L},{a:A,b:B,t:"??"}));
+   t=A;o.push(S("t = a",`Park a's value in a spare box: t = ${t}.`,[0],[A,B],{labs:L,hit:[0]},{a:A,b:B,t}));
+   A=B;o.push(S("a = b",`Now a can be overwritten: a = ${A}. The old a is safe in t.`,[1],[A,B],{labs:L,cur:0},{a:A,b:B,t}));
+   B=t;o.push(S("b = t",`b takes the parked value: b = ${B}. Swapped.`,[2],[A,B],{labs:L,hit:[0,1]},{a:A,b:B,t}));return o;}},
+ expr:{n:"Order of evaluation",use:"Predict the value of a mixed expression.",in:{k:"nums",d:"2 3 4 5",l:"a b c d"},code:["int r = a + b * c % d;"],
+  make(x){const [a,b,c,d0]=nums(x,[2,3,4,5]).concat([1,1,1,1]);const d=d0===0?1:d0;const L=["a","b","c","d"];const o=[];
+   o.push(S("start",`<code>*</code> and <code>%</code> bind tighter than <code>+</code>, and equal ones go <b>left to right</b>.`,[0],[a,b,c,d],{labs:L},{}));
+   const t1=b*c;o.push(S("b * c",`First: ${b} * ${c} = <b>${t1}</b>.`,[0],[a,b,c,d],{labs:L,hit:[1,2]},{"b*c":t1}));
+   const t2=t1%d;o.push(S("% d",`Next: ${t1} % ${d} = <b>${t2}</b> (remainder).`,[0],[a,b,c,d],{labs:L,hit:[3]},{"b*c":t1,"..%d":t2}));
+   o.push(S("a + …",`Last: ${a} + ${t2} = <b>${a+t2}</b>.`,[0],[a,b,c,d],{labs:L,hit:[0]},{r:a+t2},"r = "+(a+t2)));return o;}},
+ formula:{n:"Input, process, output",use:"Any 'convert / compute and print' problem.",in:{k:"nums",d:"100",l:"Celsius"},code:["int c;","scanf(\"%d\", &c);","int f = c * 9 / 5 + 32;","printf(\"%d\", f);"],
+  make(x){const c=int(x,100,-50,300);const o=[];
+   o.push(S("input",`<b>Input:</b> c = ${c}.`,[0,1],[c],{labs:["c"],hit:[0]},{c}));
+   o.push(S("c * 9",`<b>Process:</b> multiply first: ${c} * 9 = ${c*9}.`,[2],[c],{labs:["c"]},{"c*9":c*9}));
+   const q=Math.trunc(c*9/5);o.push(S("/ 5",`Divide: ${c*9} / 5 = ${q}. (Writing <code>9 / 5 * c</code> would give <b>1</b> × c, because 9/5 is integer division.)`,[2],[c],{labs:["c"]},{"c*9":c*9,"/5":q}));
+   o.push(S("+ 32",`Add 32: ${q} + 32 = <b>${q+32}</b>.`,[2],[c],{labs:["c"]},{f:q+32}));
+   o.push(S("print",`<b>Output:</b> ${q+32}.`,[3],[c],{labs:["c"]},{f:q+32},String(q+32)));return o;}},
+ classify:{n:"Test with % (even / odd)",use:"Even/odd, divisible by k, every k-th item.",in:{k:"nums",d:"12 7 20 5 8",l:"numbers"},code:["for each n:","    if (n % 2 == 0)","        even","    else odd"],
+  make(x){const a=nums(x,[12,7,20,5,8]);const o=[],hit=[],tags={};
+   a.forEach((n,i)=>{const e=n%2===0;if(e)hit.push(i);tags[i]=e?"even":"odd";o.push(S(`n=${n}`,`${n} % 2 = ${n%2}. ${e?"Remainder 0, so <b>even</b>.":"Remainder 1, so <b>odd</b>."}`,[1,e?2:3],a,{cur:i,hit:hit.slice(),tags:Object.assign({},tags)},{n,"n%2":n%2}));});
+   o.push(S("done",`${hit.length} even, ${a.length-hit.length} odd. The same idea works for any k: <code>n % k == 0</code>.`,[0],a,{hit,tags},{}));return o;}},
+ digits:{n:"Extract digits (% 10, / 10)",use:"Sum, count or reverse the digits of a number.",in:{k:"nums",d:"4825",l:"number"},code:["int sum = 0;","while (n > 0) {","    int d = n % 10;","    sum += d;","    n /= 10;","}"],
+  make(x){let n=int(x,4825,0,99999);const s=String(n).split("");const o=[];let sum=0,k=0;
+   o.push(S("start",`n = ${n}. <code>n % 10</code> gives the <b>last digit</b>; <code>n / 10</code> drops it.`,[0],s,{},{n,sum:0}));
+   while(n>0){const d=n%10;sum+=d;const idx=s.length-1-k;const before=n;n=Math.trunc(n/10);k++;
+    o.push(S(`d=${d}`,`${before} % 10 = <b>${d}</b>, add it: sum = ${sum}. Then n = ${before} / 10 = ${n}.`,[1,2,3,4],s,{cur:idx,hit:range(idx,s.length-1)},{n,d,sum}));}
+   o.push(S("n = 0",`<code>n &gt; 0</code> is false: stop. <b>sum = ${sum}</b>.`,[1],s,{hit:range(0,s.length-1)},{n,sum},String(sum)));return o;}},
+ ladder:{n:"Else-if ladder (first true wins)",use:"Grades, slabs, ranges: only one branch should run.",in:{k:"nums",d:"72",l:"marks"},code:["if (m >= 90) g = 'A';","else if (m >= 75) g = 'B';","else if (m >= 60) g = 'C';","else if (m >= 40) g = 'D';","else g = 'F';"],
+  make(x){const m=int(x,72,0,100);const T=[90,75,60,40];const G="ABCDF";const labs=[">=90",">=75",">=60",">=40","else"];const cells=labs.map(l=>l);const o=[];
+   o.push(S("start",`m = ${m}. Conditions are tried <b>top to bottom</b>; the first true one runs and the rest are skipped.`,[],cells,{labs:G.split("")},{m}));
+   for(let k=0;k<5;k++){const hit=k===4||m>=T[k];
+    o.push(S(labs[k],k===4?`Nothing matched, so <b>else</b> runs: grade F.`:`${m} >= ${T[k]} is <b>${hit}</b>.${hit?` Grade <b>${G[k]}</b>, and the ladder stops here.`:" Try the next line."}`,[k],cells,{cur:k,dim:range(0,k-1),hit:hit?[k]:[],labs:G.split("")},{m,grade:hit?G[k]:"?"},hit?"Grade "+G[k]:""));
+    if(hit)break;}return o;}},
+ leap:{n:"Compound condition (leap year)",use:"Several rules combined with && and ||.",in:{k:"nums",d:"2024",l:"year"},code:["if ((y % 4 == 0 && y % 100 != 0)","    || y % 400 == 0)","    printf(\"leap\");"],
+  make(x){const y=int(x,2024,1,9999);const o=[];const cells=["y%4","y%100","y%400"];const vals=["?","?","?"];
+   o.push(S("start",`Rule: divisible by 4 <b>and</b> not by 100, <b>or</b> divisible by 400.`,[0,1],cells,{labs:["",""," "]},{y}));
+   const a=y%4;vals[0]=a;o.push(S("y % 4",`${y} % 4 = ${a}. ${a===0?"Divisible by 4: so far a candidate.":"Not divisible by 4: the first part is false."}`,[0],vals.slice(),{cur:0},{y,"y%4":a}));
+   const b=y%100;vals[1]=b;let leap;
+   if(a===0){o.push(S("y % 100",`${y} % 100 = ${b}. ${b!==0?"Not a century year: the first part is true.":"A century year: the first part is false."}`,[0],vals.slice(),{cur:1,hit:[0]},{y,"y%4":a,"y%100":b}));}
+   const first=a===0&&b!==0;
+   if(first)leap=true;else{const c=y%400;vals[2]=c;o.push(S("y % 400",`${y} % 400 = ${c}. ${c===0?"Divisible by 400: leap.":"Not divisible by 400."}`,[1],vals.slice(),{cur:2},{y,"y%400":c}));leap=c===0;}
+   o.push(S("result",leap?`<b>${y} is a leap year.</b>`:`<b>${y} is not a leap year.</b>`,[2],vals.slice(),{hit:leap?[0]:[]},{leap:leap?1:0},leap?"leap":"not leap"));return o;}},
+ max3:{n:"Compare and keep (largest of three)",use:"Largest/smallest of a few values without an array.",in:{k:"nums",d:"14 9 21",l:"a b c"},code:["int max = a;","if (b > max) max = b;","if (c > max) max = c;"],
+  make(x){const [a,b,c]=nums(x,[14,9,21]).concat([0,0,0]);const L=["a","b","c"];const v=[a,b,c];let m=a;const o=[];
+   o.push(S("max = a",`Assume the first is the largest: max = <b>${m}</b>.`,[0],v,{labs:L,hit:[0]},{max:m}));
+   [1,2].forEach(i=>{const up=v[i]>m;if(up)m=v[i];o.push(S(`vs ${L[i]}`,`${L[i]} = ${v[i]}: ${v[i]} &gt; ${up?m:m} is <b>${up}</b>.${up?` max becomes <b>${m}</b>.`:" max stays."}`,[i],v,{labs:L,cur:i,hit:[v.indexOf(m)]},{max:m}));});
+   o.push(S("done",`The largest is <b>${m}</b>.`,[],v,{labs:L,hit:[v.indexOf(m)]},{max:m},String(m)));return o;}},
+ calc:{n:"switch on a choice",use:"Menus: one of several fixed choices.",in:{k:"str",d:"*",l:"operator"},code:["switch (op) {","case '+': r = a + b; break;","case '-': r = a - b; break;","case '*': r = a * b; break;","case '/': r = a / b; break;","default: printf(\"Invalid\");","}"],
+  make(x){const op=str(x,"*").slice(0,1);const ops=["+","-","*","/"];const cells=ops.concat(["default"]);const a=8,b=2;const o=[];
+   o.push(S("start",`a = ${a}, b = ${b}, op = '${esc(op)}'. <code>switch</code> compares op with each case.`,[0],cells,{labs:["","","","",""]},{op}));
+   const idx=ops.indexOf(op);
+   for(let k=0;k<=4;k++){const hit=k===4||k===idx;if(k===4&&idx>=0)break;
+    const res=k===0?a+b:k===1?a-b:k===2?a*b:k===3?a/b:null;
+    o.push(S(k===4?"default":`case '${ops[k]}'`,k===4?`No case matched, so <b>default</b> runs: "Invalid".`:`'${ops[k]}' == '${esc(op)}' is <b>${hit}</b>.${hit?` Run it: r = <b>${res}</b>, then <code>break</code> leaves the switch.`:""}`,[k+1],cells,{cur:k,dim:range(0,k-1),hit:hit?[k]:[]},{op,r:hit&&res!=null?res:"?"},hit&&res!=null?String(res):(k===4?"Invalid":"")));
+    if(hit)break;}return o;}},
+ sumloop:{n:"Counter + accumulator (sum 1..n)",use:"Totals, counts, repeat n times.",in:{k:"nums",d:"5",l:"n"},code:["int sum = 0;","for (int i = 1; i <= n; i++)","    sum += i;"],
+  make(x){const n=int(x,5,1,8);const c=range(1,n);let s=0;const o=[];
+   o.push(S("start",`sum starts at <b>0</b>. The loop will add 1, 2, … ${n}.`,[0],c,{labs:c.map(v=>"i="+v)},{sum:0}));
+   for(let i=1;i<=n;i++){s+=i;o.push(S(`i=${i}`,`<code>sum += ${i}</code> → <b>${s}</b>.`,[1,2],c,{labs:c.map(v=>"i="+v),cur:i-1,hit:range(0,i-2)},{i,sum:s}));}
+   o.push(S("end",`<code>i &lt;= ${n}</code> fails at i = ${n+1}. Total <b>${s}</b>.`,[1],c,{labs:c.map(v=>"i="+v),hit:range(0,n-1)},{sum:s},String(s)));return o;}},
+ prime:{n:"Flag + break (prime check)",use:"'Does any item satisfy…?', stop as soon as one does.",in:{k:"nums",d:"21",l:"n (2 to 20)"},code:["int prime = 1;","for (int i = 2; i < n; i++) {","    if (n % i == 0) { prime = 0; break; }","}"],
+  make(x){const n=int(x,21,2,20);const c=n>2?range(2,n-1):[];let prime=1;const o=[];
+   o.push(S("start",`Assume prime (flag = 1). Try every divisor from 2 to ${n-1}; one hit proves it is not prime.`,[0],c,{labs:c.map(v=>"i="+v)},{n,prime}));
+   for(let i=2;i<n;i++){const r=n%i;if(r===0){prime=0;o.push(S(`i=${i}`,`${n} % ${i} = 0: a divisor! <code>prime = 0</code> and <code>break</code>: no need to check more.`,[1,2],c,{labs:c.map(v=>"i="+v),cur:i-2,dim:range(0,i-3)},{i,"n%i":0,prime}));break;}
+    o.push(S(`i=${i}`,`${n} % ${i} = ${r}: not a divisor.`,[1,2],c,{labs:c.map(v=>"i="+v),cur:i-2,dim:range(0,i-3)},{i,"n%i":r,prime}));}
+   o.push(S("result",prime?`No divisor found: <b>${n} is prime</b>.`:`<b>${n} is not prime</b>.`,[3],c,{labs:c.map(v=>"i="+v)},{prime},prime?"prime":"not prime"));return o;}},
+ triangle:{n:"Nested loops (rows and columns)",use:"Star / number patterns: outer = rows, inner = columns.",in:{k:"nums",d:"4",l:"rows"},code:["for (int i = 1; i <= n; i++) {","    for (int j = 1; j <= i; j++)","        printf(\"*\");","    printf(\"\\n\");","}"],
+  make(x){const n=int(x,4,1,6);let out="";const o=[];o.push(S("start",`The <b>outer</b> loop picks the row; the <b>inner</b> loop prints that row. Row i has i stars.`,[0],[],{},{n}));
+   for(let i=1;i<=n;i++){out+="*".repeat(i)+"\n";o.push(S(`row ${i}`,`i = ${i}: the inner loop runs j = 1 … ${i} (${i} time${i>1?"s":""}), then <code>\\n</code> starts a new line.`,[0,1,2,3],[],{},{i,"stars":i},out));}
+   o.push(S("end",`i = ${n+1}: the outer test fails. Total stars = ${n*(n+1)/2}.`,[0],[],{},{},out));return o;}},
+ fib:{n:"Two variables moving forward (Fibonacci)",use:"Each value depends on the previous two.",in:{k:"nums",d:"7",l:"terms"},code:["int a = 0, b = 1;","for (int i = 0; i < n; i++) {","    printf(\"%d \", a);","    int c = a + b;","    a = b;  b = c;","}"],
+  make(x){const n=int(x,7,2,10);let a=0,b=1;const ser=[];const o=[];o.push(S("start","a = 0, b = 1 are the first two terms.",[0],[],{},{a,b}));
+   for(let i=0;i<n;i++){ser.push(a);const c=a+b;o.push(S(`term ${i+1}`,`Print a = <b>${a}</b>. c = ${a} + ${b} = ${c}. Then a takes b's value and b takes c.`,[1,2,3,4],ser.slice(),{cur:ser.length-1,labs:ser.map((_,k)=>"t"+(k+1))},{a:b,b:c,c},ser.join(" ")));a=b;b=c;}return o;}},
+ arrsum:{n:"Accumulate over an array",use:"Total, average, product of all elements.",in:{k:"nums",d:"4 9 2 7 5",l:"array"},code:["int sum = 0;","for (int i = 0; i < n; i++)","    sum += a[i];"],
+  make(x){const a=nums(x,[4,9,2,7,5]);let s=0;const o=[];o.push(S("start","sum = 0 before touching any element.",[0],a,{},{sum:0}));
+   a.forEach((v,i)=>{s+=v;o.push(S(`i=${i}`,`<code>sum += a[${i}]</code> = ${s-v} + ${v} = <b>${s}</b>.`,[1,2],a,{cur:i,hit:range(0,i-1),tags:{[i]:"i"}},{i,sum:s}));});
+   o.push(S("done",`Sum = <b>${s}</b>; average = ${s} / ${a.length} = ${(s/a.length).toFixed(2)} (use <code>(float)</code> to avoid integer division).`,[],a,{hit:range(0,a.length-1)},{sum:s},String(s)));return o;}},
+ arrmax:{n:"Champion (largest of an array)",use:"Largest, smallest, best, worst.",in:{k:"nums",d:"4 9 2 7 5 8",l:"array"},code:["int max = a[0];","for (int i = 1; i < n; i++)","    if (a[i] > max)","        max = a[i];"],
+  make(x){const a=nums(x,[4,9,2,7,5,8]);let m=a[0],mi=0;const o=[];o.push(S("start",`Take a[0] = <b>${m}</b> as the champion so far.`,[0],a,{hit:[0]},{max:m}));
+   for(let i=1;i<a.length;i++){const up=a[i]>m;if(up){m=a[i];mi=i;}o.push(S(`i=${i}`,`a[${i}] = ${a[i]} ${up?`&gt; old max: <b>new champion</b>.`:`is not bigger: champion stays <b>${m}</b>.`}`,up?[1,2,3]:[1,2],a,{cur:i,hit:[mi],tags:{[i]:"i"}},{i,max:m}));}
+   o.push(S("done",`Largest = <b>${m}</b> (at index ${mi}). For the smallest, flip <code>&gt;</code> to <code>&lt;</code>.`,[],a,{hit:[mi]},{max:m},String(m)));return o;}},
+ search:{n:"Linear search",use:"'Is X present?', 'where is X?'.",in:{k:"nums",d:"4 9 2 7 5",l:"array"},in2:{d:"7",l:"search for"},code:["int found = -1;","for (int i = 0; i < n; i++)","    if (a[i] == key) { found = i; break; }"],
+  make(x,y){const a=nums(x,[4,9,2,7,5]);const key=int(y,7,-999,999);let f=-1;const o=[];o.push(S("start",`Looking for <b>${key}</b>. found = -1 means "not found yet".`,[0],a,{},{key,found:-1}));
+   for(let i=0;i<a.length;i++){const m=a[i]===key;o.push(S(`i=${i}`,`a[${i}] = ${a[i]} ${m?`== ${key}: <b>found</b> at index ${i}. <code>break</code> stops the search.`:`≠ ${key}.`}`,[1,2],a,{cur:i,dim:range(0,i-1),hit:m?[i]:[],tags:{[i]:"i"}},{i,found:m?i:-1}));if(m){f=i;break;}}
+   o.push(S("result",f>=0?`Found at index <b>${f}</b>.`:`Checked everything: <b>not found</b> (-1).`,[],a,{hit:f>=0?[f]:[]},{found:f},String(f)));return o;}},
+ arev:{n:"Two indices closing in (reverse)",use:"Reverse, palindrome, pair up first and last.",in:{k:"nums",d:"1 2 3 4 5",l:"array"},code:["int i = 0, j = n - 1;","while (i < j) {","    int t = a[i];","    a[i] = a[j];","    a[j] = t;","    i++; j--;","}"],
+  make(x){return revSteps(nums(x,[1,2,3,4,5]),false,"i","j");}},
+ freq:{n:"Frequency array (count each value)",use:"'How many times does each value / letter appear?'",in:{k:"nums",d:"1 3 1 0 3 1",l:"values 0 to 5"},code:["int f[6] = {0};","for (int i = 0; i < n; i++)","    f[a[i]]++;"],
+  make(x){const a=nums(x,[1,3,1,0,3,1]).map(v=>Math.abs(v)%6);const f=[0,0,0,0,0,0];const L=range(0,5).map(k=>"f["+k+"]");const o=[];o.push(S("start","One counter per possible value, all 0. The value itself is the <b>index</b> of its counter.",[0],f.slice(),{labs:L},{a:a.join(" ")}));
+   a.forEach((v,i)=>{f[v]++;o.push(S(`a[${i}]=${v}`,`a[${i}] = ${v}, so <code>f[${v}]++</code> → <b>${f[v]}</b>.`,[1,2],f.slice(),{labs:L,cur:v},{i,"a[i]":v}));});
+   o.push(S("done",`Counts: ${f.map((c,k)=>k+"→"+c).join(", ")}.`,[],f.slice(),{labs:L,hit:f.map((c,k)=>c>0?k:-1).filter(k=>k>=0)},{},""));return o;}},
+ countcond:{n:"Count with a condition",use:"'How many are even / above 50 / negative?'",in:{k:"nums",d:"4 9 12 7 15 3",l:"array"},in2:{d:"6",l:"greater than"},code:["int count = 0;","for (int i = 0; i < n; i++)","    if (a[i] > t)","        count++;"],
+  make(x,y){const a=nums(x,[4,9,12,7,15,3]);const t=int(y,6,-999,999);let c=0;const hit=[];const o=[];o.push(S("start",`Count elements greater than ${t}. count = 0.`,[0],a,{},{t,count:0}));
+   a.forEach((v,i)=>{const m=v>t;if(m){c++;hit.push(i);}o.push(S(`i=${i}`,`${v} &gt; ${t} is <b>${m}</b>.${m?` count = <b>${c}</b>.`:""}`,m?[1,2,3]:[1,2],a,{cur:i,hit:hit.slice(),tags:{[i]:"i"}},{i,count:c}));});
+   o.push(S("done",`${c} element${c===1?"":"s"} greater than ${t}.`,[],a,{hit},{count:c},String(c)));return o;}},
+ recfact:{n:"Recursion: factorial",use:"A problem made of a smaller copy of itself.",in:{k:"nums",d:"4",l:"n"},code:["int fact(int n) {","    if (n == 1) return 1;","    return n * fact(n - 1);","}"],make(x){return recSteps(int(x,4,1,6),"fact",fact,1);}},
+ recsum:{n:"Recursion: sum 1..n",use:"Same shape as factorial: base case plus smaller call.",in:{k:"nums",d:"4",l:"n"},code:["int sum(int n) {","    if (n == 1) return 1;","    return n + sum(n - 1);","}"],make(x){return recSteps(int(x,4,1,6),"sum",rsum,1);}},
+ swapptr:{n:"Change the caller's variables",use:"A function must modify its arguments (swap, update).",in:{k:"nums",d:"5 9",l:"x and y"},code:["void swap(int *a, int *b) {","    int t = *a;","    *a = *b;","    *b = t;","}"],
+  make(x){const [X,Y]=nums(x,[5,9]).concat([0,0]);const L=["x","y"];let A=X,B=Y,t;const o=[];
+   o.push(S("call",`<code>swap(&amp;x, &amp;y)</code> sends the <b>addresses</b>. a points to x, b points to y.`,[0],[A,B],{labs:L,tags:{0:"← a",1:"← b"}},{x:A,y:B,t:"??"}));
+   t=A;o.push(S("t = *a",`<code>*a</code> follows the address to x: t = ${t}.`,[1],[A,B],{labs:L,hit:[0],tags:{0:"← a",1:"← b"}},{x:A,y:B,t}));
+   A=B;o.push(S("*a = *b",`x (through a) becomes ${A}. <b>The caller's x really changed.</b>`,[2],[A,B],{labs:L,cur:0,tags:{0:"← a",1:"← b"}},{x:A,y:B,t}));
+   B=t;o.push(S("*b = t",`y (through b) becomes ${B}. Swapped.`,[3],[A,B],{labs:L,hit:[0,1],tags:{0:"← a",1:"← b"}},{x:A,y:B,t}));return o;}},
+ stat:{n:"static: remember between calls",use:"A function must keep a count or state across calls.",in:{k:"nums",d:"4",l:"calls"},code:["void count(void) {","    static int s = 0;   // kept","    int a = 0;          // reset","    s++; a++;","    printf(\"%d %d\\n\", s, a);","}"],
+  make(x){const n=int(x,4,1,6);let s=0,out="";const o=[];o.push(S("start","<code>static s</code> is created <b>once</b>. The plain local <code>a</code> is created again on every call.",[],[s,0],{labs:["s (static)","a (local)"]},{}));
+   for(let c=1;c<=n;c++){s++;out+=`${s} 1\n`;o.push(S(`call ${c}`,`Call ${c}: a starts again at 0 and becomes 1. s was ${s-1}, now <b>${s}</b>.`,[1,2,3,4],[s,1],{labs:["s (static)","a (local)"],hit:[0],cur:1},{call:c},out));}return o;}},
+ walk:{n:"Walk until '\\0' (length)",use:"Visit every character of a string.",in:{k:"str",d:"Hello",l:"string"},code:["int i = 0;","while (s[i] != '\\0')","    i++;"],
+  make(x){const s=str(x,"Hello");const c=chars(s);const o=[];o.push(S("start","i = 0. We don't know the length, so we stop at the terminator.",[0],c,{cur:0,tags:{0:"i"}},{i:0}));
+   for(let i=0;i<s.length;i++)o.push(S(`i=${i}`,`<code>s[${i}]</code> is '${esc(s[i])}', not \\0: continue, i++.`,[1,2],c,{cur:i,hit:range(0,i-1),tags:{[i]:"i"}},{i:i+1}));
+   o.push(S("end",`<code>s[${s.length}]</code> is <b>\\0</b>: the loop ends. Length = <b>${s.length}</b>.`,[1],c,{cur:s.length,hit:range(0,s.length-1),tags:{[s.length]:"i"}},{i:s.length},String(s.length)));return o;}},
+ vowels:{n:"Count with a condition (vowels)",use:"Count letters of a kind: vowels, digits, capitals.",in:{k:"str",d:"Education",l:"text"},code:["int v = 0, c = 0;","for (i = 0; s[i] != '\\0'; i++) {","    char ch = tolower(s[i]);","    if (ch is a vowel) v++;","    else if (isalpha(ch)) c++;","}"],
+  make(x){const s=str(x,"Education");const c=chars(s);let v=0,k=0;const hit=[],cm=[];const o=[];o.push(S("start","Two counters: v for vowels, c for consonants.",[0],c,{},{v,c:k}));
+   for(let i=0;i<s.length;i++){const ch=s[i];const kind=isV(ch)?"v":/[a-z]/i.test(ch)?"c":"x";if(kind==="v"){v++;hit.push(i);}else if(kind==="c"){k++;cm.push(i);}
+    o.push(S(`i=${i}`,`'${esc(ch)}' → ${kind==="v"?"a <b>vowel</b>":kind==="c"?"a <b>consonant</b>":"not a letter, skipped"}.`,kind==="v"?[2,3]:kind==="c"?[2,3,4]:[2,3,4],c,{cur:i,hit:hit.slice(),cmp:cm.slice(),tags:{[i]:"i"}},{v,c:k}));}
+   o.push(S("done",`${v} vowels, ${k} consonants.`,[5],c,{hit,cmp:cm},{v,c:k},`${v} ${k}`));return o;}},
+ palin:{n:"Palindrome (compare the ends)",use:"Symmetry checks, matching pairs.",in:{k:"str",d:"madam",l:"word"},code:["int ok = 1;","for (i = 0, j = len - 1; i < j; i++, j--)","    if (s[i] != s[j]) { ok = 0; break; }"],
+  make(x){const s=str(x,"madam");const c=s.split("");let i=0,j=s.length-1,ok=1;const o=[];o.push(S("start",`i at the first letter, j at the last. Compare and move inward.`,[0,1],c,{cur:i,cmp:[j],tags:{[i]:"i",[j]:"j"}},{i,j,ok}));
+   while(i<j){if(s[i]!==s[j]){ok=0;o.push(S(`${i} vs ${j}`,`'${esc(s[i])}' ≠ '${esc(s[j])}': mismatch. <code>ok = 0</code>, <code>break</code>.`,[2],c,{cmp:[i,j],tags:{[i]:"i",[j]:"j"}},{i,j,ok}));break;}
+    o.push(S(`${i} vs ${j}`,`'${esc(s[i])}' = '${esc(s[j])}': match. Move both inward.`,[1,2],c,{hit:[i,j],tags:{[i]:"i",[j]:"j"}},{i:i+1,j:j-1,ok}));i++;j--;}
+   o.push(S("result",ok?"No mismatch: <b>palindrome</b>.":"<b>Not a palindrome</b>.",[],c,{hit:ok?range(0,c.length-1):[]},{ok},ok?"palindrome":"not a palindrome"));return o;}},
+ words:{n:"Flag for word boundaries (word count)",use:"Count groups: words, runs, streaks.",in:{k:"str",d:"I  love C",l:"sentence"},code:["int words = 0, inWord = 0;","for (i = 0; s[i] != '\\0'; i++) {","    if (s[i] != ' ') {","        if (!inWord) { words++; inWord = 1; }","    } else inWord = 0;","}"],
+  make(x){const s=str(x,"I  love C");const c=chars(s);let w=0,inW=0;const hit=[];const o=[];o.push(S("start","A word <b>starts</b> where a letter follows a space. <code>inWord</code> remembers if we are inside one.",[0],c,{},{words:0,inWord:0}));
+   for(let i=0;i<s.length;i++){const sp=s[i]===" ";let cap,hl;if(!sp&&!inW){w++;inW=1;hit.push(i);cap=`'${esc(s[i])}': a letter and we were outside a word: <b>new word</b> (${w}).`;hl=[2,3];}else if(!sp){cap=`'${esc(s[i])}': still inside the same word.`;hl=[2,3];}else{inW=0;cap="a space: we are outside a word now.";hl=[2,4];}
+    o.push(S(`i=${i}`,cap,hl,c,{cur:i,hit:hit.slice(),tags:{[i]:"i"}},{words:w,inWord:inW}));}
+   o.push(S("done",`${w} word${w===1?"":"s"}. Counting spaces would fail when there are several in a row.`,[],c,{hit},{words:w},String(w)));return o;}},
+ upper:{n:"Change each character (uppercase)",use:"Edit a string in place: case, replace, encrypt.",in:{k:"str",d:"Hello c",l:"text"},code:["for (i = 0; s[i] != '\\0'; i++)","    if (s[i] >= 'a' && s[i] <= 'z')","        s[i] = s[i] - 32;"],
+  make(x){const s=str(x,"Hello c");const A=chars(s);const hit=[];const o=[];o.push(S("start","Small letters are 97–122, capitals 65–90: always <b>32 apart</b>.",[0],A.slice(),{},{}));
+   for(let i=0;i<s.length;i++){const low=s[i]>="a"&&s[i]<="z";if(low){A[i]=A[i].toUpperCase();hit.push(i);}o.push(S(`i=${i}`,low?`'${esc(s[i])}' (${s.charCodeAt(i)}) − 32 = ${s.charCodeAt(i)-32} → '${A[i]}'.`:`'${esc(s[i])}' is not a small letter: unchanged.`,low?[0,1,2]:[0,1],A.slice(),{cur:i,hit:hit.slice(),tags:{[i]:"i"}},{}));}
+   o.push(S("done",`Result: <b>${esc(A.slice(0,s.length).join(""))}</b>.`,[],A.slice(),{hit},{},A.slice(0,s.length).join("")));return o;}},
+ srev:{n:"Two pointers closing in (reverse string)",use:"Reverse or compare from both ends with l and r.",in:{k:"str",d:"Hello",l:"string"},code:["char *l = s, *r = s + strlen(s) - 1;","while (l < r) {","    char t = *l;","    *l = *r;","    *r = t;","    l++; r--;","}"],
+  make(x){return revSteps(str(x,"Hello").split(""),true,"l","r");}},
+ ptrsum:{n:"Walk an array with a pointer",use:"Visit elements by moving a pointer p instead of using a[i].",in:{k:"nums",d:"10 20 30 40 50",l:"array"},code:["int *p = a, sum = 0;","for (; p < a + n; p++)","    sum += *p;"],
+  make(x){const a=nums(x,[10,20,30,40,50]);let s=0;const o=[];o.push(S("start","p holds the address of a[0].",[0],a,{cur:0,tags:{0:"p"}},{sum:0}));
+   a.forEach((v,i)=>{s+=v;o.push(S(`p → a[${i}]`,`<code>*p</code> = <b>${v}</b>. sum = ${s}. Then <code>p++</code> moves to the next element.`,[1,2],a,{cur:i,hit:range(0,i-1),tags:{[i]:"p"}},{"*p":v,sum:s}));});
+   o.push(S("end","p is now one past the end, so <code>p &lt; a + n</code> fails. Never dereference it.",[1],a,{hit:range(0,a.length-1)},{sum:s},String(s)));return o;}},
+ heap:{n:"Allocate, use, free (dynamic memory)",use:"Size decided at run time: ask, check, use, free.",in:null,code:["int *p = malloc(3 * sizeof(int));","if (p == NULL) return 1;","p[0] = 7; p[1] = 8; p[2] = 9;","printf(\"%d\", p[1]);","free(p);","p = NULL;"],
+  make(){const L=["p[0]","p[1]","p[2]"];const o=[];
+   o.push(S("malloc","12 bytes are reserved on the <b>heap</b>. They hold garbage until you write.",[0],["??","??","??"],{labs:L,hit:[0,1,2]},{p:"→ block"}));
+   o.push(S("NULL check","If malloc failed it would return NULL. We check <b>before</b> using the pointer.",[1],["??","??","??"],{labs:L,hit:[0,1,2]},{"p==NULL":"no"}));
+   o.push(S("write","Use it like an array.",[2],[7,8,9],{labs:L,hit:[0,1,2]},{p:"→ block"}));
+   o.push(S("read","<code>p[1]</code> reads 8.",[3],[7,8,9],{labs:L,cur:1},{p:"→ block"},"8"));
+   o.push(S("free","The block goes back to the heap. <code>p</code> still holds the old address: a <b>dangling pointer</b>.",[4],["–","–","–"],{labs:L,dim:[0,1,2]},{p:"→ freed!"}));
+   o.push(S("NULL","<code>p = NULL;</code> makes later mistakes harmless and testable.",[5],["–","–","–"],{labs:L,dim:[0,1,2]},{p:"NULL"}));return o;}},
+ bsearch:{n:"Binary search (halve the range)",use:"Find a value in a SORTED array fast.",in:{k:"nums",d:"2 5 8 12 16 23 38 56",l:"sorted array"},in2:{d:"23",l:"search for"},code:["int low = 0, high = n - 1;","while (low <= high) {","    int mid = (low + high) / 2;","    if (a[mid] == key) { found = mid; break; }","    else if (a[mid] < key) low = mid + 1;","    else high = mid - 1;","}"],
+  make(x,y){const a=nums(x,[2,5,8,12,16,23,38,56]).sort((p,q)=>p-q);const key=int(y,23,-999,999);let lo=0,hi=a.length-1,f=-1,c=0;const o=[];
+   o.push(S("start",`Sorted array, looking for <b>${key}</b>. low = 0, high = ${hi}.`,[0],a,{},{low:lo,high:hi,found:-1}));
+   while(lo<=hi){const mid=Math.floor((lo+hi)/2);c++;const dim=range(0,lo-1).concat(range(hi+1,a.length-1));
+    o.push(S(`mid=${mid}`,`mid = (${lo} + ${hi}) / 2 = <b>${mid}</b>. a[${mid}] = ${a[mid]}.`,[1,2],a,{cur:mid,dim,tags:{[mid]:"mid"}},{low:lo,high:hi,mid}));
+    if(a[mid]===key){f=mid;o.push(S("found",`${a[mid]} == ${key}: <b>found</b> at index ${mid} after ${c} comparison${c>1?"s":""}.`,[3],a,{hit:[mid]},{found:f},String(f)));return o;}
+    if(a[mid]<key){o.push(S("right",`${a[mid]} &lt; ${key}: discard the left half. <code>low = ${mid+1}</code>.`,[4],a,{cmp:[mid],dim:range(0,mid)},{low:mid+1,high:hi}));lo=mid+1;}
+    else{o.push(S("left",`${a[mid]} &gt; ${key}: discard the right half. <code>high = ${mid-1}</code>.`,[5],a,{cmp:[mid],dim:range(mid,a.length-1)},{low:lo,high:mid-1}));hi=mid-1;}}
+   o.push(S("result",`low &gt; high: nothing is left. <b>Not found</b> (-1).`,[1],a,{dim:range(0,a.length-1)},{found:-1},"-1"));return o;}},
+ bubble:{n:"Bubble sort (swap neighbours)",use:"Sort a small array; compare and swap adjacent items.",in:{k:"nums",d:"5 1 4 2 8",l:"array"},code:["for (int i = 0; i < n - 1; i++)","    for (int j = 0; j < n - 1 - i; j++)","        if (a[j] > a[j + 1])","            swap(a[j], a[j + 1]);"],
+  make(x){const a=nums(x,[5,1,4,2,8]);const n=a.length;const o=[];o.push(S("start","Compare neighbours; the biggest value moves right on every pass.",[0],a.slice(),{},{}));
+   for(let i=0;i<n-1;i++){for(let j=0;j<n-1-i;j++){const sw=a[j]>a[j+1];if(sw){const t=a[j];a[j]=a[j+1];a[j+1]=t;}
+     o.push(S(`p${i+1} j${j}`,sw?`${a[j+1]} &gt; ${a[j]}: <b>swap</b>.`:`${a[j]} ≤ ${a[j+1]}: leave them.`,[1,2,sw?3:2],a.slice(),{cmp:[j,j+1],hit:range(n-i,n-1)},{i,j}));}}
+   o.push(S("sorted","No more passes: sorted.",[0],a.slice(),{hit:range(0,n-1)},{},a.join(" ")));return o;}},
+ selection:{n:"Selection sort (pick the smallest)",use:"Sort by repeatedly choosing the minimum of the rest.",in:{k:"nums",d:"5 1 4 2 8",l:"array"},code:["for (int i = 0; i < n - 1; i++) {","    int min = i;","    for (int j = i + 1; j < n; j++)","        if (a[j] < a[min]) min = j;","    swap(a[i], a[min]);","}"],
+  make(x){const a=nums(x,[5,1,4,2,8]);const n=a.length;const o=[];o.push(S("start","Each round finds the smallest of the unsorted part and places it.",[0],a.slice(),{},{}));
+   for(let i=0;i<n-1;i++){let m=i;for(let j=i+1;j<n;j++){if(a[j]<a[m])m=j;}
+     o.push(S(`i=${i}`,`Smallest in positions ${i}..${n-1} is <b>${a[m]}</b> (index ${m}).`,[1,2,3],a.slice(),{cur:m,hit:range(0,i-1)},{i,min:m}));
+     if(m!==i){const t=a[i];a[i]=a[m];a[m]=t;}o.push(S("place",m!==i?`Swap it into position ${i}.`:`Already in place.`,[4],a.slice(),{hit:range(0,i)},{i}));}
+   o.push(S("sorted","Sorted.",[0],a.slice(),{hit:range(0,n-1)},{},a.join(" ")));return o;}},
+ insertion:{n:"Insertion sort (slide into place)",use:"Sort like arranging cards; good for nearly sorted data.",in:{k:"nums",d:"5 1 4 2 8",l:"array"},code:["for (int i = 1; i < n; i++) {","    int key = a[i], j = i - 1;","    while (j >= 0 && a[j] > key) {","        a[j + 1] = a[j]; j--;","    }","    a[j + 1] = key;","}"],
+  make(x){const a=nums(x,[5,1,4,2,8]);const n=a.length;const o=[];o.push(S("start","The left part is always sorted. Take the next value and slide it into place.",[0],a.slice(),{},{}));
+   for(let i=1;i<n;i++){const key=a[i];let j=i-1;o.push(S(`key=${key}`,`Take <b>${key}</b> and compare leftwards.`,[1],a.slice(),{cur:i,hit:range(0,i-1)},{i,key}));
+    while(j>=0&&a[j]>key){a[j+1]=a[j];o.push(S("shift",`${a[j]} &gt; ${key}: shift it right.`,[2,3],a.slice(),{cmp:[j,j+1]},{j,key}));j--;}
+    a[j+1]=key;o.push(S("insert",`Place ${key} at index ${j+1}.`,[5],a.slice(),{hit:[j+1]},{key}));}
+   o.push(S("sorted","Sorted.",[0],a.slice(),{hit:range(0,n-1)},{},a.join(" ")));return o;}},
+ fileloop:{n:"Read a file until the end",use:"Total, count or search over everything in a file.",in:{k:"nums",d:"10 20 30 40",l:"numbers in the file"},code:["int x, sum = 0;","while (fscanf(fp, \"%d\", &x) == 1) {","    sum += x;","}","fclose(fp);"],
+  make(x){const a=nums(x,[10,20,30,40]);let s=0;const o=[];o.push(S("start","Test the <b>return value</b> of the read, not <code>feof</code>.",[0],a,{},{sum:0}));
+   a.forEach((v,i)=>{s+=v;o.push(S(`read ${v}`,`<code>fscanf</code> returns 1 (one number read), so the loop body runs. sum = ${s}.`,[1,2],a,{cur:i,dim:range(0,i-1)},{x:v,sum:s}));});
+   o.push(S("EOF",`Nothing left: <code>fscanf</code> returns <b>EOF</b>, not 1, so the loop ends. sum = <b>${s}</b>.`,[1,3],a,{hit:range(0,a.length-1)},{sum:s},String(s)));return o;}},
+ recbest:{n:"Best record (array of structures)",use:"Topper, highest salary, oldest person: pick the best record.",in:{k:"nums",d:"72 91 65 88",l:"marks of each student"},code:["int best = 0;","for (int i = 1; i < n; i++)","    if (s[i].marks > s[best].marks)","        best = i;","printf(\"%d\", s[best].roll);"],
+  make(x){const a=nums(x,[72,91,65,88]);let b=0;const o=[];const L=a.map((_,i)=>"s["+i+"]");o.push(S("start",`Remember the <b>index</b> of the best record, not just the number. best = 0 (${a[0]}).`,[0],a,{labs:L,hit:[0]},{best:0}));
+   for(let i=1;i<a.length;i++){const up=a[i]>a[b];if(up)b=i;o.push(S(`i=${i}`,`s[${i}].marks = ${a[i]} ${up?"is higher: best = "+i+".":"is not higher."}`,up?[1,2,3]:[1,2],a,{labs:L,cur:i,hit:[b]},{i,best:b}));}
+   o.push(S("done",`Topper is record <b>${b}</b> with ${a[b]} marks. Use its other fields too: <code>s[best].roll</code>.`,[4],a,{labs:L,hit:[b]},{best:b},String(a[b])));return o;}},
+};
+window.LB_LIB=P;
+
+/* ---------- engine ---------- */
+function init(){
+  const keys=window.LB_KEYS||[]; const sel=$("#lbSel"); if(!sel||!keys.length)return;
+  keys.forEach(k=>sel.insertAdjacentHTML("beforeend",`<option value="${k}">${esc(P[k].n)}</option>`));
+  $("#lbCards").innerHTML=keys.map(k=>`<button class="lbcard" data-p="${k}"><b>${esc(P[k].n)}</b><span>${esc(P[k].use)}</span></button>`).join("");
+  const inA=$("#lbA"),inB=$("#lbB"),bw=$("#lbBw");
+  function setCode(code){const pre=$("#lbCode");pre.textContent=code.join("\n");KIOT.highlight(pre);pre.classList.add("nums");}
+  function build(){
+    const p=P[sel.value]; $$cards();
+    setCode(p.code);
+    const old=$("#lbPlayer"),h=document.createElement("div");h.id="lbPlayer";old.replaceWith(h);
+    const steps=p.make(inA.value,inB.value);
+    KIOT.player(h,{code:$("#lbCode"),steps,auto:1400,render(i,s){draw($("#lbCells"),s.cells,s.o);tiles($("#lbVars"),s.vars);$("#lbOut").innerHTML=s.out!==""?`Output: <b>${esc(String(s.out))}</b>`:"";}});
+  }
+  function $$cards(){document.querySelectorAll("#lbCards .lbcard").forEach(b=>b.classList.toggle("on",b.dataset.p===sel.value));}
+  function change(){
+    const p=P[sel.value]; const hasIn=!!p.in;
+    $("#lbInWrap").style.display=hasIn?"":"none";
+    if(hasIn){$("#lbAl").textContent=p.in.l;inA.value=p.in.d;inA.style.width=(p.in.k==="str"?"200px":"170px");}
+    bw.style.display=p.in2?"":"none"; if(p.in2){$("#lbBl").textContent=p.in2.l;inB.value=p.in2.d;}
+    build();
+  }
+  sel.onchange=change; inA.oninput=build; inB.oninput=build;
+  document.querySelectorAll("#lbCards .lbcard").forEach(b=>b.onclick=()=>{sel.value=b.dataset.p;change();$("#lbLab").scrollIntoView({behavior:"smooth",block:"center"});});
+  change();
+}
+init();
+})();
+
+});
+</script><!-- LBJS:END -->
+</body>
+</html>

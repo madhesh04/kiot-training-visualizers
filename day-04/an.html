@@ -610,7 +610,7 @@ svg.rt .rv{fill:var(--ok);font-weight:800}
 
 </style><!-- LBCSS:END -->
 </head>
-<body data-lesson="Day 4 · Afternoon" data-next="../index.html" data-next-title="All days">
+<body data-lesson="Day 4 · Afternoon" data-next="../day-05/fn.html" data-next-title="Day 5 · Forenoon: Structures">
 <a class="skiplink" href="#main">Skip to lesson</a>
 <header class="topbar">
   <a class="brand" href="../index.html"><span class="logo">{ }</span><span class="txt">KIOT Visualizers</span></a>
@@ -635,12 +635,9 @@ svg.rt .rv{fill:var(--ok);font-weight:800}
   <a href="#heap">9 · Dynamic memory: malloc, calloc, realloc, free</a>
   <a href="#prob">10 · Class problems and Q&amp;A</a>
   <a href="#logic">11 · Logic Building</a>
-  
-  
-  
-  
   <h4>Jump</h4>
   <a href="fn.html">← Day 4 · FN — Strings</a>
+  <a href="../day-05/fn.html">Day 5 · FN — Structures →</a>
   <a href="../day-03/an.html">← Day 3 · AN — Functions</a>
   <a href="../index.html">All days</a>
 </nav>
@@ -1076,10 +1073,6 @@ int main() {
   <details class="qa"><summary>What if I forget to <code>free</code>?</summary><div>The memory is returned when the program exits, so a short class program seems fine. In a long-running program, such as firmware or a server, repeated leaks eventually exhaust memory.</div></details>
   <details class="qa"><summary>What happens if I free the same pointer twice?</summary><div>A <b>double free</b>: undefined behaviour, often a crash. Setting the pointer to <code>NULL</code> after freeing makes a second <code>free(p)</code> harmless, because <code>free(NULL)</code> does nothing.</div></details>
 </section>
-
-
-
-
 
 <!-- LB:BEGIN -->
 <section class="topic" id="logic">
@@ -1886,6 +1879,40 @@ const P={
    o.push(S("read","<code>p[1]</code> reads 8.",[3],[7,8,9],{labs:L,cur:1},{p:"→ block"},"8"));
    o.push(S("free","The block goes back to the heap. <code>p</code> still holds the old address: a <b>dangling pointer</b>.",[4],["–","–","–"],{labs:L,dim:[0,1,2]},{p:"→ freed!"}));
    o.push(S("NULL","<code>p = NULL;</code> makes later mistakes harmless and testable.",[5],["–","–","–"],{labs:L,dim:[0,1,2]},{p:"NULL"}));return o;}},
+ bsearch:{n:"Binary search (halve the range)",use:"Find a value in a SORTED array fast.",in:{k:"nums",d:"2 5 8 12 16 23 38 56",l:"sorted array"},in2:{d:"23",l:"search for"},code:["int low = 0, high = n - 1;","while (low <= high) {","    int mid = (low + high) / 2;","    if (a[mid] == key) { found = mid; break; }","    else if (a[mid] < key) low = mid + 1;","    else high = mid - 1;","}"],
+  make(x,y){const a=nums(x,[2,5,8,12,16,23,38,56]).sort((p,q)=>p-q);const key=int(y,23,-999,999);let lo=0,hi=a.length-1,f=-1,c=0;const o=[];
+   o.push(S("start",`Sorted array, looking for <b>${key}</b>. low = 0, high = ${hi}.`,[0],a,{},{low:lo,high:hi,found:-1}));
+   while(lo<=hi){const mid=Math.floor((lo+hi)/2);c++;const dim=range(0,lo-1).concat(range(hi+1,a.length-1));
+    o.push(S(`mid=${mid}`,`mid = (${lo} + ${hi}) / 2 = <b>${mid}</b>. a[${mid}] = ${a[mid]}.`,[1,2],a,{cur:mid,dim,tags:{[mid]:"mid"}},{low:lo,high:hi,mid}));
+    if(a[mid]===key){f=mid;o.push(S("found",`${a[mid]} == ${key}: <b>found</b> at index ${mid} after ${c} comparison${c>1?"s":""}.`,[3],a,{hit:[mid]},{found:f},String(f)));return o;}
+    if(a[mid]<key){o.push(S("right",`${a[mid]} &lt; ${key}: discard the left half. <code>low = ${mid+1}</code>.`,[4],a,{cmp:[mid],dim:range(0,mid)},{low:mid+1,high:hi}));lo=mid+1;}
+    else{o.push(S("left",`${a[mid]} &gt; ${key}: discard the right half. <code>high = ${mid-1}</code>.`,[5],a,{cmp:[mid],dim:range(mid,a.length-1)},{low:lo,high:mid-1}));hi=mid-1;}}
+   o.push(S("result",`low &gt; high: nothing is left. <b>Not found</b> (-1).`,[1],a,{dim:range(0,a.length-1)},{found:-1},"-1"));return o;}},
+ bubble:{n:"Bubble sort (swap neighbours)",use:"Sort a small array; compare and swap adjacent items.",in:{k:"nums",d:"5 1 4 2 8",l:"array"},code:["for (int i = 0; i < n - 1; i++)","    for (int j = 0; j < n - 1 - i; j++)","        if (a[j] > a[j + 1])","            swap(a[j], a[j + 1]);"],
+  make(x){const a=nums(x,[5,1,4,2,8]);const n=a.length;const o=[];o.push(S("start","Compare neighbours; the biggest value moves right on every pass.",[0],a.slice(),{},{}));
+   for(let i=0;i<n-1;i++){for(let j=0;j<n-1-i;j++){const sw=a[j]>a[j+1];if(sw){const t=a[j];a[j]=a[j+1];a[j+1]=t;}
+     o.push(S(`p${i+1} j${j}`,sw?`${a[j+1]} &gt; ${a[j]}: <b>swap</b>.`:`${a[j]} ≤ ${a[j+1]}: leave them.`,[1,2,sw?3:2],a.slice(),{cmp:[j,j+1],hit:range(n-i,n-1)},{i,j}));}}
+   o.push(S("sorted","No more passes: sorted.",[0],a.slice(),{hit:range(0,n-1)},{},a.join(" ")));return o;}},
+ selection:{n:"Selection sort (pick the smallest)",use:"Sort by repeatedly choosing the minimum of the rest.",in:{k:"nums",d:"5 1 4 2 8",l:"array"},code:["for (int i = 0; i < n - 1; i++) {","    int min = i;","    for (int j = i + 1; j < n; j++)","        if (a[j] < a[min]) min = j;","    swap(a[i], a[min]);","}"],
+  make(x){const a=nums(x,[5,1,4,2,8]);const n=a.length;const o=[];o.push(S("start","Each round finds the smallest of the unsorted part and places it.",[0],a.slice(),{},{}));
+   for(let i=0;i<n-1;i++){let m=i;for(let j=i+1;j<n;j++){if(a[j]<a[m])m=j;}
+     o.push(S(`i=${i}`,`Smallest in positions ${i}..${n-1} is <b>${a[m]}</b> (index ${m}).`,[1,2,3],a.slice(),{cur:m,hit:range(0,i-1)},{i,min:m}));
+     if(m!==i){const t=a[i];a[i]=a[m];a[m]=t;}o.push(S("place",m!==i?`Swap it into position ${i}.`:`Already in place.`,[4],a.slice(),{hit:range(0,i)},{i}));}
+   o.push(S("sorted","Sorted.",[0],a.slice(),{hit:range(0,n-1)},{},a.join(" ")));return o;}},
+ insertion:{n:"Insertion sort (slide into place)",use:"Sort like arranging cards; good for nearly sorted data.",in:{k:"nums",d:"5 1 4 2 8",l:"array"},code:["for (int i = 1; i < n; i++) {","    int key = a[i], j = i - 1;","    while (j >= 0 && a[j] > key) {","        a[j + 1] = a[j]; j--;","    }","    a[j + 1] = key;","}"],
+  make(x){const a=nums(x,[5,1,4,2,8]);const n=a.length;const o=[];o.push(S("start","The left part is always sorted. Take the next value and slide it into place.",[0],a.slice(),{},{}));
+   for(let i=1;i<n;i++){const key=a[i];let j=i-1;o.push(S(`key=${key}`,`Take <b>${key}</b> and compare leftwards.`,[1],a.slice(),{cur:i,hit:range(0,i-1)},{i,key}));
+    while(j>=0&&a[j]>key){a[j+1]=a[j];o.push(S("shift",`${a[j]} &gt; ${key}: shift it right.`,[2,3],a.slice(),{cmp:[j,j+1]},{j,key}));j--;}
+    a[j+1]=key;o.push(S("insert",`Place ${key} at index ${j+1}.`,[5],a.slice(),{hit:[j+1]},{key}));}
+   o.push(S("sorted","Sorted.",[0],a.slice(),{hit:range(0,n-1)},{},a.join(" ")));return o;}},
+ fileloop:{n:"Read a file until the end",use:"Total, count or search over everything in a file.",in:{k:"nums",d:"10 20 30 40",l:"numbers in the file"},code:["int x, sum = 0;","while (fscanf(fp, \"%d\", &x) == 1) {","    sum += x;","}","fclose(fp);"],
+  make(x){const a=nums(x,[10,20,30,40]);let s=0;const o=[];o.push(S("start","Test the <b>return value</b> of the read, not <code>feof</code>.",[0],a,{},{sum:0}));
+   a.forEach((v,i)=>{s+=v;o.push(S(`read ${v}`,`<code>fscanf</code> returns 1 (one number read), so the loop body runs. sum = ${s}.`,[1,2],a,{cur:i,dim:range(0,i-1)},{x:v,sum:s}));});
+   o.push(S("EOF",`Nothing left: <code>fscanf</code> returns <b>EOF</b>, not 1, so the loop ends. sum = <b>${s}</b>.`,[1,3],a,{hit:range(0,a.length-1)},{sum:s},String(s)));return o;}},
+ recbest:{n:"Best record (array of structures)",use:"Topper, highest salary, oldest person: pick the best record.",in:{k:"nums",d:"72 91 65 88",l:"marks of each student"},code:["int best = 0;","for (int i = 1; i < n; i++)","    if (s[i].marks > s[best].marks)","        best = i;","printf(\"%d\", s[best].roll);"],
+  make(x){const a=nums(x,[72,91,65,88]);let b=0;const o=[];const L=a.map((_,i)=>"s["+i+"]");o.push(S("start",`Remember the <b>index</b> of the best record, not just the number. best = 0 (${a[0]}).`,[0],a,{labs:L,hit:[0]},{best:0}));
+   for(let i=1;i<a.length;i++){const up=a[i]>a[b];if(up)b=i;o.push(S(`i=${i}`,`s[${i}].marks = ${a[i]} ${up?"is higher: best = "+i+".":"is not higher."}`,up?[1,2,3]:[1,2],a,{labs:L,cur:i,hit:[b]},{i,best:b}));}
+   o.push(S("done",`Topper is record <b>${b}</b> with ${a[b]} marks. Use its other fields too: <code>s[best].roll</code>.`,[4],a,{labs:L,hit:[b]},{best:b},String(a[b])));return o;}},
 };
 window.LB_LIB=P;
 

@@ -10,6 +10,8 @@ Each topic follows the same flow: **Concept → Technical → Real-world (ECE/EE
 | [Day 2](day-02/) | [Decision Making](day-02/fn.html) | [Loops &amp; Pattern Logic](day-02/an.html) |
 | [Day 3](day-03/) | [Arrays](day-03/fn.html) | [Functions](day-03/an.html) |
 | [Day 4](day-04/) | [Strings](day-04/fn.html) | [Pointers](day-04/an.html) |
+| [Day 5](day-05/) | [Structures](day-05/fn.html) | [File Handling](day-05/an.html) |
+| [Day 6](day-06/) | [Searching & Sorting](day-06/fn.html) | [Revision + Output Prediction](day-06/an.html) |
 
 Every page ends with a **Logic Building** topic: a six-step method, pattern cards, a step-by-step Pattern Lab and a six-problem ladder. See [LOGIC_BUILDING.md](LOGIC_BUILDING.md).
 

@@ -1,0 +1,178 @@
+<section class="topic" id="what">
+  <h2><span class="num">00</span> Finding and ordering data</h2>
+  <p class="lead">Two jobs come up in almost every program: <b>find</b> a value in a list, and <b>arrange</b> a list in order. This session shows how each method works, step by step, and how to compare their speed.</p>
+  <div class="grid2 rv">
+    <div class="callout"><b>Searching</b>Is <code>42</code> in the array? At which index? <b>Linear search</b> checks one by one. <b>Binary search</b> halves the problem each time, but needs a <i>sorted</i> array.</div>
+    <div class="callout"><b>Sorting</b>Arrange the array in order. <b>Bubble</b>, <b>selection</b> and <b>insertion</b> sort are the three simple methods every exam and interview asks about.</div>
+  </div>
+  <div class="analogy rv"><span class="ico">📖</span><div><b>Real-life picture: a dictionary.</b> To find a word you do not read from page 1 (linear). You open the middle, decide left or right, and repeat (binary). That only works because the words are <b>already in order</b>.</div></div>
+  <div class="predict rv" data-answer="Binary search">
+    <div class="q">Which search needs the array to be sorted?</div>
+    <div class="opts"><button>Linear search</button><button>Binary search</button><button>Both</button><button>Neither</button></div>
+    <div class="why">Binary search throws away half the array using "bigger or smaller", which only makes sense when the data is in order.</div>
+  </div>
+</section>
+
+<section class="topic" id="search">
+  <h2><span class="num">00</span> Linear and binary search</h2>
+  <p class="lead">Linear search compares with every element until it finds the target. Binary search compares with the <b>middle</b>, then keeps only the half that can still hold the target.</p>
+  <div class="defcard rv"><div class="dh"><span>📘 Definition</span></div>
+    <dl class="defs">
+      <dt>Linear search</dt><dd>Check <code>a[0]</code>, <code>a[1]</code>, … until the target is found or the array ends. Works on any array.</dd>
+      <dt>Binary search</dt><dd>Keep <code>low</code> and <code>high</code>. Look at <code>mid = (low + high) / 2</code>. If the target is bigger, <code>low = mid + 1</code>; if smaller, <code>high = mid - 1</code>. Needs a sorted array.</dd>
+    </dl>
+  </div>
+  <h3><span class="lbl anim">Search Lab</span> Watch the comparisons</h3>
+  <div class="stage rv">
+    <div class="ctrls">
+      <select id="srSel" aria-label="Method"></select>
+      <label id="srAl">array</label><input type="text" id="srA" maxlength="40" style="width:240px">
+      <span id="srBw"><label id="srBl">target</label> <input type="text" id="srB" maxlength="5" style="width:70px"></span>
+    </div>
+    <div class="fcwrap even" style="margin-top:var(--s3)">
+      <div><div id="srPlayer"></div></div>
+      <div class="fcside"><pre class="code" id="srCode" data-plain></pre></div>
+    </div>
+    <div id="srView"></div>
+    <div class="vt" id="srVars"></div>
+  </div>
+  <div class="callout warn rv"><b>Binary search on unsorted data gives wrong answers</b>Pick <b>Binary on UNSORTED array</b> in the lab above: the target is in the array, yet the search says "not found".</div>
+  <div class="predict rv" data-answer="3">
+    <div class="q">Binary search in a sorted array of 8 elements needs at most how many comparisons?</div>
+    <div class="opts"><button>8</button><button>4</button><button>3</button><button>2</button></div>
+    <div class="why">8 → 4 → 2 → 1: the array halves each time, so about log₂ 8 = <b>3</b> comparisons.</div>
+  </div>
+</section>
+
+<section class="topic" id="sorts">
+  <h2><span class="num">00</span> Bubble, selection and insertion sort</h2>
+  <p class="lead">All three sort in place using two loops, so all three take about n² steps on n items. What differs is <i>how</i> they move the values.</p>
+  <div class="tbl-wrap rv"><table class="t">
+    <tr><th>Sort</th><th>Idea</th><th>Moves</th><th>Best case</th></tr>
+    <tr><td><b>Bubble</b></td><td>Compare neighbours and swap if out of order. The biggest value "bubbles" to the end each pass.</td><td>many swaps</td><td>O(n) with an early-exit flag</td></tr>
+    <tr><td><b>Selection</b></td><td>Find the smallest of the rest, swap it into the next place.</td><td>at most n−1 swaps</td><td>still O(n²)</td></tr>
+    <tr><td><b>Insertion</b></td><td>Take the next value and slide it left into the sorted part, like arranging playing cards.</td><td>shifts values</td><td>O(n) if nearly sorted</td></tr>
+  </table></div>
+  <h3><span class="lbl anim">Sort Lab</span> Step through each algorithm</h3>
+  <div class="stage rv">
+    <div class="ctrls">
+      <select id="soSel" aria-label="Sort"></select>
+      <label>array</label><input type="text" id="soA" maxlength="40" style="width:240px">
+      <span id="soBw" style="display:none"><input type="text" id="soB"></span>
+    </div>
+    <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>current</span><span><i class="sw" style="background:var(--warn,#e5a50a)"></i>being compared</span><span><i class="sw" style="background:var(--ok,#22a06b)"></i>sorted</span></div>
+    <div class="fcwrap even" style="margin-top:var(--s3)">
+      <div><div id="soPlayer"></div></div>
+      <div class="fcside"><pre class="code" id="soCode" data-plain></pre></div>
+    </div>
+    <div id="soView"></div>
+    <div class="vt" id="soVars"></div>
+  </div>
+  <div class="predict rv" data-answer="9 at the end">
+    <div class="q">After the <b>first pass</b> of bubble sort on <code>5 1 4 2 9</code>, where does the largest value (9) stand?</div>
+    <div class="opts"><button>9 at the end</button><button>9 at the start</button><button>Unchanged</button><button>Sorted fully</button></div>
+    <div class="why">Each pass carries the largest remaining value to the end of the unsorted part. Here 9 is already last.</div>
+  </div>
+</section>
+
+<section class="topic" id="race">
+  <h2><span class="num">00</span> Sort race and Big-O</h2>
+  <p class="lead"><b>Big-O</b> describes how the work grows when n grows. It ignores machine speed and counts the steps. Type any array and see how many comparisons and moves each sort really needs.</p>
+  <h3><span class="lbl anim">Race Lab</span> Count comparisons and moves</h3>
+  <div class="stage rv">
+    <div class="ctrls"><label>array</label><input type="text" id="rcA" value="9 3 7 1 8 2 6 5" maxlength="60" style="width:280px">
+      <button class="btn sm" id="rcSorted">Already sorted</button><button class="btn sm" id="rcRev">Reversed</button></div>
+    <div class="tbl-wrap"><table class="btab" id="rcTab"></table></div>
+    <div class="eqline" id="rcNote" style="margin-top:var(--s3)"></div>
+  </div>
+  <h3><span class="lbl anim">Growth Lab</span> How fast does the work grow?</h3>
+  <div class="stage rv">
+    <div class="ctrls"><label>n (items)</label><input type="range" id="bgN" min="2" max="1000" value="16" style="width:220px"><b class="mono" id="bgNv">16</b></div>
+    <div class="tbl-wrap"><table class="btab" id="bgTab"></table></div>
+    <div class="eqline" id="bgNote" style="margin-top:var(--s3)"></div>
+  </div>
+  <div class="tbl-wrap rv"><table class="t">
+    <tr><th>Big-O</th><th>Name</th><th>Example</th></tr>
+    <tr><td><code>O(1)</code></td><td>constant</td><td>reading <code>a[5]</code></td></tr>
+    <tr><td><code>O(log n)</code></td><td>logarithmic</td><td>binary search</td></tr>
+    <tr><td><code>O(n)</code></td><td>linear</td><td>linear search, sum of an array</td></tr>
+    <tr><td><code>O(n²)</code></td><td>quadratic</td><td>bubble, selection, insertion (worst case)</td></tr>
+  </table></div>
+  <div class="predict rv" data-answer="About 100 times">
+    <div class="q">You multiply n by 10. A O(n²) sort now does roughly…</div>
+    <div class="opts"><button>10 times the work</button><button>About 100 times</button><button>The same</button><button>1000 times</button></div>
+    <div class="why">(10n)² = 100·n². That is why quadratic sorts become unusable on big data.</div>
+  </div>
+</section>
+
+<section class="topic" id="prob">
+  <h2><span class="num">00</span> Class problems and Q&amp;A</h2>
+  <p class="lead">Six problems, easiest first. Use the labs above to check your idea before looking at the trainer key.</p>
+  <details class="qa rv"><summary>P1 · Linear search: print the index of a value, or "Not found".</summary><div>
+    <div class="hint"><b>Hint 1</b> · Loop over the array and compare each element with the key.</div>
+    <div class="hint"><b>Hint 2</b> · Remember the index in a variable that starts at -1.</div>
+    <details class="fold"><summary>Trainer key</summary><div class="body"><pre class="code" data-plain>
+int pos = -1;
+for (int i = 0; i &lt; n; i++)
+    if (a[i] == key) { pos = i; break; }
+if (pos == -1) printf("Not found\n");
+else printf("Found at index %d\n", pos);
+</pre></div></details></div></details>
+  <details class="qa rv"><summary>P2 · Count how many times a value occurs in an array.</summary><div>
+    <div class="hint"><b>Hint 1</b> · Same loop as P1, but do not stop at the first match.</div>
+    <details class="fold"><summary>Trainer key</summary><div class="body"><pre class="code" data-plain>
+int count = 0;
+for (int i = 0; i &lt; n; i++)
+    if (a[i] == key) count++;
+printf("%d\n", count);
+</pre></div></details></div></details>
+  <details class="qa rv"><summary>P3 · Binary search on a sorted array.</summary><div>
+    <div class="hint"><b>Hint 1</b> · Start with <code>low = 0</code>, <code>high = n - 1</code>.</div>
+    <div class="hint"><b>Hint 2</b> · Loop while <code>low &lt;= high</code>. Compute <code>mid</code> inside the loop.</div>
+    <div class="hint"><b>Hint 3</b> · Equal: found. Key bigger: <code>low = mid + 1</code>. Key smaller: <code>high = mid - 1</code>.</div>
+    <details class="fold"><summary>Trainer key</summary><div class="body"><pre class="code" data-plain>
+int low = 0, high = n - 1, pos = -1;
+while (low &lt;= high) {
+    int mid = (low + high) / 2;
+    if (a[mid] == key)      { pos = mid; break; }
+    else if (a[mid] &lt; key)  low = mid + 1;
+    else                    high = mid - 1;
+}
+</pre></div></details></div></details>
+  <details class="qa rv"><summary>P4 · Sort an array in ascending order with bubble sort and print it.</summary><div>
+    <div class="hint"><b>Hint 1</b> · Outer loop for passes, inner loop compares <code>a[j]</code> with <code>a[j+1]</code>.</div>
+    <div class="hint"><b>Hint 2</b> · Swap needs a temporary variable (Day 1 swap).</div>
+    <div class="hint"><b>Hint 3</b> · The inner loop can stop earlier each pass: <code>j &lt; n - 1 - i</code>.</div>
+    <details class="fold"><summary>Trainer key</summary><div class="body"><pre class="code" data-plain>
+for (int i = 0; i &lt; n - 1; i++)
+    for (int j = 0; j &lt; n - 1 - i; j++)
+        if (a[j] &gt; a[j + 1]) {
+            int t = a[j]; a[j] = a[j + 1]; a[j + 1] = t;
+        }
+</pre></div></details></div></details>
+  <details class="qa rv"><summary>P5 · Find the second largest element without sorting.</summary><div>
+    <div class="hint"><b>Hint 1</b> · Keep two variables, <code>max1</code> and <code>max2</code>.</div>
+    <div class="hint"><b>Hint 2</b> · A new biggest value pushes the old biggest down to second place.</div>
+    <details class="fold"><summary>Trainer key</summary><div class="body"><pre class="code" data-plain>
+int max1 = a[0], max2 = -2147483647;
+for (int i = 1; i &lt; n; i++) {
+    if (a[i] &gt; max1)                    { max2 = max1; max1 = a[i]; }
+    else if (a[i] &gt; max2 &amp;&amp; a[i] != max1) max2 = a[i];
+}
+</pre></div></details></div></details>
+  <details class="qa rv"><summary>P6 · Insertion sort, then use binary search to look up a number.</summary><div>
+    <div class="hint"><b>Hint 1</b> · Insertion sort first: it creates the sorted array binary search needs.</div>
+    <div class="hint"><b>Hint 2</b> · Shift larger values right, then drop the key into the gap.</div>
+    <details class="fold"><summary>Trainer key</summary><div class="body"><pre class="code" data-plain>
+for (int i = 1; i &lt; n; i++) {
+    int key = a[i], j = i - 1;
+    while (j &gt;= 0 &amp;&amp; a[j] &gt; key) { a[j + 1] = a[j]; j--; }
+    a[j + 1] = key;
+}
+/* now run the binary search from P3 */
+</pre></div></details></div></details>
+  <details class="qa rv"><summary>Which sort is best?</summary><div>For small or nearly sorted data, insertion sort is simple and fast. Bubble sort is mainly for learning. For large data, C provides <code>qsort()</code> in <code>&lt;stdlib.h&gt;</code>, which runs in about n log n.</div></details>
+  <details class="qa rv"><summary>Why is <code>mid = (low + high) / 2</code> sometimes written <code>low + (high - low) / 2</code>?</summary><div>With huge arrays, <code>low + high</code> can overflow an <code>int</code>. The second form never does.</div></details>
+  <details class="qa rv"><summary>What happens when the array has duplicates?</summary><div>Linear search returns the <b>first</b> match. Binary search returns <b>some</b> match, not necessarily the first. Sorting works normally.</div></details>
+  <details class="qa rv"><summary>Where is searching and sorting used in electronics?</summary><div>Sorting sensor readings to find the median (noise filtering), searching a lookup table of calibration values, and ordering events by time stamp in a data logger.</div></details>
+</section>
