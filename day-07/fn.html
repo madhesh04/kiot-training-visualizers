@@ -1410,12 +1410,12 @@ for (int i = 1; i &lt;= n; i++) printRow(i);</pre></div></details>
     try { localStorage.setItem("kiot-theme", root.dataset.theme); } catch (e) {}
   });
 
-  /* ---------- Java syntax highlighter (patched for Day 7) ---------- */
-  const KW = new Set("abstract assert break case catch class const continue default do else enum extends final finally for goto if implements import instanceof interface native new package private protected public return static strictfp super switch synchronized this throw throws transient try volatile while true false null var".split(" "));
-  const TY = new Set("int char float double long short byte boolean void String Scanner System Math Object Integer Double".split(" "));
+  /* ---------- C syntax highlighter ---------- */
+  const KW = new Set("auto break case const continue default do else enum extern for goto if register return signed sizeof static struct switch typedef union unsigned volatile while".split(" "));
+  const TY = new Set("int char float double long short void FILE size_t".split(" "));
   const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   function hlLine(line) {
-    if (/^\s*#/.test(line) && !/^\s*#\s*\w+\s*:/.test(line) && /^\s*#(include|define)/.test(line)) return `<span class="tk-pp">${esc(line)}</span>`;
+    if (/^\s*#/.test(line)) return `<span class="tk-pp">${esc(line)}</span>`;
     const re = /(\/\/.*$|\/\*.*?\*\/)|("(?:\\.|[^"\\])*")|('(?:\\.|[^'\\])*')|(\b\d+(?:\.\d+)?[fFuUlL]*\b|\b0x[0-9a-fA-F]+\b)|([A-Za-z_]\w*)(?=\s*\()|([A-Za-z_]\w*)/g;
     let out = "", last = 0, m;
     while ((m = re.exec(line))) {
@@ -1448,10 +1448,10 @@ for (int i = 1; i &lt;= n; i++) printRow(i);</pre></div></details>
       <div class="schips" role="group" aria-label="Animation steps">${steps.map((st, k) => `<button type="button" data-k="${k}"><i>${k + 1}</i>${st.label || "Step " + (k + 1)}</button>`).join("")}</div>
       <div class="cap" aria-live="polite"></div>
       <div class="pctl">
-        <button class="btn sm" data-a="reset" title="Back to the first step">⏮ Reset</button>
-        <button class="btn sm" data-a="prev" title="Previous step (←)">◀ Previous</button>
-        <button class="btn sm primary" data-a="next" title="Next step (→)">Next Step ▶</button>
-        <button class="btn sm" data-a="play" title="Play / pause the animation">▶ Play</button>
+        <button class="btn sm icon" data-a="reset" title="Restart" aria-label="Restart">⏮</button>
+        <button class="btn sm" data-a="prev" title="Previous step (←)">◀ Back</button>
+        <button class="btn sm primary" data-a="next" title="Next step (→)">Next ▶</button>
+        <button class="btn sm" data-a="play" title="Auto-play">⏯ Auto-play</button>
         <span class="cnt"></span>
       </div>`;
     const cap = host.querySelector(".cap"), cnt = host.querySelector(".cnt"), chips = [...host.querySelectorAll(".schips button")];
@@ -1471,7 +1471,7 @@ for (int i = 1; i &lt;= n; i++) printRow(i);</pre></div></details>
       host.querySelector('[data-a="next"]').disabled = i === steps.length - 1;
       opt.render(i, s);
     }
-    function stop() { clearInterval(timer); timer = null; const pb = host.querySelector('[data-a="play"]'); pb.classList.remove("on"); pb.textContent = "▶ Play"; }
+    function stop() { clearInterval(timer); timer = null; host.querySelector('[data-a="play"]').classList.remove("on"); }
     host.addEventListener("click", (e) => {
       const chip = e.target.closest(".schips button"); if (chip) { stop(); go(+chip.dataset.k); return; }
       const a = e.target.closest("[data-a]"); if (!a) return;
@@ -1482,12 +1482,12 @@ for (int i = 1; i &lt;= n; i++) printRow(i);</pre></div></details>
       if (act === "play") {
         if (timer) return stop();
         if (i === steps.length - 1) go(0);
-        a.classList.add("on"); a.textContent = "⏸ Pause";
+        a.classList.add("on");
         timer = setInterval(() => { if (i >= steps.length - 1) stop(); else go(i + 1); }, opt.auto || 2200);
       }
     });
     go(0);
-    return { go, stop, get i() { return i; } };
+    return { go, get i() { return i; } };
   };
 
   /* ---------- predict-then-reveal ---------- */

@@ -8,7 +8,7 @@ E = html.escape
 
 # ------------------------------------------------------------------ data
 CODE = {}
-for k in ("e1", "e2", "m1", "h1"):
+for k in ("e1", "e2", "m1", "m2", "h1"):
     CODE[k] = pathlib.Path(f"/tmp/assess/{k}.c").read_text().rstrip("\n")
 
 TESTS = {
@@ -27,6 +27,14 @@ TESTS = {
   ("Hidden", "Cloud2024 BlueSky9 bluesky9", "Passwords do not match", 25),
   ("Hidden", "bluesky9 BlueSky9 BlueSky9", "Password changed\nSaved password: B******9", 25),
   ("Hidden", "OldPass1 @Secure123! @Secure123!", "Password changed\nSaved password: @*********!", 25)],
+ "m2": [
+  ("Sample", "5", '# # # # #\n  # # #\n    #', None),
+  ("Sample", "6", 'Invalid input', None),
+  ("Sample", "0", 'Invalid input', None),
+  ("Hidden", "1", '#', 25),
+  ("Hidden", "13", '# # # # # # # # # # # # #\n  # # # # # # # # # # #\n    # # # # # # # # #\n      # # # # # # #\n        # # # # #\n          # # #\n            #', 25),
+  ("Hidden", "12", 'Invalid input', 25),
+  ("Hidden", "15", '# # # # # # # # # # # # # # #\n  # # # # # # # # # # # # #\n    # # # # # # # # # # #\n      # # # # # # # # #\n        # # # # # # #\n          # # # # #\n            # # #\n              #', 25)],
  "h1": [
   ("Sample", "3\nHammer\nDrill\nSaw", "Hmmr 2\nDrll 1\nSw 1", None), ("Sample", "2\nAwl\nFile", "wl 1\nFl 2", None),
   ("Hidden", "1\nA", "- 1", 15), ("Hidden", "1\nX", "X 0", 15), ("Hidden", "1\nLynx", "Lynx 0", 20),
@@ -70,6 +78,7 @@ def lab(p, label, default, hint, two=False):
   </div>'''
 
 def io(inp, out):
+    inp = inp.replace("\\n", "\n"); out = out.replace("\\n", "\n")
     return f'<div class="grid2 rv"><div><b>Sample input</b><pre class="io">{E(inp)}</pre></div><div><b>Sample output</b><pre class="io">{E(out)}</pre></div></div>'
 
 # ------------------------------------------------------------------ body
@@ -77,16 +86,17 @@ body = []
 
 body.append('''<section class="topic" id="overview">
   <h2><span class="num">00</span> The paper at a glance</h2>
-  <p class="lead">Weekly C assessment for Days 1 to 6. Four coding problems across three papers. This page walks through each one: the problem, how to think about it, a step-by-step run you can drive with your own input, the full solution, a line-by-line explanation, and the test cases with the mistake each one is built to catch.</p>
+  <p class="lead">Weekly C assessment for Days 1 to 6. Five coding problems across four papers. This page walks through each one: the problem, how to think about it, a step-by-step run you can drive with your own input, the full solution, a line-by-line explanation, and the test cases with the mistake each one is built to catch.</p>
   <div class="tbl-wrap rv"><table class="t">
     <tr><th>Paper</th><th>Level</th><th>Problems</th><th>Time</th><th>Main ideas</th></tr>
     <tr><td>KIOT_C_Nerdex_Easy_Questions</td><td><span class="pill ok">Easy</span></td><td><a href="#e1">E1</a> Passed students · <a href="#e2">E2</a> Components in boxes</td><td>25 min</td><td>array, loop, <code>if</code>, running total</td></tr>
     <tr><td>KIOT_C_Nerdex_Strings_Medium</td><td><span class="pill warn">Medium</span></td><td><a href="#m1">M1</a> Change and mask a password</td><td>25 min</td><td><code>strlen</code>, <code>strcmp</code>, <code>strcpy</code>, ordered checks, masking loop</td></tr>
+    <tr><td>KIOT_C_Nerdex_Strings_Medium_2</td><td><span class="pill warn">Medium</span></td><td><a href="#m2">M2</a> Centered inverted # triangle</td><td>20 min</td><td>nested loops, row and column logic, input check</td></tr>
     <tr><td>KIOT_C_Nerdex_Hard</td><td><span class="pill bad">Hard</span></td><td><a href="#h1">H1</a> Workshop tool labels</td><td>30 min</td><td>char arrays, <code>tolower</code>, building a string, <code>'\\0'</code>, multiple inputs</td></tr>
   </table></div>
   <div class="grid2 rv">
     <div class="callout"><b>How to use this page in class</b>Read the problem, give the students two minutes to plan on paper, then open the <b>step-by-step run</b> and type the sample input yourself. Change the input to a tricky case and watch what happens before opening the solution.</div>
-    <div class="callout ok"><b>Every answer here is verified</b>All four solutions were compiled with <code>gcc -Wall -Wextra</code> and run against every sample and hidden test from the answer keys. All 23 cases pass. The &#8220;Checked here&#8221; column re-runs each case in your browser.</div>
+    <div class="callout ok"><b>Every answer here is verified</b>All five solutions were compiled with <code>gcc -Wall -Wextra</code> and run against every sample and hidden test from the answer keys. Every sample and hidden test case in the tables below passes. The &#8220;Checked here&#8221; column re-runs each case in your browser.</div>
   </div>
 </section>''')
 
@@ -209,6 +219,46 @@ body.append(f'''<section class="topic" id="m1">
   ])}
 </section>''')
 
+
+body.append(f'''<section class="topic" id="m2">
+  <h2><span class="num">00</span> M2 · Centered Inverted # Triangle</h2>
+  <p class="lead">Medium paper 2 (20 min). A pattern problem: nested loops with two jobs per row, the leading spaces and the symbols.</p>
+  <div class="grid2 rv">
+    <div class="callout"><b>Problem</b>A scoreboard prints a centered triangle of <code>#</code>. The top row has an odd number N of symbols. Each next row has <b>two fewer</b> symbols and starts <b>two spaces further right</b>. Stop after printing a single <code>#</code>. For an even N (or 0) print <code>Invalid input</code>.</div>
+    <div class="callout"><b>Input, output and limits</b>One integer N. For a row with K symbols print <code>N - K</code> leading spaces, then K symbols with exactly one space between them. K starts at N and drops by 2. Nothing after the last <code>#</code>. 1 ≤ N ≤ 12. Use an outer loop for the rows and inner loops for the spaces and the symbols.</div>
+  </div>
+  {io("5", "# # # # #\\n  # # #\\n    #")}
+  <h3>How to think about it</h3>
+  <div class="callout rv"><b>Every row has two jobs</b>Row with K symbols: <b>1)</b> print <code>N - K</code> spaces. <b>2)</b> print K symbols. The outer loop variable is <code>K</code> itself, counting <code>N, N-2, N-4 ... 1</code>. Because N is odd and K drops by 2, K lands exactly on 1 and the loop ends.</div>
+  <div class="callout warn rv"><b>No trailing space</b>&#8220;Exactly one space between adjacent symbols&#8221; means <i>between</i>. Print the first <code>#</code> on its own, then print <code>" #"</code> (space first) for the remaining K-1 symbols. Then there is never a space after the last one.</div>
+  <h3>Run it step by step</h3>
+  <p class="lead">Type an odd N (up to 15 here). Dots show the leading spaces so you can count them. Try <code>6</code> and <code>0</code> for the invalid cases.</p>
+  {lab("m2", "N", "5", "A single integer. The classroom limit is 12; hidden tests also use 13 and 15.")}
+  {codeblock("m2")}
+  <h3>Line by line</h3>
+  {explain([
+    ('scanf("%d", &n);', "Read N. Remember the <code>&amp;</code>."),
+    ("if (n % 2 == 0)", "Even numbers, and <code>0</code>, leave a remainder of 0 when divided by 2, so one test rejects all of them. Print the message and stop with <code>return 0;</code>."),
+    ("for (int count = n; count >= 1; count -= 2)", "The outer loop. <code>count</code> is K, the number of symbols in this row. <code>&gt;= 1</code> (not <code>&gt; 1</code>) is what lets the final single <code>#</code> print."),
+    ("for (int i = 0; i &lt; n - count; i++) printf(\" \");", "Leading spaces: <code>n - count</code>. First row 0, second row 2, third row 4."),
+    ('printf("#");', "The first symbol of the row, printed alone so there is no space before it."),
+    ('for (int i = 1; i &lt; count; i++) printf(" #");', "The other <code>count - 1</code> symbols, each printed as space then <code>#</code>. This gives one space <i>between</i> symbols and none at the end."),
+    ('printf("\\n");', "End the row immediately after the last <code>#</code>."),
+  ])}
+  <h3>Test cases</h3>
+  <p class="rv" style="color:var(--ink3)">The answer-key PDF shows only the first four rows for N = 13 and 15. The table shows the full triangle that the program prints.</p>
+  {tests_table("m2")}
+  <h3>What the tests are built to catch</h3>
+  {mistakes([
+    ("Spaces printed as <code>count</code> instead of <code>n - count</code>", "Triangle leans the wrong way or is not centered", "Sample N = 5 (the second row must start with 2 spaces)"),
+    ("Printing <code>\"# \"</code> for every symbol", "A trailing space after the last <code>#</code>", "Every valid test, which compares the exact text"),
+    ("Outer loop <code>count &gt; 1</code>", "The last single <code>#</code> is missing", "Hidden N = 1 (prints nothing) and the last row of every other test"),
+    ("<code>count--</code> instead of <code>count -= 2</code>", "Rows shrink by one, not two", "Sample N = 5"),
+    ("Writing <code>Invalid Input</code> as in the constraints line", "Capital I, so the text does not match", "Samples 6 and 0 and hidden 12, which expect <code>Invalid input</code>"),
+    ("Not handling <code>0</code>", "Loop never runs, prints nothing", "Sample N = 0"),
+  ])}
+</section>''')
+
 # ---------------------------------------------------------------- H1
 body.append(f'''<section class="topic" id="h1">
   <h2><span class="num">00</span> H1 · Workshop Tool Labels</h2>
@@ -263,6 +313,7 @@ body.append('''<section class="topic" id="debrief">
     <tr><td>E1 Passed students</td><td>array read, loop, <code>if</code>, counting</td><td><a href="../day-03/fn.html">Day 3 · Arrays</a> · <a href="../day-02/fn.html">Day 2 · Decision making</a></td></tr>
     <tr><td>E2 Components</td><td>accumulator (running total)</td><td><a href="../day-03/fn.html">Day 3 · Arrays</a> · <a href="../day-02/an.html">Day 2 · Loops</a></td></tr>
     <tr><td>M1 Password</td><td><code>strlen</code> / <code>strcmp</code> / <code>strcpy</code>, ordered <code>else if</code>, masking loop</td><td><a href="../day-04/fn.html">Day 4 · Strings</a></td></tr>
+    <tr><td>M2 # triangle</td><td>nested loops, row and column logic, <code>n - count</code> spaces, odd/even check</td><td><a href="../day-02/an.html">Day 2 · Loops &amp; pattern logic</a></td></tr>
     <tr><td>H1 Tool labels</td><td>char arrays, <code>'\\0'</code>, <code>tolower</code>, two indexes, loop reset</td><td><a href="../day-04/fn.html">Day 4 · Strings</a></td></tr>
   </table></div>
   <h3>Five questions to ask the class</h3>
@@ -294,6 +345,7 @@ const REF={
    if(n===o) return "New password must be different from the old one";
    if(n!==c) return "Passwords do not match";
    return "Password changed\nSaved password: "+n[0]+"*".repeat(len-2)+n[len-1]; },
+ m2:s=>{ const n=parseInt(s.trim(),10); if(n%2===0) return "Invalid input"; const o=[]; for(let c=n;c>=1;c-=2) o.push(" ".repeat(n-c)+Array(c).fill("#").join(" ")); return o.join("\n"); },
  h1:s=>{ const t=s.trim().split(/\s+/); const n=+t[0]; const out=[];
    for(let k=1;k<=n;k++){ const nm=t[k]; let lab="",v=0; for(const ch of nm){ if("aeiou".includes(ch.toLowerCase())) v++; else lab+=ch; } out.push((lab||"-")+" "+v); }
    return out.join("\n"); },
@@ -359,6 +411,27 @@ lab("m1",{go:{name:"M1",def:["OldPass1 NewPass2 NewPass2"],code:CODE.m1,steps:(a
   S.push({label:"last",cap:`The loop ends at <code>i = ${len-1}</code>. Prints the last character <b>${esc(n[len-1])}</b> and a newline.`,hl:[ln(C,'printf("%c\\n", oldp[len - 1])')],view:rulesView(ok),view2:mk(len-2,len-1),vars:{output:line}});
   return S; }}});
 
+/* ================= M2 ================= */
+const triView=(rows,cur)=>h=>{ h.innerHTML='<pre class="io" style="line-height:1.55;min-height:3em">'+rows.map((r,i)=>{ const lead=(r.match(/^ */)||[""])[0].length;
+  const html='<i style="color:var(--ink3);font-style:normal">·</i>'.repeat(lead)+esc(r.slice(lead));
+  return i===cur?'<span style="background:color-mix(in srgb,var(--brand) 22%,transparent)">'+html+'</span>':html; }).join("\n")+'</pre>'; };
+lab("m2",{go:{name:"M2",def:["5"],code:CODE.m2,steps:(a)=>{
+  const C=CODE.m2; let n=parseInt(a,10); if(!Number.isFinite(n)) n=5; n=Math.max(-9,Math.min(15,n)); const S=[];
+  S.push({label:"read",cap:`<code>scanf</code> reads N = <b>${n}</b>.`,hl:[ln(C,'scanf("%d", &n)')],view:triView([],-1),vars:{n}});
+  const even=n%2===0;
+  S.push({label:"check",cap:even?`<code>${n} % 2</code> is 0, so the number is even (or zero): the input is invalid.`:`<code>${n} % 2</code> is not 0, so N is odd and the pattern can be drawn.`,hl:[ln(C,"if (n % 2 == 0)")],view:triView([],-1),vars:{n,"n % 2":n%2}});
+  if(even){ S.push({label:"print",cap:`Prints <b>Invalid input</b> and <code>return 0;</code> ends the program.`,hl:[ln(C,'printf("Invalid input')],view:h=>{h.innerHTML='<pre class="io">Invalid input</pre>';},vars:{output:"Invalid input"}}); return S; }
+  if(n<1){ S.push({label:"loop",cap:`<code>count = ${n}</code> is already below 1, so the outer loop never runs and nothing is printed. (The task limits N to 1 to 12, so this does not happen in the tests.)`,hl:[ln(C,"for (int count")],view:triView([],-1),vars:{count:n}}); return S; }
+  const rows=[];
+  for(let c=n;c>=1;c-=2){ const sp=n-c, k=rows.length;
+    S.push({label:`K = ${c}`,cap:`Row with <b>${c}</b> symbol${c>1?"s":""}. The inner loop prints <code>n - count</code> = ${n} - ${c} = <b>${sp}</b> space${sp===1?"":"s"}.`,hl:[ln(C,"for (int count"),ln(C,"for (int i = 0; i < n - count"),ln(C,'printf(" ")')],
+      view:triView(rows.concat([" ".repeat(sp)]),k),vars:{count:c,spaces:sp}});
+    const row=" ".repeat(sp)+Array(c).fill("#").join(" "); rows.push(row); const snap=rows.slice(), kk=k;
+    S.push({label:`#s ${c}`,cap:c>1?`Prints one <b>#</b>, then <code>" #"</code> ${c-1} more time${c-1>1?"s":""}: ${c} symbols in all, with no space after the last one. Then <code>\\n</code> ends the row.`:`Prints one <b>#</b>. The second loop runs 0 times because <code>i = 1</code> is not below <code>count = 1</code>. Then <code>\\n</code> ends the row.`,
+      hl:[ln(C,'printf("#")'),ln(C,"for (int i = 1; i < count"),ln(C,'printf(" #")'),ln(C,'printf("\\n")')],view:triView(snap,kk),vars:{count:c,symbols:c}}); }
+  S.push({label:"done",cap:`<code>count</code> would become ${rows.length?(n-2*rows.length):n-2}, which is below 1, so the loop ends. ${rows.length} row${rows.length>1?"s":""} printed.`,hl:[ln(C,"for (int count")],view:triView(rows,-1),vars:{rows:rows.length}});
+  return S; }}});
+
 /* ================= H1 ================= */
 lab("h1",{go:{name:"H1",def:["Hammer Saw"],code:CODE.h1,steps:(a)=>{
   const C=CODE.h1, names=a.split(/[^A-Za-z]+/).filter(Boolean).slice(0,4).map(x=>x.slice(0,20)); if(!names.length) names.push("Hammer");
@@ -397,8 +470,8 @@ META = dict(
     jumps=[("../day-06/an.html", "← Day 6 · AN — Revision"), ("../day-06/fn.html", "Day 6 · FN — Searching & Sorting"), ("../index.html", "All days")],
     tag="Weekly assessment 1 · C · Days 1 to 6 · 14 Dec 2026",
     h1='Weekly assessment <span class="g">questions &amp; solutions</span>',
-    intro="The four problems from today's papers, each with a <b>step-by-step run</b> you can drive with your own input, the <b>full solution</b>, a <b>line-by-line explanation</b>, every <b>test case</b> and the <b>mistake each test is built to catch</b>.",
-    chips=["arrays", "loops", "strings", "strlen / strcmp / strcpy", "char arrays", "test cases"],
+    intro="The five problems from today's papers, each with a <b>step-by-step run</b> you can drive with your own input, the <b>full solution</b>, a <b>line-by-line explanation</b>, every <b>test case</b> and the <b>mistake each test is built to catch</b>.",
+    chips=["arrays", "loops", "patterns", "strings", "strlen / strcmp / strcpy", "char arrays", "test cases"],
 )
 css = (D4/"an.css").read_text() + (D/"common.css").read_text() + CSS_EXTRA
 out = pathlib.Path("/home/claude/kiot-training-visualizers/assessments"); out.mkdir(exist_ok=True)

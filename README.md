@@ -18,7 +18,7 @@ Each topic follows the same flow: **Concept → Technical → Real-world (ECE/EE
 
 | Week | Paper | Page |
 |---|---|---|
-| Week 1 (C, Days 1–6) | Easy ×2, Medium ×1, Hard ×1 | [Questions & solutions](assessments/week-1.html) |
+| Week 1 (C, Days 1–6) | Easy ×2, Medium ×2, Hard ×1 | [Questions & solutions](assessments/week-1.html) |
 
 Each assessment page has the problem, a step-by-step run you can drive with your own input, the full solution, a line-by-line explanation, every test case and the mistake each test catches. Source and verified C solutions are in `src-assess/`.
 

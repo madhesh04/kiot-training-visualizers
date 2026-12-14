@@ -626,8 +626,9 @@ td .res{white-space:nowrap}
   <a href="#e1">2 · E1 · Count the Students Who Passed</a>
   <a href="#e2">3 · E2 · Count the Components in All Boxes</a>
   <a href="#m1">4 · M1 · Change and Mask a Password</a>
-  <a href="#h1">5 · H1 · Workshop Tool Labels</a>
-  <a href="#debrief">6 · After the test: debrief and revision map</a>
+  <a href="#m2">5 · M2 · Centered Inverted # Triangle</a>
+  <a href="#h1">6 · H1 · Workshop Tool Labels</a>
+  <a href="#debrief">7 · After the test: debrief and revision map</a>
   <h4>Jump</h4>
   <a href="../day-06/an.html">← Day 6 · AN — Revision</a>
   <a href="../day-06/fn.html">Day 6 · FN — Searching & Sorting</a>
@@ -638,22 +639,23 @@ td .res{white-space:nowrap}
 <div class="hero rv">
   <div class="tag">Weekly assessment 1 · C · Days 1 to 6 · 14 Dec 2026</div>
   <h1>Weekly assessment <span class="g">questions &amp; solutions</span></h1>
-  <p>The four problems from today's papers, each with a <b>step-by-step run</b> you can drive with your own input, the <b>full solution</b>, a <b>line-by-line explanation</b>, every <b>test case</b> and the <b>mistake each test is built to catch</b>.</p>
-  <div class="chips"><span class="chip">arrays</span><span class="chip">loops</span><span class="chip">strings</span><span class="chip">strlen / strcmp / strcpy</span><span class="chip">char arrays</span><span class="chip">test cases</span></div>
+  <p>The five problems from today's papers, each with a <b>step-by-step run</b> you can drive with your own input, the <b>full solution</b>, a <b>line-by-line explanation</b>, every <b>test case</b> and the <b>mistake each test is built to catch</b>.</p>
+  <div class="chips"><span class="chip">arrays</span><span class="chip">loops</span><span class="chip">patterns</span><span class="chip">strings</span><span class="chip">strlen / strcmp / strcpy</span><span class="chip">char arrays</span><span class="chip">test cases</span></div>
 </div>
 
 <section class="topic" id="overview">
   <h2><span class="num">01</span> The paper at a glance</h2>
-  <p class="lead">Weekly C assessment for Days 1 to 6. Four coding problems across three papers. This page walks through each one: the problem, how to think about it, a step-by-step run you can drive with your own input, the full solution, a line-by-line explanation, and the test cases with the mistake each one is built to catch.</p>
+  <p class="lead">Weekly C assessment for Days 1 to 6. Five coding problems across four papers. This page walks through each one: the problem, how to think about it, a step-by-step run you can drive with your own input, the full solution, a line-by-line explanation, and the test cases with the mistake each one is built to catch.</p>
   <div class="tbl-wrap rv"><table class="t">
     <tr><th>Paper</th><th>Level</th><th>Problems</th><th>Time</th><th>Main ideas</th></tr>
     <tr><td>KIOT_C_Nerdex_Easy_Questions</td><td><span class="pill ok">Easy</span></td><td><a href="#e1">E1</a> Passed students · <a href="#e2">E2</a> Components in boxes</td><td>25 min</td><td>array, loop, <code>if</code>, running total</td></tr>
     <tr><td>KIOT_C_Nerdex_Strings_Medium</td><td><span class="pill warn">Medium</span></td><td><a href="#m1">M1</a> Change and mask a password</td><td>25 min</td><td><code>strlen</code>, <code>strcmp</code>, <code>strcpy</code>, ordered checks, masking loop</td></tr>
+    <tr><td>KIOT_C_Nerdex_Strings_Medium_2</td><td><span class="pill warn">Medium</span></td><td><a href="#m2">M2</a> Centered inverted # triangle</td><td>20 min</td><td>nested loops, row and column logic, input check</td></tr>
     <tr><td>KIOT_C_Nerdex_Hard</td><td><span class="pill bad">Hard</span></td><td><a href="#h1">H1</a> Workshop tool labels</td><td>30 min</td><td>char arrays, <code>tolower</code>, building a string, <code>'\0'</code>, multiple inputs</td></tr>
   </table></div>
   <div class="grid2 rv">
     <div class="callout"><b>How to use this page in class</b>Read the problem, give the students two minutes to plan on paper, then open the <b>step-by-step run</b> and type the sample input yourself. Change the input to a tricky case and watch what happens before opening the solution.</div>
-    <div class="callout ok"><b>Every answer here is verified</b>All four solutions were compiled with <code>gcc -Wall -Wextra</code> and run against every sample and hidden test from the answer keys. All 23 cases pass. The &#8220;Checked here&#8221; column re-runs each case in your browser.</div>
+    <div class="callout ok"><b>Every answer here is verified</b>All five solutions were compiled with <code>gcc -Wall -Wextra</code> and run against every sample and hidden test from the answer keys. Every sample and hidden test case in the tables below passes. The &#8220;Checked here&#8221; column re-runs each case in your browser.</div>
   </div>
 </section>
 
@@ -664,7 +666,8 @@ td .res{white-space:nowrap}
     <div class="callout"><b>Problem</b>A lab instructor records the marks of N students. A student passes if the mark is <b>40 or above</b>. Store the marks in an array and print how many students passed.</div>
     <div class="callout"><b>Input, output and limits</b>Line 1: N. Line 2: N space-separated marks. Print the number who passed. 1 ≤ N ≤ 10, 0 ≤ mark ≤ 100. Use an integer array, a loop and an <code>if</code>.</div>
   </div>
-  <div class="grid2 rv"><div><b>Sample input</b><pre class="io">5\n35 40 72 18 55</pre></div><div><b>Sample output</b><pre class="io">3</pre></div></div>
+  <div class="grid2 rv"><div><b>Sample input</b><pre class="io">5
+35 40 72 18 55</pre></div><div><b>Sample output</b><pre class="io">3</pre></div></div>
   <h3>How to think about it</h3>
   <div class="callout rv"><b>Plan in four lines</b>1) read N. 2) read N marks into an array. 3) walk the array; every time the mark is 40 or more, add 1 to a counter that started at 0. 4) print the counter.</div>
   <h3>Run it step by step</h3>
@@ -725,7 +728,8 @@ int main(void) {
     <div class="callout"><b>Problem</b>An electronics lab keeps components in N boxes and records how many are in each box. Store the counts in an array and print the <b>total</b> number of components.</div>
     <div class="callout"><b>Input, output and limits</b>Line 1: N. Line 2: N integers. Print the total. 1 ≤ N ≤ 10, each box holds 0 to 100. Use an integer array and a loop.</div>
   </div>
-  <div class="grid2 rv"><div><b>Sample input</b><pre class="io">4\n7 3 4 5</pre></div><div><b>Sample output</b><pre class="io">19</pre></div></div>
+  <div class="grid2 rv"><div><b>Sample input</b><pre class="io">4
+7 3 4 5</pre></div><div><b>Sample output</b><pre class="io">19</pre></div></div>
   <h3>How to think about it</h3>
   <div class="callout rv"><b>The accumulator pattern</b>Start a total at 0. For every box, <code>total = total + count</code>. This exact pattern (start value, loop, update) is behind sums, products, counts, maximums and averages. Teach it once here and the students will recognise it in every later problem.</div>
   <h3>Run it step by step</h3>
@@ -792,7 +796,8 @@ int main(void) {
     <tr><td>–</td><td>All pass</td><td><code>Password changed</code> then <code>Saved password: &lt;masked&gt;</code></td></tr>
   </table></div>
   <p class="rv" style="color:var(--ink3)">The messages in this table are taken from the answer key and test cases.</p>
-  <div class="grid2 rv"><div><b>Sample input</b><pre class="io">OldPass1 NewPass2 NewPass2</pre></div><div><b>Sample output</b><pre class="io">Password changed\nSaved password: N******2</pre></div></div>
+  <div class="grid2 rv"><div><b>Sample input</b><pre class="io">OldPass1 NewPass2 NewPass2</pre></div><div><b>Sample output</b><pre class="io">Password changed
+Saved password: N******2</pre></div></div>
   <h3>How to think about it</h3>
   <div class="callout rv"><b>A ladder of <code>else if</code></b>The problem says &#8220;the <i>first</i> rule it fails&#8221;. That is exactly what an <code>if / else if / else</code> ladder does: it stops at the first true condition. So put the rules in the stated order, and put the success case in the final <code>else</code>.</div>
   <div class="callout warn rv"><b>Three string tools, three jobs</b><code>strlen(s)</code> counts characters before <code>'\0'</code>. <code>strcmp(a, b)</code> returns <b>0 when equal</b> (so equal is <code>== 0</code>, not-equal is <code>!= 0</code>). <code>strcpy(dest, src)</code> copies <b>into the first argument</b>. Never compare strings with <code>==</code>: that compares addresses.</div>
@@ -852,14 +857,97 @@ Saved password: @*********!</pre></td><td class="res"></td></tr></table></div>
   <div class="tbl-wrap rv"><table class="t"><tr><th>Common mistake</th><th>What the student sees</th><th>Caught by</th></tr><tr><td>Rules checked in a different order</td><td>Wrong message</td><td>Hidden <code>OldPass1 OldPass1 NewPass2</code>: new is the same as old <i>and</i> differs from confirm, so only the correct order prints &#8220;must be different&#8221;</td></tr><tr><td><code>len &lt;= 8</code></td><td>A valid 8-character password is rejected</td><td>Both success samples (8 and 9 characters)</td></tr><tr><td>Comparing with <code>==</code></td><td>Equal strings are never seen as equal</td><td>Every success case</td></tr><tr><td>Ignoring case in the confirm check</td><td>Mismatch is missed</td><td>Hidden <code>BlueSky9</code> vs <code>bluesky9</code></td></tr><tr><td>Loop <code>i &lt; len</code> in the mask</td><td>One star too many, last character lost</td><td>Hidden <code>B******9</code> (6 stars)</td></tr><tr><td>Printing from the old array before <code>strcpy</code></td><td>Shows <code>b</code> instead of <code>B</code></td><td>Hidden <code>bluesky9 BlueSky9 BlueSky9</code>: the old password starts with a lowercase b on purpose</td></tr></table></div>
 </section>
 
+<section class="topic" id="m2">
+  <h2><span class="num">05</span> M2 · Centered Inverted # Triangle</h2>
+  <p class="lead">Medium paper 2 (20 min). A pattern problem: nested loops with two jobs per row, the leading spaces and the symbols.</p>
+  <div class="grid2 rv">
+    <div class="callout"><b>Problem</b>A scoreboard prints a centered triangle of <code>#</code>. The top row has an odd number N of symbols. Each next row has <b>two fewer</b> symbols and starts <b>two spaces further right</b>. Stop after printing a single <code>#</code>. For an even N (or 0) print <code>Invalid input</code>.</div>
+    <div class="callout"><b>Input, output and limits</b>One integer N. For a row with K symbols print <code>N - K</code> leading spaces, then K symbols with exactly one space between them. K starts at N and drops by 2. Nothing after the last <code>#</code>. 1 ≤ N ≤ 12. Use an outer loop for the rows and inner loops for the spaces and the symbols.</div>
+  </div>
+  <div class="grid2 rv"><div><b>Sample input</b><pre class="io">5</pre></div><div><b>Sample output</b><pre class="io"># # # # #
+  # # #
+    #</pre></div></div>
+  <h3>How to think about it</h3>
+  <div class="callout rv"><b>Every row has two jobs</b>Row with K symbols: <b>1)</b> print <code>N - K</code> spaces. <b>2)</b> print K symbols. The outer loop variable is <code>K</code> itself, counting <code>N, N-2, N-4 ... 1</code>. Because N is odd and K drops by 2, K lands exactly on 1 and the loop ends.</div>
+  <div class="callout warn rv"><b>No trailing space</b>&#8220;Exactly one space between adjacent symbols&#8221; means <i>between</i>. Print the first <code>#</code> on its own, then print <code>" #"</code> (space first) for the remaining K-1 symbols. Then there is never a space after the last one.</div>
+  <h3>Run it step by step</h3>
+  <p class="lead">Type an odd N (up to 15 here). Dots show the leading spaces so you can count them. Try <code>6</code> and <code>0</code> for the invalid cases.</p>
+  <div class="stage rv">
+    <div class="ctrls"><select id="m2Sel" aria-label="Program" style="display:none"></select>
+      <label class="mono" for="m2A">N</label>
+      <input type="text" id="m2A" value="5" style="flex:1;min-width:240px" aria-label="N" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="mono" style="color:var(--ink3);margin-top:6px">A single integer. The classroom limit is 12; hidden tests also use 13 and 15.</div>
+    <div class="fcwrap even" style="margin-top:var(--s3)">
+      <div><div id="m2Player"></div></div>
+      <div class="fcside"><pre class="code" id="m2Code" data-plain></pre></div>
+    </div>
+    <div id="m2View"></div>
+    <div class="vt" id="m2Vars"></div>
+  </div>
+  <details class="fold rv" open><summary>Full solution (compiled and tested)</summary><div class="body"><pre class="code" data-plain>#include &lt;stdio.h&gt;
+
+int main(void) {
+    int n;
+    scanf(&quot;%d&quot;, &amp;n);
+
+    if (n % 2 == 0) {
+        printf(&quot;Invalid input\n&quot;);
+        return 0;
+    }
+
+    for (int count = n; count &gt;= 1; count -= 2) {
+        for (int i = 0; i &lt; n - count; i++) {
+            printf(&quot; &quot;);
+        }
+
+        printf(&quot;#&quot;);
+        for (int i = 1; i &lt; count; i++) {
+            printf(&quot; #&quot;);
+        }
+
+        printf(&quot;\n&quot;);
+    }
+
+    return 0;
+}</pre></div></details>
+  <h3>Line by line</h3>
+  <div class="tbl-wrap rv"><table class="t"><tr><th>Code</th><th>What it does and why</th></tr><tr><td><code>scanf(&quot;%d&quot;, &amp;n);</code></td><td>Read N. Remember the <code>&amp;</code>.</td></tr><tr><td><code>if (n % 2 == 0)</code></td><td>Even numbers, and <code>0</code>, leave a remainder of 0 when divided by 2, so one test rejects all of them. Print the message and stop with <code>return 0;</code>.</td></tr><tr><td><code>for (int count = n; count &gt;= 1; count -= 2)</code></td><td>The outer loop. <code>count</code> is K, the number of symbols in this row. <code>&gt;= 1</code> (not <code>&gt; 1</code>) is what lets the final single <code>#</code> print.</td></tr><tr><td><code>for (int i = 0; i &amp;lt; n - count; i++) printf(&quot; &quot;);</code></td><td>Leading spaces: <code>n - count</code>. First row 0, second row 2, third row 4.</td></tr><tr><td><code>printf(&quot;#&quot;);</code></td><td>The first symbol of the row, printed alone so there is no space before it.</td></tr><tr><td><code>for (int i = 1; i &amp;lt; count; i++) printf(&quot; #&quot;);</code></td><td>The other <code>count - 1</code> symbols, each printed as space then <code>#</code>. This gives one space <i>between</i> symbols and none at the end.</td></tr><tr><td><code>printf(&quot;\n&quot;);</code></td><td>End the row immediately after the last <code>#</code>.</td></tr></table></div>
+  <h3>Test cases</h3>
+  <p class="rv" style="color:var(--ink3)">The answer-key PDF shows only the first four rows for N = 13 and 15. The table shows the full triangle that the program prints.</p>
+  <div class="tbl-wrap rv"><table class="t"><tr><th>Type</th><th>Weight</th><th>Input</th><th>Expected output</th><th>Checked here</th></tr><tr data-k="m2" data-i="0"><td>Sample</td><td>—</td><td><pre class="io">5</pre></td><td><pre class="io"># # # # #
+  # # #
+    #</pre></td><td class="res"></td></tr><tr data-k="m2" data-i="1"><td>Sample</td><td>—</td><td><pre class="io">6</pre></td><td><pre class="io">Invalid input</pre></td><td class="res"></td></tr><tr data-k="m2" data-i="2"><td>Sample</td><td>—</td><td><pre class="io">0</pre></td><td><pre class="io">Invalid input</pre></td><td class="res"></td></tr><tr data-k="m2" data-i="3"><td>Hidden</td><td>25</td><td><pre class="io">1</pre></td><td><pre class="io">#</pre></td><td class="res"></td></tr><tr data-k="m2" data-i="4"><td>Hidden</td><td>25</td><td><pre class="io">13</pre></td><td><pre class="io"># # # # # # # # # # # # #
+  # # # # # # # # # # #
+    # # # # # # # # #
+      # # # # # # #
+        # # # # #
+          # # #
+            #</pre></td><td class="res"></td></tr><tr data-k="m2" data-i="5"><td>Hidden</td><td>25</td><td><pre class="io">12</pre></td><td><pre class="io">Invalid input</pre></td><td class="res"></td></tr><tr data-k="m2" data-i="6"><td>Hidden</td><td>25</td><td><pre class="io">15</pre></td><td><pre class="io"># # # # # # # # # # # # # # #
+  # # # # # # # # # # # # #
+    # # # # # # # # # # #
+      # # # # # # # # #
+        # # # # # # #
+          # # # # #
+            # # #
+              #</pre></td><td class="res"></td></tr></table></div>
+  <h3>What the tests are built to catch</h3>
+  <div class="tbl-wrap rv"><table class="t"><tr><th>Common mistake</th><th>What the student sees</th><th>Caught by</th></tr><tr><td>Spaces printed as <code>count</code> instead of <code>n - count</code></td><td>Triangle leans the wrong way or is not centered</td><td>Sample N = 5 (the second row must start with 2 spaces)</td></tr><tr><td>Printing <code>"# "</code> for every symbol</td><td>A trailing space after the last <code>#</code></td><td>Every valid test, which compares the exact text</td></tr><tr><td>Outer loop <code>count &gt; 1</code></td><td>The last single <code>#</code> is missing</td><td>Hidden N = 1 (prints nothing) and the last row of every other test</td></tr><tr><td><code>count--</code> instead of <code>count -= 2</code></td><td>Rows shrink by one, not two</td><td>Sample N = 5</td></tr><tr><td>Writing <code>Invalid Input</code> as in the constraints line</td><td>Capital I, so the text does not match</td><td>Samples 6 and 0 and hidden 12, which expect <code>Invalid input</code></td></tr><tr><td>Not handling <code>0</code></td><td>Loop never runs, prints nothing</td><td>Sample N = 0</td></tr></table></div>
+</section>
+
 <section class="topic" id="h1">
-  <h2><span class="num">05</span> H1 · Workshop Tool Labels</h2>
+  <h2><span class="num">06</span> H1 · Workshop Tool Labels</h2>
   <p class="lead">Hard paper. For each tool name, build a new string without the vowels, count how many vowels were removed, and print <code>label count</code>. If nothing is left, print <code>-</code>.</p>
   <div class="grid2 rv">
     <div class="callout"><b>Problem</b>Read N tool names. For each, form a label by removing the vowels (<code>A E I O U a e i o u</code>), keeping the remaining letters in the <b>original order and case</b>. Print the label, a space, and the number of vowels removed. If every letter is a vowel, print <code>-</code> as the label.</div>
     <div class="callout"><b>Input, output and limits</b>Line 1: N. Then N lines, one name each (1 to 20 letters, no spaces, first letter uppercase, the rest lowercase). 1 ≤ N ≤ 10. Use character arrays for the name and the label. Process in the given order.</div>
   </div>
-  <div class="grid2 rv"><div><b>Sample input</b><pre class="io">3\nHammer\nDrill\nSaw</pre></div><div><b>Sample output</b><pre class="io">Hmmr 2\nDrll 1\nSw 1</pre></div></div>
+  <div class="grid2 rv"><div><b>Sample input</b><pre class="io">3
+Hammer
+Drill
+Saw</pre></div><div><b>Sample output</b><pre class="io">Hmmr 2
+Drll 1
+Sw 1</pre></div></div>
   <h3>How to think about it</h3>
   <div class="callout rv"><b>Two index variables</b>Walk the name with <code>i</code>. Write into the label with a <b>separate</b> index <code>j</code> that moves only when you keep a letter. If you used <code>i</code> for both, removed vowels would leave holes in the label.</div>
   <div class="grid2 rv">
@@ -944,13 +1032,14 @@ Electromechanicmotor</pre></td><td><pre class="io">lctrmchncmtr 8</pre></td><td 
 </section>
 
 <section class="topic" id="debrief">
-  <h2><span class="num">06</span> After the test: debrief and revision map</h2>
+  <h2><span class="num">07</span> After the test: debrief and revision map</h2>
   <p class="lead">Use this after the papers are collected. Walk the class through where the marks were won and lost, then send each student to the right revision page.</p>
   <div class="tbl-wrap rv"><table class="t">
     <tr><th>Problem</th><th>Skill it measures</th><th>Revise on</th></tr>
     <tr><td>E1 Passed students</td><td>array read, loop, <code>if</code>, counting</td><td><a href="../day-03/fn.html">Day 3 · Arrays</a> · <a href="../day-02/fn.html">Day 2 · Decision making</a></td></tr>
     <tr><td>E2 Components</td><td>accumulator (running total)</td><td><a href="../day-03/fn.html">Day 3 · Arrays</a> · <a href="../day-02/an.html">Day 2 · Loops</a></td></tr>
     <tr><td>M1 Password</td><td><code>strlen</code> / <code>strcmp</code> / <code>strcpy</code>, ordered <code>else if</code>, masking loop</td><td><a href="../day-04/fn.html">Day 4 · Strings</a></td></tr>
+    <tr><td>M2 # triangle</td><td>nested loops, row and column logic, <code>n - count</code> spaces, odd/even check</td><td><a href="../day-02/an.html">Day 2 · Loops &amp; pattern logic</a></td></tr>
     <tr><td>H1 Tool labels</td><td>char arrays, <code>'\0'</code>, <code>tolower</code>, two indexes, loop reset</td><td><a href="../day-04/fn.html">Day 4 · Strings</a></td></tr>
   </table></div>
   <h3>Five questions to ask the class</h3>
@@ -1288,7 +1377,7 @@ function lab(p, ops, cfg){
 }
 
 
-const CODE={"e1": "#include <stdio.h>\n\nint main(void) {\n    int n;\n    int marks[10];\n    int passed = 0;\n\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) {\n        scanf(\"%d\", &marks[i]);\n    }\n\n    for (int i = 0; i < n; i++) {\n        if (marks[i] >= 40) {\n            passed++;\n        }\n    }\n\n    printf(\"%d\\n\", passed);\n    return 0;\n}", "e2": "#include <stdio.h>\n\nint main(void) {\n    int n;\n    int components[10];\n    int total = 0;\n\n    scanf(\"%d\", &n);\n\n    for (int i = 0; i < n; i++) {\n        scanf(\"%d\", &components[i]);\n    }\n\n    for (int i = 0; i < n; i++) {\n        total = total + components[i];\n    }\n\n    printf(\"%d\\n\", total);\n    return 0;\n}", "m1": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    char oldp[31], newp[31], confirm[31];\n\n    scanf(\"%30s %30s %30s\", oldp, newp, confirm);\n    int len = strlen(newp);\n\n    if (len < 8) {\n        printf(\"Too short (minimum 8 characters)\\n\");\n    } else if (strcmp(newp, oldp) == 0) {\n        printf(\"New password must be different from the old one\\n\");\n    } else if (strcmp(newp, confirm) != 0) {\n        printf(\"Passwords do not match\\n\");\n    } else {\n        strcpy(oldp, newp);\n\n        printf(\"Password changed\\n\");\n        printf(\"Saved password: %c\", oldp[0]);\n\n        for (int i = 1; i < len - 1; i++) {\n            printf(\"*\");\n        }\n\n        printf(\"%c\\n\", oldp[len - 1]);\n    }\n\n    return 0;\n}", "h1": "#include <stdio.h>\n#include <ctype.h>\n\nint main(void) {\n    int n;\n    char name[21];\n    char label[21];\n\n    scanf(\"%d\", &n);\n\n    for (int tool = 0; tool < n; tool++) {\n        int j = 0;\n        int vowels = 0;\n\n        scanf(\"%20s\", name);\n\n        for (int i = 0; name[i] != '\\0'; i++) {\n            int ch = tolower(name[i]);\n\n            if (ch == 'a' || ch == 'e' || ch == 'i' ||\n                ch == 'o' || ch == 'u') {\n                vowels++;\n            } else {\n                label[j] = name[i];\n                j++;\n            }\n        }\n\n        label[j] = '\\0';\n\n        if (j == 0) {\n            printf(\"- %d\\n\", vowels);\n        } else {\n            printf(\"%s %d\\n\", label, vowels);\n        }\n    }\n\n    return 0;\n}"}, TESTS={"e1": [["Sample", "5\n35 40 72 18 55", "3", null], ["Sample", "3\n40 65 100", "3", null], ["Hidden", "10\n10 20 30 40 50 60 70 80 90 100", "7", 30], ["Hidden", "3\n0 20 35", "0", 25], ["Hidden", "3\n40 65 100", "3", 25], ["Hidden", "1\n39", "0", 20]], "e2": [["Sample", "4\n7 3 4 5", "19", null], ["Sample", "1\n0", "0", null], ["Hidden", "10\n100 100 100 100 100 100 100 100 100 100", "1000", 30], ["Hidden", "5\n10 0 20 0 5", "35", 25], ["Hidden", "3\n4 4 4", "12", 25], ["Hidden", "3\n0 0 0", "0", 20]], "m1": [["Sample", "OldPass1 NewPass2 NewPass2", "Password changed\nSaved password: N******2", null], ["Sample", "OldPass1 Short7 Wrong7", "Too short (minimum 8 characters)", null], ["Hidden", "OldPass1 OldPass1 NewPass2", "New password must be different from the old one", 25], ["Hidden", "Cloud2024 BlueSky9 bluesky9", "Passwords do not match", 25], ["Hidden", "bluesky9 BlueSky9 BlueSky9", "Password changed\nSaved password: B******9", 25], ["Hidden", "OldPass1 @Secure123! @Secure123!", "Password changed\nSaved password: @*********!", 25]], "h1": [["Sample", "3\nHammer\nDrill\nSaw", "Hmmr 2\nDrll 1\nSw 1", null], ["Sample", "2\nAwl\nFile", "wl 1\nFl 2", null], ["Hidden", "1\nA", "- 1", 15], ["Hidden", "1\nX", "X 0", 15], ["Hidden", "1\nLynx", "Lynx 0", 20], ["Hidden", "2\nGauge\nAxe", "Gg 3\nx 2", 20], ["Hidden", "1\nElectromechanicmotor", "lctrmchncmtr 8", 30]]};
+const CODE={"e1": "#include <stdio.h>\n\nint main(void) {\n    int n;\n    int marks[10];\n    int passed = 0;\n\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) {\n        scanf(\"%d\", &marks[i]);\n    }\n\n    for (int i = 0; i < n; i++) {\n        if (marks[i] >= 40) {\n            passed++;\n        }\n    }\n\n    printf(\"%d\\n\", passed);\n    return 0;\n}", "e2": "#include <stdio.h>\n\nint main(void) {\n    int n;\n    int components[10];\n    int total = 0;\n\n    scanf(\"%d\", &n);\n\n    for (int i = 0; i < n; i++) {\n        scanf(\"%d\", &components[i]);\n    }\n\n    for (int i = 0; i < n; i++) {\n        total = total + components[i];\n    }\n\n    printf(\"%d\\n\", total);\n    return 0;\n}", "m1": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    char oldp[31], newp[31], confirm[31];\n\n    scanf(\"%30s %30s %30s\", oldp, newp, confirm);\n    int len = strlen(newp);\n\n    if (len < 8) {\n        printf(\"Too short (minimum 8 characters)\\n\");\n    } else if (strcmp(newp, oldp) == 0) {\n        printf(\"New password must be different from the old one\\n\");\n    } else if (strcmp(newp, confirm) != 0) {\n        printf(\"Passwords do not match\\n\");\n    } else {\n        strcpy(oldp, newp);\n\n        printf(\"Password changed\\n\");\n        printf(\"Saved password: %c\", oldp[0]);\n\n        for (int i = 1; i < len - 1; i++) {\n            printf(\"*\");\n        }\n\n        printf(\"%c\\n\", oldp[len - 1]);\n    }\n\n    return 0;\n}", "m2": "#include <stdio.h>\n\nint main(void) {\n    int n;\n    scanf(\"%d\", &n);\n\n    if (n % 2 == 0) {\n        printf(\"Invalid input\\n\");\n        return 0;\n    }\n\n    for (int count = n; count >= 1; count -= 2) {\n        for (int i = 0; i < n - count; i++) {\n            printf(\" \");\n        }\n\n        printf(\"#\");\n        for (int i = 1; i < count; i++) {\n            printf(\" #\");\n        }\n\n        printf(\"\\n\");\n    }\n\n    return 0;\n}", "h1": "#include <stdio.h>\n#include <ctype.h>\n\nint main(void) {\n    int n;\n    char name[21];\n    char label[21];\n\n    scanf(\"%d\", &n);\n\n    for (int tool = 0; tool < n; tool++) {\n        int j = 0;\n        int vowels = 0;\n\n        scanf(\"%20s\", name);\n\n        for (int i = 0; name[i] != '\\0'; i++) {\n            int ch = tolower(name[i]);\n\n            if (ch == 'a' || ch == 'e' || ch == 'i' ||\n                ch == 'o' || ch == 'u') {\n                vowels++;\n            } else {\n                label[j] = name[i];\n                j++;\n            }\n        }\n\n        label[j] = '\\0';\n\n        if (j == 0) {\n            printf(\"- %d\\n\", vowels);\n        } else {\n            printf(\"%s %d\\n\", label, vowels);\n        }\n    }\n\n    return 0;\n}"}, TESTS={"e1": [["Sample", "5\n35 40 72 18 55", "3", null], ["Sample", "3\n40 65 100", "3", null], ["Hidden", "10\n10 20 30 40 50 60 70 80 90 100", "7", 30], ["Hidden", "3\n0 20 35", "0", 25], ["Hidden", "3\n40 65 100", "3", 25], ["Hidden", "1\n39", "0", 20]], "e2": [["Sample", "4\n7 3 4 5", "19", null], ["Sample", "1\n0", "0", null], ["Hidden", "10\n100 100 100 100 100 100 100 100 100 100", "1000", 30], ["Hidden", "5\n10 0 20 0 5", "35", 25], ["Hidden", "3\n4 4 4", "12", 25], ["Hidden", "3\n0 0 0", "0", 20]], "m1": [["Sample", "OldPass1 NewPass2 NewPass2", "Password changed\nSaved password: N******2", null], ["Sample", "OldPass1 Short7 Wrong7", "Too short (minimum 8 characters)", null], ["Hidden", "OldPass1 OldPass1 NewPass2", "New password must be different from the old one", 25], ["Hidden", "Cloud2024 BlueSky9 bluesky9", "Passwords do not match", 25], ["Hidden", "bluesky9 BlueSky9 BlueSky9", "Password changed\nSaved password: B******9", 25], ["Hidden", "OldPass1 @Secure123! @Secure123!", "Password changed\nSaved password: @*********!", 25]], "m2": [["Sample", "5", "# # # # #\n  # # #\n    #", null], ["Sample", "6", "Invalid input", null], ["Sample", "0", "Invalid input", null], ["Hidden", "1", "#", 25], ["Hidden", "13", "# # # # # # # # # # # # #\n  # # # # # # # # # # #\n    # # # # # # # # #\n      # # # # # # #\n        # # # # #\n          # # #\n            #", 25], ["Hidden", "12", "Invalid input", 25], ["Hidden", "15", "# # # # # # # # # # # # # # #\n  # # # # # # # # # # # # #\n    # # # # # # # # # # #\n      # # # # # # # # #\n        # # # # # # #\n          # # # # #\n            # # #\n              #", 25]], "h1": [["Sample", "3\nHammer\nDrill\nSaw", "Hmmr 2\nDrll 1\nSw 1", null], ["Sample", "2\nAwl\nFile", "wl 1\nFl 2", null], ["Hidden", "1\nA", "- 1", 15], ["Hidden", "1\nX", "X 0", 15], ["Hidden", "1\nLynx", "Lynx 0", 20], ["Hidden", "2\nGauge\nAxe", "Gg 3\nx 2", 20], ["Hidden", "1\nElectromechanicmotor", "lctrmchncmtr 8", 30]]};
 const ln=(code,txt,from)=>{ const L=code.split("\n"); for(let i=from||0;i<L.length;i++) if(L[i].includes(txt)) return i; return -1; };
 const H=(code,...ts)=>ts.map(t=>ln(code,t)).filter(i=>i>=0);
 const nums=(s,def)=>parseNums(s,def,10).map(x=>Math.min(100,Math.max(0,x)));
@@ -1303,6 +1392,7 @@ const REF={
    if(n===o) return "New password must be different from the old one";
    if(n!==c) return "Passwords do not match";
    return "Password changed\nSaved password: "+n[0]+"*".repeat(len-2)+n[len-1]; },
+ m2:s=>{ const n=parseInt(s.trim(),10); if(n%2===0) return "Invalid input"; const o=[]; for(let c=n;c>=1;c-=2) o.push(" ".repeat(n-c)+Array(c).fill("#").join(" ")); return o.join("\n"); },
  h1:s=>{ const t=s.trim().split(/\s+/); const n=+t[0]; const out=[];
    for(let k=1;k<=n;k++){ const nm=t[k]; let lab="",v=0; for(const ch of nm){ if("aeiou".includes(ch.toLowerCase())) v++; else lab+=ch; } out.push((lab||"-")+" "+v); }
    return out.join("\n"); },
@@ -1366,6 +1456,27 @@ lab("m1",{go:{name:"M1",def:["OldPass1 NewPass2 NewPass2"],code:CODE.m1,steps:(a
   for(let i=1;i<len-1;i++){ line+="*"; const k=i; S.push({label:`i = ${i}`,cap:`<code>i = ${i}</code> is between 1 and ${len-2}: print one <b>*</b>.`,hl:[ln(C,"for (int i = 1"),ln(C,'printf("*")')],view:rulesView(ok),view2:mk(k,k),vars:{i,line}}); }
   line+=n[len-1];
   S.push({label:"last",cap:`The loop ends at <code>i = ${len-1}</code>. Prints the last character <b>${esc(n[len-1])}</b> and a newline.`,hl:[ln(C,'printf("%c\\n", oldp[len - 1])')],view:rulesView(ok),view2:mk(len-2,len-1),vars:{output:line}});
+  return S; }}});
+
+/* ================= M2 ================= */
+const triView=(rows,cur)=>h=>{ h.innerHTML='<pre class="io" style="line-height:1.55;min-height:3em">'+rows.map((r,i)=>{ const lead=(r.match(/^ */)||[""])[0].length;
+  const html='<i style="color:var(--ink3);font-style:normal">·</i>'.repeat(lead)+esc(r.slice(lead));
+  return i===cur?'<span style="background:color-mix(in srgb,var(--brand) 22%,transparent)">'+html+'</span>':html; }).join("\n")+'</pre>'; };
+lab("m2",{go:{name:"M2",def:["5"],code:CODE.m2,steps:(a)=>{
+  const C=CODE.m2; let n=parseInt(a,10); if(!Number.isFinite(n)) n=5; n=Math.max(-9,Math.min(15,n)); const S=[];
+  S.push({label:"read",cap:`<code>scanf</code> reads N = <b>${n}</b>.`,hl:[ln(C,'scanf("%d", &n)')],view:triView([],-1),vars:{n}});
+  const even=n%2===0;
+  S.push({label:"check",cap:even?`<code>${n} % 2</code> is 0, so the number is even (or zero): the input is invalid.`:`<code>${n} % 2</code> is not 0, so N is odd and the pattern can be drawn.`,hl:[ln(C,"if (n % 2 == 0)")],view:triView([],-1),vars:{n,"n % 2":n%2}});
+  if(even){ S.push({label:"print",cap:`Prints <b>Invalid input</b> and <code>return 0;</code> ends the program.`,hl:[ln(C,'printf("Invalid input')],view:h=>{h.innerHTML='<pre class="io">Invalid input</pre>';},vars:{output:"Invalid input"}}); return S; }
+  if(n<1){ S.push({label:"loop",cap:`<code>count = ${n}</code> is already below 1, so the outer loop never runs and nothing is printed. (The task limits N to 1 to 12, so this does not happen in the tests.)`,hl:[ln(C,"for (int count")],view:triView([],-1),vars:{count:n}}); return S; }
+  const rows=[];
+  for(let c=n;c>=1;c-=2){ const sp=n-c, k=rows.length;
+    S.push({label:`K = ${c}`,cap:`Row with <b>${c}</b> symbol${c>1?"s":""}. The inner loop prints <code>n - count</code> = ${n} - ${c} = <b>${sp}</b> space${sp===1?"":"s"}.`,hl:[ln(C,"for (int count"),ln(C,"for (int i = 0; i < n - count"),ln(C,'printf(" ")')],
+      view:triView(rows.concat([" ".repeat(sp)]),k),vars:{count:c,spaces:sp}});
+    const row=" ".repeat(sp)+Array(c).fill("#").join(" "); rows.push(row); const snap=rows.slice(), kk=k;
+    S.push({label:`#s ${c}`,cap:c>1?`Prints one <b>#</b>, then <code>" #"</code> ${c-1} more time${c-1>1?"s":""}: ${c} symbols in all, with no space after the last one. Then <code>\\n</code> ends the row.`:`Prints one <b>#</b>. The second loop runs 0 times because <code>i = 1</code> is not below <code>count = 1</code>. Then <code>\\n</code> ends the row.`,
+      hl:[ln(C,'printf("#")'),ln(C,"for (int i = 1; i < count"),ln(C,'printf(" #")'),ln(C,'printf("\\n")')],view:triView(snap,kk),vars:{count:c,symbols:c}}); }
+  S.push({label:"done",cap:`<code>count</code> would become ${rows.length?(n-2*rows.length):n-2}, which is below 1, so the loop ends. ${rows.length} row${rows.length>1?"s":""} printed.`,hl:[ln(C,"for (int count")],view:triView(rows,-1),vars:{rows:rows.length}});
   return S; }}});
 
 /* ================= H1 ================= */
