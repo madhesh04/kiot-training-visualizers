@@ -12,6 +12,7 @@ Each topic follows the same flow: **Concept → Technical → Real-world (ECE/EE
 | [Day 4](day-04/) | [Strings](day-04/fn.html) | [Pointers](day-04/an.html) |
 | [Day 5](day-05/) | [Structures](day-05/fn.html) | [File Handling](day-05/an.html) |
 | [Day 6](day-06/) | [Searching & Sorting](day-06/fn.html) | [Revision + Output Prediction](day-06/an.html) |
+| [Day 7](day-07/) | [Java Fundamentals, Control Flow & Methods](day-07/fn.html) | C Cumulative Assessment (no page) |
 
 Every page ends with a **Logic Building** topic: a six-step method, pattern cards, a step-by-step Pattern Lab and a six-problem ladder. See [LOGIC_BUILDING.md](LOGIC_BUILDING.md).
 
