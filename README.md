@@ -14,6 +14,14 @@ Each topic follows the same flow: **Concept → Technical → Real-world (ECE/EE
 | [Day 6](day-06/) | [Searching & Sorting](day-06/fn.html) | [Revision + Output Prediction](day-06/an.html) |
 | [Day 7](day-07/) | [Java Fundamentals, Control Flow & Methods](day-07/fn.html) | C Cumulative Assessment (no page) |
 
+## Weekly assessments
+
+| Week | Paper | Page |
+|---|---|---|
+| Week 1 (C, Days 1–6) | Easy ×2, Medium ×1, Hard ×1 | [Questions & solutions](assessments/week-1.html) |
+
+Each assessment page has the problem, a step-by-step run you can drive with your own input, the full solution, a line-by-line explanation, every test case and the mistake each test catches. Source and verified C solutions are in `src-assess/`.
+
 Every page ends with a **Logic Building** topic: a six-step method, pattern cards, a step-by-step Pattern Lab and a six-problem ladder. See [LOGIC_BUILDING.md](LOGIC_BUILDING.md).
 
 Open `index.html` in any browser. Each page is a single self-contained HTML file (styles and scripts inlined) with no build step, and it works offline. Use ← / → to step through the animation on screen.

@@ -467,6 +467,9 @@ html[data-theme="light"] .predict .q::before{color:#b45309}
   <div class="track">☕ <b>Track 2 — Java Programming</b><span class="bar"></span><span class="muted mono">Day 7–15</span></div>
   <div class="days" id="jTrack"></div>
 
+  <div class="track">📝 <b>Weekly Assessments</b><span class="bar"></span><span class="muted mono">Questions &amp; solutions</span></div>
+  <div class="days" id="aTrack"></div>
+
   <footer>Built for the KIOT Salem C &amp; Java training (Dec 2026) · Trainer: Madhesh P · iamneo<br>
     Tip: use <kbd>←</kbd> <kbd>→</kbd> to step through the animation on screen.</footer>
 </main>
@@ -731,6 +734,16 @@ function card(x){
 }
 document.getElementById("cTrack").innerHTML = DAYS.filter(x=>x.d<=6).map(card).join("");
 document.getElementById("jTrack").innerHTML = DAYS.filter(x=>x.d>=7).map(card).join("");
+/* weekly assessments: kept separate from the day cards */
+const ASSESS = [
+  {w:1, title:"C Weekly Assessment", when:"Days 1–6 · Mon 14 Dec 2026", paper:"Easy ×2 · Medium ×1 · Hard ×1", topics:"arrays, loops, strings, strlen / strcmp / strcpy, char arrays", path:"assessments/week-1.html"},
+];
+document.getElementById("aTrack").innerHTML = ASSESS.map(x=>`<div class="day live rv"><span class="st live">● Live</span><div class="d">WEEK ${String(x.w).padStart(2,"0")}</div>
+    <h3>${x.title}</h3>
+    <div class="s"><b>ON</b><span>${x.when}</span></div>
+    <div class="s"><b>QS</b><span>${x.paper}</span></div>
+    <div class="s"><b>TOP</b><span>${x.topics}</span></div>
+    <div class="links"><a class="btn sm primary" href="${x.path}">Open ▶</a></div></div>`).join("");
 </script>
 </body>
 </html>
