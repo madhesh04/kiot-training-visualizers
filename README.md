@@ -13,7 +13,7 @@ Each topic follows the same flow: **Concept → Technical → Real-world (ECE/EE
 | [Day 5](day-05/) | [Structures](day-05/fn.html) | [File Handling](day-05/an.html) |
 | [Day 6](day-06/) | [Searching & Sorting](day-06/fn.html) | [Revision + Output Prediction](day-06/an.html) |
 | [Day 7](day-07/) | [Java Fundamentals, Control Flow & Methods](day-07/fn.html) | C Cumulative Assessment (no page) |
-| [Day 8](day-08/) | [Arrays in Java: 1D, Arrays class, 2D & Jagged](day-08/fn.html) | Two Pointers, Prefix Sum & Frequency (coming) |
+| [Day 8](day-08/) | [Arrays in Java: 1D, Arrays class, 2D & Jagged](day-08/fn.html) | [Two Pointers, Prefix Sum & Frequency](day-08/an.html) |
 
 ## Weekly assessments
 

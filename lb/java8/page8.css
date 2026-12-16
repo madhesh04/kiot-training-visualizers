@@ -30,3 +30,5 @@
 .mat .ac em{min-width:44px}
 .rowtag{font:800 .7rem var(--mono);color:var(--ink3);align-self:center;min-width:46px}
 .pbadge{display:inline-block;font:800 .68rem var(--mono);padding:2px 9px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--ink2);margin-left:6px}
+
+.arr.sm{gap:4px}.arr.sm .ac{min-width:34px}.arr.sm .ac em{padding:6px 2px;font-size:.86rem}

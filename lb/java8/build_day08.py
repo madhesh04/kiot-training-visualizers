@@ -108,5 +108,20 @@ FN = dict(file="fn.html", content="content8_fn", quiz="quiz8_fn", ls="kiot-j8fn-
   dict(k="jagged", t="Jagged arrays: input and printing", sub=["new int[3][] then create each row", "Row lengths that differ", "Looping with j[i].length"], obj="Build and print a jagged array and avoid the NullPointerException.", m=20, pr="Number triangle · read rows of different lengths"),
  ])
 
+AN = dict(file="an.html", content="content8_an", quiz="quiz8_an", ls="kiot-j8an-done", session="1:15–4:30",
+ title="Day 8 · AN — Two Pointers, Prefix Sum &amp; Frequency | KIOT Training",
+ lesson="Day 8 · Afternoon · Array Problem Solving", next="../index.html", next_title="All days",
+ crumb="Day 8 · Afternoon · Problem Solving", toc_title="Day 8 · Afternoon · Problem solving",
+ jumps=[("fn.html", "← Day 8 · FN — Arrays in Java"), ("../index.html", "All days")],
+ demos=["jv8_an_demos.js"],
+ plan=[
+  dict(k="twoptr", t="Two pointers: concept and dry run", sub=["A pointer is an index variable", "Opposite ends vs slow / fast", "Dry run step by step"], obj="Explain why two pointers turn O(n²) into O(n) and dry-run both patterns.", m=30, pr="Palindrome check · count unique in sorted array"),
+  dict(k="pairs", t="Pair sum · move zeros · reverse", sub=["Pair with target sum on sorted data", "Move zeros with pos and i", "Reverse an array or a word", "Problem ladder (5 problems)"], obj="Write the pair-sum, move-zeros and reverse loops from memory.", m=45, pr="Pair sum · move zeros · remove duplicates · squares"),
+  dict(k="prefix", t="Prefix sum", sub=["Build pre[n + 1]", "Range sum pre[r+1] - pre[l]", "Equilibrium index", "Problem ladder (5 problems)"], obj="Answer range-sum queries in O(1) and find an equilibrium index.", m=35, pr="Range queries · even count · k consecutive"),
+  dict(k="freq", t="Frequency counting", sub=["cnt[x]++ for digits", "cnt[ch - 'a']++ for letters", "Most frequent, anagram, duplicate", "Problem ladder (5 problems)"], obj="Count digits and letters with a counter array and use it to solve anagram and duplicate problems.", m=40, pr="Most frequent · first non-repeating · anagram"),
+  dict(k="choose", t="Choosing the technique", sub=["Clue words and the matching pattern", "Complexity comparison", "Mixed practice"], obj="Pick the right technique for a new problem and justify it with its time complexity.", m=30, pr="Which technique? · count pairs · squares"),
+ ])
+
 if __name__ == "__main__":
     if WHICH in ("fn", "all"): page(FN)
+    if WHICH in ("an", "all"): page(AN)

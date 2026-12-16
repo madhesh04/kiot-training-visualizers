@@ -10,8 +10,8 @@
   };
   /* cells: vals array, o = {cur,hit,chg,bad,dim:[idx], ptr:{idx:"i, j"}} */
   H.arr = (vals, o) => {
-    o = o || {}; const S = (k) => new Set(o[k] || []), cur = S("cur"), hit = S("hit"), chg = S("chg"), bad = S("bad"), dim = S("dim"), p = o.ptr || {};
-    return '<div class="arr">' + vals.map((v, i) => `<div class="ac${cur.has(i) ? " cur" : ""}${hit.has(i) ? " hit" : ""}${chg.has(i) ? " chg" : ""}${bad.has(i) ? " bad" : ""}${dim.has(i) ? " dim" : ""}"><span class="p">${p[i] || ""}</span><em>${v === null || v === undefined ? "·" : esc(v)}</em><small>[${i}]</small></div>`).join("") + "</div>";
+    o = o || {}; const L = o.lab || null; const S = (k) => new Set(o[k] || []), cur = S("cur"), hit = S("hit"), chg = S("chg"), bad = S("bad"), dim = S("dim"), p = o.ptr || {};
+    return '<div class="arr' + (o.sm ? " sm" : "") + '">' + vals.map((v, i) => `<div class="ac${cur.has(i) ? " cur" : ""}${hit.has(i) ? " hit" : ""}${chg.has(i) ? " chg" : ""}${bad.has(i) ? " bad" : ""}${dim.has(i) ? " dim" : ""}"><span class="p">${p[i] || ""}</span><em>${v === null || v === undefined ? "·" : esc(v)}</em><small>${L ? esc(L[i]) : "[" + i + "]"}</small></div>`).join("") + "</div>";
   };
   H.row = (label, html) => `<div class="arow"><b>${label}</b>${html}</div>`;
   /* memory picture: refs [{n,v,on}], objs [{id,t,html,dead,nul}] */
