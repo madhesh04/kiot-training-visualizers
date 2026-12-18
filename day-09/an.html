@@ -1,0 +1,2139 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 9 · AN — Strings: Problem Solving | KIOT Training</title>
+<style>
+/* KIOT Training Visualizers — shared styles (v2: spacing & rhythm pass)
+   Projector-first: big type, high contrast, generous whitespace. Dark default + light toggle. */
+:root{
+  --bg:#0b1210; --bg2:#0e1714; --card:#121c18; --card2:#18251f; --line:#25362e; --line2:#1c2a24;
+  --ink:#ecf4ee; --ink2:#b3c4ba; --ink3:#7f9389;
+  --brand:#34d399; --brand-ink:#04130c; --brand2:#a3e635; --accent:#67e8f9; --ok:#4ade80; --warn:#fbbf24; --bad:#f87171; --pink:#f0abfc;
+  --grad:linear-gradient(135deg,#10b981 0%,#34d399 45%,#a3e635 100%);
+  --c-kw:#c4b5fd; --c-type:#67e8f9; --c-num:#fcd34d; --c-str:#bef264; --c-com:#6b8379; --c-fn:#93c5fd;
+  --radius:16px; --radius-sm:10px; --shadow:0 12px 32px rgba(0,0,0,.3);
+  --mono:"JetBrains Mono","Cascadia Code",Consolas,"Courier New",monospace;
+  --sans:"Inter","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  --s1:6px; --s2:10px; --s3:14px; --s4:20px; --s5:28px; --s6:40px; --s7:64px; --s8:96px;
+  --bar:64px; --read:1120px;
+}
+html[data-theme="light"]{
+  --bg:#f4f8f5; --bg2:#eaf2ec; --card:#ffffff; --card2:#f1f7f3; --line:#d3e2d8; --line2:#e3ede6;
+  --ink:#10201a; --ink2:#3f5a4c; --ink3:#6f8679;
+  --brand:#059669; --brand-ink:#ffffff; --brand2:#65a30d; --accent:#0e7490;
+  --c-kw:#6d28d9; --c-type:#0e7490; --c-num:#b45309; --c-str:#3f6212; --c-com:#94a3b8; --c-fn:#1d4ed8;
+  --shadow:0 8px 24px rgba(16,32,26,.07);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--bar) + 20px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--brand2)}
+p{margin:0 0 var(--s3)}
+ul{margin:0;padding-left:1.2em} li+li{margin-top:6px}
+code,kbd,pre{font-family:var(--mono)}
+:not(pre)>code{background:var(--card2);border:1px solid var(--line);padding:.08em .42em;border-radius:6px;font-size:.88em;white-space:nowrap}
+kbd{display:inline-block;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:0 6px;font-size:.85em;background:var(--card2)}
+
+/* ---------- top bar ---------- */
+.topbar{position:sticky;top:0;z-index:50;height:var(--bar);display:flex;align-items:center;gap:var(--s3);padding:0 var(--s5);
+  background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line2)}
+.brand{display:flex;align-items:center;gap:var(--s2);font-weight:800;letter-spacing:.2px;text-decoration:none;color:var(--ink);white-space:nowrap}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--grad);display:grid;place-items:center;color:#04130c;font:800 14px var(--mono);flex:none}
+.crumb{color:var(--ink3);font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:var(--s3);border-left:1px solid var(--line)}
+.spacer{flex:1}
+.topbar .btn{white-space:nowrap}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 16px;border-radius:var(--radius-sm);
+  cursor:pointer;font:600 .92rem var(--sans);text-decoration:none;transition:border-color .15s,transform .15s,background .15s;line-height:1.2}
+.btn:hover{border-color:var(--brand);transform:translateY(-1px)}
+.btn.primary{background:var(--grad);border-color:transparent;color:#04130c;font-weight:700}
+.btn.sm{padding:7px 13px;font-size:.86rem}
+.btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
+.btn.on{background:color-mix(in srgb,var(--brand) 22%,var(--card));color:var(--ink);border-color:var(--brand)}
+.btn.icon{width:38px;justify-content:center;padding-left:0;padding-right:0}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:272px minmax(0,1fr);max-width:1520px;margin:0 auto}
+.toc{position:sticky;top:var(--bar);height:calc(100vh - var(--bar));overflow:auto;padding:var(--s6) var(--s4) var(--s6) var(--s5);border-right:1px solid var(--line2)}
+.toc h4{margin:0 0 var(--s3);font-size:.72rem;text-transform:uppercase;letter-spacing:1.6px;color:var(--ink3)}
+.toc h4:not(:first-child){margin-top:var(--s6)}
+.toc a{display:block;padding:8px 12px;margin:2px 0;border-radius:8px;color:var(--ink2);text-decoration:none;font-size:.92rem;line-height:1.4;border-left:3px solid transparent}
+.toc a:hover{background:var(--card)}
+.toc a.active{color:var(--ink);background:var(--card);border-left-color:var(--brand);font-weight:600}
+main{width:100%;max-width:calc(var(--read) + 2*var(--s7));margin:0 auto;padding:var(--s6) var(--s7) 160px;min-width:0}
+@media (max-width:1100px){main{padding:var(--s6) var(--s5) 120px}}
+@media (max-width:980px){.layout{grid-template-columns:1fr}.toc{display:none}}
+@media (max-width:700px){
+  :root{--bar:56px}
+  body{font-size:16px}
+  .topbar{padding:0 var(--s3);gap:var(--s2)}
+  .crumb,.brand .txt{display:none}
+  main{padding:var(--s5) var(--s3) 100px}
+}
+
+/* ---------- hero ---------- */
+.hero{position:relative;isolation:isolate;overflow:hidden;padding:var(--s6) var(--s6) var(--s5);border-radius:24px;background:
+  radial-gradient(700px 320px at 95% 0%,color-mix(in srgb,var(--brand) 30%,transparent),transparent 70%),
+  radial-gradient(600px 280px at 0% 120%,color-mix(in srgb,var(--brand2) 16%,transparent),transparent 70%),var(--card);
+  border:1px solid color-mix(in srgb,var(--brand) 30%,var(--line));margin-bottom:var(--s6);box-shadow:var(--shadow)}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background-image:linear-gradient(color-mix(in srgb,var(--brand) 9%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--brand) 9%,transparent) 1px,transparent 1px);
+  background-size:24px 24px;-webkit-mask-image:linear-gradient(90deg,transparent 35%,#000);mask-image:linear-gradient(90deg,transparent 35%,#000)}
+.hero h1 .g,.grad-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .tag{display:inline-block;font:700 .74rem var(--mono);letter-spacing:1.4px;text-transform:uppercase;color:var(--brand);margin-bottom:var(--s3)}
+.hero h1{margin:0 0 var(--s3);font-size:2.6rem;line-height:1.15;letter-spacing:-.5px}
+.hero p{margin:0;color:var(--ink2);max-width:68ch;font-size:1.06rem}
+.chips{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s5)}
+.chip{font:600 .8rem var(--mono);padding:5px 12px;border-radius:999px;background:var(--card2);border:1px solid var(--line);color:var(--ink2)}
+@media (max-width:700px){.hero{padding:var(--s5) var(--s4)}.hero h1{font-size:1.9rem}}
+
+/* ---------- sections & vertical rhythm ---------- */
+section.topic{margin:0;padding:var(--s7) 0 var(--s4);border-top:1px solid var(--line2)}
+section.topic:first-of-type{border-top:0;padding-top:0}
+.topic>h2{font-size:1.9rem;line-height:1.25;margin:0 0 var(--s3);display:flex;align-items:center;gap:var(--s3);letter-spacing:-.3px}
+.num{font:800 .95rem var(--mono);background:var(--grad);color:#04130c;border-radius:10px;padding:5px 11px;flex:none}
+.lead{color:var(--ink2);margin:0 0 var(--s2);font-size:1.08rem;max-width:72ch}
+h3{font-size:1.18rem;line-height:1.35;margin:var(--s6) 0 0;display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap}
+/* every block inside a topic gets the same top gap */
+.topic>:is(.card,.stage,.tbl-wrap,.grid2,.grid3,.callout,.analogy,.predict,pre,.codewrap,details,.anat,.ladder,p:not(.lead)){margin-top:var(--s4)}
+.topic>details+details{margin-top:var(--s2)}
+.topic>:is(.callout,.analogy)+:is(.callout,.analogy,.predict){margin-top:var(--s3)}
+.topic>p{max-width:78ch;color:var(--ink2)}
+
+.lbl{font:700 .68rem var(--mono);text-transform:uppercase;letter-spacing:1.2px;padding:4px 9px;border-radius:6px}
+.lbl.concept{background:color-mix(in srgb,var(--c-kw) 18%,transparent);color:var(--c-kw)}
+.lbl.tech{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.lbl.real{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.lbl.anim{background:color-mix(in srgb,var(--pink) 18%,transparent);color:var(--pink)}
+.lbl.ex{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+html[data-theme="light"] .lbl.real{color:#047857}
+html[data-theme="light"] .lbl.ex{color:#b45309}
+html[data-theme="light"] .lbl.concept{color:#6d28d9}
+html[data-theme="light"] .lbl.tech{color:#0e7490}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:var(--s4) var(--s5);box-shadow:var(--shadow)}
+.card>b:first-child{display:block;margin-bottom:var(--s2);font-size:1.02rem}
+.card p{color:var(--ink2)}
+.card>:last-child{margin-bottom:0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s4)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s4)}
+.grid2>pre,.grid3>pre,.grid2>.codewrap{margin:0}
+@media (max-width:900px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+
+.callout{border-left:4px solid var(--brand);background:var(--card2);padding:var(--s3) var(--s4);border-radius:0 var(--radius-sm) var(--radius-sm) 0;color:var(--ink2)}
+.callout.warn{border-color:var(--warn)} .callout.bad{border-color:var(--bad)} .callout.ok{border-color:var(--ok)}
+.callout>b:first-child{display:block;margin-bottom:4px;color:var(--ink)}
+.analogy{display:flex;gap:var(--s4);align-items:flex-start;background:linear-gradient(90deg,color-mix(in srgb,var(--ok) 10%,transparent),transparent 80%);
+  border:1px solid color-mix(in srgb,var(--ok) 30%,var(--line));border-radius:var(--radius);padding:var(--s4) var(--s5);color:var(--ink2)}
+.analogy b{color:var(--ink)}
+.analogy .ico{font-size:1.8rem;line-height:1;flex:none;margin-top:2px}
+
+/* ---------- tables ---------- */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--card)}
+table.t{width:100%;border-collapse:collapse;font-size:.95rem}
+table.t th{background:var(--card2);text-align:left;font-weight:700;color:var(--ink3);font-size:.74rem;text-transform:uppercase;letter-spacing:1px;white-space:nowrap}
+table.t th,table.t td{padding:13px 18px;border-bottom:1px solid var(--line2);vertical-align:top}
+table.t tr:last-child td{border-bottom:0}
+table.t tbody tr:hover td,table.t tr:hover td{background:color-mix(in srgb,var(--brand) 6%,transparent)}
+table.t td:first-child{white-space:nowrap}
+
+/* ---------- code ---------- */
+pre.code{background:#08100d;color:#e6e9f5;border:1px solid var(--line);border-radius:var(--radius);padding:var(--s4) var(--s4);overflow:auto;font-size:.92rem;line-height:1.75;margin:0;position:relative;tab-size:4}
+html[data-theme="light"] pre.code{background:#0d1a15}
+pre.code .ln{display:block;padding:0 10px;margin:0 -10px;border-radius:6px;transition:background .25s}
+pre.code .ln.hl{background:rgba(52,211,153,.18);box-shadow:inset 3px 0 0 var(--brand)}
+.tk-kw{color:#c4b5fd}.tk-ty{color:#67e8f9}.tk-num{color:#fcd34d}.tk-str{color:#bef264}.tk-com{color:#6b8379;font-style:italic}.tk-fn{color:#93c5fd}.tk-pp{color:#f0abfc}
+.out{background:#050b08;color:#a7f3c0;border-radius:var(--radius-sm);padding:12px 16px;font:.92rem/1.7 var(--mono);border:1px solid #1d2f27;white-space:pre-wrap;min-height:2.6em}
+.out::before{content:"OUTPUT";display:block;font:700 .66rem var(--mono);letter-spacing:1.4px;color:#475569;margin-bottom:4px}
+.grid2 .out{align-self:start}
+.note{color:var(--ink3);font-size:.92rem;margin-top:var(--s3)}
+
+/* ---------- animation stage & player ---------- */
+.stage{background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:var(--s5);position:relative;overflow:hidden}
+.stage>*+*{margin-top:var(--s4)}
+.stage>.ctrls+*{margin-top:var(--s4)}
+@media (max-width:700px){.stage{padding:var(--s4)}}
+.player{margin-top:var(--s5)!important;padding-top:var(--s4);border-top:1px dashed var(--line)}
+.player .cap{font-size:1rem;line-height:1.6;color:var(--ink);background:var(--card);border:1px solid var(--line);border-left:4px solid var(--brand);border-radius:var(--radius-sm);padding:12px 16px;min-height:52px}
+.player .pctl{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap;margin-top:var(--s3)}
+.player .cnt{font:600 .82rem var(--mono);color:var(--ink3);margin-left:var(--s2)}
+.dots{display:flex;gap:6px;margin-left:auto}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--line);transition:.2s}
+.dots i.on{background:var(--brand)}
+.ctrls{display:flex;flex-wrap:wrap;gap:var(--s3);align-items:center}
+.ctrls label{font-size:.9rem;color:var(--ink2)}
+.ctrls .muted{font-size:.88rem}
+input[type=number],input[type=text],select{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius-sm);padding:8px 12px;font:.95rem var(--mono);min-height:40px}
+input:focus,select:focus,.btn:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+input[type=range]{accent-color:var(--brand)}
+
+/* ---------- predict quiz ---------- */
+.predict{background:linear-gradient(135deg,color-mix(in srgb,var(--warn) 9%,var(--card)),var(--card));border:1px solid color-mix(in srgb,var(--warn) 35%,var(--line));border-radius:var(--radius);padding:var(--s4) var(--s5)}
+.predict .q{font-weight:600;line-height:1.6}
+.predict .q::before{content:"🤔 Predict  ";color:var(--warn);font-weight:800}
+.opts{display:flex;flex-wrap:wrap;gap:var(--s3);margin-top:var(--s4)}
+.opts button{font:600 .98rem var(--mono);padding:10px 20px;min-width:72px;border-radius:var(--radius-sm);border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;transition:.15s}
+.opts button:hover{border-color:var(--warn);transform:translateY(-1px)}
+.opts button.right{background:color-mix(in srgb,var(--ok) 25%,var(--card));border-color:var(--ok)}
+.opts button.wrong{background:color-mix(in srgb,var(--bad) 22%,var(--card));border-color:var(--bad);animation:shake .35s}
+.predict .why{display:none;margin-top:var(--s4);padding:var(--s3) var(--s4);border-radius:var(--radius-sm);background:var(--card2);border:1px dashed var(--line);color:var(--ink2)}
+.predict.done .why{display:block;animation:fade .4s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--brand) 55%,transparent)}50%{box-shadow:0 0 0 8px transparent}}
+
+/* ---------- Q&A ---------- */
+details.qa{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-sm);padding:0 var(--s4);transition:border-color .2s}
+details.qa[open]{border-color:color-mix(in srgb,var(--brand) 45%,var(--line))}
+details.qa summary{cursor:pointer;padding:var(--s3) 0;font-weight:600;list-style:none;display:flex;gap:var(--s2);align-items:baseline}
+details.qa summary::-webkit-details-marker{display:none}
+details.qa summary::before{content:"Q";font:800 .8rem var(--mono);color:var(--brand2);flex:none;width:18px}
+details.qa summary::after{content:"+";margin-left:auto;color:var(--ink3);font:700 1.1rem var(--mono);flex:none;padding-left:var(--s3)}
+details.qa[open] summary::after{content:"–"}
+details.qa[open] summary{border-bottom:1px dashed var(--line)}
+details.qa>div{padding:var(--s3) 0 var(--s4);color:var(--ink2)}
+details.qa>div>pre{margin:var(--s2) 0 var(--s3)}
+details.qa>div>p:last-child{margin-bottom:0}
+
+/* ---------- reveal on scroll ---------- */
+.rv{opacity:0;transform:translateY(14px);transition:opacity .55s,transform .55s}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}*{animation-duration:.01ms!important}}
+
+/* ---------- index page ---------- */
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:var(--s4)}
+.day{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:var(--s4) var(--s4) var(--s4);text-decoration:none;color:var(--ink);transition:.2s;display:flex;flex-direction:column;gap:var(--s2);min-height:210px}
+.day:not(.locked):hover{transform:translateY(-3px);border-color:var(--brand);box-shadow:var(--shadow)}
+.day .d{font:800 .78rem var(--mono);color:var(--brand2);letter-spacing:1.2px}
+.day h3{margin:0 0 var(--s1);font-size:1.12rem;line-height:1.35}
+.day .s{font-size:.86rem;color:var(--ink2);line-height:1.5;display:grid;grid-template-columns:28px 1fr;gap:6px}
+.day .s b{color:var(--ink);font:700 .78rem var(--mono);padding-top:2px}
+.day .st{position:absolute;top:var(--s4);right:var(--s4);font:700 .64rem var(--mono);padding:4px 9px;border-radius:999px;text-transform:uppercase;letter-spacing:.8px}
+.st.live{background:color-mix(in srgb,var(--ok) 20%,transparent);color:var(--ok)}
+.st.soon{background:var(--card2);color:var(--ink3)}
+.st.test{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn)}
+.day.locked{opacity:.6}
+.day.live{border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
+.day .links{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2);margin-top:auto;padding-top:var(--s3)}
+.day .links .btn{justify-content:center}
+.track{margin:var(--s7) 0 var(--s4);display:flex;align-items:center;gap:var(--s3);font-size:1.25rem}
+.track .bar{flex:1;height:1px;background:var(--line)}
+footer{color:var(--ink3);font-size:.88rem;text-align:center;padding:var(--s7) 0 var(--s5);line-height:1.9}
+
+/* pager */
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:var(--s4);margin-top:var(--s7)}
+.pager a{text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:var(--s4);color:var(--ink);font-weight:600;transition:.15s}
+.pager a:hover{border-color:var(--brand);transform:translateY(-2px)}
+.pager small{display:block;color:var(--ink3);font-weight:500;margin-bottom:2px}
+
+.progress{position:fixed;top:0;left:0;height:3px;background:var(--grad);z-index:60;width:0}
+.totop{position:fixed;right:24px;bottom:24px;z-index:40;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:1.1rem;cursor:pointer;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.25s}
+.totop.show{opacity:1;pointer-events:auto}
+.mono{font-family:var(--mono)}
+.muted{color:var(--ink3)}
+.hide{display:none!important}
+
+/* ===================== v2 components ===================== */
+.skiplink{position:absolute;left:12px;top:-80px;z-index:100;padding:10px 14px;border-radius:8px;background:var(--card);border:1px solid var(--brand);color:var(--ink)}
+.skiplink:focus{top:10px}
+
+/* one-topic-at-a-time mode */
+body.one-topic section.topic:not(.current){display:none}
+body.one-topic section.topic{border-top:0;padding-top:0;animation:fade .35s}
+body.one-topic .hero{margin-bottom:var(--s6)}
+body.one-topic:not(.first-topic) .hero{display:none}
+.lesson-eyebrow{display:none;font:700 .74rem var(--mono);letter-spacing:1.4px;text-transform:uppercase;color:var(--brand);margin:0 0 var(--s3)}
+body.one-topic .lesson-eyebrow{display:block}
+.topic-nav{display:grid;grid-template-columns:1fr 1fr;gap:var(--s4);margin-top:var(--s7);padding-top:var(--s5);border-top:1px solid var(--line2)}
+.topic-nav a{display:block;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:var(--s4);color:var(--ink);font-weight:600;transition:.15s}
+.topic-nav a:hover{border-color:var(--brand);transform:translateY(-2px)}
+.topic-nav a.next{text-align:right}
+.topic-nav small{display:block;color:var(--ink3);font-weight:500;margin-bottom:2px}
+body:not(.one-topic) .topic-nav{display:none}
+.toc .num-i{display:inline-block;min-width:24px;font:700 .75rem var(--mono);color:var(--ink3)}
+.toc a.active .num-i{color:var(--brand)}
+.msel{display:none;width:100%;margin-bottom:var(--s5)}
+@media (max-width:980px){.msel{display:block}}
+.viewtoggle .lbl-all{display:none} body:not(.one-topic) .viewtoggle .lbl-all{display:inline} body:not(.one-topic) .viewtoggle .lbl-one{display:none}
+@media (max-width:700px){.viewtoggle{display:none}}
+
+/* step chips inside a player */
+.schips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:var(--s3);scrollbar-width:thin}
+.schips button{flex:none;display:inline-flex;align-items:center;gap:7px;font:600 .8rem var(--mono);padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink2);cursor:pointer;transition:.15s}
+.schips button i{font-style:normal;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--card2);color:var(--ink3);font-size:.72rem}
+.schips button:hover{border-color:var(--brand)}
+.schips button.seen{color:var(--ink)} .schips button.seen i{background:color-mix(in srgb,var(--brand) 25%,var(--card2));color:var(--brand)}
+.schips button.cur{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 14%,var(--card));color:var(--ink)}
+.schips button.cur i{background:var(--grad);color:#04130c}
+
+/* code: line numbers + copy */
+.codewrap{position:relative}
+.codewrap>pre.code{margin:0}
+pre.code.nums{counter-reset:ln;padding-left:0}
+pre.code.nums .ln{counter-increment:ln;padding-left:52px;margin-left:0;position:relative}
+pre.code.nums .ln::before{content:counter(ln);position:absolute;left:0;width:36px;text-align:right;color:#4d6359;user-select:none}
+.copy{position:absolute;top:10px;right:10px;z-index:2;font:600 .74rem var(--sans);padding:5px 10px;border-radius:8px;border:1px solid #2b4238;background:#0f1b16;color:#b3c4ba;cursor:pointer;opacity:0;transition:.15s}
+.codewrap:hover .copy,.copy:focus-visible{opacity:1}
+.copy.done{color:var(--brand);border-color:var(--brand)}
+
+/* collapsible reference block */
+details.fold{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:0 var(--s4)}
+details.fold>summary{cursor:pointer;list-style:none;padding:var(--s3) 0;font-weight:700;display:flex;align-items:center;gap:var(--s2)}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::before{content:"▸";color:var(--brand);transition:transform .2s;display:inline-block}
+details.fold[open]>summary::before{transform:rotate(90deg)}
+details.fold>summary .muted{font-weight:500;font-size:.86rem;margin-left:auto}
+details.fold[open]>summary{border-bottom:1px solid var(--line2)}
+details.fold>.body{padding:var(--s4) 0}
+details.fold .tbl-wrap{border:0;border-radius:0;background:none}
+.kwgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px}
+.kwgrid code{display:block;text-align:center;padding:8px 6px!important;font-size:.88rem!important;color:var(--c-kw)}
+
+/* definition / example pair */
+.defs{display:grid;gap:var(--s3);margin:0}
+.defs dt{font-weight:700;color:var(--ink)}
+.defs dd{margin:2px 0 0;color:var(--ink2)}
+
+/* print: show everything */
+@media print{
+  body{background:#fff;color:#111}
+  .topbar,.toc,.player,.ctrls,.predict .opts,.totop,.progress,.topic-nav,.msel,.copy{display:none!important}
+  .layout{display:block} main{max-width:none;padding:0}
+  body.one-topic section.topic{display:block!important}
+  .hero,.card,.stage,.callout,.analogy,.predict,details,.tbl-wrap{background:#fff!important;color:#111;border-color:#bbb;box-shadow:none}
+  details>*{display:block}
+}
+body.one-topic:not(.first-topic) .intro{display:none}
+@media (max-width:700px){
+  .topic>h2{font-size:1.45rem;align-items:flex-start}
+  .topic>h2 .num{margin-top:3px;font-size:.85rem}
+  details.fold>summary .muted{display:none}
+  .topic-nav{grid-template-columns:1fr}
+  .topic-nav a.next{text-align:left}
+  .analogy{flex-direction:column;gap:var(--s2)}
+}
+
+/* ===================== v3: definition cards (W3Schools-aligned) ===================== */
+.defcard{position:relative;background:linear-gradient(135deg,color-mix(in srgb,var(--brand) 10%,var(--card)),var(--card) 60%);border:1px solid color-mix(in srgb,var(--brand) 35%,var(--line));border-radius:var(--radius);padding:var(--s4) var(--s5);box-shadow:var(--shadow)}
+.defcard .dh{display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap;margin-bottom:var(--s2)}
+.defcard .dh>span{font:800 .72rem var(--mono);letter-spacing:1.4px;text-transform:uppercase;color:var(--brand)}
+.defcard>p{font-size:1.06rem;line-height:1.75;color:var(--ink);margin:0;max-width:80ch}
+.defcard>p+p{margin-top:var(--s2)}
+.defcard dl.defs{margin-top:var(--s4);padding-top:var(--s4);border-top:1px dashed var(--line);grid-template-columns:minmax(120px,max-content) 1fr;column-gap:var(--s4);row-gap:var(--s2)}
+.defcard dl.defs dt{font:700 .9rem var(--mono);color:var(--brand)}
+.defcard dl.defs dd{margin:0}
+.w3{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font:600 .8rem var(--sans);padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--ink2);text-decoration:none;white-space:nowrap;transition:.15s}
+.w3:hover{border-color:var(--brand);color:var(--ink)}
+.w3 b{font:800 .7rem var(--mono);color:#04130c;background:var(--grad);border-radius:5px;padding:1px 5px}
+.w3list{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s3)}
+.w3list .w3{margin-left:0}
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:var(--s3)}
+.fact{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-sm);padding:var(--s3) var(--s4)}
+.fact small{display:block;font:700 .68rem var(--mono);letter-spacing:1.2px;text-transform:uppercase;color:var(--ink3);margin-bottom:4px}
+.fact b{display:block;font-size:1.05rem;line-height:1.4}
+.fact span{color:var(--ink2);font-size:.9rem}
+.try{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:var(--s4);align-items:start}
+.try .out{margin:0}
+@media (max-width:900px){.try{grid-template-columns:minmax(0,1fr)}.defcard dl.defs{grid-template-columns:1fr}.defcard dl.defs dd{margin-bottom:var(--s2)}}
+.topic>:is(.defcard,.facts,.try,.w3list){margin-top:var(--s4)}
+@media print{.defcard{background:#fff!important}}
+
+/* ===================== scrollbars ===================== */
+/* Firefox */
+html{scrollbar-color:color-mix(in srgb,var(--brand) 55%,var(--line)) var(--bg);scrollbar-width:thin}
+.toc,.tbl-wrap,pre.code,.schips,.reg8,.out{scrollbar-color:color-mix(in srgb,var(--brand) 45%,var(--line)) transparent;scrollbar-width:thin}
+/* Chromium / Edge / Safari */
+::-webkit-scrollbar{width:12px;height:10px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#10b981,#34d399 55%,#a3e635);border-radius:999px;border:3px solid var(--bg)}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#34d399,#a3e635);border-width:2px}
+::-webkit-scrollbar-corner{background:transparent}
+/* inner scroll areas: slimmer, track blends into the surface */
+:is(.toc,.tbl-wrap,pre.code,.schips,.reg8,.out)::-webkit-scrollbar{width:8px;height:8px}
+:is(.toc,.tbl-wrap,pre.code,.schips,.reg8,.out)::-webkit-scrollbar-track{background:transparent}
+:is(.toc,.tbl-wrap,pre.code,.schips,.reg8,.out)::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--brand) 45%,var(--line));border:2px solid transparent;background-clip:padding-box}
+:is(.toc,.tbl-wrap,pre.code,.schips,.reg8,.out)::-webkit-scrollbar-thumb:hover{background:var(--brand);background-clip:padding-box}
+pre.code::-webkit-scrollbar-thumb{background:#2f5a47;background-clip:padding-box}
+pre.code::-webkit-scrollbar-thumb:hover{background:#34d399;background-clip:padding-box}
+html[data-theme="light"] ::-webkit-scrollbar-thumb{border-color:var(--bg)}
+::selection{background:color-mix(in srgb,var(--brand) 35%,transparent)}
+.defcard .dh .w3 + .w3{margin-left:0}
+.predict .q code{white-space:normal;word-break:break-word}
+
+/* ===================== v4: shared interactive components ===================== */
+/* dropdowns */
+select{appearance:none;-webkit-appearance:none;cursor:pointer;font:600 .92rem var(--sans);color:var(--ink);
+  padding:9px 40px 9px 14px;min-height:42px;border-radius:var(--radius-sm);border:1px solid var(--line);
+  background-color:var(--card);
+  background-image:linear-gradient(45deg,transparent 50%,var(--brand) 50%),linear-gradient(135deg,var(--brand) 50%,transparent 50%);
+  background-position:calc(100% - 20px) 52%,calc(100% - 14px) 52%;background-size:6px 6px,6px 6px;background-repeat:no-repeat;
+  transition:border-color .15s,box-shadow .15s;max-width:100%}
+select:hover{border-color:color-mix(in srgb,var(--brand) 60%,var(--line))}
+select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 22%,transparent)}
+select option{background:var(--card);color:var(--ink)}
+input[type=number],input[type=text]{min-height:42px;transition:border-color .15s,box-shadow .15s}
+input[type=number]:focus,input[type=text]:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 22%,transparent)}
+input[type=range]{height:6px;cursor:pointer}
+.ctrls{row-gap:var(--s3)}
+.ctrls b.mono{min-width:2.2em;display:inline-block}
+
+/* segmented toggle */
+.toggle{display:inline-flex;border:1px solid var(--line);border-radius:var(--radius-sm);overflow:hidden;background:var(--card);flex-wrap:wrap}
+.toggle button{border:0;border-right:1px solid var(--line);background:transparent;color:var(--ink2);padding:10px 16px;font:600 .88rem var(--sans);cursor:pointer;transition:.15s;min-height:42px}
+.toggle button:last-child{border-right:0}
+.toggle button:hover{color:var(--ink);background:var(--card2)}
+.toggle button.on{background:color-mix(in srgb,var(--brand) 22%,var(--card));color:var(--ink);box-shadow:inset 0 -2px 0 var(--brand)}
+.toggle button code{background:none;border:0;padding:0;font-size:.86em}
+.keys{display:inline-flex;flex-wrap:wrap;gap:8px}
+.keys .btn{min-width:56px;justify-content:center;font-family:var(--mono)}
+
+/* two-column demo layout */
+.fcwrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:var(--s5);align-items:start}
+.fcwrap.even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media(max-width:1000px){.fcwrap,.fcwrap.even{grid-template-columns:minmax(0,1fr)}}
+.fcside{display:flex;flex-direction:column;gap:var(--s3)}
+.fcside .note{margin:0}
+
+/* step / shape / method cards */
+.steps7{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:var(--s3)}
+.st7{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:var(--s4) var(--s4) var(--s4);position:relative}
+.st7 i{font-style:normal;position:absolute;top:14px;right:16px;font:800 1.6rem var(--mono);color:color-mix(in srgb,var(--brand) 45%,transparent)}
+.st7 b{display:block;margin:0 30px 6px 0;font-size:1.05rem}
+.st7 span{color:var(--ink2);font-size:.94rem;line-height:1.55;display:block}
+.term{background:#050b08;border:1px solid #1d2f27;border-radius:12px;padding:14px 18px;font:.92rem/1.7 var(--mono);color:#a7f3c0;min-height:260px;max-height:340px;overflow:auto;white-space:pre-wrap}
+.term .in{color:#fcd34d}.term .dim{color:#5b7a6c}
+
+/* every block that follows an h3 gets the same breathing room */
+.topic>h3+*{margin-top:var(--s4)!important}
+.topic>:is(.steps7,.shapes,.race,.fcwrap,.chiprow,.keys){margin-top:var(--s4)}
+.stage>.ctrls+*{margin-top:var(--s5)}
+.mt20{margin-top:var(--s4)!important}
+@media(max-width:700px){.toggle{width:100%}.toggle button{flex:1 1 auto}}
+/* long inline code may wrap instead of overflowing (tables keep nowrap) */
+:not(pre)>code{white-space:normal;overflow-wrap:anywhere}
+table.t code,.toggle code,.chip code{white-space:nowrap;overflow-wrap:normal}
+.scrollx{overflow-x:auto;border-radius:14px}
+@media(max-width:700px){.scrollx>svg.fc{min-width:560px}}
+html[data-theme="light"] .lbl.anim{color:#a21caf;background:color-mix(in srgb,#a21caf 12%,transparent)}
+html[data-theme="light"] .predict .q::before{color:#b45309}
+</style>
+<style>
+/* ===== Java Day 1 page: extra components (flowcharts, labs, memory, quiz, planner) ===== */
+.pill{font:700 .78rem var(--mono);padding:5px 11px;border-radius:999px;background:var(--card2);border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.pill b{color:var(--brand)}
+.toc a.done::after{content:" ✓";color:var(--ok);font-weight:800}
+
+/* ---------- flowcharts ---------- */
+.jflow{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:var(--s3);overflow:auto}
+.jflow svg{display:block;margin:0 auto;width:100%;height:auto}
+.fn .sh{fill:var(--card2);stroke:var(--line);stroke-width:2;transition:fill .25s,stroke .25s}
+.fn text{fill:var(--ink);font:600 12.5px var(--mono);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.fn.start .sh,.fn.end .sh{fill:color-mix(in srgb,var(--ink3) 18%,var(--card2))}
+.fn.dec .sh{fill:color-mix(in srgb,var(--warn) 9%,var(--card2))}
+.fn.io .sh{fill:color-mix(in srgb,var(--accent) 8%,var(--card2))}
+.fn.seen .sh{stroke:var(--brand);fill:color-mix(in srgb,var(--brand) 13%,var(--card2))}
+.fn.cur .sh{stroke:var(--accent);stroke-width:3.5;fill:color-mix(in srgb,var(--accent) 26%,var(--card2))}
+.fn.cur text{font-weight:800}
+.fe{fill:none;stroke:var(--ink3);stroke-width:2;opacity:.75;transition:stroke .25s}
+.fe.on{stroke:var(--brand);stroke-width:4;opacity:1;stroke-dasharray:9 6;animation:dash .9s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-30}}
+.fl{fill:var(--ink3);font:800 11.5px var(--mono)}
+.fl.on{fill:var(--brand)}
+.lane rect{fill:color-mix(in srgb,var(--ink3) 5%,transparent);stroke:var(--line);stroke-dasharray:6 6}
+.lane text{fill:var(--ink3);font:800 11px var(--mono);letter-spacing:1px;text-anchor:start}
+
+/* ---------- lab layout ---------- */
+.jhead{font:800 .68rem var(--mono);letter-spacing:1.3px;text-transform:uppercase;color:var(--ink3);margin-bottom:6px}
+.jgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s4);align-items:start}
+.jgrid.single{grid-template-columns:minmax(0,1fr)}
+.jgrid3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr);gap:var(--s4);align-items:start}
+.jgrid>*,.jgrid3>*{min-width:0}
+.jl pre.code{margin:0}
+.jr>*+*{margin-top:var(--s3)}
+.jphase{display:flex;flex-wrap:wrap;gap:8px;margin-top:var(--s3);min-height:34px;align-items:center}
+.ph{font:800 .76rem var(--mono);letter-spacing:1px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--ink2)}
+.ph-init{background:color-mix(in srgb,var(--c-kw) 22%,transparent);color:var(--c-kw);border-color:var(--c-kw)}
+.ph-check{background:color-mix(in srgb,var(--warn) 22%,transparent);color:var(--warn);border-color:var(--warn)}
+.ph-body{background:color-mix(in srgb,var(--ok) 22%,transparent);color:var(--ok);border-color:var(--ok)}
+.ph-update{background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--accent);border-color:var(--accent)}
+.ph-exit,.ph-skip{background:color-mix(in srgb,var(--bad) 22%,transparent);color:var(--bad);border-color:var(--bad)}
+.jchip{font:700 .82rem var(--mono);padding:5px 11px;border-radius:10px;background:var(--card);border:1px solid var(--line);color:var(--ink2)}
+.jchip b{color:var(--brand);margin-right:6px}
+.jstate{display:flex;flex-wrap:wrap;gap:var(--s4);align-items:flex-start}
+.jvars,.jheap{display:flex;flex-wrap:wrap;gap:10px;min-height:20px}
+.jvars:empty,.jheap:empty{display:none}
+.vbox{min-width:92px;border:2px solid var(--line);background:var(--card2);border-radius:12px;padding:6px 12px 9px;text-align:center}
+.vbox i,.hbox small{display:block;font:700 .64rem var(--mono);color:var(--ink3);font-style:normal;letter-spacing:.5px;text-transform:uppercase}
+.vbox b{display:block;font:700 .82rem var(--mono);color:var(--accent)}
+.vbox em{display:block;font:800 1.18rem var(--mono);font-style:normal;margin-top:2px;overflow-wrap:anywhere}
+.vbox.new{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 13%,var(--card2));animation:vpop .55s}
+.vbox.chg{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 15%,var(--card2));animation:vpop .55s}
+.hbox{min-width:110px;border:2px dashed var(--c-kw);background:color-mix(in srgb,var(--c-kw) 10%,var(--card2));border-radius:12px;padding:6px 12px 9px;text-align:center}
+.hbox b{display:block;font:700 .78rem var(--mono);color:var(--c-kw)}
+.hbox em{display:block;font:800 1.05rem var(--mono);font-style:normal}
+@keyframes vpop{0%{transform:scale(.82)}60%{transform:scale(1.09)}100%{transform:scale(1)}}
+.jstack{display:flex;flex-direction:column;gap:8px;min-height:60px}
+.frame{border:2px solid var(--line);background:var(--card2);border-radius:12px;padding:8px 14px;animation:vpop .5s}
+.frame.top{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--card2))}
+.frame b{font:800 .9rem var(--mono);color:var(--accent)}
+.frame span{display:inline-block;margin:4px 12px 0 0;font:700 .84rem var(--mono);color:var(--ink2)}
+.frame span em{font-style:normal;color:var(--ink)}
+.kb{display:flex;flex-wrap:wrap;gap:3px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;font:800 1.05rem var(--mono)}
+.kb span{min-width:24px;text-align:center;padding:3px 2px;border-radius:6px;border-bottom:3px solid transparent;color:var(--ink)}
+.kb span.gone{color:var(--ink3);opacity:.45}
+.kb span.rd{background:color-mix(in srgb,var(--ok) 28%,transparent);border-color:var(--ok)}
+.kb span.ptr{border-bottom-color:var(--warn);background:color-mix(in srgb,var(--warn) 16%,transparent)}
+.kb span.nl{color:var(--c-kw)}
+.cand{display:grid;gap:8px}
+.cand div{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:2px solid var(--line);background:var(--card2);border-radius:12px;padding:8px 14px;font:700 .88rem var(--mono)}
+.cand div small{font:600 .78rem var(--sans);color:var(--ink3);margin-left:auto}
+.cand div.no{opacity:.45;text-decoration:line-through}
+.cand div.ok{border-color:var(--warn)}
+.cand div.pick{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,var(--card2));opacity:1;text-decoration:none}
+.exprbox{font:700 1.25rem var(--mono);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;overflow-wrap:anywhere;line-height:1.9}
+.exprbox mark{background:color-mix(in srgb,var(--accent) 35%,transparent);color:var(--ink);border-radius:6px;padding:2px 6px;outline:2px solid var(--accent)}
+.exprbox .res{color:var(--ok)}
+.chiprow2{display:flex;flex-wrap:wrap;gap:8px}
+.chiprow2 button{font:700 .82rem var(--mono);padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--ink2);cursor:pointer}
+.chiprow2 button:hover{border-color:var(--brand);color:var(--ink)}
+.chiprow2 button.on{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+
+/* bits */
+.bits{display:grid;grid-template-columns:70px 1fr 74px;gap:6px 10px;align-items:center;font:700 .9rem var(--mono)}
+.bits .nm{color:var(--ink3)}
+.bits .bv{display:flex;gap:3px;flex-wrap:nowrap}
+.bits .bv i{font-style:normal;width:22px;height:30px;display:grid;place-items:center;border:2px solid var(--line);border-radius:6px;background:var(--card2);font-weight:800}
+.bits .bv i.one{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 20%,var(--card2));color:var(--brand)}
+.bits .bv i.sp{margin-left:8px}
+.bits .dec{text-align:right;color:var(--ink2)}
+.bits .res .bv i.one{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 22%,var(--card2));color:var(--accent)}
+.bits .rule{grid-column:1/-1;border-top:1px dashed var(--line);margin:4px 0}
+
+/* truth + cast */
+.tg2{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tgb{font:800 1rem var(--mono);padding:10px 18px;border-radius:12px;border:2px solid var(--line);background:var(--card2);color:var(--ink);cursor:pointer;min-width:110px}
+.tgb.t{border-color:var(--ok);color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--card2))}
+.tgb.f{border-color:var(--bad);color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--card2))}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.rcell{border:2px solid var(--line);border-radius:12px;background:var(--card2);padding:8px 12px;font:700 .9rem var(--mono)}
+.rcell small{display:block;color:var(--ink3);font-size:.7rem}
+.rcell em{font-style:normal;font-size:1.1rem}
+.rcell.t em{color:var(--ok)} .rcell.f em{color:var(--bad)}
+.castres{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.castres>div{border:2px solid var(--line);background:var(--card2);border-radius:12px;padding:10px 14px}
+.castres small{display:block;font:700 .66rem var(--mono);letter-spacing:1px;text-transform:uppercase;color:var(--ink3)}
+.castres b{font:800 1.15rem var(--mono);overflow-wrap:anywhere}
+.castres .good b{color:var(--ok)} .castres .warnb b{color:var(--warn)} .castres .badb b{color:var(--bad)}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font:800 .95rem var(--mono)}
+.chain span{padding:6px 12px;border-radius:10px;border:2px solid var(--line);background:var(--card2)}
+.chain i{font-style:normal;color:var(--ok)}
+.chain.nar i{color:var(--bad)}
+.verdict{border-left:4px solid var(--ink3);padding:10px 14px;background:var(--card2);border-radius:0 12px 12px 0;color:var(--ink2)}
+.verdict.ok{border-color:var(--ok)} .verdict.bad{border-color:var(--bad)} .verdict.warn{border-color:var(--warn)}
+
+/* jdk diagram */
+.nest{border:2px solid var(--brand);border-radius:20px;padding:34px 18px 18px;position:relative;background:color-mix(in srgb,var(--brand) 5%,var(--card))}
+.nest>.tag,.nest .nest>.tag,.nest .nest .nest>.tag{position:absolute;top:8px;left:16px;font:800 .78rem var(--mono);letter-spacing:1px;color:var(--brand)}
+.nest .nest{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 6%,var(--card));margin-top:var(--s3)}
+.nest .nest>.tag{color:var(--accent)}
+.nest .nest .nest{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 7%,var(--card))}
+.nest .nest .nest>.tag{color:var(--warn)}
+.nest ul.parts{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}
+.nest ul.parts li{margin:0;font:700 .8rem var(--mono);padding:5px 11px;border-radius:8px;background:var(--card2);border:1px solid var(--line);color:var(--ink2)}
+.nest.dim,.nest .nest.dim,.nest .nest .nest.dim{opacity:.35}
+.nest.sel{box-shadow:0 0 0 3px color-mix(in srgb,currentColor 0%,transparent),0 0 24px color-mix(in srgb,var(--accent) 40%,transparent)}
+
+/* bytecode */
+.bclist{display:grid;gap:4px}
+.bclist div{display:grid;grid-template-columns:34px 1fr;gap:8px;font:700 .88rem var(--mono);padding:6px 10px;border:2px solid var(--line);border-radius:10px;background:var(--card2)}
+.bclist div i{font-style:normal;color:var(--ink3)}
+.bclist div small{grid-column:2;font:500 .76rem var(--sans);color:var(--ink3)}
+.bclist div.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 18%,var(--card2))}
+.bclist div.done{border-color:var(--brand)}
+.opstack{display:flex;flex-direction:column-reverse;gap:6px;min-height:100px;border:2px dashed var(--line);border-radius:12px;padding:8px;justify-content:flex-start}
+.opstack div{text-align:center;font:800 1.2rem var(--mono);border:2px solid var(--accent);border-radius:8px;padding:4px;background:color-mix(in srgb,var(--accent) 16%,var(--card2));animation:vpop .45s}
+.locals{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.locals div{text-align:center;border:2px solid var(--line);border-radius:10px;padding:4px 2px;background:var(--card2);font:800 1rem var(--mono)}
+.locals div small{display:block;font:700 .62rem var(--mono);color:var(--ink3)}
+.locals div.chg{border-color:var(--warn);animation:vpop .5s}
+.sub{font:700 .7rem var(--mono);color:var(--ink3);letter-spacing:1px;margin:12px 0 6px;text-transform:uppercase}
+
+/* token anatomy */
+pre.anat{background:#07100c;border:1px solid var(--line);border-radius:12px;padding:16px 18px;font:.95rem/2 var(--mono);overflow:auto;margin:0}
+html[data-theme="light"] pre.anat{background:#f3f8f5}
+pre.anat .tk{border-radius:6px;padding:2px 3px;transition:background .25s,outline .25s}
+pre.anat .tk.on{background:color-mix(in srgb,var(--accent) 30%,transparent);outline:2px solid var(--accent)}
+
+/* planner */
+.pbar{height:14px;border-radius:99px;background:var(--card2);border:1px solid var(--line);overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:var(--grad);transition:width .5s}
+.pstat{display:flex;gap:var(--s5);flex-wrap:wrap;align-items:center}
+.ring{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--brand) calc(var(--p,0)*1%),var(--card2) 0);position:relative;flex:none}
+.ring::before{content:"";position:absolute;inset:10px;border-radius:50%;background:var(--card)}
+.ring b{position:relative;font:800 1.25rem var(--mono)}
+.plan td:first-child{white-space:normal}
+.plan input[type=checkbox]{width:22px;height:22px;accent-color:var(--brand);cursor:pointer}
+.plan tr.done td{background:color-mix(in srgb,var(--ok) 7%,transparent)}
+.plan td ul{margin:0;padding-left:1.1em;font-size:.9rem}
+.plan td ul li{margin-top:2px}
+.min{font:800 .9rem var(--mono);color:var(--accent);white-space:nowrap}
+
+/* knowledge check */
+.kc{border:1px solid var(--line);border-radius:var(--radius);background:var(--card);padding:var(--s4) var(--s5);margin-top:var(--s6)}
+.kc>h3{margin-top:0}
+.kcbar{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center;margin:var(--s3) 0 var(--s4)}
+.kcbar .btn.on{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.kcscore{margin-left:auto;font:700 .84rem var(--mono);color:var(--ink2)}
+.qz{border:1px solid var(--line);background:var(--card2);border-radius:var(--radius-sm);padding:var(--s4);margin-bottom:var(--s3)}
+.qz .qt{font-weight:600;margin-bottom:var(--s3)}
+.qz .qt small{display:block;font:800 .66rem var(--mono);letter-spacing:1.2px;color:var(--ink3);margin-bottom:4px;text-transform:uppercase}
+.qz pre.code{margin:0 0 var(--s3)}
+.qz .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.qz .opts button{text-align:left;font:600 .92rem var(--sans);white-space:pre-wrap}
+.qz .opts button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card))}
+.qz .opts button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--card))}
+.qz .fb{display:none;margin-top:var(--s3);padding:10px 14px;border-radius:10px;background:var(--card);border:1px dashed var(--line);color:var(--ink2)}
+.qz.done .fb{display:block}
+.qz .fb b.ok{color:var(--ok)} .qz .fb b.no{color:var(--bad)}
+.qz textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:500 .95rem var(--sans);resize:vertical}
+.qz .sol{display:none;margin-top:var(--s3)}
+.qz.open .sol{display:block}
+.qz .sample{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:var(--s2) 0}
+.qz .sample .out{min-height:0;white-space:pre-wrap}
+.qz .sample .out.inp::before{content:"INPUT"}
+.kcfoot{display:flex;gap:var(--s3);align-items:center;flex-wrap:wrap;margin-top:var(--s4);padding-top:var(--s4);border-top:1px dashed var(--line)}
+.kcfoot .btn.on{background:var(--ok);border-color:var(--ok);color:#04130c}
+
+@media (max-width:980px){
+  .jgrid,.jgrid3{grid-template-columns:minmax(0,1fr)}
+  .qz .opts,.qz .sample{grid-template-columns:minmax(0,1fr)}
+  .bits{grid-template-columns:52px 1fr 52px}
+  .bits .bv i{width:15px;height:26px;font-size:.72rem}
+  .bits .bv i.sp{margin-left:4px}
+  .kc{padding:var(--s4)}
+}
+@media (prefers-reduced-motion:reduce){
+  .fe.on,.vbox,.frame,.opstack div,.locals div.chg{animation:none!important}
+}
+.out.jinp{margin-bottom:8px;color:#fde68a}.out.jinp::before{content:"INPUT"}
+@media (max-width:480px){
+  .bits{grid-template-columns:34px auto minmax(0,1fr);gap:4px 6px;font-size:.78rem}
+  .bits .bv{gap:2px}
+  .bits .bv i{width:12px;height:22px;font-size:.62rem;border-width:1px}
+  .bits .bv i.sp{margin-left:3px}
+}
+
+/* ===== Day 8: array visuals (cells, memory picture, input stream) ===== */
+.arr{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;margin:6px 0}
+.ac{min-width:50px;text-align:center}
+.ac .p{display:block;min-height:1.15em;font:800 .68rem var(--mono);color:var(--accent);white-space:nowrap}
+.ac em{display:block;font-style:normal;font:800 1.05rem var(--mono);border:2px solid var(--line);background:var(--card2);border-radius:9px;padding:9px 6px;transition:all .25s;overflow-wrap:anywhere}
+.ac small{display:block;font:700 .66rem var(--mono);color:var(--ink3);margin-top:3px}
+.ac.cur em{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 22%,var(--card2));transform:translateY(-3px)}
+.ac.hit em{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--card2))}
+.ac.chg em{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 20%,var(--card2))}
+.ac.bad em{border-color:var(--bad);border-style:dashed;color:var(--bad)}
+.ac.dim em{opacity:.4}
+.arow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0}
+.arow>b{font:800 .7rem var(--mono);color:var(--ink3);min-width:92px;text-transform:uppercase;letter-spacing:.8px}
+.mem8{display:grid;grid-template-columns:minmax(120px,170px) 1fr;gap:14px;align-items:start}
+.sref{border:2px solid var(--line);background:var(--card2);border-radius:12px;padding:6px 12px 8px;margin-bottom:8px}
+.sref b{display:block;font:700 .8rem var(--mono);color:var(--accent)}
+.sref em{display:block;font:800 1.05rem var(--mono);font-style:normal}
+.sref.on{border-color:var(--brand)}
+.hobj{border:2px dashed var(--c-kw);background:color-mix(in srgb,var(--c-kw) 8%,var(--card2));border-radius:12px;padding:6px 12px 10px;margin-bottom:8px;overflow:auto}
+.hobj>small{display:block;font:700 .66rem var(--mono);color:var(--c-kw);letter-spacing:.5px;text-transform:uppercase}
+.hobj.dead{opacity:.45;border-color:var(--bad)}
+.hobj.nul{border-style:dotted;background:transparent}
+.stream{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.stream i{font:800 .95rem var(--mono);font-style:normal;border:2px solid var(--line);border-radius:8px;padding:5px 10px;background:var(--card2)}
+.stream i.used{opacity:.4;text-decoration:line-through}
+.stream i.now{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 22%,var(--card2))}
+.excbox{border:2px solid var(--bad);border-radius:10px;padding:8px 12px;font:700 .82rem var(--mono);color:var(--bad);background:color-mix(in srgb,var(--bad) 9%,var(--card))}
+.cmp2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:640px){.cmp2,.mem8{grid-template-columns:1fr}}
+.mat .ac em{min-width:44px}
+.rowtag{font:800 .7rem var(--mono);color:var(--ink3);align-self:center;min-width:46px}
+.pbadge{display:inline-block;font:800 .68rem var(--mono);padding:2px 9px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--ink2);margin-left:6px}
+
+.arr.sm{gap:4px}.arr.sm .ac{min-width:34px}.arr.sm .ac em{padding:6px 2px;font-size:.86rem}
+
+</style>
+</head>
+<body data-lesson="Day 9 · Afternoon · Strings Problem Solving" data-next="../index.html" data-next-title="All days">
+<a class="skiplink" href="#main">Skip to lesson</a>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="logo">{ }</span><span class="txt">KIOT Visualizers</span></a>
+  <span class="crumb">Day 9 · Afternoon · Problem Solving</span>
+  <span class="spacer"></span>
+  <span class="pill" id="jvProg" title="Topics completed"><b>0</b> / 5 done</span>
+  <button class="btn sm viewtoggle" data-view-toggle title="Switch between one topic at a time and all topics on one page"><span class="lbl-one">☰ Show all topics</span><span class="lbl-all">▣ One topic at a time</span></button>
+  <button class="btn sm icon" data-theme-toggle title="Light / dark theme" aria-label="Toggle theme">◐</button>
+</header>
+
+<div class="layout">
+<nav class="toc">
+  <h4>Day 9 · Afternoon · Strings</h4>
+  <a href="#plan">1 · Learning planner</a>
+  <a href="#charcls">2 · Character class methods</a>
+  <a href="#freq">3 · Frequency arrays</a>
+  <a href="#sbmanip">4 · StringBuilder manipulation</a>
+  <a href="#window">5 · Sliding window</a>
+  <a href="#pick">6 · Choosing the technique</a>
+  <h4>Jump</h4>
+  <a href="fn.html">← Day 9 · FN — Strings in Java</a>
+  <a href="../index.html">All days</a>
+</nav>
+
+<main id="main">
+<div class="hero rv">
+  <div class="tag">Day 09 · Afternoon · 1:15 PM – 4:30 PM · Java Strings</div>
+  <h1>Strings — <span class="g">Problem Solving</span></h1>
+  <p>Turn String topics into solved problems. <b>Character class methods</b> to test and convert one character, <b>frequency arrays</b> to count letters and spot anagrams, <b>StringBuilder manipulation</b> to reverse, clean and compress text, and an introduction to the <b>sliding window</b>. Every topic has a step-by-step visualizer, a problem ladder and a knowledge check.</p>
+  <div class="chips"><span class="chip">Character class</span><span class="chip">ch - 'a'</span><span class="chip">Caesar shift</span><span class="chip">frequency array</span><span class="chip">anagram</span><span class="chip">first non-repeating</span><span class="chip">StringBuilder</span><span class="chip">reverse words</span><span class="chip">run-length</span><span class="chip">sliding window</span></div>
+</div>
+<section class="topic" id="plan">
+  <h2><span class="num">01</span> Learning planner</h2>
+  <p class="lead">This afternoon you solve <b>problems on Strings</b>. Four tools: the <b>Character class</b> to test one letter, <b>frequency arrays</b> to count letters, <b>StringBuilder</b> to build and reshape text, and the <b>sliding window</b> to scan a String in one pass. Each topic has animated visualizers, a problem ladder and a knowledge check. Tick a topic when you finish its check.</p>
+<div class="stage rv" data-planner></div>
+<div class="grid2 rv"><div class="callout"><b>The big idea</b>A String is a row of characters, and a character is a number. Once you see that, counting letters, shifting letters and testing letters become small array and loop problems you already know from yesterday.</div><div class="callout ok"><b>Before you start</b>You need this morning's String methods (<code>charAt</code>, <code>length</code>, <code>substring</code>, <code>split</code>) and yesterday's counter array and two-pointer ideas. Run each visualizer step by step and watch the counters and the window move.</div></div>
+</section>
+
+<section class="topic" id="charcls">
+  <h2><span class="num">02</span> Character class methods</h2>
+  <p class="lead">A <code>char</code> is a single character stored as a number. The <b>Character</b> class has ready-made <b>static methods</b> that answer one question about one <code>char</code>: is it a digit? a letter? upper case? Use them instead of writing range checks by hand.</p>
+<div class="defcard rv"><div class="dh"><span>📘 Definition</span></div><dl class="defs"><dt>char</dt><dd>One 16-bit character in single quotes: <code>'A'</code>, <code>'7'</code>. It behaves like a number: <code>'a' + 1</code> is 98.</dd><dt>Character</dt><dd>A class (not the same as <code>char</code>) with static helper methods such as <code>Character.isDigit(ch)</code>.</dd><dt>Unicode code</dt><dd>The number behind a character: <code>'A'</code> = 65, <code>'a'</code> = 97, <code>'0'</code> = 48, space = 32.</dd><dt>Cast</dt><dd><code>(char) 98</code> turns a number back into the character <code>'b'</code>.</dd></dl></div>
+<div class="analogy rv"><span class="ico">🌍</span><div><b>Real world: airport scanner</b> A scanner at the airport sorts each bag into a lane: liquids, electronics, normal. The <b>Character</b> methods are the same: you hand over <b>one</b> character and get a yes or no answer.</div></div>
+<div class="tbl-wrap rv"><table class="t"><tr><th>Method</th><th>True when the character is…</th><th>Example</th></tr>
+<tr><td><code>Character.isDigit(ch)</code></td><td>0 to 9</td><td><code>'7'</code> → true</td></tr>
+<tr><td><code>Character.isLetter(ch)</code></td><td>a letter, upper or lower case</td><td><code>'k'</code> → true</td></tr>
+<tr><td><code>Character.isLetterOrDigit(ch)</code></td><td>a letter or a digit</td><td><code>'_'</code> → false</td></tr>
+<tr><td><code>Character.isUpperCase(ch)</code></td><td>A to Z</td><td><code>'a'</code> → false</td></tr>
+<tr><td><code>Character.isLowerCase(ch)</code></td><td>a to z</td><td><code>'a'</code> → true</td></tr>
+<tr><td><code>Character.isWhitespace(ch)</code></td><td>space, tab or new line</td><td><code>' '</code> → true</td></tr>
+<tr><td><code>Character.toUpperCase(ch)</code></td><td>returns the upper case <code>char</code></td><td><code>'q'</code> → <code>'Q'</code></td></tr>
+<tr><td><code>Character.toLowerCase(ch)</code></td><td>returns the lower case <code>char</code></td><td><code>'Q'</code> → <code>'q'</code></td></tr>
+<tr><td><code>Character.getNumericValue(ch)</code></td><td>the number a digit stands for</td><td><code>'7'</code> → 7</td></tr>
+</table></div>
+<h3><span class="lbl ex">Program</span> Testing single characters</h3>
+<div class="grid2 rv">
+<pre class="code">char c1 = 'G', c2 = '5', c3 = ' ', c4 = '#';
+System.out.println(Character.isLetter(c1));
+System.out.println(Character.isDigit(c2));
+System.out.println(Character.isWhitespace(c3));
+System.out.println(Character.isLetterOrDigit(c4));
+System.out.println(Character.toLowerCase(c1));
+System.out.println(Character.getNumericValue(c2) + 1);
+System.out.println(c2 + 1);</pre>
+<div>
+<div class="out">true
+true
+true
+false
+g
+6
+54</div></div></div>
+<details class="fold rv" open><summary>Line-by-line explanation</summary><div class="body"><div class="tbl-wrap"><table class="t lbl-t"><tr><th>Line</th><th>What it does</th></tr>
+<tr><td class="mono">2</td><td><code>'G'</code> is a letter.</td></tr>
+<tr><td class="mono">3</td><td><code>'5'</code> is a digit.</td></tr>
+<tr><td class="mono">5</td><td><code>'#'</code> is neither letter nor digit → <code>false</code>.</td></tr>
+<tr><td class="mono">7</td><td><code>getNumericValue('5')</code> is the <b>number</b> 5, plus 1 = 6.</td></tr>
+<tr><td class="mono">8</td><td><code>c2 + 1</code> is <b>char code 53 + 1 = 54</b>. A <code>char</code> in arithmetic becomes an <code>int</code>, so this is not 6.</td></tr>
+</table></div></div></details>
+<h3><span class="lbl anim">Visualizer</span> Sort every character into upper, lower, digit, space or other</h3>
+<div class="stage rv" data-demo="charclass"></div>
+<div class="grid2 rv"><div class="callout"><b>Digit character to number</b><br><code>ch - '0'</code> gives the digit's value: <code>'7' - '0'</code> = 7. This works because the digits are stored in order, 48 to 57.<br>Same idea for letters: <code>ch - 'a'</code> gives 0 to 25.</div><div class="callout warn"><b>Char arithmetic trap</b><br><code>char c = 'a'; c + 1</code> is an <b>int</b> (98), not a char. To get <code>'b'</code> write <code>(char) (c + 1)</code>, or use <code>c++</code>.</div></div>
+<h3><span class="lbl anim">Visualizer</span> char is a number: ch - 'a' and the Caesar shift</h3>
+<div class="stage rv" data-demo="charmath"></div>
+<h3><span class="lbl ex">Program</span> Digit sum and case swap</h3>
+<div class="grid2 rv">
+<pre class="code">String s = "Java2026Rocks";
+int sum = 0;
+StringBuilder t = new StringBuilder();
+for (int i = 0; i &lt; s.length(); i++) {
+    char ch = s.charAt(i);
+    if (Character.isDigit(ch))
+        sum += ch - '0';
+    if (Character.isUpperCase(ch))
+        t.append(Character.toLowerCase(ch));
+    else if (Character.isLowerCase(ch))
+        t.append(Character.toUpperCase(ch));
+    else
+        t.append(ch);
+}
+System.out.println(sum);
+System.out.println(t);</pre>
+<div>
+<div class="out">10
+jAVA2026rOCKS</div></div></div>
+<details class="fold rv" open><summary>Line-by-line explanation</summary><div class="body"><div class="tbl-wrap"><table class="t lbl-t"><tr><th>Line</th><th>What it does</th></tr>
+<tr><td class="mono">7–8</td><td><code>'2' - '0'</code> = 2: add the digit's value, not its code.</td></tr>
+<tr><td class="mono">9–12</td><td>Upper becomes lower and the other way round.</td></tr>
+<tr><td class="mono">13–14</td><td>Digits and others are copied unchanged.</td></tr>
+</table></div></div></details>
+<div class="predict rv" data-answer="d
+101
+e"><div class="q">What is the output?</div><pre class="code" data-plain>char c = 'c';
+c++;
+System.out.println(c);
+System.out.println(c + 1);
+System.out.println((char) (c + 1));</pre><div class="opts"><button>d
+101
+e</button><button>d
+100
+e</button><button>c
+100
+d</button><button>d
+d
+d</button></div><div class="why"><code>c++</code> turns <code>'c'</code> into <code>'d'</code>. <code>c + 1</code> is an <b>int</b>: 100 + 1 = 101. The cast gives <code>'e'</code>.</div></div>
+<h3><span class="lbl ex">Common mistakes</span> Spot these before they cost you marks</h3><div class="tbl-wrap rv"><table class="t"><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr>
+<tr><td><code>Character.isDigit(s)</code> with a whole String</td><td>Compile error: the method takes one <code>char</code></td><td><code>Character.isDigit(s.charAt(i))</code></td></tr>
+<tr><td><code>sum += ch;</code> for a digit character</td><td>Adds the code (e.g. 53), not the digit</td><td><code>sum += ch - '0';</code></td></tr>
+<tr><td><code>ch = Character.toUpperCase(ch)</code> forgotten: <code>Character.toUpperCase(ch);</code></td><td>The result is thrown away, like String methods</td><td>Store or print the returned value</td></tr>
+<tr><td><code>"a"</code> instead of <code>'a'</code> when comparing a char</td><td>Double quotes make a String: <code>ch == "a"</code> will not compile</td><td><code>ch == 'a'</code></td></tr>
+</table></div>
+<div class="ladder">
+<details class="fold rv"><summary><b>1. Read a line of text. Print how many **letters**, **digits** and **spaces** it has.</b> <span class="pbadge">Character tests in a loop</span></summary><div class="body">
+<div class="grid2"><div><div class="jhead">Sample</div><div class="out jinp">Room 42 is on floor 4</div><div class="out">Letters: 13
+Digits: 3
+Spaces: 5</div></div><div><div class="jhead">Hints</div><ol><li>Use <code>nextLine()</code> to read spaces.</li><li>Three counters; <code>isLetter</code>, <code>isDigit</code>, <code>isWhitespace</code>.</li></ol></div></div>
+<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">Scanner sc = new Scanner(System.in);
+String s = sc.nextLine();
+int letters = 0, digits = 0, spaces = 0;
+for (int i = 0; i &lt; s.length(); i++) {
+    char ch = s.charAt(i);
+    if (Character.isLetter(ch))
+        letters++;
+    else if (Character.isDigit(ch))
+        digits++;
+    else if (Character.isWhitespace(ch))
+        spaces++;
+}
+System.out.println("Letters: " + letters);
+System.out.println("Digits: " + digits);
+System.out.println("Spaces: " + spaces);</pre></div></details></div></details>
+<details class="fold rv"><summary><b>2. Print the **sum of the digits** that appear inside a word or sentence.</b> <span class="pbadge">ch - '0'</span></summary><div class="body">
+<div class="grid2"><div><div class="jhead">Sample</div><div class="out jinp">abc12x9</div><div class="out">12</div></div><div><div class="jhead">Hints</div><ol><li>Only add when <code>isDigit</code> is true.</li><li><code>ch - '0'</code> gives the value.</li></ol></div></div>
+<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">Scanner sc = new Scanner(System.in);
+String s = sc.nextLine();
+int sum = 0;
+for (int i = 0; i &lt; s.length(); i++) {
+    char ch = s.charAt(i);
+    if (Character.isDigit(ch))
+        sum += ch - '0';
+}
+System.out.println(sum);</pre></div></details></div></details>
+<details class="fold rv"><summary><b>3. **Toggle the case** of every letter. Other characters stay as they are.</b> <span class="pbadge">isUpperCase / isLowerCase + StringBuilder</span></summary><div class="body">
+<div class="grid2"><div><div class="jhead">Sample</div><div class="out jinp">Hello World 2026</div><div class="out">hELLO wORLD 2026</div></div><div><div class="jhead">Hints</div><ol><li>Build the result in a <code>StringBuilder</code>.</li><li>Upper → <code>toLowerCase</code>, lower → <code>toUpperCase</code>, else copy.</li></ol></div></div>
+<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">Scanner sc = new Scanner(System.in);
+String s = sc.nextLine();
+StringBuilder sb = new StringBuilder();
+for (int i = 0; i &lt; s.length(); i++) {
+    char ch = s.charAt(i);
+    if (Character.isUpperCase(ch))
+        sb.append(Character.toLowerCase(ch));
+    else if (Character.isLowerCase(ch))
+        sb.append(Character.toUpperCase(ch));
+    else
+        sb.append(ch);
+}
+System.out.println(sb);</pre></div></details></div></details>
+<details class="fold rv"><summary><b>4. **Caesar cipher**: shift every lower case letter forward by <code>k</code> (wrap after z). Print the result.</b> <span class="pbadge">(ch - 'a' + k) % 26</span></summary><div class="body">
+<div class="grid2"><div><div class="jhead">Sample</div><div class="out jinp">xyz-abc 3</div><div class="out">abc-def</div></div><div><div class="jhead">Hints</div><ol><li>Index = <code>ch - 'a'</code>.</li><li>New letter = <code>(char) ('a' + (index + k) % 26)</code>.</li><li>Keep non-letters unchanged.</li></ol></div></div>
+<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">Scanner sc = new Scanner(System.in);
+String s = sc.next();
+int k = sc.nextInt();
+StringBuilder sb = new StringBuilder();
+for (int i = 0; i &lt; s.length(); i++) {
+    char ch = s.charAt(i);
+    if (Character.isLowerCase(ch))
+        sb.append((char) ('a' + (ch - 'a' + k) % 26));
+    else
+        sb.append(ch);
+}
+System.out.println(sb);</pre></div></details></div></details>
+<details class="fold rv"><summary><b>5. Check whether a password is **strong**: at least 8 characters with an upper case letter, a lower case letter and a digit. Print <code>Strong</code> or <code>Weak</code>.</b> <span class="pbadge">Three flags</span></summary><div class="body">
+<div class="grid2"><div><div class="jhead">Sample</div><div class="out jinp">Kiot2026x</div><div class="out">Strong</div></div><div><div class="jhead">Hints</div><ol><li>Three booleans, all start false.</li><li>Set each one inside the loop.</li><li>Also test <code>s.length() >= 8</code>.</li></ol></div></div>
+<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">Scanner sc = new Scanner(System.in);
+String s = sc.next();
+boolean up = false, low = false, dig = false;
+for (int i = 0; i &lt; s.length(); i++) {
+    char ch = s.charAt(i);
+    if (Character.isUpperCase(ch)) up = true;
+    else if (Character.isLowerCase(ch)) low = true;
+    else if (Character.isDigit(ch)) dig = true;
+}
+System.out.println(s.length() &gt;= 8 &amp;&amp; up &amp;&amp; low &amp;&amp; dig ? "Strong" : "Weak");</pre></div></details></div></details>
+</div>
+<div class="rv" data-kc="charcls"></div>
+</section>
+
+<section class="topic" id="freq">
+  <h2><span class="num">03</span> Frequency arrays on Strings</h2>
+  <p class="lead">Yesterday you counted digits with <code>cnt[x]++</code>. For text the trick is the same: a <b>counter array of size 26</b>, one cell per letter, and <code>ch - 'a'</code> turns the letter into its cell number. One pass counts every letter; no nested loop needed.</p>
+<div class="defcard rv"><div class="dh"><span>📘 Definition</span></div><dl class="defs"><dt>Frequency array</dt><dd>An <code>int[26]</code> where <code>cnt[0]</code> counts <code>'a'</code>, <code>cnt[1]</code> counts <code>'b'</code> … <code>cnt[25]</code> counts <code>'z'</code>.</dd><dt>Index of a letter</dt><dd><code>ch - 'a'</code>. For example <code>'d' - 'a'</code> = 3.</dd><dt>Anagram</dt><dd>Two words made from exactly the same letters with the same counts: <i>listen</i> and <i>silent</i>.</dd><dt>Pass</dt><dd>One complete walk over the data. Counting first and answering in a second pass is a very common plan.</dd></dl></div>
+<div class="analogy rv"><span class="ico">🌍</span><div><b>Real world: pigeon holes</b> A post office has 26 pigeon holes labelled a to z. For every letter in a word you drop a token into its hole. At the end, each hole's token count is the letter's frequency.</div></div>
+<div class="rv"><div class="jhead">Syntax</div><pre class="code" data-plain>int[] cnt = new int[26];
+for (int i = 0; i &lt; s.length(); i++)
+    cnt[s.charAt(i) - 'a']++;          // count
+
+for (int k = 0; k &lt; 26; k++)
+    if (cnt[k] &gt; 0)
+        System.out.println((char) ('a' + k) + " " + cnt[k]);   // report</pre></div>
+<div class="tbl-wrap rv"><table class="t"><tr><th>Task</th><th>Plan with a counter array</th><th>Cost</th></tr>
+<tr><td>Count each letter</td><td>One pass, <code>cnt[ch - 'a']++</code></td><td>O(n)</td></tr>
+<tr><td>Most frequent letter</td><td>Count, then scan the 26 cells for the biggest</td><td>O(n + 26)</td></tr>
+<tr><td>Anagram check</td><td><code>+1</code> for word 1, <code>-1</code> for word 2; all cells must be 0</td><td>O(n)</td></tr>
+<tr><td>First non-repeating letter</td><td>Count first, then walk the word again and stop at the first cell equal to 1</td><td>O(n)</td></tr>
+<tr><td>Has a duplicate letter?</td><td>Stop as soon as a cell becomes 2</td><td>O(n)</td></tr>
+</table></div>
+<h3><span class="lbl anim">Visualizer</span> Anagram check with +1 and −1 on the counter array</h3>
+<div class="stage rv" data-demo="anagram"></div>
+<h3><span class="lbl anim">Visualizer</span> First non-repeating character: count, then scan in the original order</h3>
+<div class="stage rv" data-demo="firstuniq"></div>
+<h3><span class="lbl ex">Program</span> Most frequent letter</h3>
+<div class="grid2 rv">
+<pre class="code">String s = "mississippi";
+int[] cnt = new int[26];
+for (int i = 0; i &lt; s.length(); i++)
+    cnt[s.charAt(i) - 'a']++;
+int best = 0;
+for (int k = 1; k &lt; 26; k++)
+    if (cnt[k] &gt; cnt[best])
+        best = k;
+System.out.println((char) ('a' + best) + " " + cnt[best]);</pre>
+<div>
+<div class="out">i 4</div></div></div>
+<details class="fold rv" open><summary>Line-by-line explanation</summary><div class="body"><div class="tbl-wrap"><table class="t lbl-t"><tr><th>Line</th><th>What it does</th></tr>
+<tr><td class="mono">3–5</td><td>Count every letter in one pass.</td></tr>
+<tr><td class="mono">6–9</td><td>Scan the 26 cells. <code>&gt;</code> (not <code>&gt;=</code>) keeps the <b>smaller letter</b> when two letters tie.</td></tr>
+<tr><td class="mono">10</td><td>Turn the winning cell number back into a letter with <code>(char) ('a' + best)</code>.</td></tr>
+</table></div></div></details>
+<h3><span class="lbl ex">Program</span> Frequency of characters of any kind (size 128)</h3>
+<div class="grid2 rv">
+<pre class="code">String s = "Hello, Java 9!";
+int[] cnt = new int[128];
+for (int i = 0; i &lt; s.length(); i++)
+    cnt[s.charAt(i)]++;
+for (int c = 0; c &lt; 128; c++)
+    if (cnt[c] &gt; 0)
+        System.out.println("'" + (char) c + "' = " + cnt[c]);</pre>
+<div>
+<div class="out">' ' = 2
+'!' = 1
+',' = 1
+'9' = 1
+'H' = 1
+'J' = 1
+'a' = 2
+'e' = 1
+'l' = 2
+'o' = 1
+'v' = 1</div></div></div>
+<details class="fold rv" open><summary>Line-by-line explanation</summary><div class="body"><div class="tbl-wrap"><table class="t lbl-t"><tr><th>Line</th><th>What it does</th></tr>
+<tr><td class="mono">3</td><td>For text with capitals, digits and symbols use size <b>128</b> (all ASCII codes).</td></tr>
+<tr><td class="mono">4–5</td><td>The char itself is the index: no <code>- 'a'</code> needed.</td></tr>
+<tr><td class="mono">6–8</td><td>Print only the characters that occurred.</td></tr>
+</table></div></div></details>
+<div class="predict rv" data-answer="3 1 2"><div class="q">What is the output?</div><pre class="code" data-plain>String s = "banana";
+int[] cnt = new int[26];
+for (char ch : s.toCharArray())
+    cnt[ch - 'a']++;
+System.out.println(cnt[0] + " " + cnt[1] + " " + cnt['n' - 'a']);</pre><div class="opts"><button>3 1 2</button><button>1 3 2</button><button>3 1 3</button><button>2 1 3</button></div><div class="why"><code>a</code> appears 3 times, <code>b</code> once and <code>n</code> twice.</div></div>
+<h3><span class="lbl ex">Common mistakes</span> Spot these before they cost you marks</h3><div class="tbl-wrap rv"><table class="t"><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr>
+<tr><td><code>cnt[ch]++</code> with <code>new int[26]</code></td><td><code>ch</code> is 97 to 122: <code>ArrayIndexOutOfBoundsException</code></td><td><code>cnt[ch - 'a']++</code></td></tr>
+<tr><td>Counting a String with capital letters in a size-26 array</td><td><code>'A' - 'a'</code> is −32: negative index</td><td><code>toLowerCase()</code> first, or use size 128</td></tr>
+<tr><td>Looping over the <b>counter array</b> to find the first non-repeating letter</td><td>You get the alphabetically first one, not the first in the word</td><td>Loop over the <b>word</b> and look up its counter</td></tr>
+<tr><td>Printing <code>cnt[k]</code> instead of the letter</td><td>Prints a number only</td><td><code>(char) ('a' + k)</code></td></tr>
+</table></div>
+<div class="ladder">
+<details class="fold rv"><summary><b>1. Read a lowercase word. Print each letter that appears and how many times, in alphabetical order.</b> <span class="pbadge">cnt[26] and a report loop</span></summary><div class="body">
+<div class="grid2"><div><div class="jhead">Sample</div><div class="out jinp">programming</div><div class="out">a 1
+g 2
+i 1
+m 2
+n 1
+o 1
+p 1
+r 2</div></div><div><div class="jhead">Hints</div><ol><li>Count with <code>cnt[ch - 'a']++</code>.</li><li>Print only cells above 0, using <code>(char) ('a' + k)</code>.</li></ol></div></div>
+<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">Scanner sc = new Scanner(System.in);
+String s = sc.next();
+int[] cnt = new int[26];
+for (int i = 0; i &lt; s.length(); i++)
+    cnt[s.charAt(i) - 'a']++;
+for (int k = 0; k &lt; 26; k++)
+    if (cnt[k] &gt; 0)
+        System.out.println((char) ('a' + k) + " " + cnt[k]);</pre></div></details></div></details>
+<details class="fold rv"><summary><b>2. Count the **vowels** and **consonants** in a lowercase word.</b> <span class="pbadge">Frequency, then add up</span></summary><div class="body">
+<div class="grid2"><div><div class="jhead">Sample</div><div class="out jinp">education</div><div class="out">Vowels: 5
+Consonants: 4</div></div><div><div class="jhead">Hints</div><ol><li>Count all letters first.</li><li>Add the five vowel cells; the rest are consonants.</li><li>Or skip the array and test with <code>"aeiou".indexOf(ch) >= 0</code>.</li></ol></div></div>
+<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">Scanner sc = new Scanner(System.in);
+String s = sc.next();
+int v = 0;
+for (int i = 0; i &lt; s.length(); i++)
+    if ("aeiou".indexOf(s.charAt(i)) &gt;= 0)
+        v++;
+System.out.println("Vowels: " + v);
+System.out.println("Consonants: " + (s.length() - v));</pre></div></details></div></details>
+<details class="fold rv"><summary><b>3. Print <code>Duplicate</code> if any letter repeats in the word, otherwise <code>Unique</code>.</b> <span class="pbadge">Stop when a counter hits 2</span></summary><div class="body">
+<div class="grid2"><div><div class="jhead">Sample</div><div class="out jinp">keyboard</div><div class="out">Unique</div></div><div><div class="jhead">Hints</div><ol><li>Increment, then test the same cell.</li><li>Use a flag and <code>break</code>.</li></ol></div></div>
+<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">Scanner sc = new Scanner(System.in);
+String s = sc.next();
+int[] cnt = new int[26];
+boolean dup = false;
+for (int i = 0; i &lt; s.length(); i++) {
+    if (++cnt[s.charAt(i) - 'a'] == 2) {
+        dup = true;
+        break;
+    }
+}
+System.out.println(dup ? "Duplicate" : "Unique");</pre></div></details></div></details>
+<details class="fold rv"><summary><b>4. Print the **first non-repeating** character of a word, or <code>None</code>.</b> <span class="pbadge">Count, then scan the word</span></summary><div class="body">
+<div class="grid2"><div><div class="jhead">Sample</div><div class="out jinp">statistics</div><div class="out">a</div></div><div><div class="jhead">Hints</div><ol><li>Pass 1 counts.</li><li>Pass 2 walks the word and stops at the first count of 1.</li></ol></div></div>
+<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">Scanner sc = new Scanner(System.in);
+String s = sc.next();
+int[] cnt = new int[26];
+for (int i = 0; i &lt; s.length(); i++)
+    cnt[s.charAt(i) - 'a']++;
+char ans = '-';
+for (int i = 0; i &lt; s.length(); i++)
+    if (cnt[s.charAt(i) - 'a'] == 1) {
+        ans = s.charAt(i);
+        break;
+    }
+System.out.println(ans == '-' ? "None" : String.valueOf(ans));</pre></div></details></div></details>
+<details class="fold rv"><summary><b>5. Two lowercase words: print <code>Anagram</code> or <code>Not anagram</code>.</b> <span class="pbadge">+1 for word 1, −1 for word 2</span></summary><div class="body">
+<div class="grid2"><div><div class="jhead">Sample</div><div class="out jinp">listen silent</div><div class="out">Anagram</div></div><div><div class="jhead">Hints</div><ol><li>Different lengths can never be anagrams.</li><li>All 26 cells must end at 0.</li></ol></div></div>
+<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">Scanner sc = new Scanner(System.in);
+String a = sc.next(), b = sc.next();
+int[] cnt = new int[26];
+for (int i = 0; i &lt; a.length(); i++)
+    cnt[a.charAt(i) - 'a']++;
+for (int i = 0; i &lt; b.length(); i++)
+    cnt[b.charAt(i) - 'a']--;
+boolean ok = true;
+for (int c : cnt)
+    if (c != 0)
+        ok = false;
+System.out.println(ok ? "Anagram" : "Not anagram");</pre></div></details></div></details>
+<details class="fold rv"><summary><b>6. Print the letters that are in the first word but **not** in the second (each once, alphabetical).</b> <span class="pbadge">Two counter arrays or one seen array</span></summary><div class="body">
+<div class="grid2"><div><div class="jhead">Sample</div><div class="out jinp">programming ring</div><div class="out">amop</div></div><div><div class="jhead">Hints</div><ol><li>Mark every letter of word 2 as present.</li><li>Walk the 26 cells: in word 1 and not in word 2.</li></ol></div></div>
+<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">Scanner sc = new Scanner(System.in);
+String a = sc.next(), b = sc.next();
+boolean[] inA = new boolean[26], inB = new boolean[26];
+for (int i = 0; i &lt; a.length(); i++)
+    inA[a.charAt(i) - 'a'] = true;
+for (int i = 0; i &lt; b.length(); i++)
+    inB[b.charAt(i) - 'a'] = true;
+StringBuilder sb = new StringBuilder();
+for (int k = 0; k &lt; 26; k++)
+    if (inA[k] &amp;&amp; !inB[k])
+        sb.append((char) ('a' + k));
+System.out.println(sb.length() == 0 ? "None" : sb.toString());</pre></div></details></div></details>
+</div>
+<div class="rv" data-kc="freq"></div>
+</section>
+
+<section class="topic" id="sbmanip">
+  <h2><span class="num">04</span> StringBuilder manipulation</h2>
+  <p class="lead">This morning you met <code>StringBuilder</code>. Now you use it for real text jobs: reverse, clean, compress and rebuild. The pattern is always the same: <b>read the String, decide what to keep, append it to a StringBuilder, print it</b>.</p>
+<div class="defcard rv"><div class="dh"><span>📘 Definition</span></div><dl class="defs"><dt>append</dt><dd>Adds text or a <code>char</code> at the end. Returns the same builder, so calls can be chained.</dd><dt>reverse()</dt><dd>Reverses the builder in place: a one-line reverse for text.</dd><dt>insert / deleteCharAt / setCharAt</dt><dd>Edit in the middle without creating new Strings.</dd><dt>Builder pattern</dt><dd>Loop over the input, <code>append</code> what you keep, finish with <code>toString()</code>.</dd></dl></div>
+<div class="analogy rv"><span class="ico">🌍</span><div><b>Real world: assembly line</b> The loop is a conveyor belt that brings letters one by one. At the end of the belt a worker (the StringBuilder) picks the letters worth keeping and places them in a box in order.</div></div>
+<div class="tbl-wrap rv"><table class="t"><tr><th>Job</th><th>Idea</th><th>Key code</th></tr>
+<tr><td>Reverse a String</td><td>Let the builder do it</td><td><code>new StringBuilder(s).reverse().toString()</code></td></tr>
+<tr><td>Palindrome check</td><td>Compare with its own reverse</td><td><code>s.equals(rev)</code></td></tr>
+<tr><td>Remove vowels / spaces</td><td>Append only what you keep</td><td><code>if (keep) sb.append(ch)</code></td></tr>
+<tr><td>Reverse the words</td><td>Split, then append from the last word</td><td><code>split(" ")</code> + loop backwards</td></tr>
+<tr><td>Compress letters</td><td>Measure each run, append letter and count</td><td><code>sb.append(ch).append(len)</code></td></tr>
+<tr><td>Capitalise each word</td><td>Upper-case the letter after a space</td><td><code>Character.toUpperCase</code></td></tr>
+</table></div>
+<h3><span class="lbl anim">Visualizer</span> Reverse the order of the words with split and StringBuilder</h3>
+<div class="stage rv" data-demo="revwords"></div>
+<h3><span class="lbl anim">Visualizer</span> Run-length compression: aaabbc → a3b2c1</h3>
+<div class="stage rv" data-demo="rle"></div>
+<h3><span class="lbl ex">Program</span> Reverse, palindrome and vowel removal</h3>
+<div class="grid2 rv">
+<pre class="code">String s = "Madam Arora";
+String clean = s.replace(" ", "").toLowerCase();
+String rev = new StringBuilder(clean).reverse().toString();
+System.out.println(rev);
+System.out.println(clean.equals(rev));
+StringBuilder sb = new StringBuilder();
+for (int i = 0; i &lt; s.length(); i++) {
+    char ch = s.charAt(i);
+    if ("aeiouAEIOU".indexOf(ch) &lt; 0)
+        sb.append(ch);
+}
+System.out.println(sb);</pre>
+<div>
+<div class="out">aroramadam
+false
+Mdm rr</div></div></div>
+<details class="fold rv" open><summary>Line-by-line explanation</summary><div class="body"><div class="tbl-wrap"><table class="t lbl-t"><tr><th>Line</th><th>What it does</th></tr>
+<tr><td class="mono">2</td><td>Remove spaces and ignore case first.</td></tr>
+<tr><td class="mono">3</td><td><code>reverse()</code> changes the <b>builder</b>; <code>toString()</code> gives a String back.</td></tr>
+<tr><td class="mono">4</td><td>A palindrome equals its reverse: use <code>equals</code>, never <code>==</code>.</td></tr>
+<tr><td class="mono">6–11</td><td>Keep a letter only if it is <b>not</b> found in the vowel string (<code>indexOf</code> is −1).</td></tr>
+</table></div></div></details>
+<h3><span class="lbl ex">Program</span> Capitalise the first letter of each word</h3>
+<div class="grid2 rv">
+<pre class="code">String s = "learn java with kiot";
+StringBuilder sb = new StringBuilder();
+boolean start = true;
+for (int i = 0; i &lt; s.length(); i++) {
+    char ch = s.charAt(i);
+    if (ch == ' ') {
+        start = true;
+        sb.append(ch);
+    } else if (start) {
+        sb.append(Character.toUpperCase(ch));
+        start = false;
+    } else {
+        sb.append(ch);
+    }
+}
+System.out.println(sb);</pre>
+<div>
+<div class="out">Learn Java With Kiot</div></div></div>
+<details class="fold rv" open><summary>Line-by-line explanation</summary><div class="body"><div class="tbl-wrap"><table class="t lbl-t"><tr><th>Line</th><th>What it does</th></tr>
+<tr><td class="mono">3</td><td><code>start</code> is true while we are at the first letter of a word.</td></tr>
+<tr><td class="mono">5–8</td><td>A space means the next letter starts a new word.</td></tr>
+<tr><td class="mono">9–11</td><td>Upper-case the first letter, then switch the flag off.</td></tr>
+</table></div></div></details>
+<div class="predict rv" data-answer="-edcb"><div class="q">What is the output?</div><pre class="code" data-plain>StringBuilder sb = new StringBuilder("abc");
+sb.append("de").reverse();
+sb.insert(0, '-');
+sb.deleteCharAt(sb.length() - 1);
+System.out.println(sb);</pre><div class="opts"><button>-edcb</button><button>-edcba</button><button>edcb</button><button>-abcd</button></div><div class="why"><code>abcde</code> reversed is <code>edcba</code>; insert gives <code>-edcba</code>; deleting the last character leaves <code>-edcb</code>.</div></div>
+<h3><span class="lbl ex">Common mistakes</span> Spot these before they cost you marks</h3><div class="tbl-wrap rv"><table class="t"><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr>
+<tr><td><code>String r = sb.reverse();</code></td><td>Compile error: <code>reverse()</code> returns a StringBuilder</td><td><code>String r = sb.reverse().toString();</code></td></tr>
+<tr><td><code>new StringBuilder(s).reverse() == s</code></td><td>Compares a builder with a String: always false</td><td>Compare <code>.toString()</code> with <code>equals</code></td></tr>
+<tr><td><code>sb.append(a + b)</code> with two chars</td><td><code>'a' + 'b'</code> adds the codes (195)</td><td><code>sb.append(a).append(b)</code></td></tr>
+<tr><td>Printing a builder after changing the String it was made from</td><td>The builder holds a <b>copy</b>; later changes to <code>s</code> are not seen</td><td>Build the builder from the final String</td></tr>
+</table></div>
+<div class="ladder">
+<details class="fold rv"><summary><b>1. Read a word. Print it **reversed**, and <code>Palindrome</code> or <code>Not palindrome</code>.</b> <span class="pbadge">StringBuilder.reverse()</span></summary><div class="body">
+<div class="grid2"><div><div class="jhead">Sample</div><div class="out jinp">level</div><div class="out">level
+Palindrome</div></div><div><div class="jhead">Hints</div><ol><li><code>new StringBuilder(s).reverse().toString()</code>.</li><li>Compare with <code>equals</code>.</li></ol></div></div>
+<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">Scanner sc = new Scanner(System.in);
+String s = sc.next();
+String rev = new StringBuilder(s).reverse().toString();
+System.out.println(rev);
+System.out.println(s.equals(rev) ? "Palindrome" : "Not palindrome");</pre></div></details></div></details>
+<details class="fold rv"><summary><b>2. Remove all **vowels** from a sentence and print what is left.</b> <span class="pbadge">Builder pattern with a filter</span></summary><div class="body">
+<div class="grid2"><div><div class="jhead">Sample</div><div class="out jinp">Welcome to Salem</div><div class="out">Wlcm t Slm</div></div><div><div class="jhead">Hints</div><ol><li>Use <code>nextLine()</code>.</li><li>Keep a character when <code>"aeiouAEIOU".indexOf(ch) < 0</code>.</li></ol></div></div>
+<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">Scanner sc = new Scanner(System.in);
+String s = sc.nextLine();
+StringBuilder sb = new StringBuilder();
+for (int i = 0; i &lt; s.length(); i++) {
+    char ch = s.charAt(i);
+    if ("aeiouAEIOU".indexOf(ch) &lt; 0)
+        sb.append(ch);
+}
+System.out.println(sb);</pre></div></details></div></details>
+<details class="fold rv"><summary><b>3. **Reverse the order of the words** in a sentence.</b> <span class="pbadge">split + loop backwards</span></summary><div class="body">
+<div class="grid2"><div><div class="jhead">Sample</div><div class="out jinp">I love Java</div><div class="out">Java love I</div></div><div><div class="jhead">Hints</div><ol><li><code>s.split(" ")</code> gives the words.</li><li>Append from the last word to the first; add a space except after the last.</li></ol></div></div>
+<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">Scanner sc = new Scanner(System.in);
+String s = sc.nextLine();
+String[] w = s.split(" ");
+StringBuilder sb = new StringBuilder();
+for (int i = w.length - 1; i &gt;= 0; i--) {
+    sb.append(w[i]);
+    if (i &gt; 0)
+        sb.append(" ");
+}
+System.out.println(sb);</pre></div></details></div></details>
+<details class="fold rv"><summary><b>4. **Reverse each word** but keep the word order.</b> <span class="pbadge">split + reverse each word</span></summary><div class="body">
+<div class="grid2"><div><div class="jhead">Sample</div><div class="out jinp">I love Java</div><div class="out">I evol avaJ</div></div><div><div class="jhead">Hints</div><ol><li>For every word: <code>new StringBuilder(word).reverse()</code>.</li><li>Join with spaces.</li></ol></div></div>
+<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">Scanner sc = new Scanner(System.in);
+String s = sc.nextLine();
+String[] w = s.split(" ");
+StringBuilder sb = new StringBuilder();
+for (int i = 0; i &lt; w.length; i++) {
+    sb.append(new StringBuilder(w[i]).reverse());
+    if (i &lt; w.length - 1)
+        sb.append(" ");
+}
+System.out.println(sb);</pre></div></details></div></details>
+<details class="fold rv"><summary><b>5. **Run-length encode** a lowercase word: <code>aaabbc</code> → <code>a3b2c1</code>.</b> <span class="pbadge">Measure each run</span></summary><div class="body">
+<div class="grid2"><div><div class="jhead">Sample</div><div class="out jinp">aaabbc</div><div class="out">a3b2c1</div></div><div><div class="jhead">Hints</div><ol><li>Inner loop moves <code>j</code> while the letter repeats.</li><li>Append the letter and <code>j - i</code>, then set <code>i = j</code>.</li></ol></div></div>
+<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">Scanner sc = new Scanner(System.in);
+String s = sc.next();
+StringBuilder sb = new StringBuilder();
+int i = 0;
+while (i &lt; s.length()) {
+    char ch = s.charAt(i);
+    int j = i;
+    while (j &lt; s.length() &amp;&amp; s.charAt(j) == ch)
+        j++;
+    sb.append(ch).append(j - i);
+    i = j;
+}
+System.out.println(sb);</pre></div></details></div></details>
+<details class="fold rv"><summary><b>6. **Capitalise** the first letter of every word in a sentence.</b> <span class="pbadge">A flag for the word start</span></summary><div class="body">
+<div class="grid2"><div><div class="jhead">Sample</div><div class="out jinp">learn java with kiot</div><div class="out">Learn Java With Kiot</div></div><div><div class="jhead">Hints</div><ol><li><code>start</code> is true at the beginning and after each space.</li><li>Upper-case the letter when <code>start</code> is true.</li></ol></div></div>
+<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">Scanner sc = new Scanner(System.in);
+String s = sc.nextLine();
+StringBuilder sb = new StringBuilder();
+boolean start = true;
+for (int i = 0; i &lt; s.length(); i++) {
+    char ch = s.charAt(i);
+    if (ch == ' ') {
+        start = true;
+        sb.append(ch);
+    } else if (start) {
+        sb.append(Character.toUpperCase(ch));
+        start = false;
+    } else {
+        sb.append(ch);
+    }
+}
+System.out.println(sb);</pre></div></details></div></details>
+</div>
+<div class="rv" data-kc="sbmanip"></div>
+</section>
+
+<section class="topic" id="window">
+  <h2><span class="num">05</span> Sliding window (introduction)</h2>
+  <p class="lead">A <b>window</b> is a block of neighbouring items. Instead of recomputing the answer for every block, you <b>slide</b> the block one step: add the item that enters, remove the item that leaves. One pass, no nested loop.</p>
+<div class="defcard rv"><div class="dh"><span>📘 Definition</span></div><dl class="defs"><dt>Window</dt><dd>A run of consecutive positions <code>left..right</code> in an array or String.</dd><dt>Fixed window</dt><dd>The size <code>k</code> never changes. Both ends move one step together.</dd><dt>Variable window</dt><dd>The size changes. <code>right</code> grows the window; <code>left</code> shrinks it when a rule is broken.</dd><dt>Slide</dt><dd>Move the window one step: <code>sum += new item - old item</code>.</dd></dl></div>
+<div class="analogy rv"><span class="ico">🌍</span><div><b>Real world: train window</b> You look at the countryside through a train window. The view shifts a little at a time: one new tree appears on the right, one disappears on the left. You never re-draw the whole picture.</div></div>
+<div class="tbl-wrap rv"><table class="t"><tr><th></th><th>Brute force</th><th>Sliding window</th></tr>
+<tr><td>Idea</td><td>Recompute each block from scratch</td><td>Update the previous block's answer</td></tr>
+<tr><td>Work per block</td><td>k steps</td><td>2 steps (add one, drop one)</td></tr>
+<tr><td>Total (n items, size k)</td><td>about n × k</td><td>about n</td></tr>
+<tr><td>n = 100 000, k = 1 000</td><td>about 100 million steps</td><td>about 100 thousand steps</td></tr>
+</table></div>
+<h3><span class="lbl anim">Visualizer</span> Fixed window: maximum sum of k numbers, or most vowels in k letters</h3>
+<div class="stage rv" data-demo="window"></div>
+<h3><span class="lbl ex">Program</span> Brute force versus sliding window (same answer)</h3>
+<div class="grid2 rv">
+<pre class="code">int[] a = {2, 1, 5, 1, 3, 2};
+int k = 3;
+int best1 = Integer.MIN_VALUE;
+for (int i = 0; i + k &lt;= a.length; i++) {
+    int s = 0;
+    for (int j = i; j &lt; i + k; j++)
+        s += a[j];
+    best1 = Math.max(best1, s);
+}
+int sum = 0;
+for (int i = 0; i &lt; k; i++)
+    sum += a[i];
+int best2 = sum;
+for (int i = k; i &lt; a.length; i++) {
+    sum += a[i] - a[i - k];
+    best2 = Math.max(best2, sum);
+}
+System.out.println(best1 + " " + best2);</pre>
+<div>
+<div class="out">9 9</div></div></div>
+<details class="fold rv" open><summary>Line-by-line explanation</summary><div class="body"><div class="tbl-wrap"><table class="t lbl-t"><tr><th>Line</th><th>What it does</th></tr>
+<tr><td class="mono">4–9</td><td>Brute force: an inner loop adds <code>k</code> numbers for <b>every</b> start position.</td></tr>
+<tr><td class="mono">10–12</td><td>Sliding window: compute the first window once.</td></tr>
+<tr><td class="mono">14–17</td><td>Each slide adds <code>a[i]</code> and subtracts <code>a[i - k]</code>: two operations.</td></tr>
+</table></div></div></details>
+<h3><span class="lbl anim">Visualizer</span> Variable window: longest substring without a repeated letter</h3>
+<div class="stage rv" data-demo="varwin"></div>
+<div class="tbl-wrap rv"><table class="t"><tr><th>Window type</th><th>Typical question</th><th>When the window moves</th></tr>
+<tr><td>Fixed size k</td><td>Maximum sum of k numbers; most vowels in k letters; average of every k</td><td>Both ends move one step each round</td></tr>
+<tr><td>Variable size</td><td>Longest substring without repeats; smallest block with sum ≥ target</td><td><code>right</code> always moves; <code>left</code> moves while a rule is broken</td></tr>
+</table></div>
+<div class="predict rv" data-answer="12"><div class="q">What is the output?</div><pre class="code" data-plain>int[] a = {4, 1, 7, 2, 9, 3};
+int k = 2, sum = 0;
+for (int i = 0; i &lt; k; i++)
+    sum += a[i];
+int best = sum;
+for (int i = k; i &lt; a.length; i++) {
+    sum += a[i] - a[i - k];
+    best = Math.max(best, sum);
+}
+System.out.println(best);</pre><div class="opts"><button>11</button><button>9</button><button>12</button><button>10</button></div><div class="why">Windows of 2: (4,1)=5, (1,7)=8, (7,2)=9, (2,9)=11, (9,3)=12. The best is <b>12</b>.</div></div>
+<h3><span class="lbl ex">Common mistakes</span> Spot these before they cost you marks</h3><div class="tbl-wrap rv"><table class="t"><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr>
+<tr><td>Loop <code>for (int i = k; ...)</code> but never computing the <b>first</b> window</td><td>The first block is missing; wrong answer</td><td>Compute the first window before the sliding loop</td></tr>
+<tr><td><code>a[i - k + 1]</code> instead of <code>a[i - k]</code> as the leaving item</td><td>Off by one: removes the wrong item</td><td>The item leaving is <code>a[i - k]</code></td></tr>
+<tr><td><code>k</code> larger than the array length</td><td><code>ArrayIndexOutOfBoundsException</code> in the first loop</td><td>Check <code>k &lt;= n</code> first</td></tr>
+<tr><td>Forgetting to update <code>best</code> inside the sliding loop</td><td>Only the last window is compared</td><td><code>best = Math.max(best, sum)</code> every round</td></tr>
+</table></div>
+<div class="ladder">
+<details class="fold rv"><summary><b>1. Read <code>n</code> numbers and <code>k</code>. Print the **maximum sum of k consecutive** numbers.</b> <span class="pbadge">Fixed window</span></summary><div class="body">
+<div class="grid2"><div><div class="jhead">Sample</div><div class="out jinp">6
+2 1 5 1 3 2
+3</div><div class="out">9</div></div><div><div class="jhead">Hints</div><ol><li>Sum the first k numbers.</li><li>Slide: add <code>a[i]</code>, subtract <code>a[i - k]</code>.</li><li>Keep the maximum.</li></ol></div></div>
+<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">Scanner sc = new Scanner(System.in);
+int n = sc.nextInt();
+int[] a = new int[n];
+for (int i = 0; i &lt; n; i++)
+    a[i] = sc.nextInt();
+int k = sc.nextInt();
+int sum = 0;
+for (int i = 0; i &lt; k; i++)
+    sum += a[i];
+int best = sum;
+for (int i = k; i &lt; n; i++) {
+    sum += a[i] - a[i - k];
+    best = Math.max(best, sum);
+}
+System.out.println(best);</pre></div></details></div></details>
+<details class="fold rv"><summary><b>2. Print the **average of every window** of size k (one decimal place).</b> <span class="pbadge">Fixed window, print each time</span></summary><div class="body">
+<div class="grid2"><div><div class="jhead">Sample</div><div class="out jinp">5
+1 3 2 6 4
+2</div><div class="out">2.0 2.5 4.0 5.0 </div></div><div><div class="jhead">Hints</div><ol><li>Print <code>sum / (double) k</code> after the first window and after each slide.</li><li>Use <code>printf("%.1f", ...)</code>.</li></ol></div></div>
+<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">Scanner sc = new Scanner(System.in);
+int n = sc.nextInt();
+int[] a = new int[n];
+for (int i = 0; i &lt; n; i++)
+    a[i] = sc.nextInt();
+int k = sc.nextInt();
+int sum = 0;
+for (int i = 0; i &lt; k; i++)
+    sum += a[i];
+System.out.printf("%.1f ", sum / (double) k);
+for (int i = k; i &lt; n; i++) {
+    sum += a[i] - a[i - k];
+    System.out.printf("%.1f ", sum / (double) k);
+}
+System.out.println();</pre></div></details></div></details>
+<details class="fold rv"><summary><b>3. Print the **largest number of vowels** in any block of k letters of a lowercase word.</b> <span class="pbadge">Fixed window on a String</span></summary><div class="body">
+<div class="grid2"><div><div class="jhead">Sample</div><div class="out jinp">abciiidef
+3</div><div class="out">3</div></div><div><div class="jhead">Hints</div><ol><li>Count vowels of the first k letters.</li><li>On each slide: +1 if the new letter is a vowel, −1 if the old one was.</li></ol></div></div>
+<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">Scanner sc = new Scanner(System.in);
+String s = sc.next();
+int k = sc.nextInt();
+int cnt = 0;
+for (int i = 0; i &lt; k; i++)
+    if ("aeiou".indexOf(s.charAt(i)) &gt;= 0)
+        cnt++;
+int best = cnt;
+for (int i = k; i &lt; s.length(); i++) {
+    if ("aeiou".indexOf(s.charAt(i)) &gt;= 0)
+        cnt++;
+    if ("aeiou".indexOf(s.charAt(i - k)) &gt;= 0)
+        cnt--;
+    best = Math.max(best, cnt);
+}
+System.out.println(best);</pre></div></details></div></details>
+<details class="fold rv"><summary><b>4. Print the **length of the longest block of 1s** in a 0/1 array.</b> <span class="pbadge">Variable window (or a running counter)</span></summary><div class="body">
+<div class="grid2"><div><div class="jhead">Sample</div><div class="out jinp">10
+1 1 0 1 1 1 0 1 1 0</div><div class="out">3</div></div><div><div class="jhead">Hints</div><ol><li><code>run</code> counts the current block of 1s.</li><li>A 0 resets it to 0. Keep the maximum.</li></ol></div></div>
+<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">Scanner sc = new Scanner(System.in);
+int n = sc.nextInt();
+int run = 0, best = 0;
+for (int i = 0; i &lt; n; i++) {
+    int x = sc.nextInt();
+    run = x == 1 ? run + 1 : 0;
+    best = Math.max(best, run);
+}
+System.out.println(best);</pre></div></details></div></details>
+<details class="fold rv"><summary><b>5. Print the **length of the longest substring without repeating letters**.</b> <span class="pbadge">Variable window with a seen array</span></summary><div class="body">
+<div class="grid2"><div><div class="jhead">Sample</div><div class="out jinp">abcabcbb</div><div class="out">3</div></div><div><div class="jhead">Hints</div><ol><li>Grow <code>right</code> one letter at a time.</li><li>While the letter is already seen, remove <code>s[left]</code> and move <code>left</code>.</li></ol></div></div>
+<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">Scanner sc = new Scanner(System.in);
+String s = sc.next();
+boolean[] seen = new boolean[26];
+int left = 0, best = 0;
+for (int right = 0; right &lt; s.length(); right++) {
+    while (seen[s.charAt(right) - 'a']) {
+        seen[s.charAt(left) - 'a'] = false;
+        left++;
+    }
+    seen[s.charAt(right) - 'a'] = true;
+    best = Math.max(best, right - left + 1);
+}
+System.out.println(best);</pre></div></details></div></details>
+</div>
+<div class="rv" data-kc="window"></div>
+</section>
+
+<section class="topic" id="pick">
+  <h2><span class="num">06</span> Choosing the technique</h2>
+  <p class="lead">Before you write a loop, read the problem and look for the <b>clue words</b>. The right tool often decides the whole solution.</p>
+<div class="tbl-wrap rv"><table class="t"><tr><th>Clue in the problem</th><th>Tool</th><th>Time</th></tr>
+<tr><td>Is it a digit / letter / upper case? Count letters, digits, spaces</td><td><b>Character</b> methods + counters</td><td>O(n)</td></tr>
+<tr><td>How many times? Most frequent? Anagram? First non-repeating? Duplicate?</td><td><b>Frequency array</b> (<code>cnt[ch - 'a']</code>)</td><td>O(n)</td></tr>
+<tr><td>Reverse, remove, compress, capitalise, rebuild text</td><td><b>StringBuilder</b> (append what you keep)</td><td>O(n)</td></tr>
+<tr><td>Palindrome or symmetry</td><td>Two pointers, or compare with the reverse</td><td>O(n)</td></tr>
+<tr><td>k in a row; longest / shortest block with a rule</td><td><b>Sliding window</b></td><td>O(n)</td></tr>
+<tr><td>Building a long text with <code>+</code> in a loop</td><td>Replace <code>+</code> by <b>StringBuilder</b></td><td>O(n) not O(n²)</td></tr>
+</table></div>
+<div class="grid2 rv"><div class="callout"><b>Before you code</b><br>1. What is asked: a count, a new String, a yes/no, a best block?<br>2. Which characters can appear: only a–z, or anything?<br>3. Does the order of the answer matter?<br>4. Write the brute force in words, then ask what it repeats.</div><div class="callout ok"><b>Edge cases to test</b><br>• empty or one-letter word<br>• all letters equal (<code>aaaa</code>)<br>• capital letters and spaces<br>• k equal to the length<br>• no answer (print the right message)</div></div>
+<div class="predict rv" data-answer="4"><div class="q">What is the output?</div><pre class="code" data-plain>String s = "abcabcbb";
+int[] cnt = new int[26];
+int best = 0;
+for (int i = 0; i &lt; s.length(); i++) {
+    cnt[s.charAt(i) - 'a']++;
+    best = Math.max(best, cnt[s.charAt(i) - 'a']);
+}
+System.out.println(best);</pre><div class="opts"><button>3</button><button>4</button><button>2</button><button>8</button></div><div class="why">The letter <code>b</code> appears 4 times (positions 1, 4, 6, 7), the highest count.</div></div>
+<div class="predict rv" data-answer="WH"><div class="q">What is the output?</div><pre class="code" data-plain>String s = "Hello World";
+StringBuilder sb = new StringBuilder();
+for (int i = 0; i &lt; s.length(); i++) {
+    char ch = s.charAt(i);
+    if (Character.isUpperCase(ch))
+        sb.append(ch);
+}
+System.out.println(sb.reverse());</pre><div class="opts"><button>WH</button><button>HW</button><button>Hello</button><button>dlroW olleH</button></div><div class="why">The capital letters are H and W in that order: <code>HW</code>. Reversed: <code>WH</code>.</div></div>
+<h3><span class="lbl ex">Common mistakes</span> Spot these before they cost you marks</h3><div class="tbl-wrap rv"><table class="t"><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr>
+<tr><td>Using a nested loop to count each letter</td><td>O(n²), slow for long text</td><td>One pass with a counter array</td></tr>
+<tr><td>Using <code>s = s + ch</code> inside a loop of 100 000 steps</td><td>Creates 100 000 objects</td><td><code>StringBuilder.append</code></td></tr>
+<tr><td>Using a size-26 counter array for mixed case or symbols</td><td>Negative or too large index</td><td>Normalise with <code>toLowerCase()</code>, or use size 128</td></tr>
+<tr><td>Sliding window with <code>left</code> and <code>right</code> mixed up</td><td>Window length off by one</td><td>Length = <code>right - left + 1</code></td></tr>
+</table></div>
+<div class="rv" data-kc="pick"></div>
+</section>
+
+</main>
+</div>
+
+<script>
+/* KIOT Training Visualizers — shared behaviour */
+(function () {
+  const root = document.documentElement;
+
+  /* ---------- theme ---------- */
+  let saved = null;
+  try { saved = localStorage.getItem("kiot-theme"); } catch (e) {}
+  if (saved) root.dataset.theme = saved;
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-theme-toggle]");
+    if (!b) return;
+    root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
+    try { localStorage.setItem("kiot-theme", root.dataset.theme); } catch (e) {}
+  });
+
+  /* ---------- Java syntax highlighter (patched) ---------- */
+  const KW = new Set("abstract assert break case catch class const continue default do else enum extends final finally for goto if implements import instanceof interface native new package private protected public return static strictfp super switch synchronized this throw throws transient try volatile while true false null var".split(" "));
+  const TY = new Set("int char float double long short byte boolean void String StringBuilder StringBuffer Character Scanner System Math Object Integer Double Arrays List ArrayList".split(" "));
+  const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  function hlLine(line) {
+    if (/^\s*#/.test(line) && !/^\s*#\s*\w+\s*:/.test(line) && /^\s*#(include|define)/.test(line)) return `<span class="tk-pp">${esc(line)}</span>`;
+    const re = /(\/\/.*$|\/\*.*?\*\/)|("(?:\\.|[^"\\])*")|('(?:\\.|[^'\\])*')|(\b\d+(?:\.\d+)?[fFuUlL]*\b|\b0x[0-9a-fA-F]+\b)|([A-Za-z_]\w*)(?=\s*\()|([A-Za-z_]\w*)/g;
+    let out = "", last = 0, m;
+    while ((m = re.exec(line))) {
+      out += esc(line.slice(last, m.index));
+      const t = m[0];
+      if (m[1]) out += `<span class="tk-com">${esc(t)}</span>`;
+      else if (m[2] || m[3]) out += `<span class="tk-str">${esc(t)}</span>`;
+      else if (m[4]) out += `<span class="tk-num">${esc(t)}</span>`;
+      else if (m[5]) out += KW.has(t) ? `<span class="tk-kw">${t}</span>` : TY.has(t) ? `<span class="tk-ty">${t}</span>` : `<span class="tk-fn">${t}</span>`;
+      else out += KW.has(t) ? `<span class="tk-kw">${t}</span>` : TY.has(t) ? `<span class="tk-ty">${t}</span>` : t;
+      last = re.lastIndex;
+    }
+    return out + esc(line.slice(last));
+  }
+  function highlight(pre) {
+    const src = pre.textContent.replace(/^\n/, "").replace(/\s+$/, "");
+    pre.innerHTML = src.split("\n").map((l) => `<span class="ln">${hlLine(l) || " "}</span>`).join("");
+  }
+  window.KIOT = window.KIOT || {};
+  KIOT.highlight = highlight;
+  KIOT.hlLine = hlLine;
+  KIOT.esc = esc;
+
+  /* ---------- Step player ----------
+     KIOT.player(container, {steps:[{cap, hl:[lineIdx]}], render(i), code: preEl, auto:ms}) */
+  KIOT.player = function (host, opt) {
+    const steps = opt.steps;
+    host.classList.add("player");
+    host.innerHTML = `
+      <div class="schips" role="group" aria-label="Animation steps">${steps.map((st, k) => `<button type="button" data-k="${k}"><i>${k + 1}</i>${st.label || "Step " + (k + 1)}</button>`).join("")}</div>
+      <div class="cap" aria-live="polite"></div>
+      <div class="pctl">
+        <button class="btn sm" data-a="reset" title="Back to the first step">⏮ Reset</button>
+        <button class="btn sm" data-a="prev" title="Previous step (←)">◀ Previous</button>
+        <button class="btn sm primary" data-a="next" title="Next step (→)">Next Step ▶</button>
+        <button class="btn sm" data-a="play" title="Play / pause the animation">▶ Play</button>
+        <span class="cnt"></span>
+      </div>`;
+    const cap = host.querySelector(".cap"), cnt = host.querySelector(".cnt"), chips = [...host.querySelectorAll(".schips button")];
+    let i = 0, timer = null;
+    function go(n) {
+      i = Math.max(0, Math.min(steps.length - 1, n));
+      const s = steps[i];
+      cap.innerHTML = s.cap;
+      cnt.textContent = `Step ${i + 1} of ${steps.length}`;
+      chips.forEach((c, k) => { c.classList.toggle("seen", k < i); c.classList.toggle("cur", k === i); });
+      const cc = chips[i]; if (cc && cc.parentElement.scrollWidth > cc.parentElement.clientWidth) cc.parentElement.scrollTo({ left: cc.offsetLeft - 40, behavior: "smooth" });
+      if (opt.code) {
+        const lines = opt.code.querySelectorAll(".ln");
+        lines.forEach((l, k) => l.classList.toggle("hl", (s.hl || []).includes(k)));
+      }
+      host.querySelector('[data-a="prev"]').disabled = i === 0;
+      host.querySelector('[data-a="next"]').disabled = i === steps.length - 1;
+      opt.render(i, s);
+    }
+    function stop() { clearInterval(timer); timer = null; const pb = host.querySelector('[data-a="play"]'); pb.classList.remove("on"); pb.textContent = "▶ Play"; }
+    host.addEventListener("click", (e) => {
+      const chip = e.target.closest(".schips button"); if (chip) { stop(); go(+chip.dataset.k); return; }
+      const a = e.target.closest("[data-a]"); if (!a) return;
+      const act = a.dataset.a;
+      if (act === "reset") { stop(); go(0); }
+      if (act === "prev") { stop(); go(i - 1); }
+      if (act === "next") { stop(); go(i + 1); }
+      if (act === "play") {
+        if (timer) return stop();
+        if (i === steps.length - 1) go(0);
+        a.classList.add("on"); a.textContent = "⏸ Pause";
+        timer = setInterval(() => { if (i >= steps.length - 1) stop(); else go(i + 1); }, opt.auto || 2200);
+      }
+    });
+    go(0);
+    return { go, stop, get i() { return i; } };
+  };
+
+  /* ---------- predict-then-reveal ---------- */
+  function wirePredict(p) {
+    const ans = p.dataset.answer;
+    p.querySelectorAll(".opts button").forEach((b) => {
+      b.addEventListener("click", () => {
+        if (b.textContent.trim() === ans) {
+          b.classList.add("right");
+          p.querySelectorAll(".opts button").forEach((x) => { if (x.textContent.trim() === ans) x.classList.add("right"); });
+          p.classList.add("done");
+        } else {
+          b.classList.add("wrong");
+          setTimeout(() => b.classList.remove("wrong"), 400);
+          p.dataset.tries = (+p.dataset.tries || 0) + 1;
+          if (+p.dataset.tries >= 2) { p.querySelectorAll(".opts button").forEach((x) => { if (x.textContent.trim() === ans) x.classList.add("right"); }); p.classList.add("done"); }
+        }
+      });
+    });
+  }
+
+  /* ---------- one-topic-at-a-time lessons ---------- */
+  function setupLessons() {
+    const secs = [...document.querySelectorAll("main section.topic[id]")];
+    const toc = document.querySelector(".toc");
+    if (!secs.length || !toc) return;
+    const title = (sec) => sec.querySelector("h2").textContent.replace(/^\s*\d+\s*/, "").trim();
+    let pref = "one"; try { pref = localStorage.getItem("kiot-view") || "one"; } catch (e) {}
+    document.body.classList.toggle("one-topic", pref === "one");
+    secs.forEach((sec, k) => {
+      const eb = document.createElement("div"); eb.className = "lesson-eyebrow";
+      eb.textContent = `${document.body.dataset.lesson || "Lesson"} · Topic ${k + 1} of ${secs.length}`;
+      sec.prepend(eb);
+      const prev = secs[k - 1], next = secs[k + 1];
+      const nav = document.createElement("nav"); nav.className = "topic-nav"; nav.setAttribute("aria-label", "Previous and next topic");
+      nav.innerHTML = (prev ? `<a href="#${prev.id}"><small>← Previous</small>${title(prev)}</a>` : `<span></span>`) +
+        (next ? `<a class="next" href="#${next.id}"><small>Next →</small>${title(next)}</a>` : (document.body.dataset.next ? `<a class="next" href="${document.body.dataset.next}"><small>Up next →</small>${document.body.dataset.nextTitle || "Next session"}</a>` : `<span></span>`));
+      sec.appendChild(nav);
+    });
+    const tocLinks = [...toc.querySelectorAll("a[href^='#']")];
+    tocLinks.forEach((a) => { const k = secs.findIndex((x) => "#" + x.id === a.getAttribute("href")); if (k >= 0 && !a.querySelector(".num-i")) a.innerHTML = `<span class="num-i">${String(k + 1).padStart(2, "0")}</span>` + a.textContent.replace(/^\s*\d+\s*·\s*/, ""); });
+    const main = document.querySelector("main");
+    const sel = document.createElement("select"); sel.className = "msel"; sel.setAttribute("aria-label", "Choose topic");
+    sel.innerHTML = secs.map((x, k) => `<option value="${x.id}">${k + 1}. ${title(x)}</option>`).join("");
+    sel.onchange = () => { location.hash = sel.value; };
+    main.prepend(sel);
+    function show(scroll) {
+      const id = location.hash.slice(1);
+      let k = secs.findIndex((x) => x.id === id);
+      if (k < 0) {
+        if (id && document.getElementById(id) && document.body.classList.contains("one-topic")) { // deep link inside a section
+          const host = document.getElementById(id).closest("section.topic"); k = secs.indexOf(host);
+        }
+        if (k < 0) k = 0;
+      }
+      secs.forEach((x, j) => x.classList.toggle("current", j === k));
+      document.body.classList.toggle("first-topic", k === 0);
+      tocLinks.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#" + secs[k].id));
+      sel.value = secs[k].id;
+      if (scroll && document.body.classList.contains("one-topic")) scrollTo({ top: 0, behavior: "auto" });
+      else if (scroll) secs[k].scrollIntoView();
+      document.querySelectorAll("section.topic.current .rv").forEach((el) => el.classList.add("in"));
+    }
+    addEventListener("hashchange", () => show(true));
+    show(false);
+    document.querySelectorAll("[data-view-toggle]").forEach((b) => b.addEventListener("click", () => {
+      const one = !document.body.classList.contains("one-topic");
+      document.body.classList.toggle("one-topic", one);
+      try { localStorage.setItem("kiot-view", one ? "one" : "all"); } catch (e) {}
+      show(true);
+    }));
+    KIOT.lessonMode = () => document.body.classList.contains("one-topic");
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll("pre.code").forEach((pre) => {
+      highlight(pre);
+      if (pre.hasAttribute("data-plain")) return;
+      pre.classList.add("nums");
+      const raw = pre.innerText;
+      const w = document.createElement("div"); w.className = "codewrap";
+      pre.replaceWith(w); w.appendChild(pre);
+      const b = document.createElement("button"); b.type = "button"; b.className = "copy"; b.textContent = "Copy";
+      b.onclick = async () => {
+        try { await navigator.clipboard.writeText(raw); }
+        catch (e) { const r = document.createRange(); r.selectNodeContents(pre); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }
+        b.textContent = "Copied ✓"; b.classList.add("done"); setTimeout(() => { b.textContent = "Copy"; b.classList.remove("done"); }, 1500);
+      };
+      w.appendChild(b);
+    });
+    setupLessons();
+    document.querySelectorAll(".predict").forEach(wirePredict);
+
+    /* reading progress */
+    const bar = document.createElement("div"); bar.className = "progress"; document.body.appendChild(bar);
+    const onScroll = () => {
+      const h = document.documentElement.scrollHeight - innerHeight;
+      bar.style.width = (h > 0 ? (scrollY / h) * 100 : 0) + "%";
+    };
+    const top = document.createElement("button"); top.className = "totop"; top.title = "Back to top"; top.setAttribute("aria-label", "Back to top"); top.textContent = "↑";
+    top.onclick = () => scrollTo({ top: 0, behavior: "smooth" }); document.body.appendChild(top);
+    addEventListener("scroll", () => { onScroll(); top.classList.toggle("show", scrollY > 900); }, { passive: true }); onScroll();
+
+    /* TOC scroll-spy */
+    const links = [...document.querySelectorAll(".toc a[href^='#']")];
+    if (links.length && "IntersectionObserver" in window) {
+      const map = new Map(links.map((a) => [a.getAttribute("href").slice(1), a]));
+      const io = new IntersectionObserver((ents) => {
+        ents.forEach((en) => {
+          if (en.isIntersecting && !document.body.classList.contains("one-topic")) { links.forEach((l) => l.classList.remove("active")); const a = map.get(en.target.id); if (a) a.classList.add("active"); }
+        });
+      }, { rootMargin: "-30% 0px -60% 0px" });
+      map.forEach((_, id) => { const s = document.getElementById(id); if (s) io.observe(s); });
+    }
+
+    /* reveal on scroll */
+    if ("IntersectionObserver" in window) {
+      const rio = new IntersectionObserver((ents) => ents.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("in"); rio.unobserve(en.target); } }), { threshold: 0.08 });
+      document.querySelectorAll(".rv").forEach((el) => rio.observe(el));
+    } else document.querySelectorAll(".rv").forEach((el) => el.classList.add("in"));
+
+    /* keyboard: → / ← drive the player nearest the viewport centre */
+    addEventListener("keydown", (e) => {
+      if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      const ps = [...document.querySelectorAll(".player")];
+      let best = null, bd = 1e9;
+      ps.forEach((p) => { const r = p.getBoundingClientRect(); const d = Math.abs(r.top + r.height / 2 - innerHeight / 2); if (r.bottom > 0 && r.top < innerHeight && d < bd) { bd = d; best = p; } });
+      if (!best) return;
+      e.preventDefault();
+      best.querySelector(e.key === "ArrowRight" ? '[data-a="next"]' : '[data-a="prev"]').click();
+    });
+  });
+})();
+</script>
+<script>
+/* ===== Java Day 1 visualizer: engine (flowchart, lab, knowledge check, planner) ===== */
+(function () {
+  "use strict";
+  const JV = (window.JV = { demos: {}, quiz: {}, done: {}, KEYS: ["charcls", "freq", "sbmanip", "window", "pick"] });
+  const esc = (s) => KIOT.esc(String(s)).replace(/"/g, "&quot;");
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+  const fmt = (t) => esc(t).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\n/g, "<br>");
+  let _u = 0; const uid = () => ++_u;
+  Object.assign(JV, { esc, $, $$, fmt, uid });
+
+  /* ---------- Flowchart (SVG) ----------
+     spec: {w,h,label,lanes:[{x,y,w,h,t}],nodes:[{id,t:start|end|proc|dec|io,x,y,txt,w?,h?}],
+            edges:[{a,b,f:'t|b|l|r',t:'t|b|l|r',via:[[x,y]],l:'Yes',lp:[x,y],id?}]}  */
+  JV.flow = function (spec) {
+    const k = uid(), D = { start: [124, 38], end: [124, 38], proc: [176, 46], dec: [196, 80], io: [184, 46] };
+    const N = {};
+    spec.nodes.forEach((n) => { const d = D[n.t] || D.proc; N[n.id] = Object.assign({ w: d[0], h: d[1] }, n); });
+    const anc = (n, s) => (s === "t" ? [n.x, n.y - n.h / 2] : s === "b" ? [n.x, n.y + n.h / 2] : s === "l" ? [n.x - n.w / 2, n.y] : [n.x + n.w / 2, n.y]);
+    const vert = (s) => s === "t" || s === "b";
+    function route(e) {
+      const A = N[e.a], B = N[e.b], f = e.f || "b", t = e.t || "t", p = anc(A, f), q = anc(B, t);
+      if (e.via) return [p, ...e.via, q];
+      if (vert(f) && vert(t)) { const my = (p[1] + q[1]) / 2; return p[0] === q[0] ? [p, q] : [p, [p[0], my], [q[0], my], q]; }
+      if (!vert(f) && !vert(t)) { const mx = (p[0] + q[0]) / 2; return p[1] === q[1] ? [p, q] : [p, [mx, p[1]], [mx, q[1]], q]; }
+      return vert(f) ? [p, [p[0], q[1]], q] : [p, [q[0], p[1]], q];
+    }
+    let s = `<svg viewBox="0 0 ${spec.w} ${spec.h}" role="img" aria-label="${esc(spec.label || "Flowchart")}" style="max-width:${spec.w}px">`;
+    s += `<defs><marker id="ma${k}" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--ink3)"/></marker><marker id="mb${k}" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--brand)"/></marker></defs>`;
+    (spec.lanes || []).forEach((l) => { s += `<g class="lane"><rect x="${l.x}" y="${l.y}" width="${l.w}" height="${l.h}" rx="16"/><text x="${l.x + 14}" y="${l.y + 20}">${esc(l.t)}</text></g>`; });
+    spec.edges.forEach((e) => {
+      const pts = route(e), id = e.id || e.a + ">" + e.b, d = "M" + pts.map((p) => p.join(" ")).join("L");
+      s += `<path class="fe" data-id="${id}" d="${d}" marker-end="url(#ma${k})"/>`;
+      if (e.l) {
+        const f = e.f || "b", p = pts[0], lp = e.lp || [p[0] + (f === "l" ? -8 : 9), p[1] + (f === "b" ? 15 : f === "t" ? -9 : -8)];
+        s += `<text class="fl" data-lid="${id}" x="${lp[0]}" y="${lp[1]}" text-anchor="${f === "l" ? "end" : "start"}">${esc(e.l)}</text>`;
+      }
+    });
+    spec.nodes.forEach((n0) => {
+      const n = N[n0.id], x = n.x, y = n.y, w = n.w, h = n.h; let shape;
+      if (n.t === "start" || n.t === "end") shape = `<rect class="sh" x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="${h / 2}"/>`;
+      else if (n.t === "dec") shape = `<polygon class="sh" points="${x},${y - h / 2} ${x + w / 2},${y} ${x},${y + h / 2} ${x - w / 2},${y}"/>`;
+      else if (n.t === "io") shape = `<polygon class="sh" points="${x - w / 2 + 14},${y - h / 2} ${x + w / 2},${y - h / 2} ${x + w / 2 - 14},${y + h / 2} ${x - w / 2},${y + h / 2}"/>`;
+      else shape = `<rect class="sh" x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="8"/>`;
+      const L = String(n.txt).split("\n"), lh = 15;
+      const text = L.map((t, i) => `<text x="${x}" y="${y - ((L.length - 1) * lh) / 2 + i * lh}">${esc(t)}</text>`).join("");
+      s += `<g class="fn ${n.t}" data-id="${n.id}">${shape}${text}</g>`;
+    });
+    s += "</svg>";
+    const el = document.createElement("div"); el.className = "jflow"; el.innerHTML = s;
+    const gs = {}, ps = {}, ls = {};
+    $$(".fn", el).forEach((g) => (gs[g.dataset.id] = g));
+    $$(".fe", el).forEach((p) => (ps[p.dataset.id] = p));
+    $$(".fl", el).forEach((t) => (ls[t.dataset.lid] = t));
+    function set(st) {
+      st = st || {}; const seen = new Set(st.seen || []), on = new Set(st.edges || []);
+      Object.keys(gs).forEach((id) => { gs[id].classList.toggle("cur", id === st.cur); gs[id].classList.toggle("seen", seen.has(id) && id !== st.cur); });
+      Object.keys(ps).forEach((id) => { const o = on.has(id); ps[id].classList.toggle("on", o); ps[id].setAttribute("marker-end", `url(#${o ? "mb" : "ma"}${k})`); if (ls[id]) ls[id].classList.toggle("on", o); });
+    }
+    return { el, set };
+  };
+  /* flow state for step i of a node path */
+  JV.at = (path, i, keepSeen) => ({ cur: path[i], seen: keepSeen === false ? [] : path.slice(0, i), edges: i > 0 ? [path[i - 1] + ">" + path[i]] : [] });
+
+  /* ---------- Lab: code + (flowchart) + variables + output + step player ---------- */
+  JV.lab = function (host, cfg) {
+    host.classList.add("jlab");
+    const inputs = cfg.inputs || [], hasFlow = !!cfg.flow, hasExtra = !!cfg.extra;
+    const mk = (i) => {
+      i._id = "in" + uid();
+      if (i.type === "select") return `<label for="${i._id}">${i.label}</label><select id="${i._id}">${i.opts.map((o) => { const v = Array.isArray(o) ? o[0] : o, t = Array.isArray(o) ? o[1] : o; return `<option value="${esc(v)}"${String(v) === String(i.def) ? " selected" : ""}>${esc(t)}</option>`; }).join("")}</select>`;
+      if (i.type === "text") return `<label for="${i._id}">${i.label}</label><input id="${i._id}" type="text" value="${esc(i.def)}" maxlength="${i.max || 24}" style="width:${i.w || 140}px">`;
+      return `<label for="${i._id}">${i.label}</label><input id="${i._id}" type="number" value="${i.def}" min="${i.min}" max="${i.max}" style="width:${i.w || 84}px">`;
+    };
+    host.innerHTML =
+      (inputs.length ? `<div class="ctrls">${inputs.map(mk).join("")}${cfg.note ? `<span class="muted">${cfg.note}</span>` : ""}</div>` : "") +
+      `<div class="jgrid${hasFlow || hasExtra ? "" : " single"}"><div class="jl"><div class="jhead">Java code</div><pre class="code" data-plain></pre><div class="jphase"></div></div>` +
+      (hasFlow || hasExtra ? `<div class="jr">${hasFlow ? `<div><div class="jhead">Flowchart</div><div class="jfh"></div></div>` : ""}${hasExtra ? `<div class="jxh"></div>` : ""}</div>` : "") +
+      `</div><div class="jstate"><div class="jvars"></div><div class="jheap"></div></div><div class="out" aria-live="polite"></div><div class="jpl"></div>`;
+    const pre = $("pre.code", host), jfh = $(".jfh", host), jxh = $(".jxh", host), jph = $(".jphase", host), jvars = $(".jvars", host), jheap = $(".jheap", host), out = $(".out", host), plHost = $(".jpl", host);
+    let player = null, flowObj = null, prev = {};
+    function vals() {
+      const v = {};
+      inputs.forEach((i) => {
+        const el = document.getElementById(i._id);
+        if (i.type === "select" || i.type === "text") v[i.id] = el.value;
+        else { let n = parseInt(el.value, 10); if (!isFinite(n)) n = i.def; v[i.id] = Math.max(i.min, Math.min(i.max, n)); }
+      });
+      return v;
+    }
+    function render(i, s) {
+      if (flowObj) flowObj.set(s.flow);
+      const now = {};
+      jvars.innerHTML = (s.vars || []).map((x) => {
+        now[x.n] = String(x.v);
+        const cls = !(x.n in prev) ? "new" : prev[x.n] !== now[x.n] ? "chg" : "";
+        return `<div class="vbox ${cls}"><i>${esc(x.t || "")}${x.s ? " · " + esc(x.s) : ""}</i><b>${esc(x.n)}</b><em>${esc(x.v)}</em></div>`;
+      }).join("");
+      prev = now;
+      jheap.innerHTML = (s.heap || []).map((x) => `<div class="hbox"><small>heap object</small><b>${esc(x.a)}</b><em>${esc(x.v)}</em></div>`).join("");
+      out.textContent = s.out || "";
+      jph.innerHTML = (s.phase ? `<span class="ph ph-${esc(s.phase.toLowerCase())}">${esc(s.phase)}</span>` : "") + (s.chips || []).map((c) => `<span class="jchip"><b>${esc(c[0])}</b>${esc(c[1])}</span>`).join("");
+      if (jxh) {
+        if (s.stack) jxh.innerHTML = `<div class="jhead">Call stack (top = running)</div><div class="jstack">${s.stack.slice().reverse().map((f, k) => `<div class="frame${k === 0 ? " top" : ""}"><b>${esc(f.n)}</b><br>${(f.rows || []).map((r) => `<span>${esc(r[0])} = <em>${esc(r[1])}</em></span>`).join("")}</div>`).join("")}</div>`;
+        else jxh.innerHTML = s.extra || "";
+      }
+    }
+    function build() {
+      const v = vals(); if (player) player.stop();
+      const code = typeof cfg.code === "function" ? cfg.code(v) : cfg.code;
+      pre.textContent = code.join("\n"); KIOT.highlight(pre); pre.classList.add("nums");
+      if (hasFlow) { flowObj = JV.flow(typeof cfg.flow === "function" ? cfg.flow(v) : cfg.flow); jfh.replaceChildren(flowObj.el); }
+      prev = {};
+      player = KIOT.player(plHost, { code: pre, steps: cfg.make(v), auto: cfg.auto || 1900, render });
+    }
+    inputs.forEach((i) => host.addEventListener("input", (e) => { if (e.target.id === i._id) build(); }));
+    host.addEventListener("change", (e) => { if (inputs.some((i) => i._id === e.target.id)) build(); });
+    build();
+    return { rebuild: build };
+  };
+
+  /* ---------- Knowledge check ---------- */
+  function codeBlock(src) { const p = document.createElement("pre"); p.className = "code"; p.setAttribute("data-plain", ""); p.textContent = src; KIOT.highlight(p); p.classList.add("nums"); return p; }
+  JV.kc = function (host, key) {
+    const Q = JV.quiz[key]; if (!Q) return;
+    const st = { mcq: 0, pred: 0, ans: 0, total: Q.mcq.length + Q.pred.length };
+    host.classList.add("kc");
+    host.innerHTML = `<h3>Knowledge check <span class="muted">· 5 MCQs · 2 output predictions · 2 coding challenges · 1 concept question</span></h3>
+      <div class="kcbar"><button class="btn sm on" data-t="mcq">5 MCQs</button><button class="btn sm" data-t="pred">2 Output prediction</button><button class="btn sm" data-t="code">2 Coding challenges</button><button class="btn sm" data-t="con">1 Concept</button><span class="kcscore"></span></div>
+      <div class="kcpanel"></div>
+      <div class="kcfoot"><button class="btn sm" data-done>✓ Mark this topic complete</button><span class="muted kcmsg"></span></div>`;
+    const panel = $(".kcpanel", host), score = $(".kcscore", host), msg = $(".kcmsg", host);
+    const upd = () => {
+      score.textContent = `MCQ ${st.mcq}/${Q.mcq.length} · Predict ${st.pred}/${Q.pred.length}`;
+      if (st.ans === st.total) msg.textContent = st.mcq + st.pred === st.total ? "Perfect score. Mark the topic complete." : "All answered. Re-read the explanations, then mark the topic complete.";
+    };
+    function quiz(list, kind, label) {
+      return list.map((q, n) => {
+        const d = document.createElement("div"); d.className = "qz";
+        d.innerHTML = `<div class="qt"><small>${label} ${n + 1}</small>${fmt(q.q)}</div><div class="opts">${q.o.map((o, i) => `<button type="button" data-i="${i}">${fmt(o)}</button>`).join("")}</div><div class="fb"></div>`;
+        if (q.code) $(".qt", d).after(codeBlock(q.code));
+        $$("button", d).forEach((b) => b.addEventListener("click", () => {
+          if (d.classList.contains("done")) return;
+          const i = +b.dataset.i, ok = i === q.a;
+          b.classList.add(ok ? "right" : "wrong"); if (!ok) $$("button", d)[q.a].classList.add("right");
+          d.classList.add("done"); st.ans++; if (ok) st[kind]++;
+          $(".fb", d).innerHTML = `<b class="${ok ? "ok" : "no"}">${ok ? "✓ Correct." : "✗ Not quite."}</b> ${fmt(q.e)}`; upd();
+        }));
+        return d;
+      });
+    }
+    function codes() {
+      return Q.code.map((c, n) => {
+        const d = document.createElement("div"); d.className = "qz";
+        d.innerHTML = `<div class="qt"><small>Coding challenge ${n + 1}</small>${fmt(c.t)}</div>
+          <div class="sample">${c.inp ? `<div class="out inp">${esc(c.inp)}</div>` : ""}<div class="out">${esc(c.out)}</div></div>
+          <div class="chiprow2"><button type="button" data-h>💡 Hint</button><button type="button" data-s>Show solution</button></div>
+          <div class="fb"><b class="ok">Hint:</b> ${fmt(c.h)}</div><div class="sol"></div>`;
+        $("[data-h]", d).onclick = () => d.classList.toggle("done");
+        $("[data-s]", d).onclick = () => { const o = d.classList.toggle("open"); $("[data-s]", d).textContent = o ? "Hide solution" : "Show solution"; };
+        $(".sol", d).append(codeBlock(c.sol));
+        if (c.why) { const p = document.createElement("p"); p.className = "note"; p.innerHTML = fmt(c.why); $(".sol", d).append(p); }
+        return d;
+      });
+    }
+    function concept() {
+      const d = document.createElement("div"); d.className = "qz";
+      d.innerHTML = `<div class="qt"><small>Concept question</small>${fmt(Q.con.q)}</div><textarea placeholder="Write your answer in your own words, then compare with the model answer." aria-label="Your answer"></textarea>
+        <div class="chiprow2" style="margin-top:10px"><button type="button" data-s>Show model answer</button></div><div class="sol"><div class="verdict ok">${fmt(Q.con.a)}</div></div>`;
+      $("[data-s]", d).onclick = () => { const o = d.classList.toggle("open"); $("[data-s]", d).textContent = o ? "Hide model answer" : "Show model answer"; };
+      return [d];
+    }
+    const tabs = { mcq: () => quiz(Q.mcq, "mcq", "MCQ"), pred: () => quiz(Q.pred, "pred", "Predict the output"), code: codes, con: concept };
+    const cache = {};
+    function show(t) { $$(".kcbar [data-t]", host).forEach((b) => b.classList.toggle("on", b.dataset.t === t)); cache[t] = cache[t] || tabs[t](); panel.replaceChildren(...cache[t]); }
+    $(".kcbar", host).addEventListener("click", (e) => { const b = e.target.closest("[data-t]"); if (b) show(b.dataset.t); });
+    $("[data-done]", host).onclick = () => JV.setDone(key, !JV.done[key]);
+    show("mcq"); upd(); JV.syncDone();
+  };
+
+  /* ---------- Planner & progress ---------- */
+  JV.PLAN = [
+ {
+  "k": "charcls",
+  "t": "Character class methods",
+  "sub": [
+   "isDigit, isLetter, isUpperCase",
+   "ch - '0' and ch - 'a'",
+   "Caesar shift",
+   "Problem ladder (5 problems)"
+  ],
+  "obj": "Classify and convert single characters with the Character class and char arithmetic.",
+  "m": 35,
+  "pr": "Count letters and digits · toggle case · Caesar · password check"
+ },
+ {
+  "k": "freq",
+  "t": "Frequency arrays",
+  "sub": [
+   "cnt[ch - 'a']++",
+   "Anagram with +1 / -1",
+   "First non-repeating letter",
+   "Problem ladder (6 problems)"
+  ],
+  "obj": "Count letters with a 26-cell array and solve anagram, most frequent and first-unique problems.",
+  "m": 40,
+  "pr": "Letter report · duplicate · first unique · anagram"
+ },
+ {
+  "k": "sbmanip",
+  "t": "StringBuilder manipulation",
+  "sub": [
+   "Builder pattern",
+   "Reverse the words",
+   "Run-length compression",
+   "Problem ladder (6 problems)"
+  ],
+  "obj": "Reverse, clean, compress and capitalise text with StringBuilder.",
+  "m": 40,
+  "pr": "Palindrome · remove vowels · reverse words · RLE · capitalise"
+ },
+ {
+  "k": "window",
+  "t": "Sliding window (intro)",
+  "sub": [
+   "Fixed window: sum of k",
+   "Vowels in k letters",
+   "Variable window: no repeats",
+   "Problem ladder (5 problems)"
+  ],
+  "obj": "Slide a window in one pass and explain why it is O(n).",
+  "m": 40,
+  "pr": "Max sum of k · window averages · longest no-repeat"
+ },
+ {
+  "k": "pick",
+  "t": "Choosing the technique",
+  "sub": [
+   "Clue words and the matching tool",
+   "Edge cases",
+   "Mixed practice"
+  ],
+  "obj": "Choose Character methods, a counter array, StringBuilder or a window for a new problem.",
+  "m": 25,
+  "pr": "Which tool? · distinct letters · clean text"
+ }
+];
+  const LS = "kiot-j9an-done";
+  try { JV.done = JSON.parse(localStorage.getItem(LS) || "{}") || {}; } catch (e) { JV.done = {}; }
+  JV.setDone = (k, v) => { JV.done[k] = !!v; try { localStorage.setItem(LS, JSON.stringify(JV.done)); } catch (e) {} JV.syncDone(); };
+  JV.syncDone = () => {
+    const n = JV.KEYS.filter((k) => JV.done[k]).length, pct = Math.round((n / JV.KEYS.length) * 100);
+    $$(".plan input[type=checkbox]").forEach((c) => { c.checked = !!JV.done[c.dataset.k]; c.closest("tr").classList.toggle("done", c.checked); });
+    $$("[data-done]").forEach((b) => { const k = b.closest(".kc").dataset.kc; b.classList.toggle("on", !!JV.done[k]); b.textContent = JV.done[k] ? "✓ Topic complete (click to undo)" : "✓ Mark this topic complete"; });
+    $$(".toc a").forEach((a) => { const h = (a.getAttribute("href") || "").slice(1); a.classList.toggle("done", !!JV.done[h]); });
+    const left = JV.PLAN.filter((p) => !JV.done[p.k]).reduce((s, p) => s + p.m, 0);
+    const pp = $("#jvProg"); if (pp) pp.innerHTML = `<b>${n}</b> / ${JV.KEYS.length} done`;
+    const r = $("#jvRing"); if (r) { r.style.setProperty("--p", pct); r.innerHTML = `<b>${pct}%</b>`; }
+    const b = $("#jvBar"); if (b) b.style.width = pct + "%";
+    const t = $("#jvTxt"); if (t) t.innerHTML = n === JV.KEYS.length ? "All 5 topics complete. Well done: now try the problem ladders again without the hints." : `<b>${n} of ${JV.KEYS.length}</b> topics complete · about <b>${left} min</b> of learning time left`;
+  };
+  JV.planner = function (host) {
+    host.innerHTML = `<div class="pstat"><div class="ring" id="jvRing" style="--p:0"><b>0%</b></div><div style="flex:1;min-width:220px"><div id="jvTxt" style="margin-bottom:10px"></div><div class="pbar"><i id="jvBar"></i></div><p class="note" style="margin:10px 0 0">Tick a row when you have finished the topic and its knowledge check. Your progress is saved in this browser.</p></div></div>
+      <div class="tbl-wrap" style="margin-top:var(--s4)"><table class="t plan"><thead><tr><th>Done</th><th>Topic</th><th>Subtopics</th><th>Learning objective</th><th>Time</th><th>Practice</th></tr></thead><tbody>
+      ${JV.PLAN.map((p, i) => `<tr><td><input type="checkbox" data-k="${p.k}" aria-label="Mark ${esc(p.t)} complete"></td><td><b>${i + 1}. <a href="#${p.k}">${esc(p.t)}</a></b></td><td><ul>${p.sub.map((s) => `<li>${esc(s)}</li>`).join("")}</ul></td><td>${esc(p.obj)}</td><td class="min">${p.m} min</td><td>${esc(p.pr)}</td></tr>`).join("")}
+      </tbody><tfoot><tr><td></td><td colspan="3"><b>Total learning time</b> (plus a 15-minute break in the 1:15–4:30 session)</td><td class="min">${JV.PLAN.reduce((s, p) => s + p.m, 0)} min</td><td></td></tr></tfoot></table></div>`;
+    host.addEventListener("change", (e) => { const c = e.target.closest("input[data-k]"); if (c) JV.setDone(c.dataset.k, c.checked); });
+    JV.syncDone();
+  };
+
+  document.addEventListener("DOMContentLoaded", () => {
+    $$("[data-demo]").forEach((el) => { const f = JV.demos[el.dataset.demo]; if (!f) { console.error("missing demo", el.dataset.demo); return; } try { f(el); } catch (e) { console.error("demo failed:", el.dataset.demo, e); el.innerHTML = '<p class="warnline">Demo failed to load: ' + esc(e.message) + "</p>"; } });
+    $$("[data-kc]").forEach((el) => JV.kc(el, el.dataset.kc));
+    const pl = $("[data-planner]"); if (pl) JV.planner(pl);
+    JV.syncDone();
+  });
+})();
+
+/* ===== Day 8 shared helpers (array cells, memory picture, input stream) ===== */
+(function () {
+  "use strict";
+  const JV = window.JV, esc = JV.esc;
+  const H = (JV.h8 = {});
+  H.vr = (n, v, t, s) => ({ n, t: t || "int", v: String(v), s });
+  H.nums = (s, lo, hi, def) => {
+    let a = (String(s).match(/-?\d+/g) || []).slice(0, hi).map((x) => Math.max(-99, Math.min(999, parseInt(x, 10))));
+    return a.length < lo ? def.slice() : a;
+  };
+  /* cells: vals array, o = {cur,hit,chg,bad,dim:[idx], ptr:{idx:"i, j"}} */
+  H.arr = (vals, o) => {
+    o = o || {}; const L = o.lab || null; const S = (k) => new Set(o[k] || []), cur = S("cur"), hit = S("hit"), chg = S("chg"), bad = S("bad"), dim = S("dim"), p = o.ptr || {};
+    return '<div class="arr' + (o.sm ? " sm" : "") + '">' + vals.map((v, i) => `<div class="ac${cur.has(i) ? " cur" : ""}${hit.has(i) ? " hit" : ""}${chg.has(i) ? " chg" : ""}${bad.has(i) ? " bad" : ""}${dim.has(i) ? " dim" : ""}"><span class="p">${p[i] || ""}</span><em>${v === null || v === undefined ? "·" : esc(v)}</em><small>${L ? esc(L[i]) : "[" + i + "]"}</small></div>`).join("") + "</div>";
+  };
+  H.row = (label, html) => `<div class="arow"><b>${label}</b>${html}</div>`;
+  /* memory picture: refs [{n,v,on}], objs [{id,t,html,dead,nul}] */
+  H.mem = (refs, objs, empty) =>
+    `<div class="mem8"><div><div class="jhead">Stack (variables)</div>${refs.map((r) => `<div class="sref${r.on ? " on" : ""}"><b>${esc(r.n)}</b><em>${esc(r.v)}</em></div>`).join("")}</div><div><div class="jhead">Heap (objects)</div>${objs.map((o) => `<div class="hobj${o.dead ? " dead" : ""}${o.nul ? " nul" : ""}"><small>${esc(o.t)}${o.id ? " @" + o.id : ""}${o.dead ? " · garbage" : ""}</small>${o.html}</div>`).join("") || `<p class="muted">${empty || "Nothing created yet."}</p>`}</div></div>`;
+  /* input stream: tokens, next index to read */
+  H.strm = (tokens, next) => '<div class="jhead">Keyboard input (what the user typed)</div><div class="stream">' + tokens.map((t, i) => `<i class="${i < next ? "used" : i === next ? "now" : ""}">${esc(t)}</i>`).join("") + "</div>";
+  H.exc = (msg) => `<div class="excbox">${esc(msg)}</div>`;
+  H.fix = (arr) => arr.map((x) => x);
+})();
+
+/* ===== Day 9 AN demos: Character methods, frequency arrays, StringBuilder manipulation, sliding window ===== */
+(function () {
+  "use strict";
+  const JV = window.JV, H = JV.h8, esc = JV.esc, D = JV.demos, vr = H.vr, arr = H.arr, row = H.row;
+  const LET = "abcdefghijklmnopqrstuvwxyz".split("");
+  const word = (s, def, max) => { const t = String(s || "").toLowerCase().replace(/[^a-z]/g, "").slice(0, max || 8); return t || def; };
+  const txt = (s, def, max) => { const t = String(s || "").replace(/[^\x20-\x7e]/g, "").replace(/["\\]/g, "").slice(0, max || 12); return t.length ? t : def; };
+  const sent = (s, def) => { const t = String(s || "").replace(/[^A-Za-z ]/g, "").trim().replace(/ +/g, " ").slice(0, 28).trim(); return t || def; };
+  const cl = (n, lo, hi, def) => { n = parseInt(n, 10); if (!isFinite(n)) n = def; return Math.max(lo, Math.min(hi, n)); };
+  const cells = (s) => [...s].map((c) => (c === " " ? "␣" : c));
+  const isV = (c) => "aeiou".indexOf(c) >= 0;
+
+  /* ---------- 1. Character class methods ---------- */
+  D.charclass = (host) => JV.lab(host, {
+    auto: 900, extra: true,
+    inputs: [{ id: "t", type: "text", label: "text", def: "Java 21!", w: 150, max: 12 }],
+    code: (v) => [`String s = "${txt(v.t, "Java 21!", 12)}";`, "int up = 0, low = 0, dig = 0, sp = 0, oth = 0;", "for (int i = 0; i < s.length(); i++) {", "    char ch = s.charAt(i);", "    if (Character.isUpperCase(ch)) up++;", "    else if (Character.isLowerCase(ch)) low++;", "    else if (Character.isDigit(ch)) dig++;", "    else if (Character.isWhitespace(ch)) sp++;", "    else oth++;", "}", 'System.out.println("U=" + up + " L=" + low + " D=" + dig + " S=" + sp + " O=" + oth);'],
+    make: (v) => {
+      const s = txt(v.t, "Java 21!", 12), S = [], c = { up: 0, low: 0, dig: 0, sp: 0, oth: 0 };
+      const V = (i) => [vr("i", i), vr("ch", i < s.length ? "'" + s[i] + "'" : "", "char"), vr("up", c.up), vr("low", c.low), vr("dig", c.dig), vr("sp", c.sp), vr("oth", c.oth)];
+      const view = (cur, kind) => row("s", arr(cells(s), { cur: cur === undefined ? [] : [cur], lab: [...s].map((_, k) => k) })) + row("count", `<div class="chips">${[["upper", c.up], ["lower", c.low], ["digit", c.dig], ["space", c.sp], ["other", c.oth]].map(([n, x]) => `<span class="chip${kind === n ? " on" : ""}">${n} ${x}</span>`).join("")}</div>`);
+      S.push({ label: "Start", cap: "The <code>Character</code> class has ready-made tests for one <code>char</code>: <code>isUpperCase</code>, <code>isLowerCase</code>, <code>isDigit</code>, <code>isLetter</code>, <code>isWhitespace</code>. We sort every character into one of five groups.", hl: [0], extra: view() });
+      S.push({ label: "Counters", phase: "INIT", cap: "Five counters, all 0.", hl: [1], vars: V(0), extra: view() });
+      for (let i = 0; i < s.length; i++) {
+        const ch = s[i]; let kind, line, fn;
+        if (ch >= "A" && ch <= "Z") { c.up++; kind = "upper"; line = 4; fn = "isUpperCase"; }
+        else if (ch >= "a" && ch <= "z") { c.low++; kind = "lower"; line = 5; fn = "isLowerCase"; }
+        else if (ch >= "0" && ch <= "9") { c.dig++; kind = "digit"; line = 6; fn = "isDigit"; }
+        else if (ch === " ") { c.sp++; kind = "space"; line = 7; fn = "isWhitespace"; }
+        else { c.oth++; kind = "other"; line = 8; fn = "else"; }
+        S.push({ label: `'${ch === " " ? "␣" : ch}'`, phase: "BODY", cap: `<code>ch = '${esc(ch)}'</code>. ${fn === "else" ? "No test matched, so it is <b>other</b> (punctuation or a symbol)." : `<code>Character.${fn}(ch)</code> is <b>true</b>`} → <b>${kind}</b> counter goes up.`, hl: [3, line], vars: V(i), extra: view(i, kind) });
+      }
+      S.push({ label: "Print", phase: "EXIT", cap: `One pass over the text sorted every character. Note: <code>isLetter</code> would be true for upper <b>and</b> lower case together.`, hl: [10], vars: V(s.length), out: `U=${c.up} L=${c.low} D=${c.dig} S=${c.sp} O=${c.oth}`, extra: view() });
+      return S;
+    },
+  });
+
+  /* ---------- 2. char arithmetic and Caesar shift ---------- */
+  D.charmath = (host) => JV.lab(host, {
+    auto: 1100, extra: true,
+    inputs: [{ id: "w", type: "text", label: "word (a–z)", def: "xyz", w: 110, max: 8 }, { id: "k", type: "number", label: "shift k", def: 3, min: 0, max: 25, w: 60 }],
+    code: (v) => [`String s = "${word(v.w, "xyz")}";`, `int k = ${cl(v.k, 0, 25, 3)};`, 'String r = "";', "for (int i = 0; i < s.length(); i++) {", "    char ch = s.charAt(i);", "    int idx = ch - 'a';                         // 'a'→0 … 'z'→25", "    char e = (char) ('a' + (idx + k) % 26);     // wrap around", "    r += e;", "}", "System.out.println(r);"],
+    make: (v) => {
+      const s = word(v.w, "xyz"), k = cl(v.k, 0, 25, 3), S = []; let r = "";
+      const view = (cur) => row("s", arr(cells(s), { cur: cur === undefined ? [] : [cur] })) + row("r", arr(cells(r), { hit: [...r].map((_, i) => i) }));
+      S.push({ label: "Start", cap: "A <code>char</code> is a number (its Unicode code). <code>'a'</code> is 97, <code>'b'</code> is 98 and so on. So <code>ch - 'a'</code> turns a letter into a position <b>0–25</b>, and <code>'a' + n</code> turns it back.", hl: [0], extra: view() });
+      S.push({ label: "k", phase: "INIT", cap: `Shift every letter by <b>${k}</b> places (Caesar cipher). <code>r</code> starts as an empty String.`, hl: [1, 2], vars: [vr("k", k), vr("r", '""', "String")], extra: view() });
+      for (let i = 0; i < s.length; i++) {
+        const idx = s.charCodeAt(i) - 97, ne = (idx + k) % 26, e = LET[ne];
+        S.push({ label: `'${s[i]}'`, phase: "BODY", cap: `<code>'${s[i]}' - 'a'</code> = <b>${idx}</b>. <code>(${idx} + ${k}) % 26</code> = <b>${ne}</b>${idx + k >= 26 ? " (the <code>% 26</code> <b>wraps around</b> past z)" : ""}. <code>'a' + ${ne}</code> = <b>'${e}'</b>.`, hl: [4, 5, 6], vars: [vr("ch", "'" + s[i] + "'", "char"), vr("idx", idx), vr("e", "'" + e + "'", "char")], extra: view(i) });
+        r += e;
+        S.push({ label: "r +=", phase: "UPDATE", cap: `Append: <code>r = "${r}"</code>.`, hl: [7], vars: [vr("r", '"' + r + '"', "String")], extra: view(i) });
+      }
+      S.push({ label: "Print", phase: "EXIT", cap: `Encoded word: <b>${r}</b>. To decode, shift by <code>26 - k</code>.`, hl: [9], out: r, extra: view() });
+      return S;
+    },
+  });
+
+  /* ---------- 3. anagram (+1 / -1 counters) ---------- */
+  D.anagram = (host) => JV.lab(host, {
+    auto: 800, extra: true,
+    inputs: [{ id: "a", type: "text", label: "word 1", def: "listen", w: 100, max: 8 }, { id: "b", type: "text", label: "word 2", def: "silent", w: 100, max: 8 }],
+    code: (v) => [`String a = "${word(v.a, "listen")}", b = "${word(v.b, "silent")}";`, "int[] cnt = new int[26];", "for (char ch : a.toCharArray()) cnt[ch - 'a']++;", "for (char ch : b.toCharArray()) cnt[ch - 'a']--;", "boolean ok = true;", "for (int c : cnt) if (c != 0) ok = false;", "System.out.println(ok);"],
+    make: (v) => {
+      const a = word(v.a, "listen"), b = word(v.b, "silent"), S = [], cnt = Array(26).fill(0);
+      const C = (o) => row("cnt", arr(cnt, Object.assign({ lab: LET, sm: true }, o || {})));
+      S.push({ label: "Start", cap: "Two words are <b>anagrams</b> when they use exactly the same letters the same number of times. Plan: <b>add 1</b> for each letter of word 1, <b>subtract 1</b> for each letter of word 2. If all counters end at 0, they match.", hl: [0], extra: row("a", arr(cells(a))) + row("b", arr(cells(b))) });
+      S.push({ label: "cnt", phase: "INIT", cap: "26 counters, one per letter, all 0.", hl: [1], extra: C() });
+      [...a].forEach((ch, k) => { const q = ch.charCodeAt(0) - 97; cnt[q]++; S.push({ label: `+${ch}`, phase: "BODY", cap: `Word 1, letter <code>'${ch}'</code> → <code>cnt[${q}]++</code> → <b>${cnt[q]}</b>.`, hl: [2], vars: [vr("ch", "'" + ch + "'", "char")], extra: row("a", arr(cells(a), { cur: [k] })) + C({ chg: [q] }) }); });
+      [...b].forEach((ch, k) => { const q = ch.charCodeAt(0) - 97; cnt[q]--; S.push({ label: `−${ch}`, phase: "BODY", cap: `Word 2, letter <code>'${ch}'</code> → <code>cnt[${q}]--</code> → <b>${cnt[q]}</b>.`, hl: [3], vars: [vr("ch", "'" + ch + "'", "char")], extra: row("b", arr(cells(b), { cur: [k] })) + C({ chg: [q] }) }); });
+      const bad = cnt.map((x, i) => (x !== 0 ? i : -1)).filter((i) => i >= 0), ok = bad.length === 0;
+      S.push({ label: "Check", phase: "CHECK", cap: ok ? "Every counter is <b>0</b>: each letter was added and removed the same number of times." : `Counter${bad.length > 1 ? "s" : ""} <b>${bad.map((i) => LET[i]).join(", ")}</b> not 0: the words use different letters or different counts.`, hl: [4, 5], vars: [vr("ok", ok, "boolean")], extra: C(ok ? { hit: cnt.map((_, i) => i) } : { bad }) });
+      S.push({ label: "Print", phase: "EXIT", cap: `Result: <b>${ok}</b>. Cost: one pass over each word, O(n). (Sorting both words also works but costs O(n log n).)`, hl: [6], out: String(ok), extra: C(ok ? { hit: cnt.map((_, i) => i) } : { bad }) });
+      return S;
+    },
+  });
+
+  /* ---------- 4. first non-repeating character ---------- */
+  D.firstuniq = (host) => JV.lab(host, {
+    auto: 800, extra: true,
+    inputs: [{ id: "w", type: "text", label: "word", def: "swiss", w: 120, max: 10 }],
+    code: (v) => [`String s = "${word(v.w, "swiss", 10)}";`, "int[] cnt = new int[26];", "for (char ch : s.toCharArray()) cnt[ch - 'a']++;", "char ans = '-';", "for (char ch : s.toCharArray())", "    if (cnt[ch - 'a'] == 1) { ans = ch; break; }", "System.out.println(ans);"],
+    make: (v) => {
+      const s = word(v.w, "swiss", 10), S = [], cnt = Array(26).fill(0);
+      const C = (o) => row("cnt", arr(cnt, Object.assign({ lab: LET, sm: true }, o || {})));
+      S.push({ label: "Start", cap: "Find the <b>first</b> character that appears <b>only once</b>. Counting first tells us each letter's total; then a second pass in the <b>original order</b> finds the first one with count 1.", hl: [0], extra: row("s", arr(cells(s))) });
+      S.push({ label: "cnt", phase: "INIT", cap: "26 counters, all 0.", hl: [1], extra: C() });
+      [...s].forEach((ch, k) => { const q = ch.charCodeAt(0) - 97; cnt[q]++; S.push({ label: `+${ch}`, phase: "BODY", cap: `Pass 1: <code>cnt['${ch}' - 'a']++</code> → <b>${cnt[q]}</b>.`, hl: [2], extra: row("s", arr(cells(s), { cur: [k] })) + C({ chg: [q] }) }); });
+      S.push({ label: "ans", phase: "INIT", cap: "Counting is done. <code>ans</code> starts as <code>'-'</code> (meaning: none found).", hl: [3], vars: [vr("ans", "'-'", "char")], extra: row("s", arr(cells(s))) + C() });
+      let ans = "-";
+      for (let k = 0; k < s.length; k++) {
+        const ch = s[k], q = ch.charCodeAt(0) - 97, one = cnt[q] === 1;
+        S.push({ label: `look ${ch}`, phase: "CHECK", cap: `Pass 2: <code>cnt['${ch}' - 'a']</code> is <b>${cnt[q]}</b> → ${one ? "<b>exactly 1</b>: this is the first non-repeating character." : "more than once, skip it."}`, hl: [4, 5], vars: [vr("ans", "'" + ans + "'", "char")], extra: row("s", arr(cells(s), { cur: [k], bad: one ? [] : [k], hit: one ? [k] : [] })) + C({ chg: [q] }) });
+        if (one) { ans = ch; break; }
+      }
+      S.push({ label: "Print", phase: "EXIT", cap: ans === "-" ? "Every letter repeats: prints <b>-</b>." : `Answer: <b>${ans}</b>. Scanning the <b>word</b> (not the counter array) keeps the original order.`, hl: [6], out: ans, extra: row("s", arr(cells(s))) + C() });
+      return S;
+    },
+  });
+
+  /* ---------- 5. reverse the words with StringBuilder ---------- */
+  D.revwords = (host) => JV.lab(host, {
+    auto: 1000, extra: true,
+    inputs: [{ id: "t", type: "text", label: "sentence", def: "I love Java", w: 190, max: 28 }],
+    code: (v) => [`String s = "${sent(v.t, "I love Java")}";`, 'String[] w = s.split(" ");', "StringBuilder sb = new StringBuilder();", "for (int i = w.length - 1; i >= 0; i--) {", "    sb.append(w[i]);", '    if (i > 0) sb.append(" ");', "}", "System.out.println(sb);"],
+    make: (v) => {
+      const s = sent(v.t, "I love Java"), w = s.split(" "), S = []; let sb = "";
+      const W = (cur) => row("w", arr(w, { cur: cur === undefined ? [] : [cur], lab: w.map((_, k) => k) }));
+      const B = () => row("sb", `<div class="chips"><span class="chip on">"${esc(sb)}"</span></div>`);
+      S.push({ label: "Start", cap: "Reverse the <b>order of the words</b> (not the letters). Plan: split into words, then add them to a <code>StringBuilder</code> from the last word to the first.", hl: [0], extra: row("s", `<div class="chips"><span class="chip">"${esc(s)}"</span></div>`) });
+      S.push({ label: "split", phase: "BODY", cap: `<code>split(" ")</code> cuts the text at every space and returns a <b>String array</b> with <b>${w.length}</b> word${w.length > 1 ? "s" : ""}.`, hl: [1], vars: [vr("w.length", w.length)], extra: W() });
+      S.push({ label: "sb", phase: "INIT", cap: "An empty <code>StringBuilder</code>: appending to it does <b>not</b> create a new String each time.", hl: [2], extra: W() + B() });
+      for (let i = w.length - 1; i >= 0; i--) {
+        sb += w[i];
+        S.push({ label: `append ${w[i]}`, phase: "BODY", cap: `<code>i = ${i}</code>: append <code>w[${i}] = "${w[i]}"</code>.`, hl: [3, 4], vars: [vr("i", i)], extra: W(i) + B() });
+        if (i > 0) { sb += " "; S.push({ label: "append ␣", phase: "UPDATE", cap: "Not the last word we add, so put a <b>space</b> between words (<code>i &gt; 0</code>).", hl: [5], vars: [vr("i", i)], extra: W(i) + B() }); }
+      }
+      S.push({ label: "Print", phase: "EXIT", cap: `Result: <b>${esc(sb)}</b>. Printing <code>sb</code> calls <code>toString()</code> for us.`, hl: [7], out: sb, extra: W() + B() });
+      return S;
+    },
+  });
+
+  /* ---------- 6. run-length encoding ---------- */
+  D.rle = (host) => JV.lab(host, {
+    auto: 1000, extra: true,
+    inputs: [{ id: "w", type: "text", label: "word (a–z)", def: "aaabbc", w: 120, max: 10 }],
+    code: (v) => [`String s = "${word(v.w, "aaabbc", 10)}";`, "StringBuilder sb = new StringBuilder();", "int i = 0;", "while (i < s.length()) {", "    char ch = s.charAt(i);", "    int j = i;", "    while (j < s.length() && s.charAt(j) == ch) j++;", "    sb.append(ch).append(j - i);", "    i = j;", "}", "System.out.println(sb);"],
+    make: (v) => {
+      const s = word(v.w, "aaabbc", 10), S = []; let sb = "", i = 0;
+      const V = (ex) => row("s", arr(cells(s), ex)) + row("sb", `<div class="chips"><span class="chip on">"${esc(sb)}"</span></div>`);
+      S.push({ label: "Start", cap: "<b>Run-length encoding</b> shortens repeated letters: <code>aaabbc</code> becomes <code>a3b2c1</code>. Walk along the word, measure each <b>run</b> of equal letters, then append the letter and its length.", hl: [0], extra: V() });
+      S.push({ label: "init", phase: "INIT", cap: "<code>i</code> is where the current run starts.", hl: [1, 2], vars: [vr("i", 0)], extra: V({ ptr: { 0: "i" } }) });
+      while (i < s.length) {
+        const ch = s[i]; let j = i;
+        S.push({ label: `run '${ch}'`, phase: "BODY", cap: `A new run starts at <code>i = ${i}</code>, letter <code>'${ch}'</code>. Set <code>j = i</code>.`, hl: [3, 4, 5], vars: [vr("i", i), vr("j", j), vr("ch", "'" + ch + "'", "char")], extra: V({ cur: [i], ptr: { [i]: "i" } }) });
+        while (j < s.length && s[j] === ch) j++;
+        const run = Array.from({ length: j - i }, (_, k) => i + k);
+        S.push({ label: `j=${j}`, phase: "CHECK", cap: `Move <code>j</code> right while the letter is still <code>'${ch}'</code>. It stops at <code>j = ${j}</code>${j < s.length ? ` (letter <code>'${s[j]}'</code>)` : " (end of the word)"}. Run length = <code>j - i</code> = <b>${j - i}</b>.`, hl: [6], vars: [vr("i", i), vr("j", j)], extra: V({ hit: run, ptr: Object.assign({ [i]: "i" }, j < s.length ? { [j]: "j" } : {}) }) });
+        sb += ch + (j - i);
+        S.push({ label: "append", phase: "BODY", cap: `<code>sb.append('${ch}').append(${j - i})</code> → <b>${sb}</b>. Then <code>i = j</code>: jump to the next run.`, hl: [7, 8], vars: [vr("i", j)], extra: V({ dim: run }) });
+        i = j;
+      }
+      S.push({ label: "Print", phase: "EXIT", cap: `Encoded: <b>${sb}</b> (${s.length} letters → ${sb.length} characters).${sb.length >= s.length ? " Here it is not shorter: RLE only helps when letters repeat." : ""}`, hl: [10], out: sb, extra: V() });
+      return S;
+    },
+  });
+
+  /* ---------- 7. fixed sliding window ---------- */
+  D.window = (host) => JV.lab(host, {
+    auto: 1000, extra: true,
+    inputs: [{ id: "m", type: "select", label: "Problem", def: "sum", opts: [["sum", "Maximum sum of k numbers in a row"], ["vow", "Most vowels in k letters in a row"]] }, { id: "t", type: "text", label: "data", def: "2 1 5 1 3 2", w: 150, max: 24 }, { id: "w", type: "text", label: "word", def: "abciiidef", w: 110, max: 10 }, { id: "k", type: "number", label: "k", def: 3, min: 1, max: 6, w: 60 }],
+    code: (v) => {
+      if (v.m === "sum") { const a = H.nums(v.t, 2, 8, [2, 1, 5, 1, 3, 2]), k = cl(v.k, 1, a.length, 3); return [`int[] a = {${a.join(", ")}};`, `int k = ${k};`, "int sum = 0;", "for (int i = 0; i < k; i++) sum += a[i];     // first window", "int best = sum;", "for (int i = k; i < a.length; i++) {", "    sum += a[i] - a[i - k];                  // slide: add new, drop old", "    best = Math.max(best, sum);", "}", "System.out.println(best);"]; }
+      const s = word(v.w, "abciiidef", 10), k = cl(v.k, 1, s.length, 3);
+      return [`String s = "${s}";`, `int k = ${k}, cnt = 0;`, "for (int i = 0; i < k; i++)", '    if ("aeiou".indexOf(s.charAt(i)) >= 0) cnt++;   // first window', "int best = cnt;", "for (int i = k; i < s.length(); i++) {", '    if ("aeiou".indexOf(s.charAt(i)) >= 0) cnt++;   // letter entering', '    if ("aeiou".indexOf(s.charAt(i - k)) >= 0) cnt--; // letter leaving', "    best = Math.max(best, cnt);", "}", "System.out.println(best);"];
+    },
+    make: (v) => {
+      const S = [], sum = v.m === "sum";
+      const items = sum ? H.nums(v.t, 2, 8, [2, 1, 5, 1, 3, 2]) : cells(word(v.w, "abciiidef", 10));
+      const raw = sum ? items : [...word(v.w, "abciiidef", 10)], n = items.length, k = cl(v.k, 1, n, 3);
+      const val = (x) => (sum ? x : isV(x) ? 1 : 0), L = sum ? ["sum", "best"] : ["cnt", "best"];
+      const win = (a, b) => Array.from({ length: b - a + 1 }, (_, q) => a + q);
+      const V = (lo, hi, extra) => row(sum ? "a" : "s", arr(items, Object.assign({ cur: win(lo, hi), lab: raw.map((_, q) => q), ptr: { [lo]: "left", [hi]: lo === hi ? "left,right" : "right" } }, extra || {})));
+      S.push({ label: "Start", cap: `Look at <b>every block of ${k}</b> neighbours. Recomputing each block from scratch costs about n × k steps. A <b>sliding window</b> keeps the answer for the current block and, when it moves one step right, <b>adds the new item and drops the old one</b>: O(1) per move.`, hl: [0], extra: row(sum ? "a" : "s", arr(items, { lab: raw.map((_, q) => q) })) });
+      let cur = 0; for (let i = 0; i < k; i++) cur += val(raw[i]);
+      S.push({ label: "1st window", phase: "INIT", cap: `Compute the first window (positions 0..${k - 1}) with a normal loop: <b>${L[0]} = ${cur}</b>.`, hl: sum ? [2, 3] : [1, 2, 3], vars: [vr(L[0], cur)], extra: V(0, k - 1, { hit: win(0, k - 1) }) });
+      let best = cur;
+      S.push({ label: "best", phase: "INIT", cap: `The best so far is the first window: <code>best = ${best}</code>.`, hl: [4], vars: [vr(L[0], cur), vr("best", best)], extra: V(0, k - 1, { hit: win(0, k - 1) }) });
+      for (let i = k; i < n; i++) {
+        const addv = val(raw[i]), dropv = val(raw[i - k]);
+        cur += addv - dropv; const up = cur > best; best = Math.max(best, cur);
+        S.push({ label: `slide→${i}`, phase: "BODY", cap: sum ? `Window moves one step right. <b>Add</b> <code>a[${i}] = ${raw[i]}</code>, <b>drop</b> <code>a[${i - k}] = ${raw[i - k]}</code>: sum changes by ${addv - dropv >= 0 ? "+" : ""}${addv - dropv} → <b>${cur}</b>. Only <b>two</b> items touched, not ${k}.` : `Window moves right. Letter <code>'${raw[i]}'</code> ${addv ? "is a vowel: <b>+1</b>" : "is not a vowel: +0"}; letter <code>'${raw[i - k]}'</code> leaves${dropv ? " and is a vowel: <b>−1</b>" : ": −0"}. <b>cnt = ${cur}</b>.`, hl: sum ? [5, 6] : [5, 6, 7], vars: [vr("i", i), vr(L[0], cur)], extra: V(i - k + 1, i, { chg: [i], bad: [i - k], dim: [i - k] }) });
+        S.push({ label: up ? "new best" : "best", phase: "CHECK", cap: up ? `<code>Math.max</code>: ${cur} beats the old best → <b>best = ${best}</b>.` : `${cur} does not beat <b>${best}</b>, so best stays <b>${best}</b>.`, hl: sum ? [7] : [8], vars: [vr(L[0], cur), vr("best", best)], extra: V(i - k + 1, i, up ? { hit: win(i - k + 1, i) } : {}) });
+      }
+      S.push({ label: "Print", phase: "EXIT", cap: `Answer: <b>${best}</b>. The window slid across the data in <b>one pass</b>: O(n).`, hl: [sum ? 9 : 10], out: String(best), extra: row(sum ? "a" : "s", arr(items, { lab: raw.map((_, q) => q) })) });
+      return S;
+    },
+  });
+
+  /* ---------- 8. variable sliding window ---------- */
+  D.varwin = (host) => JV.lab(host, {
+    auto: 900, extra: true,
+    inputs: [{ id: "w", type: "text", label: "word (a–z)", def: "abcabcbb", w: 120, max: 10 }],
+    code: (v) => [`String s = "${word(v.w, "abcabcbb", 10)}";`, "boolean[] seen = new boolean[26];", "int left = 0, best = 0;", "for (int right = 0; right < s.length(); right++) {", "    while (seen[s.charAt(right) - 'a']) {      // repeat found", "        seen[s.charAt(left) - 'a'] = false;   // shrink from the left", "        left++;", "    }", "    seen[s.charAt(right) - 'a'] = true;", "    best = Math.max(best, right - left + 1);", "}", "System.out.println(best);"],
+    make: (v) => {
+      const s = word(v.w, "abcabcbb", 10), S = [], seen = new Set(); let left = 0, best = 0;
+      const win = (a, b) => Array.from({ length: Math.max(0, b - a + 1) }, (_, q) => a + q);
+      const V = (right, extra) => row("s", arr(cells(s), Object.assign({ lab: [...s].map((_, q) => q), ptr: Object.assign({ [left]: "left" }, right !== undefined ? { [right]: right === left ? "left,right" : "right" } : {}), hit: right === undefined ? [] : win(left, right) }, extra || {}))) + row("seen", `<div class="chips">${[...seen].map((c) => `<span class="chip on">${c}</span>`).join("") || '<span class="chip">empty</span>'}</div>`);
+      S.push({ label: "Start", cap: "A window does not have to keep a fixed size. Here it <b>grows</b> on the right and <b>shrinks</b> from the left, so that it never holds a repeated letter. Goal: the <b>longest substring without repeating letters</b>.", hl: [0], extra: V() });
+      S.push({ label: "init", phase: "INIT", cap: "<code>seen</code> remembers which letters are inside the window. <code>left</code> is the window's start.", hl: [1, 2], vars: [vr("left", 0), vr("best", 0)], extra: V() });
+      for (let right = 0; right < s.length; right++) {
+        const ch = s[right];
+        S.push({ label: `right=${right}`, phase: "CHECK", cap: `Try to add <code>'${ch}'</code>. ${seen.has(ch) ? "It is <b>already in the window</b>: we must shrink first." : "It is <b>not</b> in the window, so it fits."}`, hl: [3, 4], vars: [vr("left", left), vr("right", right)], extra: V(right, { cur: [right] }) });
+        while (seen.has(ch)) {
+          const lc = s[left]; seen.delete(lc); left++;
+          S.push({ label: `drop ${lc}`, phase: "UPDATE", cap: `Remove <code>'${lc}'</code> from the left and move <code>left</code> to ${left}. ${seen.has(ch) ? `<code>'${ch}'</code> is still inside, shrink again.` : `Now <code>'${ch}'</code> is gone from the window: stop shrinking.`}`, hl: [5, 6], vars: [vr("left", left), vr("right", right)], extra: V(right, { bad: [left - 1] }) });
+        }
+        seen.add(ch); const len = right - left + 1, up = len > best; best = Math.max(best, len);
+        S.push({ label: up ? "new best" : `len ${len}`, phase: "BODY", cap: `Add <code>'${ch}'</code>. Window length = <code>right - left + 1</code> = <b>${len}</b>${up ? ` → new <b>best = ${best}</b>` : `, best stays ${best}`}.`, hl: [8, 9], vars: [vr("left", left), vr("right", right), vr("best", best)], extra: V(right, { chg: [right] }) });
+      }
+      S.push({ label: "Print", phase: "EXIT", cap: `Longest substring without a repeat has length <b>${best}</b>. Each letter enters the window once and leaves once: <b>O(n)</b>, even though there is a <code>while</code> inside the <code>for</code>.`, hl: [11], out: String(best), extra: V() });
+      return S;
+    },
+  });
+})();
+
+(function(){var Q=window.JV.quiz;
+Q["charcls"]={"mcq": [{"q": "Which call tells you whether a `char ch` is a digit?", "o": ["`Character.isDigit(ch)`", "`ch.isDigit()`", "`Character.digit(ch)`", "`isDigit(ch)`"], "a": 0, "e": "`char` is a primitive, so it has no methods. The helper methods are **static** methods of the `Character` class: `Character.isDigit(ch)`."}, {"q": "`'7' - '0'` evaluates to…", "o": ["55", "7", "'7'", "48"], "a": 1, "e": "Digits are stored in order (48 to 57), so subtracting `'0'` gives the digit's **value**: 7."}, {"q": "Which expression gives the next letter after `char c = 'a'`?", "o": ["`c + 1`", "`(char) (c + 1)`", "`c + \"1\"`", "`'c' + 1`"], "a": 1, "e": "`c + 1` is an `int` (98). The cast `(char)` turns it back into the character `'b'`."}, {"q": "`Character.isLetter(ch)` is true for…", "o": ["Only lower case letters", "Only upper case letters", "Upper and lower case letters", "Letters and digits"], "a": 2, "e": "`isLetter` accepts any letter. For a letter or a digit use `isLetterOrDigit`."}, {"q": "Why does `cnt[ch]++` fail for `int[] cnt = new int[26]` and `ch = 'e'`?", "o": ["`'e'` is not a number", "The index is 101, outside 0..25", "Arrays cannot be indexed by char", "It does not fail"], "a": 1, "e": "`'e'` is 101. You need `ch - 'a'` (= 4) to get a position inside the 26 cells."}], "pred": [{"q": "What is the output?", "code": "char c = '5';\nSystem.out.println(c - '0' + 1);", "o": ["6", "54", "5", "1"], "a": 0, "e": "`'5' - '0'` is the **int** 5, plus 1 = 6."}, {"q": "What is the output?", "code": "String s = \"Ab1 Cd2\";\nint up = 0, dg = 0;\nfor (int i = 0; i < s.length(); i++) {\n    char ch = s.charAt(i);\n    if (Character.isUpperCase(ch)) up++;\n    if (Character.isDigit(ch)) dg++;\n}\nSystem.out.println(up + \" \" + dg);", "o": ["2 2", "2 1", "1 2", "3 2"], "a": 0, "e": "Upper case: `A`, `C` = 2. Digits: `1`, `2` = 2."}], "code": [{"t": "Read a line. Print the number of **letters**, then the number of **digits**, on one line separated by a space.", "inp": "Room 42 is on floor 4", "out": "13 3", "h": "Use `nextLine()`; test with `isLetter` and `isDigit`.", "sol": "Scanner sc = new Scanner(System.in);\nString s = sc.nextLine();\nint letters = 0, digits = 0;\nfor (int i = 0; i < s.length(); i++) {\n    char ch = s.charAt(i);\n    if (Character.isLetter(ch))\n        letters++;\n    else if (Character.isDigit(ch))\n        digits++;\n}\nSystem.out.println(letters + \" \" + digits);"}, {"t": "Read a word and a shift `k`. Print the word with every lower case letter shifted forward by `k` (wrap after `z`).", "inp": "xyz 3", "out": "abc", "h": "`(char) ('a' + (ch - 'a' + k) % 26)`.", "sol": "Scanner sc = new Scanner(System.in);\nString s = sc.next();\nint k = sc.nextInt();\nStringBuilder sb = new StringBuilder();\nfor (int i = 0; i < s.length(); i++) {\n    char ch = s.charAt(i);\n    sb.append((char) ('a' + (ch - 'a' + k) % 26));\n}\nSystem.out.println(sb);"}], "con": {"q": "Explain why a `char` can be used in arithmetic. Use the words **code**, **ch - 'a'** and **cast**.", "a": "Every `char` is stored as a number, its Unicode **code** (`'a'` is 97). In arithmetic Java uses that number, so `ch - 'a'` gives the letter's position 0 to 25 and `ch - '0'` gives a digit's value. The result of arithmetic is an `int`; to get a character back we need a **cast**: `(char) ('a' + 2)` is `'c'`."}};
+Q["freq"]={"mcq": [{"q": "How large should the counter array be for lower case English letters?", "o": ["10", "26", "52", "256 always"], "a": 1, "e": "There are 26 letters, one cell each. (Use 128 when capitals, digits and symbols can appear.)"}, {"q": "What does `cnt['d' - 'a']++` do?", "o": ["Adds 4 to cell 0", "Increases the counter for the letter d (cell 3)", "Prints d", "Deletes d"], "a": 1, "e": "`'d' - 'a'` is 3, so cell 3, the counter of `d`, goes up by one."}, {"q": "Two words are anagrams. After adding for word 1 and subtracting for word 2, the counters are…", "o": ["All 1", "All equal to the word length", "All 0", "Sorted"], "a": 2, "e": "Every letter was added exactly as many times as it was removed, so every cell returns to **0**."}, {"q": "To find the **first** non-repeating character you must scan…", "o": ["The counter array from 0 to 25", "The original word, looking up each counter", "Only the last letter", "The word in reverse"], "a": 1, "e": "The counter array has no idea of the original order. Walking the **word** keeps the order, and the first letter whose count is 1 is the answer."}, {"q": "What is the time complexity of counting the letters of a word of length n with a counter array?", "o": ["O(1)", "O(n)", "O(n²)", "O(26ⁿ)"], "a": 1, "e": "One pass over n letters, each update is a single array access: **O(n)**."}], "pred": [{"q": "What is the output?", "code": "String s = \"level\";\nint[] cnt = new int[26];\nfor (char ch : s.toCharArray())\n    cnt[ch - 'a']++;\nSystem.out.println(cnt['l' - 'a'] + \" \" + cnt['e' - 'a'] + \" \" + cnt['v' - 'a']);", "o": ["2 2 1", "1 2 2", "2 1 2", "2 2 2"], "a": 0, "e": "`level`: l twice, e twice, v once."}, {"q": "What is the output?", "code": "int[] cnt = new int[26];\nfor (char ch : \"abc\".toCharArray()) cnt[ch - 'a']++;\nfor (char ch : \"cab\".toCharArray()) cnt[ch - 'a']--;\nint nonZero = 0;\nfor (int c : cnt) if (c != 0) nonZero++;\nSystem.out.println(nonZero);", "o": ["0", "3", "1", "26"], "a": 0, "e": "`cab` has the same letters as `abc`, so every counter returns to 0."}], "code": [{"t": "Read a lowercase word. Print the **most frequent letter** and its count (smaller letter on a tie), like `a 3`.", "inp": "banana", "out": "a 3", "h": "Count first, then scan the 26 cells using `>`.", "sol": "Scanner sc = new Scanner(System.in);\nString s = sc.next();\nint[] cnt = new int[26];\nfor (int i = 0; i < s.length(); i++)\n    cnt[s.charAt(i) - 'a']++;\nint best = 0;\nfor (int k = 1; k < 26; k++)\n    if (cnt[k] > cnt[best])\n        best = k;\nSystem.out.println((char) ('a' + best) + \" \" + cnt[best]);"}, {"t": "Read two lowercase words. Print `Anagram` or `Not anagram`.", "inp": "silent listen", "out": "Anagram", "h": "`+1` for word 1, `-1` for word 2; every cell must end at 0.", "sol": "Scanner sc = new Scanner(System.in);\nString a = sc.next(), b = sc.next();\nint[] cnt = new int[26];\nfor (int i = 0; i < a.length(); i++)\n    cnt[a.charAt(i) - 'a']++;\nfor (int i = 0; i < b.length(); i++)\n    cnt[b.charAt(i) - 'a']--;\nboolean ok = true;\nfor (int c : cnt)\n    if (c != 0)\n        ok = false;\nSystem.out.println(ok ? \"Anagram\" : \"Not anagram\");"}], "con": {"q": "Why is a frequency array faster than counting each letter with a nested loop? Use the words **one pass** and **index**.", "a": "A nested loop would, for each of the 26 letters (or each position), scan the whole word again: about n × 26 or n × n steps. A frequency array does it in **one pass**: the letter itself decides the **index** (`ch - 'a'`), so each character goes straight to its own counter in a single step. The total work is about n, which is O(n)."}};
+Q["sbmanip"]={"mcq": [{"q": "Which line correctly reverses a String `s`?", "o": ["`s.reverse()`", "`new StringBuilder(s).reverse().toString()`", "`StringBuilder.reverse(s)`", "`s.toReverse()`"], "a": 1, "e": "`String` has no `reverse()`. Put the text into a `StringBuilder`, call `reverse()`, then `toString()`."}, {"q": "What does `sb.append('a').append(3)` build when `sb` is empty?", "o": ["a3", "3a", "97", "a + 3"], "a": 0, "e": "It appends the character `a`, then the number 3 as text: `a3`. Chained calls work because each `append` returns the same builder."}, {"q": "In the builder pattern for removing vowels, what do you append?", "o": ["Every character", "Only the characters you want to keep", "Only the vowels", "The index of each character"], "a": 1, "e": "Loop over the input and append **only the kept** characters. The builder ends up holding the cleaned text."}, {"q": "How do you split a sentence into words?", "o": ["`s.split(\" \")`", "`s.cut(\" \")`", "`s.words()`", "`s.divide(' ')`"], "a": 0, "e": "`split(\" \")` returns a `String[]` with the pieces between spaces."}, {"q": "Why prefer `StringBuilder` to `s = s + ch` inside a long loop?", "o": ["It prints faster", "It avoids creating a new String every round", "It needs less typing", "Strings cannot be added"], "a": 1, "e": "Strings are immutable: each `+` builds a new object. A builder changes one object in place."}], "pred": [{"q": "What is the output?", "code": "String s = \"a b c\";\nString[] w = s.split(\" \");\nStringBuilder sb = new StringBuilder();\nfor (int i = w.length - 1; i >= 0; i--)\n    sb.append(w[i]);\nSystem.out.println(sb);", "o": ["cba", "abc", "c b a", "a b c"], "a": 0, "e": "The words are appended from the last to the first without spaces: `c`, `b`, `a` → `cba`."}, {"q": "What is the output?", "code": "String s = \"aabccc\";\nStringBuilder sb = new StringBuilder();\nint i = 0;\nwhile (i < s.length()) {\n    int j = i;\n    while (j < s.length() && s.charAt(j) == s.charAt(i)) j++;\n    sb.append(s.charAt(i)).append(j - i);\n    i = j;\n}\nSystem.out.println(sb);", "o": ["a2b1c3", "a2bc3", "2a1b3c", "abc"], "a": 0, "e": "Runs: `aa` → `a2`, `b` → `b1`, `ccc` → `c3`."}], "code": [{"t": "Read a word. Print `Palindrome` if it reads the same backwards, otherwise `Not palindrome`. Use `StringBuilder`.", "inp": "madam", "out": "Palindrome", "h": "Compare the word with `new StringBuilder(s).reverse().toString()` using `equals`.", "sol": "Scanner sc = new Scanner(System.in);\nString s = sc.next();\nString rev = new StringBuilder(s).reverse().toString();\nSystem.out.println(s.equals(rev) ? \"Palindrome\" : \"Not palindrome\");"}, {"t": "Read a sentence. Print it with the **order of the words reversed**.", "inp": "I love Java", "out": "Java love I", "h": "`split(\" \")`, then append from the last word; add a space except after the last.", "sol": "Scanner sc = new Scanner(System.in);\nString s = sc.nextLine();\nString[] w = s.split(\" \");\nStringBuilder sb = new StringBuilder();\nfor (int i = w.length - 1; i >= 0; i--) {\n    sb.append(w[i]);\n    if (i > 0)\n        sb.append(\" \");\n}\nSystem.out.println(sb);"}], "con": {"q": "Describe the **builder pattern** for String problems in three steps. Use the words **loop**, **append** and **toString**.", "a": "1. Create an empty `StringBuilder`. 2. **Loop** over the input String and decide for each character (or word) whether to keep it, change it or skip it; **append** the result. 3. When the loop ends, print the builder or call **toString** to get a normal String. Because the builder changes one object in place, this is fast even for long text."}};
+Q["window"]={"mcq": [{"q": "What is a sliding window?", "o": ["A GUI window", "A block of neighbouring items whose answer is updated as the block moves one step", "A sorting method", "A way of reading a file"], "a": 1, "e": "A window is a run of consecutive positions. Sliding means: add the item that enters and remove the item that leaves."}, {"q": "In a fixed window of size k, when moving to position `i`, which item leaves the window?", "o": ["`a[i]`", "`a[i - k]`", "`a[i + k]`", "`a[0]`"], "a": 1, "e": "The window ending at `i` starts at `i - k + 1`, so the item that just left is `a[i - k]`."}, {"q": "Total time of the sliding-window maximum-sum-of-k solution for n numbers?", "o": ["O(n × k)", "O(n)", "O(k)", "O(n²) always"], "a": 1, "e": "After computing the first window, each slide does a constant amount of work, so the total is **O(n)**."}, {"q": "In the longest-substring-without-repeats problem, when do we move `left`?", "o": ["Every round", "When the new letter is already inside the window", "Never", "When the window is full"], "a": 1, "e": "A repeat breaks the rule, so we shrink the window from the left until the repeated letter is gone."}, {"q": "Which step is easy to forget in the fixed-window loop?", "o": ["Computing the first window before the loop starts", "Declaring `int`", "Importing Scanner", "Printing a newline"], "a": 0, "e": "The sliding loop starts at `i = k`, so the first window (`0..k-1`) must be computed separately."}], "pred": [{"q": "What is the output?", "code": "int[] a = {1, 2, 3, 4, 5};\nint k = 3, sum = 0;\nfor (int i = 0; i < k; i++) sum += a[i];\nint best = sum;\nfor (int i = k; i < a.length; i++) {\n    sum += a[i] - a[i - k];\n    best = Math.max(best, sum);\n}\nSystem.out.println(best);", "o": ["12", "9", "15", "6"], "a": 0, "e": "Windows: 6, 9, 12. The maximum is **12**."}, {"q": "What is the output?", "code": "String s = \"abca\";\nboolean[] seen = new boolean[26];\nint left = 0, best = 0;\nfor (int right = 0; right < s.length(); right++) {\n    while (seen[s.charAt(right) - 'a']) {\n        seen[s.charAt(left) - 'a'] = false;\n        left++;\n    }\n    seen[s.charAt(right) - 'a'] = true;\n    best = Math.max(best, right - left + 1);\n}\nSystem.out.println(best);", "o": ["3", "4", "2", "1"], "a": 0, "e": "`abc` is 3 long. When the second `a` arrives, `left` moves past the first `a`, and the window `bca` is again 3 long."}], "code": [{"t": "Read `n`, then `n` numbers, then `k`. Print the **maximum sum of k consecutive** numbers.", "inp": "6\n2 1 5 1 3 2\n3", "out": "9", "h": "First window, then `sum += a[i] - a[i - k]`.", "sol": "Scanner sc = new Scanner(System.in);\nint n = sc.nextInt();\nint[] a = new int[n];\nfor (int i = 0; i < n; i++)\n    a[i] = sc.nextInt();\nint k = sc.nextInt();\nint sum = 0;\nfor (int i = 0; i < k; i++)\n    sum += a[i];\nint best = sum;\nfor (int i = k; i < n; i++) {\n    sum += a[i] - a[i - k];\n    best = Math.max(best, sum);\n}\nSystem.out.println(best);"}, {"t": "Read a lowercase word and `k`. Print the **largest number of vowels** in any block of `k` letters.", "inp": "abciiidef\n3", "out": "3", "h": "Count vowels in the first k letters; on each slide +1 for the new letter, −1 for the old one.", "sol": "Scanner sc = new Scanner(System.in);\nString s = sc.next();\nint k = sc.nextInt();\nint cnt = 0;\nfor (int i = 0; i < k; i++)\n    if (\"aeiou\".indexOf(s.charAt(i)) >= 0)\n        cnt++;\nint best = cnt;\nfor (int i = k; i < s.length(); i++) {\n    if (\"aeiou\".indexOf(s.charAt(i)) >= 0)\n        cnt++;\n    if (\"aeiou\".indexOf(s.charAt(i - k)) >= 0)\n        cnt--;\n    best = Math.max(best, cnt);\n}\nSystem.out.println(best);"}], "con": {"q": "Explain why a sliding window beats checking every block from scratch. Use the words **add**, **remove** and **O(n)**.", "a": "Checking every block from scratch repeats work: neighbouring blocks share almost all their items, yet each block is summed again (n × k steps). A sliding window keeps the answer of the current block and, when the block moves one step, it only has to **add** the new item and **remove** the old one: two operations. The whole scan is therefore **O(n)**."}};
+Q["pick"]={"mcq": [{"q": "Problem: \"Which letter appears most often?\" Best tool?", "o": ["Frequency array", "Sliding window", "Two nested loops always", "StringBuilder.reverse()"], "a": 0, "e": "Counting how often things appear is the job of a frequency array."}, {"q": "Problem: \"Remove every space from a sentence.\" Best tool?", "o": ["Frequency array", "StringBuilder: append every non-space character", "Sliding window", "Sorting"], "a": 1, "e": "Loop and append only what you keep: the builder pattern. (`replace(\" \", \"\")` also works.)"}, {"q": "Problem: \"Largest sum of 4 numbers in a row.\" Best tool?", "o": ["Frequency array", "Character class", "Sliding window of size 4", "Binary search"], "a": 2, "e": "\"k in a row\" is the clue for a fixed sliding window."}, {"q": "Problem: \"Are these two words made of the same letters?\" Best tool?", "o": ["Character.isLetter only", "Frequency array with +1 / −1", "Sliding window", "StringBuilder.insert"], "a": 1, "e": "Same letters with same counts is an anagram: compare counters."}, {"q": "For text that may contain capitals, digits and symbols, a safe counter array size is…", "o": ["10", "26", "128", "5"], "a": 2, "e": "Size 128 covers all ASCII codes, so `cnt[ch]++` is always a valid index."}], "pred": [{"q": "What is the output?", "code": "String s = \"Java 9\";\nint letters = 0, digits = 0;\nfor (int i = 0; i < s.length(); i++) {\n    char ch = s.charAt(i);\n    if (Character.isLetter(ch)) letters++;\n    else if (Character.isDigit(ch)) digits++;\n}\nSystem.out.println(letters + digits);", "o": ["5", "4", "6", "1"], "a": 0, "e": "4 letters + 1 digit = 5 (the space is neither)."}, {"q": "What is the output?", "code": "String s = \"abcde\";\nint k = 2;\nint best = 0;\nfor (int i = 0; i + k <= s.length(); i++) {\n    int cnt = 0;\n    for (int j = i; j < i + k; j++)\n        if (\"aeiou\".indexOf(s.charAt(j)) >= 0) cnt++;\n    best = Math.max(best, cnt);\n}\nSystem.out.println(best);", "o": ["1", "2", "0", "3"], "a": 0, "e": "No two neighbouring letters are both vowels (`a b c d e`), so the best block has 1 vowel."}], "code": [{"t": "Read a word. Print how many **different letters** it contains.", "inp": "mississippi", "out": "4", "h": "Count into 26 cells, then count the cells above 0.", "sol": "Scanner sc = new Scanner(System.in);\nString s = sc.next();\nint[] cnt = new int[26];\nfor (int i = 0; i < s.length(); i++)\n    cnt[s.charAt(i) - 'a']++;\nint distinct = 0;\nfor (int c : cnt)\n    if (c > 0)\n        distinct++;\nSystem.out.println(distinct);"}, {"t": "Read a sentence. Print it with **all spaces removed** and the letters in **upper case**.", "inp": "learn java well", "out": "LEARNJAVAWELL", "h": "Builder pattern: append `Character.toUpperCase(ch)` only when `ch` is not a space.", "sol": "Scanner sc = new Scanner(System.in);\nString s = sc.nextLine();\nStringBuilder sb = new StringBuilder();\nfor (int i = 0; i < s.length(); i++) {\n    char ch = s.charAt(i);\n    if (ch != ' ')\n        sb.append(Character.toUpperCase(ch));\n}\nSystem.out.println(sb);"}], "con": {"q": "Pick the right tool for this problem and justify it: \"Find the longest block of letters with no repeated letter.\" Use the words **sliding window** and **seen**.", "a": "This is a **variable sliding window**. `right` extends the block one letter at a time; a boolean array **seen** remembers which letters are inside. When the new letter is already seen, `left` moves forward (marking letters unseen) until the repeat is gone. The longest `right - left + 1` is the answer. Each letter enters and leaves once, so it is O(n), instead of O(n²) for checking every substring."}};
+})();
+</script>
+</body>
+</html>

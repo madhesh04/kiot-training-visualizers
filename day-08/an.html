@@ -839,10 +839,10 @@ System.out.println(new String(c));</pre>
 <div class="stage rv" data-demo="tprev"></div>
 <h3><span class="lbl ex">Problem ladder</span> Easy to hard: try before opening the solution</h3>
 <div class="ladder">
-<details class="fold rv"><summary><b>1. Read a sorted array and a target. Print the two numbers of a pair that adds up to the target, or `No pair`.</b> <span class="pbadge">Opposite ends</span></summary><div class="body">
+<details class="fold rv"><summary><b>1. Read a sorted array and a target. Print the two numbers of a pair that adds up to the target, or <code>No pair</code>.</b> <span class="pbadge">Opposite ends</span></summary><div class="body">
 <div class="grid2"><div><div class="jhead">Sample</div><div class="out jinp">6
 1 3 4 6 9 11
-10</div><div class="out">1 9</div></div><div><div class="jhead">Hints</div><ol><li>`i = 0`, `j = n - 1`.</li><li>Sum too small → `i++`. Sum too big → `j--`.</li><li>Stop when `i >= j`.</li></ol></div></div>
+10</div><div class="out">1 9</div></div><div><div class="jhead">Hints</div><ol><li><code>i = 0</code>, <code>j = n - 1</code>.</li><li>Sum too small → <code>i++</code>. Sum too big → <code>j--</code>.</li><li>Stop when <code>i >= j</code>.</li></ol></div></div>
 <details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">Scanner sc = new Scanner(System.in);
 int n = sc.nextInt();
 int[] a = new int[n];
@@ -866,7 +866,7 @@ if (!found)
     System.out.println("No pair");</pre></div></details></div></details>
 <details class="fold rv"><summary><b>2. Move all zeros to the end, keeping the order of the other numbers. Print the array.</b> <span class="pbadge">Slow / fast with swap</span></summary><div class="body">
 <div class="grid2"><div><div class="jhead">Sample</div><div class="out jinp">7
-0 4 0 0 5 6 0</div><div class="out">[4, 5, 6, 0, 0, 0, 0]</div></div><div><div class="jhead">Hints</div><ol><li>`pos` = where the next non-zero goes.</li><li>If `a[i] != 0`, swap `a[i]` and `a[pos]`, then `pos++`.</li></ol></div></div>
+0 4 0 0 5 6 0</div><div class="out">[4, 5, 6, 0, 0, 0, 0]</div></div><div><div class="jhead">Hints</div><ol><li><code>pos</code> = where the next non-zero goes.</li><li>If <code>a[i] != 0</code>, swap <code>a[i]</code> and <code>a[pos]</code>, then <code>pos++</code>.</li></ol></div></div>
 <details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">Scanner sc = new Scanner(System.in);
 int n = sc.nextInt();
 int[] a = new int[n];
@@ -884,7 +884,7 @@ System.out.println(Arrays.toString(a));</pre></div></details></div></details>
 <details class="fold rv"><summary><b>3. Remove duplicates from a sorted array. Print the new length and the unique elements.</b> <span class="pbadge">Slow / fast</span></summary><div class="body">
 <div class="grid2"><div><div class="jhead">Sample</div><div class="out jinp">8
 1 1 2 2 2 3 4 4</div><div class="out">4
-[1, 2, 3, 4]</div></div><div><div class="jhead">Hints</div><ol><li>`slow` marks the last unique element.</li><li>When `a[fast] != a[slow]`: `slow++`, then copy.</li><li>Length = `slow + 1`.</li></ol></div></div>
+[1, 2, 3, 4]</div></div><div><div class="jhead">Hints</div><ol><li><code>slow</code> marks the last unique element.</li><li>When <code>a[fast] != a[slow]</code>: <code>slow++</code>, then copy.</li><li>Length = <code>slow + 1</code>.</li></ol></div></div>
 <details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">Scanner sc = new Scanner(System.in);
 int n = sc.nextInt();
 int[] a = new int[n];
@@ -897,7 +897,7 @@ for (int fast = 1; fast &lt; n; fast++)
 System.out.println(slow + 1);
 System.out.println(Arrays.toString(Arrays.copyOf(a, slow + 1)));</pre></div></details></div></details>
 <details class="fold rv"><summary><b>4. Check whether a word is a palindrome (ignore nothing: exact letters).</b> <span class="pbadge">Opposite ends on a String</span></summary><div class="body">
-<div class="grid2"><div><div class="jhead">Sample</div><div class="out jinp">level</div><div class="out">Palindrome</div></div><div><div class="jhead">Hints</div><ol><li>Use `s.charAt(i)` and `s.charAt(j)`.</li><li>No need to copy into an array for reading.</li></ol></div></div>
+<div class="grid2"><div><div class="jhead">Sample</div><div class="out jinp">level</div><div class="out">Palindrome</div></div><div><div class="jhead">Hints</div><ol><li>Use <code>s.charAt(i)</code> and <code>s.charAt(j)</code>.</li><li>No need to copy into an array for reading.</li></ol></div></div>
 <details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">Scanner sc = new Scanner(System.in);
 String s = sc.next();
 int i = 0, j = s.length() - 1;
@@ -913,7 +913,7 @@ while (i &lt; j) {
 System.out.println(pal ? "Palindrome" : "Not palindrome");</pre></div></details></div></details>
 <details class="fold rv"><summary><b>5. Given a sorted array that may contain negatives, print the squares in sorted order.</b> <span class="pbadge">Opposite ends, fill from the back</span></summary><div class="body">
 <div class="grid2"><div><div class="jhead">Sample</div><div class="out jinp">5
--4 -1 0 3 10</div><div class="out">[0, 1, 9, 16, 100]</div></div><div><div class="jhead">Hints</div><ol><li>The largest square is at one of the two ends.</li><li>Compare `abs(a[i])` and `abs(a[j])`; place the bigger square at the back of the result and move that pointer.</li></ol></div></div>
+-4 -1 0 3 10</div><div class="out">[0, 1, 9, 16, 100]</div></div><div><div class="jhead">Hints</div><ol><li>The largest square is at one of the two ends.</li><li>Compare <code>abs(a[i])</code> and <code>abs(a[j])</code>; place the bigger square at the back of the result and move that pointer.</li></ol></div></div>
 <details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">Scanner sc = new Scanner(System.in);
 int n = sc.nextInt();
 int[] a = new int[n];
@@ -1025,7 +1025,7 @@ for (int i = 0; i &lt; n; i++) {
 1 4
 0 5</div><div class="out">8
 11
-23</div></div><div><div class="jhead">Hints</div><ol><li>Build `pre` once.</li><li>Each query is one subtraction.</li></ol></div></div>
+23</div></div><div><div class="jhead">Hints</div><ol><li>Build <code>pre</code> once.</li><li>Each query is one subtraction.</li></ol></div></div>
 <details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">Scanner sc = new Scanner(System.in);
 int n = sc.nextInt();
 int[] pre = new int[n + 1];
@@ -1042,7 +1042,7 @@ while (q-- &gt; 0) {
 2
 0 5
 2 4</div><div class="out">3
-2</div></div><div><div class="jhead">Hints</div><ol><li>`pre[i + 1] = pre[i] + (a[i] % 2 == 0 ? 1 : 0)`.</li><li>Same subtraction formula.</li></ol></div></div>
+2</div></div><div><div class="jhead">Hints</div><ol><li><code>pre[i + 1] = pre[i] + (a[i] % 2 == 0 ? 1 : 0)</code>.</li><li>Same subtraction formula.</li></ol></div></div>
 <details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">Scanner sc = new Scanner(System.in);
 int n = sc.nextInt();
 int[] pre = new int[n + 1];
@@ -1057,7 +1057,7 @@ while (q-- &gt; 0) {
 }</pre></div></details></div></details>
 <details class="fold rv"><summary><b>4. Print the first equilibrium index, or -1.</b> <span class="pbadge">total − left − a[i]</span></summary><div class="body">
 <div class="grid2"><div><div class="jhead">Sample</div><div class="out jinp">7
--7 1 5 2 -4 3 0</div><div class="out">3</div></div><div><div class="jhead">Hints</div><ol><li>Compute the total first.</li><li>Keep `left` running; compute `right` each round.</li></ol></div></div>
+-7 1 5 2 -4 3 0</div><div class="out">3</div></div><div><div class="jhead">Hints</div><ol><li>Compute the total first.</li><li>Keep <code>left</code> running; compute <code>right</code> each round.</li></ol></div></div>
 <details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">Scanner sc = new Scanner(System.in);
 int n = sc.nextInt();
 int[] a = new int[n];
@@ -1079,7 +1079,7 @@ System.out.println(ans);</pre></div></details></div></details>
 <details class="fold rv"><summary><b>5. Find the maximum sum of **k consecutive** elements.</b> <span class="pbadge">Prefix sum (or sliding window)</span></summary><div class="body">
 <div class="grid2"><div><div class="jhead">Sample</div><div class="out jinp">8
 2 1 5 1 3 2 9 1
-3</div><div class="out">14</div></div><div><div class="jhead">Hints</div><ol><li>Every window of size k is `pre[i + k] - pre[i]`.</li><li>Try i from 0 to n - k and keep the maximum.</li></ol></div></div>
+3</div><div class="out">14</div></div><div><div class="jhead">Hints</div><ol><li>Every window of size k is <code>pre[i + k] - pre[i]</code>.</li><li>Try i from 0 to n - k and keep the maximum.</li></ol></div></div>
 <details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">Scanner sc = new Scanner(System.in);
 int n = sc.nextInt();
 int[] pre = new int[n + 1];
@@ -1165,7 +1165,7 @@ for (int d = 0; d &lt; 10; d++)
     if (cnt[d] &gt; 0)
         System.out.println(d + " -&gt; " + cnt[d]);</pre></div></details></div></details>
 <details class="fold rv"><summary><b>2. Print the most frequent letter of a lowercase word (smaller letter on a tie).</b> <span class="pbadge">cnt[26] and a scan</span></summary><div class="body">
-<div class="grid2"><div><div class="jhead">Sample</div><div class="out jinp">banana</div><div class="out">a</div></div><div><div class="jhead">Hints</div><ol><li>Count first.</li><li>Scan with `>` (not `>=`) to keep the smaller letter on ties.</li></ol></div></div>
+<div class="grid2"><div><div class="jhead">Sample</div><div class="out jinp">banana</div><div class="out">a</div></div><div><div class="jhead">Hints</div><ol><li>Count first.</li><li>Scan with <code>></code> (not <code>>=</code>) to keep the smaller letter on ties.</li></ol></div></div>
 <details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">Scanner sc = new Scanner(System.in);
 String s = sc.next();
 int[] cnt = new int[26];
@@ -1176,7 +1176,7 @@ for (int k = 1; k &lt; 26; k++)
     if (cnt[k] &gt; cnt[best])
         best = k;
 System.out.println((char) ('a' + best));</pre></div></details></div></details>
-<details class="fold rv"><summary><b>3. Print the first character that does not repeat, or `None`.</b> <span class="pbadge">Count, then scan the word again</span></summary><div class="body">
+<details class="fold rv"><summary><b>3. Print the first character that does not repeat, or <code>None</code>.</b> <span class="pbadge">Count, then scan the word again</span></summary><div class="body">
 <div class="grid2"><div><div class="jhead">Sample</div><div class="out jinp">swiss</div><div class="out">w</div></div><div><div class="jhead">Hints</div><ol><li>Pass 1: count.</li><li>Pass 2: first character with count 1 (the word keeps the order).</li></ol></div></div>
 <details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">Scanner sc = new Scanner(System.in);
 String s = sc.next();
@@ -1190,7 +1190,7 @@ for (char ch : s.toCharArray())
         break;
     }
 System.out.println(ans == '-' ? "None" : String.valueOf(ans));</pre></div></details></div></details>
-<details class="fold rv"><summary><b>4. Two lowercase words: print `Anagram` or `Not anagram`.</b> <span class="pbadge">+1 for one word, -1 for the other</span></summary><div class="body">
+<details class="fold rv"><summary><b>4. Two lowercase words: print <code>Anagram</code> or <code>Not anagram</code>.</b> <span class="pbadge">+1 for one word, -1 for the other</span></summary><div class="body">
 <div class="grid2"><div><div class="jhead">Sample</div><div class="out jinp">listen silent</div><div class="out">Anagram</div></div><div><div class="jhead">Hints</div><ol><li>Anagram = same letters, same counts.</li><li>All 26 counters must end at 0.</li></ol></div></div>
 <details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">Scanner sc = new Scanner(System.in);
 String a = sc.next(), b = sc.next();
@@ -1206,7 +1206,7 @@ for (int c : cnt)
 System.out.println(ok ? "Anagram" : "Not anagram");</pre></div></details></div></details>
 <details class="fold rv"><summary><b>5. n numbers from 1 to n-1 contain exactly one repeated value. Print it.</b> <span class="pbadge">Counter array finds it in one pass</span></summary><div class="body">
 <div class="grid2"><div><div class="jhead">Sample</div><div class="out jinp">6
-3 1 4 2 4 5</div><div class="out">4</div></div><div><div class="jhead">Hints</div><ol><li>`cnt` of size n.</li><li>The first value whose counter becomes 2 is the duplicate.</li></ol></div></div>
+3 1 4 2 4 5</div><div class="out">4</div></div><div><div class="jhead">Hints</div><ol><li><code>cnt</code> of size n.</li><li>The first value whose counter becomes 2 is the duplicate.</li></ol></div></div>
 <details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">Scanner sc = new Scanner(System.in);
 int n = sc.nextInt();
 int[] cnt = new int[n];
@@ -1287,7 +1287,7 @@ System.out.println(steps);</pre><div class="opts"><button>2</button><button>3</b
 
   /* ---------- Java syntax highlighter (patched) ---------- */
   const KW = new Set("abstract assert break case catch class const continue default do else enum extends final finally for goto if implements import instanceof interface native new package private protected public return static strictfp super switch synchronized this throw throws transient try volatile while true false null var".split(" "));
-  const TY = new Set("int char float double long short byte boolean void String Scanner System Math Object Integer Double Arrays List ArrayList".split(" "));
+  const TY = new Set("int char float double long short byte boolean void String StringBuilder StringBuffer Character Scanner System Math Object Integer Double Arrays List ArrayList".split(" "));
   const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   function hlLine(line) {
     if (/^\s*#/.test(line) && !/^\s*#\s*\w+\s*:/.test(line) && /^\s*#(include|define)/.test(line)) return `<span class="tk-pp">${esc(line)}</span>`;

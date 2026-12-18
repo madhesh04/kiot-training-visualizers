@@ -18,7 +18,7 @@ def sub1(old, new, s):
 def shared_patched():
     js = shared_js
     js = re.sub(r'const KW = new Set\(".*?"\.split\(" "\)\);', 'const KW = new Set("abstract assert break case catch class const continue default do else enum extends final finally for goto if implements import instanceof interface native new package private protected public return static strictfp super switch synchronized this throw throws transient try volatile while true false null var".split(" "));', js, count=1)
-    js = re.sub(r'const TY = new Set\(".*?"\.split\(" "\)\);', 'const TY = new Set("int char float double long short byte boolean void String Scanner System Math Object Integer Double Arrays List ArrayList".split(" "));', js, count=1)
+    js = re.sub(r'const TY = new Set\(".*?"\.split\(" "\)\);', 'const TY = new Set("int char float double long short byte boolean void String StringBuilder StringBuffer Character Scanner System Math Object Integer Double Arrays List ArrayList".split(" "));', js, count=1)
     js = sub1('if (/^\\s*#/.test(line))', 'if (/^\\s*#/.test(line) && !/^\\s*#\\s*\\w+\\s*:/.test(line) && /^\\s*#(include|define)/.test(line))', js)
     js = sub1('<button class="btn sm icon" data-a="reset" title="Restart" aria-label="Restart">⏮</button>', '<button class="btn sm" data-a="reset" title="Back to the first step">⏮ Reset</button>', js)
     js = sub1('<button class="btn sm" data-a="prev" title="Previous step (←)">◀ Back</button>', '<button class="btn sm" data-a="prev" title="Previous step (←)">◀ Previous</button>', js)
@@ -88,8 +88,8 @@ def page(cfg):
 </body>
 </html>
 '''
-    os.makedirs(f"{ROOT}/day-08", exist_ok=True)
-    out = f"{ROOT}/day-08/{cfg['file']}"
+    D = cfg.get("dir", "day-08"); os.makedirs(f"{ROOT}/{D}", exist_ok=True)
+    out = f"{ROOT}/{D}/{cfg['file']}"
     open(out, "w", encoding="utf-8").write(html_doc); print("built", out, len(html_doc))
 
 FN = dict(file="fn.html", content="content8_fn", quiz="quiz8_fn", ls="kiot-j8fn-done", session="9:00–12:15",

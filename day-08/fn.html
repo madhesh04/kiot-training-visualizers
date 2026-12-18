@@ -660,6 +660,8 @@ pre.anat .tk.on{background:color-mix(in srgb,var(--accent) 30%,transparent);outl
 .rowtag{font:800 .7rem var(--mono);color:var(--ink3);align-self:center;min-width:46px}
 .pbadge{display:inline-block;font:800 .68rem var(--mono);padding:2px 9px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--ink2);margin-left:6px}
 
+.arr.sm{gap:4px}.arr.sm .ac{min-width:34px}.arr.sm .ac em{padding:6px 2px;font-size:.86rem}
+
 </style>
 </head>
 <body data-lesson="Day 8 · Forenoon · Java Arrays" data-next="../index.html" data-next-title="All days">
@@ -906,7 +908,7 @@ System.out.println(Arrays.toString(a));</pre>
 <div class="ladder">
 <details class="fold rv"><summary><b>1. Print the sum of the elements of an array.</b> <span class="pbadge">Accumulator</span></summary><div class="body">
 <div class="grid2"><div><div class="jhead">Sample</div><div class="out jinp">4
-5 10 -3 8</div><div class="out">20</div></div><div><div class="jhead">Hints</div><ol><li>Start `sum` at 0.</li><li>Add each element in a loop.</li><li>Test with one element and with negatives.</li></ol></div></div>
+5 10 -3 8</div><div class="out">20</div></div><div><div class="jhead">Hints</div><ol><li>Start <code>sum</code> at 0.</li><li>Add each element in a loop.</li><li>Test with one element and with negatives.</li></ol></div></div>
 <details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">Scanner sc = new Scanner(System.in);
 int n = sc.nextInt();
 int sum = 0;
@@ -915,7 +917,7 @@ for (int i = 0; i &lt; n; i++)
 System.out.println(sum);</pre></div></details></div></details>
 <details class="fold rv"><summary><b>2. Print the largest element and the index where it first occurs.</b> <span class="pbadge">Track value and position</span></summary><div class="body">
 <div class="grid2"><div><div class="jhead">Sample</div><div class="out jinp">6
-3 9 2 9 5 1</div><div class="out">9 at index 1</div></div><div><div class="jhead">Hints</div><ol><li>Keep `maxIdx`, not just `max`.</li><li>Update only when the new value is **strictly** greater (first occurrence).</li><li>Compare `a[i]` with `a[maxIdx]`.</li></ol></div></div>
+3 9 2 9 5 1</div><div class="out">9 at index 1</div></div><div><div class="jhead">Hints</div><ol><li>Keep <code>maxIdx</code>, not just <code>max</code>.</li><li>Update only when the new value is **strictly** greater (first occurrence).</li><li>Compare <code>a[i]</code> with <code>a[maxIdx]</code>.</li></ol></div></div>
 <details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">Scanner sc = new Scanner(System.in);
 int n = sc.nextInt();
 int[] a = new int[n];
@@ -928,7 +930,7 @@ for (int i = 1; i &lt; n; i++)
 System.out.println(a[maxIdx] + " at index " + maxIdx);</pre></div></details></div></details>
 <details class="fold rv"><summary><b>3. Count how many elements are greater than the average.</b> <span class="pbadge">Two passes</span></summary><div class="body">
 <div class="grid2"><div><div class="jhead">Sample</div><div class="out jinp">5
-2 4 6 8 10</div><div class="out">2</div></div><div><div class="jhead">Hints</div><ol><li>Pass 1: total and average (as a `double`).</li><li>Pass 2: count elements above it.</li></ol></div></div>
+2 4 6 8 10</div><div class="out">2</div></div><div><div class="jhead">Hints</div><ol><li>Pass 1: total and average (as a <code>double</code>).</li><li>Pass 2: count elements above it.</li></ol></div></div>
 <details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">Scanner sc = new Scanner(System.in);
 int n = sc.nextInt();
 int[] a = new int[n];
@@ -945,7 +947,7 @@ for (int x : a)
 System.out.println(count);</pre></div></details></div></details>
 <details class="fold rv"><summary><b>4. Find the second largest element (distinct values).</b> <span class="pbadge">Two trackers</span></summary><div class="body">
 <div class="grid2"><div><div class="jhead">Sample</div><div class="out jinp">6
-12 35 1 10 34 1</div><div class="out">34</div></div><div><div class="jhead">Hints</div><ol><li>Keep `first` and `second`.</li><li>If `x > first`: second = first, first = x.</li><li>Else if `x > second && x != first`: second = x.</li></ol></div></div>
+12 35 1 10 34 1</div><div class="out">34</div></div><div><div class="jhead">Hints</div><ol><li>Keep <code>first</code> and <code>second</code>.</li><li>If <code>x > first</code>: second = first, first = x.</li><li>Else if <code>x > second && x != first</code>: second = x.</li></ol></div></div>
 <details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">Scanner sc = new Scanner(System.in);
 int n = sc.nextInt();
 int first = Integer.MIN_VALUE, second = Integer.MIN_VALUE;
@@ -960,7 +962,7 @@ for (int i = 0; i &lt; n; i++) {
 System.out.println(second);</pre></div></details></div></details>
 <details class="fold rv"><summary><b>5. Check whether the array is a palindrome (reads the same both ways).</b> <span class="pbadge">Two indexes from the ends</span></summary><div class="body">
 <div class="grid2"><div><div class="jhead">Sample</div><div class="out jinp">5
-1 2 3 2 1</div><div class="out">Palindrome</div></div><div><div class="jhead">Hints</div><ol><li>Compare `a[i]` with `a[n - 1 - i]` for the first half.</li><li>Stop at the first mismatch.</li><li>Use a boolean flag.</li></ol></div></div>
+1 2 3 2 1</div><div class="out">Palindrome</div></div><div><div class="jhead">Hints</div><ol><li>Compare <code>a[i]</code> with <code>a[n - 1 - i]</code> for the first half.</li><li>Stop at the first mismatch.</li><li>Use a boolean flag.</li></ol></div></div>
 <details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">Scanner sc = new Scanner(System.in);
 int n = sc.nextInt();
 int[] a = new int[n];
@@ -975,7 +977,7 @@ for (int i = 0; i &lt; n / 2; i++)
 System.out.println(pal ? "Palindrome" : "Not palindrome");</pre></div></details></div></details>
 <details class="fold rv"><summary><b>6. Rotate the array to the right by one position.</b> <span class="pbadge">Save the last, shift, place</span></summary><div class="body">
 <div class="grid2"><div><div class="jhead">Sample</div><div class="out jinp">5
-1 2 3 4 5</div><div class="out">[5, 1, 2, 3, 4]</div></div><div><div class="jhead">Hints</div><ol><li>Save `last = a[n-1]`.</li><li>Shift from the right: `a[i] = a[i-1]` for i from n-1 down to 1.</li><li>Put `last` in `a[0]`.</li></ol></div></div>
+1 2 3 4 5</div><div class="out">[5, 1, 2, 3, 4]</div></div><div><div class="jhead">Hints</div><ol><li>Save <code>last = a[n-1]</code>.</li><li>Shift from the right: <code>a[i] = a[i-1]</code> for i from n-1 down to 1.</li><li>Put <code>last</code> in <code>a[0]</code>.</li></ol></div></div>
 <details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">Scanner sc = new Scanner(System.in);
 int n = sc.nextInt();
 int[] a = new int[n];
@@ -1134,7 +1136,7 @@ for (int i = 0; i &lt; r; i++) {
 <details class="fold rv"><summary><b>1. Print the sum of all elements of an r × c matrix.</b> <span class="pbadge">Nested loops + accumulator</span></summary><div class="body">
 <div class="grid2"><div><div class="jhead">Sample</div><div class="out jinp">2 3
 1 2 3
-4 5 6</div><div class="out">21</div></div><div><div class="jhead">Hints</div><ol><li>One accumulator for the whole matrix.</li><li>Add `m[i][j]` in the inner loop.</li></ol></div></div>
+4 5 6</div><div class="out">21</div></div><div><div class="jhead">Hints</div><ol><li>One accumulator for the whole matrix.</li><li>Add <code>m[i][j]</code> in the inner loop.</li></ol></div></div>
 <details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">Scanner sc = new Scanner(System.in);
 int r = sc.nextInt(), c = sc.nextInt();
 int sum = 0;
@@ -1162,7 +1164,7 @@ for (int i = 0; i &lt; r; i++) {
 <details class="fold rv"><summary><b>3. Print the sum of every column on one line.</b> <span class="pbadge">Swap the loops</span></summary><div class="body">
 <div class="grid2"><div><div class="jhead">Sample</div><div class="out jinp">2 3
 1 2 3
-4 5 6</div><div class="out">5 7 9 </div></div><div><div class="jhead">Hints</div><ol><li>Outer loop = columns, inner loop = rows.</li><li>Read `m[i][j]` with `j` fixed in the outer loop.</li></ol></div></div>
+4 5 6</div><div class="out">5 7 9 </div></div><div><div class="jhead">Hints</div><ol><li>Outer loop = columns, inner loop = rows.</li><li>Read <code>m[i][j]</code> with <code>j</code> fixed in the outer loop.</li></ol></div></div>
 <details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">Scanner sc = new Scanner(System.in);
 int r = sc.nextInt(), c = sc.nextInt();
 int[][] m = new int[r][c];
@@ -1179,7 +1181,7 @@ for (int j = 0; j &lt; c; j++) {
 <div class="grid2"><div><div class="jhead">Sample</div><div class="out jinp">3
 1 2 3
 4 5 6
-7 8 9</div><div class="out">15</div></div><div><div class="jhead">Hints</div><ol><li>Use one loop and `m[i][i]`.</li><li>Anti-diagonal is `m[i][n - 1 - i]`.</li></ol></div></div>
+7 8 9</div><div class="out">15</div></div><div><div class="jhead">Hints</div><ol><li>Use one loop and <code>m[i][i]</code>.</li><li>Anti-diagonal is <code>m[i][n - 1 - i]</code>.</li></ol></div></div>
 <details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">Scanner sc = new Scanner(System.in);
 int n = sc.nextInt();
 int[][] m = new int[n][n];
@@ -1195,7 +1197,7 @@ System.out.println(d);</pre></div></details></div></details>
 1 2 3
 4 5 6</div><div class="out">1 4 
 2 5 
-3 6 </div></div><div><div class="jhead">Hints</div><ol><li>The result is c × r.</li><li>`t[j][i] = m[i][j]`.</li></ol></div></div>
+3 6 </div></div><div><div class="jhead">Hints</div><ol><li>The result is c × r.</li><li><code>t[j][i] = m[i][j]</code>.</li></ol></div></div>
 <details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">Scanner sc = new Scanner(System.in);
 int r = sc.nextInt(), c = sc.nextInt();
 int[][] m = new int[r][c];
@@ -1327,7 +1329,7 @@ System.out.println(j[2][1] + " " + j[1].length);</pre><div class="opts"><button>
 
   /* ---------- Java syntax highlighter (patched) ---------- */
   const KW = new Set("abstract assert break case catch class const continue default do else enum extends final finally for goto if implements import instanceof interface native new package private protected public return static strictfp super switch synchronized this throw throws transient try volatile while true false null var".split(" "));
-  const TY = new Set("int char float double long short byte boolean void String Scanner System Math Object Integer Double Arrays List ArrayList".split(" "));
+  const TY = new Set("int char float double long short byte boolean void String StringBuilder StringBuffer Character Scanner System Math Object Integer Double Arrays List ArrayList".split(" "));
   const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   function hlLine(line) {
     if (/^\s*#/.test(line) && !/^\s*#\s*\w+\s*:/.test(line) && /^\s*#(include|define)/.test(line)) return `<span class="tk-pp">${esc(line)}</span>`;
@@ -1852,8 +1854,8 @@ System.out.println(j[2][1] + " " + j[1].length);</pre><div class="opts"><button>
   };
   /* cells: vals array, o = {cur,hit,chg,bad,dim:[idx], ptr:{idx:"i, j"}} */
   H.arr = (vals, o) => {
-    o = o || {}; const S = (k) => new Set(o[k] || []), cur = S("cur"), hit = S("hit"), chg = S("chg"), bad = S("bad"), dim = S("dim"), p = o.ptr || {};
-    return '<div class="arr">' + vals.map((v, i) => `<div class="ac${cur.has(i) ? " cur" : ""}${hit.has(i) ? " hit" : ""}${chg.has(i) ? " chg" : ""}${bad.has(i) ? " bad" : ""}${dim.has(i) ? " dim" : ""}"><span class="p">${p[i] || ""}</span><em>${v === null || v === undefined ? "·" : esc(v)}</em><small>[${i}]</small></div>`).join("") + "</div>";
+    o = o || {}; const L = o.lab || null; const S = (k) => new Set(o[k] || []), cur = S("cur"), hit = S("hit"), chg = S("chg"), bad = S("bad"), dim = S("dim"), p = o.ptr || {};
+    return '<div class="arr' + (o.sm ? " sm" : "") + '">' + vals.map((v, i) => `<div class="ac${cur.has(i) ? " cur" : ""}${hit.has(i) ? " hit" : ""}${chg.has(i) ? " chg" : ""}${bad.has(i) ? " bad" : ""}${dim.has(i) ? " dim" : ""}"><span class="p">${p[i] || ""}</span><em>${v === null || v === undefined ? "·" : esc(v)}</em><small>${L ? esc(L[i]) : "[" + i + "]"}</small></div>`).join("") + "</div>";
   };
   H.row = (label, html) => `<div class="arow"><b>${label}</b>${html}</div>`;
   /* memory picture: refs [{n,v,on}], objs [{id,t,html,dead,nul}] */
