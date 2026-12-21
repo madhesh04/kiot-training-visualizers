@@ -16,6 +16,7 @@ Each topic follows the same flow: **Concept → Technical → Real-world (ECE/EE
 | [Day 8](day-08/) | [Arrays in Java: 1D, Arrays class, 2D & Jagged](day-08/fn.html) | [Two Pointers, Prefix Sum & Frequency](day-08/an.html) |
 | [Day 9](day-09/) | [Strings in Java: Immutability, Methods & StringBuilder](day-09/fn.html) | [Strings: Character Methods, Frequency, StringBuilder & Sliding Window](day-09/an.html) |
 | [Day 10](day-10/) | [OOPs: Classes & Objects, this, static, Stack & Heap](day-10/fn.html) | [Constructors, this() Chaining, Encapsulation & Validation](day-10/an.html) |
+| [Day 13](day-13/) | [Inheritance, super, constructor order](day-13/fn.html) | [Polymorphism, overriding, upcasting, final](day-13/an.html) |
 
 ## Weekly assessments
 
