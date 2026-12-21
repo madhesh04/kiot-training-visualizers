@@ -1,0 +1,2581 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 10 · AN — Constructors &amp; Encapsulation | KIOT Training</title>
+<style>
+/* KIOT Training Visualizers — shared styles (v2: spacing & rhythm pass)
+   Projector-first: big type, high contrast, generous whitespace. Dark default + light toggle. */
+:root{
+  --bg:#0b1210; --bg2:#0e1714; --card:#121c18; --card2:#18251f; --line:#25362e; --line2:#1c2a24;
+  --ink:#ecf4ee; --ink2:#b3c4ba; --ink3:#7f9389;
+  --brand:#34d399; --brand-ink:#04130c; --brand2:#a3e635; --accent:#67e8f9; --ok:#4ade80; --warn:#fbbf24; --bad:#f87171; --pink:#f0abfc;
+  --grad:linear-gradient(135deg,#10b981 0%,#34d399 45%,#a3e635 100%);
+  --c-kw:#c4b5fd; --c-type:#67e8f9; --c-num:#fcd34d; --c-str:#bef264; --c-com:#6b8379; --c-fn:#93c5fd;
+  --radius:16px; --radius-sm:10px; --shadow:0 12px 32px rgba(0,0,0,.3);
+  --mono:"JetBrains Mono","Cascadia Code",Consolas,"Courier New",monospace;
+  --sans:"Inter","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  --s1:6px; --s2:10px; --s3:14px; --s4:20px; --s5:28px; --s6:40px; --s7:64px; --s8:96px;
+  --bar:64px; --read:1120px;
+}
+html[data-theme="light"]{
+  --bg:#f4f8f5; --bg2:#eaf2ec; --card:#ffffff; --card2:#f1f7f3; --line:#d3e2d8; --line2:#e3ede6;
+  --ink:#10201a; --ink2:#3f5a4c; --ink3:#6f8679;
+  --brand:#059669; --brand-ink:#ffffff; --brand2:#65a30d; --accent:#0e7490;
+  --c-kw:#6d28d9; --c-type:#0e7490; --c-num:#b45309; --c-str:#3f6212; --c-com:#94a3b8; --c-fn:#1d4ed8;
+  --shadow:0 8px 24px rgba(16,32,26,.07);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--bar) + 20px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--brand2)}
+p{margin:0 0 var(--s3)}
+ul{margin:0;padding-left:1.2em} li+li{margin-top:6px}
+code,kbd,pre{font-family:var(--mono)}
+:not(pre)>code{background:var(--card2);border:1px solid var(--line);padding:.08em .42em;border-radius:6px;font-size:.88em;white-space:nowrap}
+kbd{display:inline-block;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:0 6px;font-size:.85em;background:var(--card2)}
+
+/* ---------- top bar ---------- */
+.topbar{position:sticky;top:0;z-index:50;height:var(--bar);display:flex;align-items:center;gap:var(--s3);padding:0 var(--s5);
+  background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line2)}
+.brand{display:flex;align-items:center;gap:var(--s2);font-weight:800;letter-spacing:.2px;text-decoration:none;color:var(--ink);white-space:nowrap}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--grad);display:grid;place-items:center;color:#04130c;font:800 14px var(--mono);flex:none}
+.crumb{color:var(--ink3);font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:var(--s3);border-left:1px solid var(--line)}
+.spacer{flex:1}
+.topbar .btn{white-space:nowrap}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 16px;border-radius:var(--radius-sm);
+  cursor:pointer;font:600 .92rem var(--sans);text-decoration:none;transition:border-color .15s,transform .15s,background .15s;line-height:1.2}
+.btn:hover{border-color:var(--brand);transform:translateY(-1px)}
+.btn.primary{background:var(--grad);border-color:transparent;color:#04130c;font-weight:700}
+.btn.sm{padding:7px 13px;font-size:.86rem}
+.btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
+.btn.on{background:color-mix(in srgb,var(--brand) 22%,var(--card));color:var(--ink);border-color:var(--brand)}
+.btn.icon{width:38px;justify-content:center;padding-left:0;padding-right:0}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:272px minmax(0,1fr);max-width:1520px;margin:0 auto}
+.toc{position:sticky;top:var(--bar);height:calc(100vh - var(--bar));overflow:auto;padding:var(--s6) var(--s4) var(--s6) var(--s5);border-right:1px solid var(--line2)}
+.toc h4{margin:0 0 var(--s3);font-size:.72rem;text-transform:uppercase;letter-spacing:1.6px;color:var(--ink3)}
+.toc h4:not(:first-child){margin-top:var(--s6)}
+.toc a{display:block;padding:8px 12px;margin:2px 0;border-radius:8px;color:var(--ink2);text-decoration:none;font-size:.92rem;line-height:1.4;border-left:3px solid transparent}
+.toc a:hover{background:var(--card)}
+.toc a.active{color:var(--ink);background:var(--card);border-left-color:var(--brand);font-weight:600}
+main{width:100%;max-width:calc(var(--read) + 2*var(--s7));margin:0 auto;padding:var(--s6) var(--s7) 160px;min-width:0}
+@media (max-width:1100px){main{padding:var(--s6) var(--s5) 120px}}
+@media (max-width:980px){.layout{grid-template-columns:1fr}.toc{display:none}}
+@media (max-width:700px){
+  :root{--bar:56px}
+  body{font-size:16px}
+  .topbar{padding:0 var(--s3);gap:var(--s2)}
+  .crumb,.brand .txt{display:none}
+  main{padding:var(--s5) var(--s3) 100px}
+}
+
+/* ---------- hero ---------- */
+.hero{position:relative;isolation:isolate;overflow:hidden;padding:var(--s6) var(--s6) var(--s5);border-radius:24px;background:
+  radial-gradient(700px 320px at 95% 0%,color-mix(in srgb,var(--brand) 30%,transparent),transparent 70%),
+  radial-gradient(600px 280px at 0% 120%,color-mix(in srgb,var(--brand2) 16%,transparent),transparent 70%),var(--card);
+  border:1px solid color-mix(in srgb,var(--brand) 30%,var(--line));margin-bottom:var(--s6);box-shadow:var(--shadow)}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background-image:linear-gradient(color-mix(in srgb,var(--brand) 9%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--brand) 9%,transparent) 1px,transparent 1px);
+  background-size:24px 24px;-webkit-mask-image:linear-gradient(90deg,transparent 35%,#000);mask-image:linear-gradient(90deg,transparent 35%,#000)}
+.hero h1 .g,.grad-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .tag{display:inline-block;font:700 .74rem var(--mono);letter-spacing:1.4px;text-transform:uppercase;color:var(--brand);margin-bottom:var(--s3)}
+.hero h1{margin:0 0 var(--s3);font-size:2.6rem;line-height:1.15;letter-spacing:-.5px}
+.hero p{margin:0;color:var(--ink2);max-width:68ch;font-size:1.06rem}
+.chips{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s5)}
+.chip{font:600 .8rem var(--mono);padding:5px 12px;border-radius:999px;background:var(--card2);border:1px solid var(--line);color:var(--ink2)}
+@media (max-width:700px){.hero{padding:var(--s5) var(--s4)}.hero h1{font-size:1.9rem}}
+
+/* ---------- sections & vertical rhythm ---------- */
+section.topic{margin:0;padding:var(--s7) 0 var(--s4);border-top:1px solid var(--line2)}
+section.topic:first-of-type{border-top:0;padding-top:0}
+.topic>h2{font-size:1.9rem;line-height:1.25;margin:0 0 var(--s3);display:flex;align-items:center;gap:var(--s3);letter-spacing:-.3px}
+.num{font:800 .95rem var(--mono);background:var(--grad);color:#04130c;border-radius:10px;padding:5px 11px;flex:none}
+.lead{color:var(--ink2);margin:0 0 var(--s2);font-size:1.08rem;max-width:72ch}
+h3{font-size:1.18rem;line-height:1.35;margin:var(--s6) 0 0;display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap}
+/* every block inside a topic gets the same top gap */
+.topic>:is(.card,.stage,.tbl-wrap,.grid2,.grid3,.callout,.analogy,.predict,pre,.codewrap,details,.anat,.ladder,p:not(.lead)){margin-top:var(--s4)}
+.topic>details+details{margin-top:var(--s2)}
+.topic>:is(.callout,.analogy)+:is(.callout,.analogy,.predict){margin-top:var(--s3)}
+.topic>p{max-width:78ch;color:var(--ink2)}
+
+.lbl{font:700 .68rem var(--mono);text-transform:uppercase;letter-spacing:1.2px;padding:4px 9px;border-radius:6px}
+.lbl.concept{background:color-mix(in srgb,var(--c-kw) 18%,transparent);color:var(--c-kw)}
+.lbl.tech{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.lbl.real{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.lbl.anim{background:color-mix(in srgb,var(--pink) 18%,transparent);color:var(--pink)}
+.lbl.ex{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+html[data-theme="light"] .lbl.real{color:#047857}
+html[data-theme="light"] .lbl.ex{color:#b45309}
+html[data-theme="light"] .lbl.concept{color:#6d28d9}
+html[data-theme="light"] .lbl.tech{color:#0e7490}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:var(--s4) var(--s5);box-shadow:var(--shadow)}
+.card>b:first-child{display:block;margin-bottom:var(--s2);font-size:1.02rem}
+.card p{color:var(--ink2)}
+.card>:last-child{margin-bottom:0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s4)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s4)}
+.grid2>pre,.grid3>pre,.grid2>.codewrap{margin:0}
+@media (max-width:900px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+
+.callout{border-left:4px solid var(--brand);background:var(--card2);padding:var(--s3) var(--s4);border-radius:0 var(--radius-sm) var(--radius-sm) 0;color:var(--ink2)}
+.callout.warn{border-color:var(--warn)} .callout.bad{border-color:var(--bad)} .callout.ok{border-color:var(--ok)}
+.callout>b:first-child{display:block;margin-bottom:4px;color:var(--ink)}
+.analogy{display:flex;gap:var(--s4);align-items:flex-start;background:linear-gradient(90deg,color-mix(in srgb,var(--ok) 10%,transparent),transparent 80%);
+  border:1px solid color-mix(in srgb,var(--ok) 30%,var(--line));border-radius:var(--radius);padding:var(--s4) var(--s5);color:var(--ink2)}
+.analogy b{color:var(--ink)}
+.analogy .ico{font-size:1.8rem;line-height:1;flex:none;margin-top:2px}
+
+/* ---------- tables ---------- */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--card)}
+table.t{width:100%;border-collapse:collapse;font-size:.95rem}
+table.t th{background:var(--card2);text-align:left;font-weight:700;color:var(--ink3);font-size:.74rem;text-transform:uppercase;letter-spacing:1px;white-space:nowrap}
+table.t th,table.t td{padding:13px 18px;border-bottom:1px solid var(--line2);vertical-align:top}
+table.t tr:last-child td{border-bottom:0}
+table.t tbody tr:hover td,table.t tr:hover td{background:color-mix(in srgb,var(--brand) 6%,transparent)}
+table.t td:first-child{white-space:nowrap}
+
+/* ---------- code ---------- */
+pre.code{background:#08100d;color:#e6e9f5;border:1px solid var(--line);border-radius:var(--radius);padding:var(--s4) var(--s4);overflow:auto;font-size:.92rem;line-height:1.75;margin:0;position:relative;tab-size:4}
+html[data-theme="light"] pre.code{background:#0d1a15}
+pre.code .ln{display:block;padding:0 10px;margin:0 -10px;border-radius:6px;transition:background .25s}
+pre.code .ln.hl{background:rgba(52,211,153,.18);box-shadow:inset 3px 0 0 var(--brand)}
+.tk-kw{color:#c4b5fd}.tk-ty{color:#67e8f9}.tk-num{color:#fcd34d}.tk-str{color:#bef264}.tk-com{color:#6b8379;font-style:italic}.tk-fn{color:#93c5fd}.tk-pp{color:#f0abfc}
+.out{background:#050b08;color:#a7f3c0;border-radius:var(--radius-sm);padding:12px 16px;font:.92rem/1.7 var(--mono);border:1px solid #1d2f27;white-space:pre-wrap;min-height:2.6em}
+.out::before{content:"OUTPUT";display:block;font:700 .66rem var(--mono);letter-spacing:1.4px;color:#475569;margin-bottom:4px}
+.grid2 .out{align-self:start}
+.note{color:var(--ink3);font-size:.92rem;margin-top:var(--s3)}
+
+/* ---------- animation stage & player ---------- */
+.stage{background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:var(--s5);position:relative;overflow:hidden}
+.stage>*+*{margin-top:var(--s4)}
+.stage>.ctrls+*{margin-top:var(--s4)}
+@media (max-width:700px){.stage{padding:var(--s4)}}
+.player{margin-top:var(--s5)!important;padding-top:var(--s4);border-top:1px dashed var(--line)}
+.player .cap{font-size:1rem;line-height:1.6;color:var(--ink);background:var(--card);border:1px solid var(--line);border-left:4px solid var(--brand);border-radius:var(--radius-sm);padding:12px 16px;min-height:52px}
+.player .pctl{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap;margin-top:var(--s3)}
+.player .cnt{font:600 .82rem var(--mono);color:var(--ink3);margin-left:var(--s2)}
+.dots{display:flex;gap:6px;margin-left:auto}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--line);transition:.2s}
+.dots i.on{background:var(--brand)}
+.ctrls{display:flex;flex-wrap:wrap;gap:var(--s3);align-items:center}
+.ctrls label{font-size:.9rem;color:var(--ink2)}
+.ctrls .muted{font-size:.88rem}
+input[type=number],input[type=text],select{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius-sm);padding:8px 12px;font:.95rem var(--mono);min-height:40px}
+input:focus,select:focus,.btn:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+input[type=range]{accent-color:var(--brand)}
+
+/* ---------- predict quiz ---------- */
+.predict{background:linear-gradient(135deg,color-mix(in srgb,var(--warn) 9%,var(--card)),var(--card));border:1px solid color-mix(in srgb,var(--warn) 35%,var(--line));border-radius:var(--radius);padding:var(--s4) var(--s5)}
+.predict .q{font-weight:600;line-height:1.6}
+.predict .q::before{content:"🤔 Predict  ";color:var(--warn);font-weight:800}
+.opts{display:flex;flex-wrap:wrap;gap:var(--s3);margin-top:var(--s4)}
+.opts button{font:600 .98rem var(--mono);padding:10px 20px;min-width:72px;border-radius:var(--radius-sm);border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;transition:.15s}
+.opts button:hover{border-color:var(--warn);transform:translateY(-1px)}
+.opts button.right{background:color-mix(in srgb,var(--ok) 25%,var(--card));border-color:var(--ok)}
+.opts button.wrong{background:color-mix(in srgb,var(--bad) 22%,var(--card));border-color:var(--bad);animation:shake .35s}
+.predict .why{display:none;margin-top:var(--s4);padding:var(--s3) var(--s4);border-radius:var(--radius-sm);background:var(--card2);border:1px dashed var(--line);color:var(--ink2)}
+.predict.done .why{display:block;animation:fade .4s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--brand) 55%,transparent)}50%{box-shadow:0 0 0 8px transparent}}
+
+/* ---------- Q&A ---------- */
+details.qa{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-sm);padding:0 var(--s4);transition:border-color .2s}
+details.qa[open]{border-color:color-mix(in srgb,var(--brand) 45%,var(--line))}
+details.qa summary{cursor:pointer;padding:var(--s3) 0;font-weight:600;list-style:none;display:flex;gap:var(--s2);align-items:baseline}
+details.qa summary::-webkit-details-marker{display:none}
+details.qa summary::before{content:"Q";font:800 .8rem var(--mono);color:var(--brand2);flex:none;width:18px}
+details.qa summary::after{content:"+";margin-left:auto;color:var(--ink3);font:700 1.1rem var(--mono);flex:none;padding-left:var(--s3)}
+details.qa[open] summary::after{content:"–"}
+details.qa[open] summary{border-bottom:1px dashed var(--line)}
+details.qa>div{padding:var(--s3) 0 var(--s4);color:var(--ink2)}
+details.qa>div>pre{margin:var(--s2) 0 var(--s3)}
+details.qa>div>p:last-child{margin-bottom:0}
+
+/* ---------- reveal on scroll ---------- */
+.rv{opacity:0;transform:translateY(14px);transition:opacity .55s,transform .55s}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}*{animation-duration:.01ms!important}}
+
+/* ---------- index page ---------- */
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:var(--s4)}
+.day{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:var(--s4) var(--s4) var(--s4);text-decoration:none;color:var(--ink);transition:.2s;display:flex;flex-direction:column;gap:var(--s2);min-height:210px}
+.day:not(.locked):hover{transform:translateY(-3px);border-color:var(--brand);box-shadow:var(--shadow)}
+.day .d{font:800 .78rem var(--mono);color:var(--brand2);letter-spacing:1.2px}
+.day h3{margin:0 0 var(--s1);font-size:1.12rem;line-height:1.35}
+.day .s{font-size:.86rem;color:var(--ink2);line-height:1.5;display:grid;grid-template-columns:28px 1fr;gap:6px}
+.day .s b{color:var(--ink);font:700 .78rem var(--mono);padding-top:2px}
+.day .st{position:absolute;top:var(--s4);right:var(--s4);font:700 .64rem var(--mono);padding:4px 9px;border-radius:999px;text-transform:uppercase;letter-spacing:.8px}
+.st.live{background:color-mix(in srgb,var(--ok) 20%,transparent);color:var(--ok)}
+.st.soon{background:var(--card2);color:var(--ink3)}
+.st.test{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn)}
+.day.locked{opacity:.6}
+.day.live{border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
+.day .links{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2);margin-top:auto;padding-top:var(--s3)}
+.day .links .btn{justify-content:center}
+.track{margin:var(--s7) 0 var(--s4);display:flex;align-items:center;gap:var(--s3);font-size:1.25rem}
+.track .bar{flex:1;height:1px;background:var(--line)}
+footer{color:var(--ink3);font-size:.88rem;text-align:center;padding:var(--s7) 0 var(--s5);line-height:1.9}
+
+/* pager */
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:var(--s4);margin-top:var(--s7)}
+.pager a{text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:var(--s4);color:var(--ink);font-weight:600;transition:.15s}
+.pager a:hover{border-color:var(--brand);transform:translateY(-2px)}
+.pager small{display:block;color:var(--ink3);font-weight:500;margin-bottom:2px}
+
+.progress{position:fixed;top:0;left:0;height:3px;background:var(--grad);z-index:60;width:0}
+.totop{position:fixed;right:24px;bottom:24px;z-index:40;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:1.1rem;cursor:pointer;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.25s}
+.totop.show{opacity:1;pointer-events:auto}
+.mono{font-family:var(--mono)}
+.muted{color:var(--ink3)}
+.hide{display:none!important}
+
+/* ===================== v2 components ===================== */
+.skiplink{position:absolute;left:12px;top:-80px;z-index:100;padding:10px 14px;border-radius:8px;background:var(--card);border:1px solid var(--brand);color:var(--ink)}
+.skiplink:focus{top:10px}
+
+/* one-topic-at-a-time mode */
+body.one-topic section.topic:not(.current){display:none}
+body.one-topic section.topic{border-top:0;padding-top:0;animation:fade .35s}
+body.one-topic .hero{margin-bottom:var(--s6)}
+body.one-topic:not(.first-topic) .hero{display:none}
+.lesson-eyebrow{display:none;font:700 .74rem var(--mono);letter-spacing:1.4px;text-transform:uppercase;color:var(--brand);margin:0 0 var(--s3)}
+body.one-topic .lesson-eyebrow{display:block}
+.topic-nav{display:grid;grid-template-columns:1fr 1fr;gap:var(--s4);margin-top:var(--s7);padding-top:var(--s5);border-top:1px solid var(--line2)}
+.topic-nav a{display:block;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:var(--s4);color:var(--ink);font-weight:600;transition:.15s}
+.topic-nav a:hover{border-color:var(--brand);transform:translateY(-2px)}
+.topic-nav a.next{text-align:right}
+.topic-nav small{display:block;color:var(--ink3);font-weight:500;margin-bottom:2px}
+body:not(.one-topic) .topic-nav{display:none}
+.toc .num-i{display:inline-block;min-width:24px;font:700 .75rem var(--mono);color:var(--ink3)}
+.toc a.active .num-i{color:var(--brand)}
+.msel{display:none;width:100%;margin-bottom:var(--s5)}
+@media (max-width:980px){.msel{display:block}}
+.viewtoggle .lbl-all{display:none} body:not(.one-topic) .viewtoggle .lbl-all{display:inline} body:not(.one-topic) .viewtoggle .lbl-one{display:none}
+@media (max-width:700px){.viewtoggle{display:none}}
+
+/* step chips inside a player */
+.schips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:var(--s3);scrollbar-width:thin}
+.schips button{flex:none;display:inline-flex;align-items:center;gap:7px;font:600 .8rem var(--mono);padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink2);cursor:pointer;transition:.15s}
+.schips button i{font-style:normal;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--card2);color:var(--ink3);font-size:.72rem}
+.schips button:hover{border-color:var(--brand)}
+.schips button.seen{color:var(--ink)} .schips button.seen i{background:color-mix(in srgb,var(--brand) 25%,var(--card2));color:var(--brand)}
+.schips button.cur{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 14%,var(--card));color:var(--ink)}
+.schips button.cur i{background:var(--grad);color:#04130c}
+
+/* code: line numbers + copy */
+.codewrap{position:relative}
+.codewrap>pre.code{margin:0}
+pre.code.nums{counter-reset:ln;padding-left:0}
+pre.code.nums .ln{counter-increment:ln;padding-left:52px;margin-left:0;position:relative}
+pre.code.nums .ln::before{content:counter(ln);position:absolute;left:0;width:36px;text-align:right;color:#4d6359;user-select:none}
+.copy{position:absolute;top:10px;right:10px;z-index:2;font:600 .74rem var(--sans);padding:5px 10px;border-radius:8px;border:1px solid #2b4238;background:#0f1b16;color:#b3c4ba;cursor:pointer;opacity:0;transition:.15s}
+.codewrap:hover .copy,.copy:focus-visible{opacity:1}
+.copy.done{color:var(--brand);border-color:var(--brand)}
+
+/* collapsible reference block */
+details.fold{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:0 var(--s4)}
+details.fold>summary{cursor:pointer;list-style:none;padding:var(--s3) 0;font-weight:700;display:flex;align-items:center;gap:var(--s2)}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::before{content:"▸";color:var(--brand);transition:transform .2s;display:inline-block}
+details.fold[open]>summary::before{transform:rotate(90deg)}
+details.fold>summary .muted{font-weight:500;font-size:.86rem;margin-left:auto}
+details.fold[open]>summary{border-bottom:1px solid var(--line2)}
+details.fold>.body{padding:var(--s4) 0}
+details.fold .tbl-wrap{border:0;border-radius:0;background:none}
+.kwgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px}
+.kwgrid code{display:block;text-align:center;padding:8px 6px!important;font-size:.88rem!important;color:var(--c-kw)}
+
+/* definition / example pair */
+.defs{display:grid;gap:var(--s3);margin:0}
+.defs dt{font-weight:700;color:var(--ink)}
+.defs dd{margin:2px 0 0;color:var(--ink2)}
+
+/* print: show everything */
+@media print{
+  body{background:#fff;color:#111}
+  .topbar,.toc,.player,.ctrls,.predict .opts,.totop,.progress,.topic-nav,.msel,.copy{display:none!important}
+  .layout{display:block} main{max-width:none;padding:0}
+  body.one-topic section.topic{display:block!important}
+  .hero,.card,.stage,.callout,.analogy,.predict,details,.tbl-wrap{background:#fff!important;color:#111;border-color:#bbb;box-shadow:none}
+  details>*{display:block}
+}
+body.one-topic:not(.first-topic) .intro{display:none}
+@media (max-width:700px){
+  .topic>h2{font-size:1.45rem;align-items:flex-start}
+  .topic>h2 .num{margin-top:3px;font-size:.85rem}
+  details.fold>summary .muted{display:none}
+  .topic-nav{grid-template-columns:1fr}
+  .topic-nav a.next{text-align:left}
+  .analogy{flex-direction:column;gap:var(--s2)}
+}
+
+/* ===================== v3: definition cards (W3Schools-aligned) ===================== */
+.defcard{position:relative;background:linear-gradient(135deg,color-mix(in srgb,var(--brand) 10%,var(--card)),var(--card) 60%);border:1px solid color-mix(in srgb,var(--brand) 35%,var(--line));border-radius:var(--radius);padding:var(--s4) var(--s5);box-shadow:var(--shadow)}
+.defcard .dh{display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap;margin-bottom:var(--s2)}
+.defcard .dh>span{font:800 .72rem var(--mono);letter-spacing:1.4px;text-transform:uppercase;color:var(--brand)}
+.defcard>p{font-size:1.06rem;line-height:1.75;color:var(--ink);margin:0;max-width:80ch}
+.defcard>p+p{margin-top:var(--s2)}
+.defcard dl.defs{margin-top:var(--s4);padding-top:var(--s4);border-top:1px dashed var(--line);grid-template-columns:minmax(120px,max-content) 1fr;column-gap:var(--s4);row-gap:var(--s2)}
+.defcard dl.defs dt{font:700 .9rem var(--mono);color:var(--brand)}
+.defcard dl.defs dd{margin:0}
+.w3{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font:600 .8rem var(--sans);padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--ink2);text-decoration:none;white-space:nowrap;transition:.15s}
+.w3:hover{border-color:var(--brand);color:var(--ink)}
+.w3 b{font:800 .7rem var(--mono);color:#04130c;background:var(--grad);border-radius:5px;padding:1px 5px}
+.w3list{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s3)}
+.w3list .w3{margin-left:0}
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:var(--s3)}
+.fact{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-sm);padding:var(--s3) var(--s4)}
+.fact small{display:block;font:700 .68rem var(--mono);letter-spacing:1.2px;text-transform:uppercase;color:var(--ink3);margin-bottom:4px}
+.fact b{display:block;font-size:1.05rem;line-height:1.4}
+.fact span{color:var(--ink2);font-size:.9rem}
+.try{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:var(--s4);align-items:start}
+.try .out{margin:0}
+@media (max-width:900px){.try{grid-template-columns:minmax(0,1fr)}.defcard dl.defs{grid-template-columns:1fr}.defcard dl.defs dd{margin-bottom:var(--s2)}}
+.topic>:is(.defcard,.facts,.try,.w3list){margin-top:var(--s4)}
+@media print{.defcard{background:#fff!important}}
+
+/* ===================== scrollbars ===================== */
+/* Firefox */
+html{scrollbar-color:color-mix(in srgb,var(--brand) 55%,var(--line)) var(--bg);scrollbar-width:thin}
+.toc,.tbl-wrap,pre.code,.schips,.reg8,.out{scrollbar-color:color-mix(in srgb,var(--brand) 45%,var(--line)) transparent;scrollbar-width:thin}
+/* Chromium / Edge / Safari */
+::-webkit-scrollbar{width:12px;height:10px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#10b981,#34d399 55%,#a3e635);border-radius:999px;border:3px solid var(--bg)}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#34d399,#a3e635);border-width:2px}
+::-webkit-scrollbar-corner{background:transparent}
+/* inner scroll areas: slimmer, track blends into the surface */
+:is(.toc,.tbl-wrap,pre.code,.schips,.reg8,.out)::-webkit-scrollbar{width:8px;height:8px}
+:is(.toc,.tbl-wrap,pre.code,.schips,.reg8,.out)::-webkit-scrollbar-track{background:transparent}
+:is(.toc,.tbl-wrap,pre.code,.schips,.reg8,.out)::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--brand) 45%,var(--line));border:2px solid transparent;background-clip:padding-box}
+:is(.toc,.tbl-wrap,pre.code,.schips,.reg8,.out)::-webkit-scrollbar-thumb:hover{background:var(--brand);background-clip:padding-box}
+pre.code::-webkit-scrollbar-thumb{background:#2f5a47;background-clip:padding-box}
+pre.code::-webkit-scrollbar-thumb:hover{background:#34d399;background-clip:padding-box}
+html[data-theme="light"] ::-webkit-scrollbar-thumb{border-color:var(--bg)}
+::selection{background:color-mix(in srgb,var(--brand) 35%,transparent)}
+.defcard .dh .w3 + .w3{margin-left:0}
+.predict .q code{white-space:normal;word-break:break-word}
+
+/* ===================== v4: shared interactive components ===================== */
+/* dropdowns */
+select{appearance:none;-webkit-appearance:none;cursor:pointer;font:600 .92rem var(--sans);color:var(--ink);
+  padding:9px 40px 9px 14px;min-height:42px;border-radius:var(--radius-sm);border:1px solid var(--line);
+  background-color:var(--card);
+  background-image:linear-gradient(45deg,transparent 50%,var(--brand) 50%),linear-gradient(135deg,var(--brand) 50%,transparent 50%);
+  background-position:calc(100% - 20px) 52%,calc(100% - 14px) 52%;background-size:6px 6px,6px 6px;background-repeat:no-repeat;
+  transition:border-color .15s,box-shadow .15s;max-width:100%}
+select:hover{border-color:color-mix(in srgb,var(--brand) 60%,var(--line))}
+select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 22%,transparent)}
+select option{background:var(--card);color:var(--ink)}
+input[type=number],input[type=text]{min-height:42px;transition:border-color .15s,box-shadow .15s}
+input[type=number]:focus,input[type=text]:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 22%,transparent)}
+input[type=range]{height:6px;cursor:pointer}
+.ctrls{row-gap:var(--s3)}
+.ctrls b.mono{min-width:2.2em;display:inline-block}
+
+/* segmented toggle */
+.toggle{display:inline-flex;border:1px solid var(--line);border-radius:var(--radius-sm);overflow:hidden;background:var(--card);flex-wrap:wrap}
+.toggle button{border:0;border-right:1px solid var(--line);background:transparent;color:var(--ink2);padding:10px 16px;font:600 .88rem var(--sans);cursor:pointer;transition:.15s;min-height:42px}
+.toggle button:last-child{border-right:0}
+.toggle button:hover{color:var(--ink);background:var(--card2)}
+.toggle button.on{background:color-mix(in srgb,var(--brand) 22%,var(--card));color:var(--ink);box-shadow:inset 0 -2px 0 var(--brand)}
+.toggle button code{background:none;border:0;padding:0;font-size:.86em}
+.keys{display:inline-flex;flex-wrap:wrap;gap:8px}
+.keys .btn{min-width:56px;justify-content:center;font-family:var(--mono)}
+
+/* two-column demo layout */
+.fcwrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:var(--s5);align-items:start}
+.fcwrap.even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media(max-width:1000px){.fcwrap,.fcwrap.even{grid-template-columns:minmax(0,1fr)}}
+.fcside{display:flex;flex-direction:column;gap:var(--s3)}
+.fcside .note{margin:0}
+
+/* step / shape / method cards */
+.steps7{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:var(--s3)}
+.st7{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:var(--s4) var(--s4) var(--s4);position:relative}
+.st7 i{font-style:normal;position:absolute;top:14px;right:16px;font:800 1.6rem var(--mono);color:color-mix(in srgb,var(--brand) 45%,transparent)}
+.st7 b{display:block;margin:0 30px 6px 0;font-size:1.05rem}
+.st7 span{color:var(--ink2);font-size:.94rem;line-height:1.55;display:block}
+.term{background:#050b08;border:1px solid #1d2f27;border-radius:12px;padding:14px 18px;font:.92rem/1.7 var(--mono);color:#a7f3c0;min-height:260px;max-height:340px;overflow:auto;white-space:pre-wrap}
+.term .in{color:#fcd34d}.term .dim{color:#5b7a6c}
+
+/* every block that follows an h3 gets the same breathing room */
+.topic>h3+*{margin-top:var(--s4)!important}
+.topic>:is(.steps7,.shapes,.race,.fcwrap,.chiprow,.keys){margin-top:var(--s4)}
+.stage>.ctrls+*{margin-top:var(--s5)}
+.mt20{margin-top:var(--s4)!important}
+@media(max-width:700px){.toggle{width:100%}.toggle button{flex:1 1 auto}}
+/* long inline code may wrap instead of overflowing (tables keep nowrap) */
+:not(pre)>code{white-space:normal;overflow-wrap:anywhere}
+table.t code,.toggle code,.chip code{white-space:nowrap;overflow-wrap:normal}
+.scrollx{overflow-x:auto;border-radius:14px}
+@media(max-width:700px){.scrollx>svg.fc{min-width:560px}}
+html[data-theme="light"] .lbl.anim{color:#a21caf;background:color-mix(in srgb,#a21caf 12%,transparent)}
+html[data-theme="light"] .predict .q::before{color:#b45309}
+</style>
+<style>
+/* ===== Java Day 1 page: extra components (flowcharts, labs, memory, quiz, planner) ===== */
+.pill{font:700 .78rem var(--mono);padding:5px 11px;border-radius:999px;background:var(--card2);border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.pill b{color:var(--brand)}
+.toc a.done::after{content:" ✓";color:var(--ok);font-weight:800}
+
+/* ---------- flowcharts ---------- */
+.jflow{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:var(--s3);overflow:auto}
+.jflow svg{display:block;margin:0 auto;width:100%;height:auto}
+.fn .sh{fill:var(--card2);stroke:var(--line);stroke-width:2;transition:fill .25s,stroke .25s}
+.fn text{fill:var(--ink);font:600 12.5px var(--mono);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.fn.start .sh,.fn.end .sh{fill:color-mix(in srgb,var(--ink3) 18%,var(--card2))}
+.fn.dec .sh{fill:color-mix(in srgb,var(--warn) 9%,var(--card2))}
+.fn.io .sh{fill:color-mix(in srgb,var(--accent) 8%,var(--card2))}
+.fn.seen .sh{stroke:var(--brand);fill:color-mix(in srgb,var(--brand) 13%,var(--card2))}
+.fn.cur .sh{stroke:var(--accent);stroke-width:3.5;fill:color-mix(in srgb,var(--accent) 26%,var(--card2))}
+.fn.cur text{font-weight:800}
+.fe{fill:none;stroke:var(--ink3);stroke-width:2;opacity:.75;transition:stroke .25s}
+.fe.on{stroke:var(--brand);stroke-width:4;opacity:1;stroke-dasharray:9 6;animation:dash .9s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-30}}
+.fl{fill:var(--ink3);font:800 11.5px var(--mono)}
+.fl.on{fill:var(--brand)}
+.lane rect{fill:color-mix(in srgb,var(--ink3) 5%,transparent);stroke:var(--line);stroke-dasharray:6 6}
+.lane text{fill:var(--ink3);font:800 11px var(--mono);letter-spacing:1px;text-anchor:start}
+
+/* ---------- lab layout ---------- */
+.jhead{font:800 .68rem var(--mono);letter-spacing:1.3px;text-transform:uppercase;color:var(--ink3);margin-bottom:6px}
+.jgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s4);align-items:start}
+.jgrid.single{grid-template-columns:minmax(0,1fr)}
+.jgrid3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr);gap:var(--s4);align-items:start}
+.jgrid>*,.jgrid3>*{min-width:0}
+.jl pre.code{margin:0}
+.jr>*+*{margin-top:var(--s3)}
+.jphase{display:flex;flex-wrap:wrap;gap:8px;margin-top:var(--s3);min-height:34px;align-items:center}
+.ph{font:800 .76rem var(--mono);letter-spacing:1px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--ink2)}
+.ph-init{background:color-mix(in srgb,var(--c-kw) 22%,transparent);color:var(--c-kw);border-color:var(--c-kw)}
+.ph-check{background:color-mix(in srgb,var(--warn) 22%,transparent);color:var(--warn);border-color:var(--warn)}
+.ph-body{background:color-mix(in srgb,var(--ok) 22%,transparent);color:var(--ok);border-color:var(--ok)}
+.ph-update{background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--accent);border-color:var(--accent)}
+.ph-exit,.ph-skip{background:color-mix(in srgb,var(--bad) 22%,transparent);color:var(--bad);border-color:var(--bad)}
+.jchip{font:700 .82rem var(--mono);padding:5px 11px;border-radius:10px;background:var(--card);border:1px solid var(--line);color:var(--ink2)}
+.jchip b{color:var(--brand);margin-right:6px}
+.jstate{display:flex;flex-wrap:wrap;gap:var(--s4);align-items:flex-start}
+.jvars,.jheap{display:flex;flex-wrap:wrap;gap:10px;min-height:20px}
+.jvars:empty,.jheap:empty{display:none}
+.vbox{min-width:92px;border:2px solid var(--line);background:var(--card2);border-radius:12px;padding:6px 12px 9px;text-align:center}
+.vbox i,.hbox small{display:block;font:700 .64rem var(--mono);color:var(--ink3);font-style:normal;letter-spacing:.5px;text-transform:uppercase}
+.vbox b{display:block;font:700 .82rem var(--mono);color:var(--accent)}
+.vbox em{display:block;font:800 1.18rem var(--mono);font-style:normal;margin-top:2px;overflow-wrap:anywhere}
+.vbox.new{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 13%,var(--card2));animation:vpop .55s}
+.vbox.chg{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 15%,var(--card2));animation:vpop .55s}
+.hbox{min-width:110px;border:2px dashed var(--c-kw);background:color-mix(in srgb,var(--c-kw) 10%,var(--card2));border-radius:12px;padding:6px 12px 9px;text-align:center}
+.hbox b{display:block;font:700 .78rem var(--mono);color:var(--c-kw)}
+.hbox em{display:block;font:800 1.05rem var(--mono);font-style:normal}
+@keyframes vpop{0%{transform:scale(.82)}60%{transform:scale(1.09)}100%{transform:scale(1)}}
+.jstack{display:flex;flex-direction:column;gap:8px;min-height:60px}
+.frame{border:2px solid var(--line);background:var(--card2);border-radius:12px;padding:8px 14px;animation:vpop .5s}
+.frame.top{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--card2))}
+.frame b{font:800 .9rem var(--mono);color:var(--accent)}
+.frame span{display:inline-block;margin:4px 12px 0 0;font:700 .84rem var(--mono);color:var(--ink2)}
+.frame span em{font-style:normal;color:var(--ink)}
+.kb{display:flex;flex-wrap:wrap;gap:3px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;font:800 1.05rem var(--mono)}
+.kb span{min-width:24px;text-align:center;padding:3px 2px;border-radius:6px;border-bottom:3px solid transparent;color:var(--ink)}
+.kb span.gone{color:var(--ink3);opacity:.45}
+.kb span.rd{background:color-mix(in srgb,var(--ok) 28%,transparent);border-color:var(--ok)}
+.kb span.ptr{border-bottom-color:var(--warn);background:color-mix(in srgb,var(--warn) 16%,transparent)}
+.kb span.nl{color:var(--c-kw)}
+.cand{display:grid;gap:8px}
+.cand div{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:2px solid var(--line);background:var(--card2);border-radius:12px;padding:8px 14px;font:700 .88rem var(--mono)}
+.cand div small{font:600 .78rem var(--sans);color:var(--ink3);margin-left:auto}
+.cand div.no{opacity:.45;text-decoration:line-through}
+.cand div.ok{border-color:var(--warn)}
+.cand div.pick{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,var(--card2));opacity:1;text-decoration:none}
+.exprbox{font:700 1.25rem var(--mono);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;overflow-wrap:anywhere;line-height:1.9}
+.exprbox mark{background:color-mix(in srgb,var(--accent) 35%,transparent);color:var(--ink);border-radius:6px;padding:2px 6px;outline:2px solid var(--accent)}
+.exprbox .res{color:var(--ok)}
+.chiprow2{display:flex;flex-wrap:wrap;gap:8px}
+.chiprow2 button{font:700 .82rem var(--mono);padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--ink2);cursor:pointer}
+.chiprow2 button:hover{border-color:var(--brand);color:var(--ink)}
+.chiprow2 button.on{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+
+/* bits */
+.bits{display:grid;grid-template-columns:70px 1fr 74px;gap:6px 10px;align-items:center;font:700 .9rem var(--mono)}
+.bits .nm{color:var(--ink3)}
+.bits .bv{display:flex;gap:3px;flex-wrap:nowrap}
+.bits .bv i{font-style:normal;width:22px;height:30px;display:grid;place-items:center;border:2px solid var(--line);border-radius:6px;background:var(--card2);font-weight:800}
+.bits .bv i.one{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 20%,var(--card2));color:var(--brand)}
+.bits .bv i.sp{margin-left:8px}
+.bits .dec{text-align:right;color:var(--ink2)}
+.bits .res .bv i.one{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 22%,var(--card2));color:var(--accent)}
+.bits .rule{grid-column:1/-1;border-top:1px dashed var(--line);margin:4px 0}
+
+/* truth + cast */
+.tg2{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tgb{font:800 1rem var(--mono);padding:10px 18px;border-radius:12px;border:2px solid var(--line);background:var(--card2);color:var(--ink);cursor:pointer;min-width:110px}
+.tgb.t{border-color:var(--ok);color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--card2))}
+.tgb.f{border-color:var(--bad);color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--card2))}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.rcell{border:2px solid var(--line);border-radius:12px;background:var(--card2);padding:8px 12px;font:700 .9rem var(--mono)}
+.rcell small{display:block;color:var(--ink3);font-size:.7rem}
+.rcell em{font-style:normal;font-size:1.1rem}
+.rcell.t em{color:var(--ok)} .rcell.f em{color:var(--bad)}
+.castres{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.castres>div{border:2px solid var(--line);background:var(--card2);border-radius:12px;padding:10px 14px}
+.castres small{display:block;font:700 .66rem var(--mono);letter-spacing:1px;text-transform:uppercase;color:var(--ink3)}
+.castres b{font:800 1.15rem var(--mono);overflow-wrap:anywhere}
+.castres .good b{color:var(--ok)} .castres .warnb b{color:var(--warn)} .castres .badb b{color:var(--bad)}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font:800 .95rem var(--mono)}
+.chain span{padding:6px 12px;border-radius:10px;border:2px solid var(--line);background:var(--card2)}
+.chain i{font-style:normal;color:var(--ok)}
+.chain.nar i{color:var(--bad)}
+.verdict{border-left:4px solid var(--ink3);padding:10px 14px;background:var(--card2);border-radius:0 12px 12px 0;color:var(--ink2)}
+.verdict.ok{border-color:var(--ok)} .verdict.bad{border-color:var(--bad)} .verdict.warn{border-color:var(--warn)}
+
+/* jdk diagram */
+.nest{border:2px solid var(--brand);border-radius:20px;padding:34px 18px 18px;position:relative;background:color-mix(in srgb,var(--brand) 5%,var(--card))}
+.nest>.tag,.nest .nest>.tag,.nest .nest .nest>.tag{position:absolute;top:8px;left:16px;font:800 .78rem var(--mono);letter-spacing:1px;color:var(--brand)}
+.nest .nest{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 6%,var(--card));margin-top:var(--s3)}
+.nest .nest>.tag{color:var(--accent)}
+.nest .nest .nest{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 7%,var(--card))}
+.nest .nest .nest>.tag{color:var(--warn)}
+.nest ul.parts{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}
+.nest ul.parts li{margin:0;font:700 .8rem var(--mono);padding:5px 11px;border-radius:8px;background:var(--card2);border:1px solid var(--line);color:var(--ink2)}
+.nest.dim,.nest .nest.dim,.nest .nest .nest.dim{opacity:.35}
+.nest.sel{box-shadow:0 0 0 3px color-mix(in srgb,currentColor 0%,transparent),0 0 24px color-mix(in srgb,var(--accent) 40%,transparent)}
+
+/* bytecode */
+.bclist{display:grid;gap:4px}
+.bclist div{display:grid;grid-template-columns:34px 1fr;gap:8px;font:700 .88rem var(--mono);padding:6px 10px;border:2px solid var(--line);border-radius:10px;background:var(--card2)}
+.bclist div i{font-style:normal;color:var(--ink3)}
+.bclist div small{grid-column:2;font:500 .76rem var(--sans);color:var(--ink3)}
+.bclist div.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 18%,var(--card2))}
+.bclist div.done{border-color:var(--brand)}
+.opstack{display:flex;flex-direction:column-reverse;gap:6px;min-height:100px;border:2px dashed var(--line);border-radius:12px;padding:8px;justify-content:flex-start}
+.opstack div{text-align:center;font:800 1.2rem var(--mono);border:2px solid var(--accent);border-radius:8px;padding:4px;background:color-mix(in srgb,var(--accent) 16%,var(--card2));animation:vpop .45s}
+.locals{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.locals div{text-align:center;border:2px solid var(--line);border-radius:10px;padding:4px 2px;background:var(--card2);font:800 1rem var(--mono)}
+.locals div small{display:block;font:700 .62rem var(--mono);color:var(--ink3)}
+.locals div.chg{border-color:var(--warn);animation:vpop .5s}
+.sub{font:700 .7rem var(--mono);color:var(--ink3);letter-spacing:1px;margin:12px 0 6px;text-transform:uppercase}
+
+/* token anatomy */
+pre.anat{background:#07100c;border:1px solid var(--line);border-radius:12px;padding:16px 18px;font:.95rem/2 var(--mono);overflow:auto;margin:0}
+html[data-theme="light"] pre.anat{background:#f3f8f5}
+pre.anat .tk{border-radius:6px;padding:2px 3px;transition:background .25s,outline .25s}
+pre.anat .tk.on{background:color-mix(in srgb,var(--accent) 30%,transparent);outline:2px solid var(--accent)}
+
+/* planner */
+.pbar{height:14px;border-radius:99px;background:var(--card2);border:1px solid var(--line);overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:var(--grad);transition:width .5s}
+.pstat{display:flex;gap:var(--s5);flex-wrap:wrap;align-items:center}
+.ring{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--brand) calc(var(--p,0)*1%),var(--card2) 0);position:relative;flex:none}
+.ring::before{content:"";position:absolute;inset:10px;border-radius:50%;background:var(--card)}
+.ring b{position:relative;font:800 1.25rem var(--mono)}
+.plan td:first-child{white-space:normal}
+.plan input[type=checkbox]{width:22px;height:22px;accent-color:var(--brand);cursor:pointer}
+.plan tr.done td{background:color-mix(in srgb,var(--ok) 7%,transparent)}
+.plan td ul{margin:0;padding-left:1.1em;font-size:.9rem}
+.plan td ul li{margin-top:2px}
+.min{font:800 .9rem var(--mono);color:var(--accent);white-space:nowrap}
+
+/* knowledge check */
+.kc{border:1px solid var(--line);border-radius:var(--radius);background:var(--card);padding:var(--s4) var(--s5);margin-top:var(--s6)}
+.kc>h3{margin-top:0}
+.kcbar{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center;margin:var(--s3) 0 var(--s4)}
+.kcbar .btn.on{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.kcscore{margin-left:auto;font:700 .84rem var(--mono);color:var(--ink2)}
+.qz{border:1px solid var(--line);background:var(--card2);border-radius:var(--radius-sm);padding:var(--s4);margin-bottom:var(--s3)}
+.qz .qt{font-weight:600;margin-bottom:var(--s3)}
+.qz .qt small{display:block;font:800 .66rem var(--mono);letter-spacing:1.2px;color:var(--ink3);margin-bottom:4px;text-transform:uppercase}
+.qz pre.code{margin:0 0 var(--s3)}
+.qz .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.qz .opts button{text-align:left;font:600 .92rem var(--sans);white-space:pre-wrap}
+.qz .opts button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card))}
+.qz .opts button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--card))}
+.qz .fb{display:none;margin-top:var(--s3);padding:10px 14px;border-radius:10px;background:var(--card);border:1px dashed var(--line);color:var(--ink2)}
+.qz.done .fb{display:block}
+.qz .fb b.ok{color:var(--ok)} .qz .fb b.no{color:var(--bad)}
+.qz textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:500 .95rem var(--sans);resize:vertical}
+.qz .sol{display:none;margin-top:var(--s3)}
+.qz.open .sol{display:block}
+.qz .sample{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:var(--s2) 0}
+.qz .sample .out{min-height:0;white-space:pre-wrap}
+.qz .sample .out.inp::before{content:"INPUT"}
+.kcfoot{display:flex;gap:var(--s3);align-items:center;flex-wrap:wrap;margin-top:var(--s4);padding-top:var(--s4);border-top:1px dashed var(--line)}
+.kcfoot .btn.on{background:var(--ok);border-color:var(--ok);color:#04130c}
+
+@media (max-width:980px){
+  .jgrid,.jgrid3{grid-template-columns:minmax(0,1fr)}
+  .qz .opts,.qz .sample{grid-template-columns:minmax(0,1fr)}
+  .bits{grid-template-columns:52px 1fr 52px}
+  .bits .bv i{width:15px;height:26px;font-size:.72rem}
+  .bits .bv i.sp{margin-left:4px}
+  .kc{padding:var(--s4)}
+}
+@media (prefers-reduced-motion:reduce){
+  .fe.on,.vbox,.frame,.opstack div,.locals div.chg{animation:none!important}
+}
+.out.jinp{margin-bottom:8px;color:#fde68a}.out.jinp::before{content:"INPUT"}
+@media (max-width:480px){
+  .bits{grid-template-columns:34px auto minmax(0,1fr);gap:4px 6px;font-size:.78rem}
+  .bits .bv{gap:2px}
+  .bits .bv i{width:12px;height:22px;font-size:.62rem;border-width:1px}
+  .bits .bv i.sp{margin-left:3px}
+}
+
+/* ===== Day 8: array visuals (cells, memory picture, input stream) ===== */
+.arr{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;margin:6px 0}
+.ac{min-width:50px;text-align:center}
+.ac .p{display:block;min-height:1.15em;font:800 .68rem var(--mono);color:var(--accent);white-space:nowrap}
+.ac em{display:block;font-style:normal;font:800 1.05rem var(--mono);border:2px solid var(--line);background:var(--card2);border-radius:9px;padding:9px 6px;transition:all .25s;overflow-wrap:anywhere}
+.ac small{display:block;font:700 .66rem var(--mono);color:var(--ink3);margin-top:3px}
+.ac.cur em{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 22%,var(--card2));transform:translateY(-3px)}
+.ac.hit em{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--card2))}
+.ac.chg em{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 20%,var(--card2))}
+.ac.bad em{border-color:var(--bad);border-style:dashed;color:var(--bad)}
+.ac.dim em{opacity:.4}
+.arow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0}
+.arow>b{font:800 .7rem var(--mono);color:var(--ink3);min-width:92px;text-transform:uppercase;letter-spacing:.8px}
+.mem8{display:grid;grid-template-columns:minmax(120px,170px) 1fr;gap:14px;align-items:start}
+.sref{border:2px solid var(--line);background:var(--card2);border-radius:12px;padding:6px 12px 8px;margin-bottom:8px}
+.sref b{display:block;font:700 .8rem var(--mono);color:var(--accent)}
+.sref em{display:block;font:800 1.05rem var(--mono);font-style:normal}
+.sref.on{border-color:var(--brand)}
+.hobj{border:2px dashed var(--c-kw);background:color-mix(in srgb,var(--c-kw) 8%,var(--card2));border-radius:12px;padding:6px 12px 10px;margin-bottom:8px;overflow:auto}
+.hobj>small{display:block;font:700 .66rem var(--mono);color:var(--c-kw);letter-spacing:.5px;text-transform:uppercase}
+.hobj.dead{opacity:.45;border-color:var(--bad)}
+.hobj.nul{border-style:dotted;background:transparent}
+.stream{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.stream i{font:800 .95rem var(--mono);font-style:normal;border:2px solid var(--line);border-radius:8px;padding:5px 10px;background:var(--card2)}
+.stream i.used{opacity:.4;text-decoration:line-through}
+.stream i.now{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 22%,var(--card2))}
+.excbox{border:2px solid var(--bad);border-radius:10px;padding:8px 12px;font:700 .82rem var(--mono);color:var(--bad);background:color-mix(in srgb,var(--bad) 9%,var(--card))}
+.cmp2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:640px){.cmp2,.mem8{grid-template-columns:1fr}}
+.mat .ac em{min-width:44px}
+.rowtag{font:800 .7rem var(--mono);color:var(--ink3);align-self:center;min-width:46px}
+.pbadge{display:inline-block;font:800 .68rem var(--mono);padding:2px 9px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--ink2);margin-left:6px}
+
+.arr.sm{gap:4px}.arr.sm .ac{min-width:34px}.arr.sm .ac em{padding:6px 2px;font-size:.86rem}
+.fld{font:.84rem var(--mono);padding:2px 6px;border-radius:6px;margin-top:3px}
+.fld.chg{background:color-mix(in srgb,var(--c-kw) 22%,transparent)}
+.fld.bad{background:color-mix(in srgb,var(--bad) 20%,transparent)}
+.cstack{display:flex;flex-direction:column;gap:6px;margin:6px 0}
+.cframe{border:2px solid var(--c-kw);border-radius:10px;padding:6px 10px;font:.82rem var(--mono);background:color-mix(in srgb,var(--c-kw) 8%,var(--card2))}
+.cframe.on{background:color-mix(in srgb,var(--c-kw) 28%,var(--card2))}
+.cframe small{display:block;opacity:.7;font-size:.7rem}
+
+</style>
+</head>
+<body data-lesson="Day 10 · Afternoon · Constructors & Encapsulation" data-next="../index.html" data-next-title="All days">
+<a class="skiplink" href="#main">Skip to lesson</a>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="logo">{ }</span><span class="txt">KIOT Visualizers</span></a>
+  <span class="crumb">Day 10 · Afternoon · Constructors & Encapsulation</span>
+  <span class="spacer"></span>
+  <span class="pill" id="jvProg" title="Topics completed"><b>0</b> / 5 done</span>
+  <button class="btn sm viewtoggle" data-view-toggle title="Switch between one topic at a time and all topics on one page"><span class="lbl-one">☰ Show all topics</span><span class="lbl-all">▣ One topic at a time</span></button>
+  <button class="btn sm icon" data-theme-toggle title="Light / dark theme" aria-label="Toggle theme">◐</button>
+</header>
+
+<div class="layout">
+<nav class="toc">
+  <h4>Day 10 · Afternoon · Constructors & Encapsulation</h4>
+  <a href="#plan">1 · Learning planner</a>
+  <a href="#ctor">2 · Constructors</a>
+  <a href="#chain">3 · this() and copy constructor</a>
+  <a href="#encap">4 · Access modifiers, getters, setters</a>
+  <a href="#valid">5 · Validation in setters</a>
+  <a href="#build">6 · Putting it together</a>
+  <h4>Jump</h4>
+  <a href="fn.html">← Day 10 · FN — Classes & Objects</a>
+  <a href="../index.html">All days</a>
+</nav>
+
+<main id="main">
+<div class="hero rv">
+  <div class="tag">Day 10 · Afternoon · 1:15 PM – 4:30 PM · OOP in Java</div>
+  <h1>Constructors &amp; <span class="g">Encapsulation</span></h1>
+  <p>Objects that <b>start correctly</b> and <b>protect their data</b>. <b>Constructors</b>: default, parameterised, overloaded; <b>this()</b> chaining and the <b>copy constructor</b>; <b>access modifiers</b> with <b>getters and setters</b>; and <b>validation in setters</b>. Every topic has a step-by-step visualizer, a problem ladder and a knowledge check.</p>
+  <div class="chips"><span class="chip">constructor</span><span class="chip">overloading</span><span class="chip">this()</span><span class="chip">copy constructor</span><span class="chip">private</span><span class="chip">public</span><span class="chip">getter</span><span class="chip">setter</span><span class="chip">encapsulation</span><span class="chip">validation</span></div>
+</div>
+<section class="topic" id="plan">
+  <h2><span class="num">01</span> Learning planner</h2>
+  <p class="lead">This afternoon your objects learn to <b>start correctly</b> and to <b>protect their data</b>. <b>Constructors</b> set up a new object, <b>this()</b> chaining and the <b>copy constructor</b> avoid repeated code, <b>access modifiers</b> with <b>getters and setters</b> hide the fields (encapsulation), and <b>validation</b> in setters keeps the data correct. Tick a topic when you finish its check.</p>
+<div class="stage rv" data-planner></div>
+<div class="grid2 rv"><div class="callout"><b>This morning</b>You made objects with <code>new Student()</code> and then filled the fields line by line. It is easy to forget a field, and anyone can write <code>s.marks = -999</code>. Today fixes both problems.</div><div class="callout ok"><b>The two ideas</b><br>1. <b>Constructor</b>: the object is created already filled in.<br>2. <b>Encapsulation</b>: fields are <b>private</b>; the class decides how they may change.</div></div>
+</section>
+
+<section class="topic" id="ctor">
+  <h2><span class="num">02</span> Constructors: default, parameterised and overloaded</h2>
+  <p class="lead">A <b>constructor</b> is a special block of code that runs <b>automatically</b> every time you write <code>new</code>. Its job is to give the new object a correct starting state, so you do not have to assign every field by hand.</p>
+<div class="defcard rv"><div class="dh"><span>📘 Definition</span></div><dl class="defs"><dt>Constructor</dt><dd>Looks like a method but has the <b>same name as the class</b> and <b>no return type</b> (not even <code>void</code>). Runs once per <code>new</code>.</dd><dt>Default constructor</dt><dd>A constructor with <b>no parameters</b>. If you write <b>no</b> constructor at all, Java adds an empty one for you.</dd><dt>Parameterised constructor</dt><dd>Takes arguments and uses them to set the fields: <code>Student(String name, int marks)</code>.</dd><dt>Constructor overloading</dt><dd>Several constructors in one class with <b>different parameter lists</b> (number, type or order). Java picks the one that matches the arguments.</dd></dl></div>
+<div class="analogy rv"><span class="ico">🌍</span><div><b>Real world: buying a new phone</b> A phone leaves the factory already set up. A <b>default</b> setup gives you standard settings. A <b>parameterised</b> order lets you choose colour and storage. Several order forms for different needs = <b>overloading</b>.</div></div>
+<div class="rv"><div class="jhead">Syntax</div><pre class="code" data-plain>class Student {
+    String name;
+    int marks;
+
+    Student() {                          // default (no-arg)
+        name = "Unknown";
+        marks = 0;
+    }
+
+    Student(String name, int marks) {    // parameterised
+        this.name = name;
+        this.marks = marks;
+    }
+}
+
+Student a = new Student();               // picks the first
+Student b = new Student("Asha", 80);    // picks the second</pre></div>
+<div class="tbl-wrap rv"><table class="t"><tr><th>Rule</th><th>Detail</th></tr>
+<tr><td>Name</td><td>Exactly the class name (same capital letters)</td></tr>
+<tr><td>Return type</td><td><b>None</b>. Writing <code>void</code> turns it into an ordinary method</td></tr>
+<tr><td>Called</td><td>Automatically by <code>new</code>; you cannot call it like a method</td></tr>
+<tr><td>Compiler's free constructor</td><td>Added <b>only if you write no constructor</b>. As soon as you write one, the free one is gone</td></tr>
+<tr><td>Overloading</td><td>Different parameter lists. The return type is not involved (there is none)</td></tr>
+<tr><td>Can it be <code>static</code> / <code>final</code>?</td><td>No</td></tr>
+</table></div>
+<h3><span class="lbl anim">Visualizer</span> Three constructors: Java picks one from the arguments (change the inputs)</h3>
+<div class="stage rv" data-demo="ctor"></div>
+<h3><span class="lbl ex">Program</span> Default values versus a constructor</h3>
+<div class="grid2 rv">
+<pre class="code">class Student {
+    String name;
+    int marks;
+
+    Student(String n, int m) {
+        name = n;
+        marks = m;
+    }
+
+    void show() {
+        System.out.println(name + " " + marks);
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Student s1 = new Student("Asha", 80);
+        Student s2 = new Student("Ravi", 65);
+        s1.show();
+        s2.show();
+    }
+}</pre>
+<div>
+<div class="out">Asha 80
+Ravi 65</div></div></div>
+<details class="fold rv" open><summary>Line-by-line explanation</summary><div class="body"><div class="tbl-wrap"><table class="t lbl-t"><tr><th>Line</th><th>What it does</th></tr>
+<tr><td class="mono">5–8</td><td>The constructor receives the values and stores them: no more field-by-field assignment in <code>main</code>.</td></tr>
+<tr><td class="mono">17–18</td><td><code>new Student(...)</code> creates the object <b>and</b> fills it in one line.</td></tr>
+<tr><td class="mono">2</td><td>Names of parameters can differ from the fields (<code>n</code>, <code>m</code>); tomorrow's idiom uses <code>this.name = name</code>.</td></tr>
+</table></div></div></details>
+<h3><span class="lbl ex">Program</span> Overloaded constructors</h3>
+<div class="grid2 rv">
+<pre class="code">class Box {
+    int length, width, height;
+
+    Box() {
+        length = width = height = 1;
+    }
+
+    Box(int side) {
+        length = width = height = side;
+    }
+
+    Box(int l, int w, int h) {
+        length = l;
+        width = w;
+        height = h;
+    }
+
+    int volume() {
+        return length * width * height;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        System.out.println(new Box().volume());
+        System.out.println(new Box(4).volume());
+        System.out.println(new Box(2, 3, 5).volume());
+    }
+}</pre>
+<div>
+<div class="out">1
+64
+30</div></div></div>
+<details class="fold rv" open><summary>Line-by-line explanation</summary><div class="body"><div class="tbl-wrap"><table class="t lbl-t"><tr><th>Line</th><th>What it does</th></tr>
+<tr><td class="mono">5</td><td>No arguments: a unit cube.</td></tr>
+<tr><td class="mono">9</td><td>One <code>int</code>: a cube of that side.</td></tr>
+<tr><td class="mono">13–17</td><td>Three <code>int</code>s: any box.</td></tr>
+<tr><td class="mono">28–30</td><td>The <b>number of arguments</b> decides which constructor runs. You can use <code>new</code> without a variable when you need the object only once.</td></tr>
+</table></div></div></details>
+<div class="grid2 rv"><div class="callout warn"><b>The disappearing default constructor</b><br>If a class has <code>Student(String n, int m)</code> and <b>no</b> no-arg constructor, then <code>new Student()</code> is a <b>compile error</b>. Writing any constructor removes the free one. If you still want <code>new Student()</code>, write it yourself.</div><div class="callout"><b>Constructor vs method</b><br>A constructor has the class name, no return type, runs on <code>new</code>, and runs once per object. A method has a return type, is called by name, and can run many times.</div></div>
+<div class="predict rv" data-answer="5 8"><div class="q">What is the output?</div><pre class="code" data-plain>class P {
+    int a;
+    P() {
+        a = 5;
+    }
+    P(int a) {
+        this.a = a * 2;
+    }
+}
+public class Main {
+    public static void main(String[] args) {
+        P x = new P();
+        P y = new P(4);
+        System.out.println(x.a + " " + y.a);
+    }
+}</pre><div class="opts"><button>5 8</button><button>5 4</button><button>0 8</button><button>8 5</button></div><div class="why"><code>new P()</code> runs the first constructor (a = 5). <code>new P(4)</code> runs the second (a = 4 × 2 = 8).</div></div>
+<div class="predict rv" data-answer="ctor"><div class="q">What is the output?</div><pre class="code" data-plain>class W {
+    String s = "field";
+    W() {
+        s = "ctor";
+    }
+    void W() {
+        s = "method";
+    }
+}
+public class Main {
+    public static void main(String[] args) {
+        W w = new W();
+        System.out.println(w.s);
+    }
+}</pre><div class="opts"><button>ctor</button><button>field</button><button>method</button><button>Compile error</button></div><div class="why"><code>void W()</code> is an <b>ordinary method</b> (it has a return type). Only <code>W()</code> is the constructor, and <code>new</code> runs it: <b>ctor</b>. The method is never called.</div></div>
+<h3><span class="lbl ex">Common mistakes</span> Spot these before they cost you marks</h3><div class="tbl-wrap rv"><table class="t"><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr>
+<tr><td><code>void Student() { ... }</code></td><td>Has a return type, so it is a <b>method</b>; the constructor never runs</td><td><code>Student() { ... }</code></td></tr>
+<tr><td>Writing only a parameterised constructor and calling <code>new Student()</code></td><td>Compile error: no default constructor</td><td>Add a no-arg constructor</td></tr>
+<tr><td>Two constructors with the same parameter types, only different names (<code>Student(int a)</code>, <code>Student(int b)</code>)</td><td>Duplicate: Java sees the same signature</td><td>Differ in number, type or order of parameters</td></tr>
+<tr><td>Calling the constructor like <code>s.Student("A", 5)</code></td><td>Constructors run only through <code>new</code></td><td>Create a new object, or add a setter method</td></tr>
+<tr><td>Class named <code>Student</code>, constructor <code>student()</code></td><td>Different capital letter = a method with no return type: compile error</td><td>Same name, same case</td></tr>
+</table></div>
+<div class="ladder">
+<details class="fold rv"><summary><b>1. Create <code>Book</code> with <code>title</code> and <code>price</code>. A constructor sets both. Create two books and print them.</b> <span class="pbadge">Parameterised constructor</span></summary><div class="body">
+<div class="grid2"><div><div class="jhead">Sample</div><div class="out">Java Basics Rs.450
+C Primer Rs.320</div></div><div><div class="jhead">Hints</div><ol><li><code>Book(String title, int price)</code>.</li><li>Assign the fields inside.</li></ol></div></div>
+<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">class Book {
+    String title;
+    int price;
+
+    Book(String t, int p) {
+        title = t;
+        price = p;
+    }
+
+    void show() {
+        System.out.println(title + " Rs." + price);
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Book b1 = new Book("Java Basics", 450);
+        Book b2 = new Book("C Primer", 320);
+        b1.show();
+        b2.show();
+    }
+}</pre></div></details></div></details>
+<details class="fold rv"><summary><b>2. <code>Student</code> with a no-arg constructor (name <code>"NA"</code>, marks 0) **and** a constructor taking both. Create one with each and print.</b> <span class="pbadge">Default + parameterised</span></summary><div class="body">
+<div class="grid2"><div><div class="jhead">Sample</div><div class="out">NA 0
+Asha 90</div></div><div><div class="jhead">Hints</div><ol><li>Both constructors have the class name.</li><li>Different parameter lists.</li></ol></div></div>
+<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">class Student {
+    String name;
+    int marks;
+
+    Student() {
+        name = "NA";
+        marks = 0;
+    }
+
+    Student(String name, int marks) {
+        this.name = name;
+        this.marks = marks;
+    }
+
+    void show() {
+        System.out.println(name + " " + marks);
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        new Student().show();
+        new Student("Asha", 90).show();
+    }
+}</pre></div></details></div></details>
+<details class="fold rv"><summary><b>3. <code>Rectangle</code> with three constructors: <code>()</code> makes 1×1, <code>(int side)</code> makes a square, <code>(int l, int w)</code> makes a rectangle. Print the area of each.</b> <span class="pbadge">Overloading</span></summary><div class="body">
+<div class="grid2"><div><div class="jhead">Sample</div><div class="out">1
+25
+24</div></div><div><div class="jhead">Hints</div><ol><li>A method <code>area()</code> returns <code>length * width</code>.</li><li>The constructors only differ in parameters.</li></ol></div></div>
+<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">class Rectangle {
+    int length, width;
+
+    Rectangle() {
+        length = 1;
+        width = 1;
+    }
+
+    Rectangle(int side) {
+        length = side;
+        width = side;
+    }
+
+    Rectangle(int l, int w) {
+        length = l;
+        width = w;
+    }
+
+    int area() {
+        return length * width;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        System.out.println(new Rectangle().area());
+        System.out.println(new Rectangle(5).area());
+        System.out.println(new Rectangle(4, 6).area());
+    }
+}</pre></div></details></div></details>
+<details class="fold rv"><summary><b>4. Read <code>n</code> and <code>m</code> with <code>Scanner</code>. Create a <code>Student</code> with a constructor that sets <code>marks = m</code>, but **never below 0** (use 0 if <code>m</code> is negative).</b> <span class="pbadge">Logic inside a constructor</span></summary><div class="body">
+<div class="grid2"><div><div class="jhead">Sample</div><div class="out jinp">7 -20</div><div class="out">7 0</div></div><div><div class="jhead">Hints</div><ol><li>A constructor can contain <code>if</code> statements like any code.</li><li><code>this.marks = m < 0 ? 0 : m;</code></li></ol></div></div>
+<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">import java.util.*;
+
+class Student {
+    int roll, marks;
+
+    Student(int roll, int m) {
+        this.roll = roll;
+        this.marks = m &lt; 0 ? 0 : m;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int n = sc.nextInt();
+        int m = sc.nextInt();
+        Student s = new Student(n, m);
+        System.out.println(s.roll + " " + s.marks);
+    }
+}</pre></div></details></div></details>
+<details class="fold rv"><summary><b>5. Create an array of 3 <code>Student</code> objects directly from two arrays (names and marks) using the constructor, then print the topper's name.</b> <span class="pbadge">Constructor inside a loop</span></summary><div class="body">
+<div class="grid2"><div><div class="jhead">Sample</div><div class="out">Ravi</div></div><div><div class="jhead">Hints</div><ol><li><code>st[i] = new Student(names[i], marks[i]);</code></li><li>Compare marks to find the topper.</li></ol></div></div>
+<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">class Student {
+    String name;
+    int marks;
+
+    Student(String name, int marks) {
+        this.name = name;
+        this.marks = marks;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        String[] names = {"Asha", "Ravi", "Meena"};
+        int[] marks = {72, 91, 85};
+        Student[] st = new Student[3];
+        for (int i = 0; i &lt; 3; i++)
+            st[i] = new Student(names[i], marks[i]);
+        Student top = st[0];
+        for (int i = 1; i &lt; 3; i++)
+            if (st[i].marks &gt; top.marks)
+                top = st[i];
+        System.out.println(top.name);
+    }
+}</pre></div></details></div></details>
+</div>
+<div class="rv" data-kc="ctor"></div>
+</section>
+
+<section class="topic" id="chain">
+  <h2><span class="num">03</span> this() chaining and the copy constructor</h2>
+  <p class="lead">When a class has several constructors, the same lines get repeated. <code>this(...)</code> lets one constructor <b>call another constructor of the same class</b>, so the real setup is written <b>once</b>. A <b>copy constructor</b> builds a new object from an existing one.</p>
+<div class="defcard rv"><div class="dh"><span>📘 Definition</span></div><dl class="defs"><dt>this(...)</dt><dd>A call to another constructor of the <b>same class</b>. It must be the <b>very first statement</b> of the constructor.</dd><dt>Constructor chaining</dt><dd>One constructor calling another, which may call another: a chain that ends in the most complete constructor.</dd><dt>Copy constructor</dt><dd>A constructor whose parameter is an object of its own class: <code>Account(Account other)</code>. It copies the field values into the new object.</dd><dt>Shallow copy</dt><dd>Copying the fields as they are. For fields that are themselves objects, only the <b>reference</b> is copied.</dd></dl></div>
+<div class="analogy rv"><span class="ico">🌍</span><div><b>Real world: order forms</b> A shop has a short form, a medium form and a full form. The short form just fills in the default answers and then <b>hands over to the full form</b>. You never write the full-form rules twice.</div></div>
+<div class="rv"><div class="jhead">Syntax</div><pre class="code" data-plain>class Account {
+    String owner;
+    int balance;
+
+    Account() {
+        this("Unknown", 0);              // call the 2-arg constructor
+    }
+
+    Account(String owner) {
+        this(owner, 100);                // call the 2-arg constructor
+    }
+
+    Account(String owner, int balance) { // does the real work
+        this.owner = owner;
+        this.balance = balance;
+    }
+
+    Account(Account other) {             // copy constructor
+        this(other.owner, other.balance);
+    }
+}</pre></div>
+<h3><span class="lbl anim">Visualizer</span> Watch the constructor call chain, and the copy constructor (choose how b is created)</h3>
+<div class="stage rv" data-demo="chain"></div>
+<h3><span class="lbl ex">Program</span> Order of execution in a chain</h3>
+<div class="grid2 rv">
+<pre class="code">class Demo {
+    Demo() {
+        this(5);
+        System.out.println("no-arg");
+    }
+
+    Demo(int x) {
+        this(x, x * 2);
+        System.out.println("one-arg " + x);
+    }
+
+    Demo(int x, int y) {
+        System.out.println("two-arg " + x + " " + y);
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        new Demo();
+    }
+}</pre>
+<div>
+<div class="out">two-arg 5 10
+one-arg 5
+no-arg</div></div></div>
+<details class="fold rv" open><summary>Line-by-line explanation</summary><div class="body"><div class="tbl-wrap"><table class="t lbl-t"><tr><th>Line</th><th>What it does</th></tr>
+<tr><td class="mono">3</td><td>The no-arg constructor starts, and immediately jumps to <code>Demo(int)</code>.</td></tr>
+<tr><td class="mono">8</td><td><code>Demo(int)</code> jumps to <code>Demo(int, int)</code>.</td></tr>
+<tr><td class="mono">13</td><td>The last constructor in the chain finishes <b>first</b>.</td></tr>
+<tr><td class="mono">9, 4</td><td>Then control returns, and each earlier constructor runs its remaining lines: <b>inside out</b>.</td></tr>
+</table></div></div></details>
+<h3><span class="lbl ex">Program</span> Copy constructor versus b = a</h3>
+<div class="grid2 rv">
+<pre class="code">class Point {
+    int x, y;
+
+    Point(int x, int y) {
+        this.x = x;
+        this.y = y;
+    }
+
+    Point(Point p) {
+        this(p.x, p.y);
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Point a = new Point(3, 4);
+        Point alias = a;
+        Point copy = new Point(a);
+        a.x = 99;
+        System.out.println(alias.x);
+        System.out.println(copy.x);
+    }
+}</pre>
+<div>
+<div class="out">99
+3</div></div></div>
+<details class="fold rv" open><summary>Line-by-line explanation</summary><div class="body"><div class="tbl-wrap"><table class="t lbl-t"><tr><th>Line</th><th>What it does</th></tr>
+<tr><td class="mono">9–11</td><td>The copy constructor reads the fields of the other point and builds a <b>new</b> object.</td></tr>
+<tr><td class="mono">18</td><td><code>alias</code> is the <b>same</b> object as <code>a</code>.</td></tr>
+<tr><td class="mono">19</td><td><code>copy</code> is a <b>separate</b> object with the same values.</td></tr>
+<tr><td class="mono">21–22</td><td>Changing <code>a</code> shows through <code>alias</code> (99) but not through <code>copy</code> (3).</td></tr>
+</table></div></div></details>
+<div class="tbl-wrap rv"><table class="t"><tr><th></th><th><code>b = a;</code></th><th><code>b = new Point(a);</code></th></tr>
+<tr><td>Objects after the line</td><td>1</td><td>2</td></tr>
+<tr><td>Changing a's field later</td><td>b sees the change</td><td>b is not affected</td></tr>
+<tr><td>Use when</td><td>You want two names for one object</td><td>You want an independent duplicate</td></tr>
+</table></div>
+<div class="predict rv" data-answer="BA"><div class="q">What is the output?</div><pre class="code" data-plain>class C {
+    C() {
+        this(1);
+        System.out.print("A");
+    }
+    C(int n) {
+        System.out.print("B");
+    }
+}
+public class Main {
+    public static void main(String[] args) {
+        new C();
+    }
+}</pre><div class="opts"><button>BA</button><button>AB</button><button>A</button><button>B</button></div><div class="why"><code>C()</code> first runs <code>this(1)</code>, which prints <b>B</b>. Control returns to <code>C()</code>, which prints <b>A</b>. Output <b>BA</b>.</div></div>
+<h3><span class="lbl ex">Common mistakes</span> Spot these before they cost you marks</h3><div class="tbl-wrap rv"><table class="t"><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr>
+<tr><td><code>this(...)</code> as the <b>second</b> statement</td><td>Compile error: it must be the first statement</td><td>Put <code>this(...)</code> first</td></tr>
+<tr><td>Constructors calling each other in a circle (A calls B, B calls A)</td><td>Compile error: recursive constructor invocation</td><td>End the chain in one 'full' constructor</td></tr>
+<tr><td>Using <code>this(...)</code> in a normal method</td><td>Only constructors may call <code>this(...)</code></td><td>Call the method by name</td></tr>
+<tr><td>Writing <code>Point copy = a;</code> and calling it a copy</td><td>It is an alias of one object</td><td><code>new Point(a)</code></td></tr>
+<tr><td>Copying the fields by hand in a copy constructor and forgetting one</td><td>The copy silently misses data</td><td>Chain to the full constructor with <code>this(...)</code></td></tr>
+</table></div>
+<div class="ladder">
+<details class="fold rv"><summary><b>1. <code>Account</code> with <code>(String owner, int balance)</code> as the main constructor, and <code>Account(String owner)</code> that chains to it with balance 100. Print both.</b> <span class="pbadge">this(...) chaining</span></summary><div class="body">
+<div class="grid2"><div><div class="jhead">Sample</div><div class="out">Asha 500
+Ravi 100</div></div><div><div class="jhead">Hints</div><ol><li><code>this(owner, 100);</code> must be the first line.</li><li>Print with a <code>show()</code> method.</li></ol></div></div>
+<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">class Account {
+    String owner;
+    int balance;
+
+    Account(String owner, int balance) {
+        this.owner = owner;
+        this.balance = balance;
+    }
+
+    Account(String owner) {
+        this(owner, 100);
+    }
+
+    void show() {
+        System.out.println(owner + " " + balance);
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        new Account("Asha", 500).show();
+        new Account("Ravi").show();
+    }
+}</pre></div></details></div></details>
+<details class="fold rv"><summary><b>2. Add a no-arg constructor to the class above that chains to the main one with <code>"Guest"</code> and 0. Show that all three chains work.</b> <span class="pbadge">Three-level chain</span></summary><div class="body">
+<div class="grid2"><div><div class="jhead">Sample</div><div class="out">two-arg
+one-arg
+no-arg
+Guest 100</div></div><div><div class="jhead">Hints</div><ol><li><code>Account() { this("Guest"); }</code> also works: it goes through the 1-arg constructor.</li><li>Add <code>println</code> in each constructor to see the order.</li></ol></div></div>
+<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">class Account {
+    String owner;
+    int balance;
+
+    Account() {
+        this("Guest");
+        System.out.println("no-arg");
+    }
+
+    Account(String owner) {
+        this(owner, 100);
+        System.out.println("one-arg");
+    }
+
+    Account(String owner, int balance) {
+        this.owner = owner;
+        this.balance = balance;
+        System.out.println("two-arg");
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Account a = new Account();
+        System.out.println(a.owner + " " + a.balance);
+    }
+}</pre></div></details></div></details>
+<details class="fold rv"><summary><b>3. Write a copy constructor for <code>Student</code> (name, marks). Copy <code>s1</code> into <code>s2</code>, change <code>s2.marks</code>, and print both marks.</b> <span class="pbadge">Copy constructor</span></summary><div class="body">
+<div class="grid2"><div><div class="jhead">Sample</div><div class="out">70 95</div></div><div><div class="jhead">Hints</div><ol><li><code>Student(Student other) { this(other.name, other.marks); }</code></li><li>The two objects are independent.</li></ol></div></div>
+<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">class Student {
+    String name;
+    int marks;
+
+    Student(String name, int marks) {
+        this.name = name;
+        this.marks = marks;
+    }
+
+    Student(Student other) {
+        this(other.name, other.marks);
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Student s1 = new Student("Asha", 70);
+        Student s2 = new Student(s1);
+        s2.marks = 95;
+        System.out.println(s1.marks + " " + s2.marks);
+    }
+}</pre></div></details></div></details>
+<details class="fold rv"><summary><b>4. Show the difference: create <code>a</code>, then <code>b = a</code> and <code>c = new Point(a)</code>. Change <code>a.x</code> and print <code>b.x</code> and <code>c.x</code>. Explain in a comment which is an alias.</b> <span class="pbadge">Alias vs copy</span></summary><div class="body">
+<div class="grid2"><div><div class="jhead">Sample</div><div class="out">50 1</div></div><div><div class="jhead">Hints</div><ol><li>One object is shared by <code>a</code> and <code>b</code>.</li><li><code>c</code> is a separate object.</li></ol></div></div>
+<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">class Point {
+    int x, y;
+
+    Point(int x, int y) {
+        this.x = x;
+        this.y = y;
+    }
+
+    Point(Point p) {
+        this(p.x, p.y);
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Point a = new Point(1, 2);
+        Point b = a;
+        Point c = new Point(a);
+        a.x = 50;
+        System.out.println(b.x + " " + c.x);
+    }
+}</pre></div></details></div></details>
+</div>
+<div class="rv" data-kc="chain"></div>
+</section>
+
+<section class="topic" id="encap">
+  <h2><span class="num">04</span> Access modifiers, getters and setters</h2>
+  <p class="lead"><b>Encapsulation</b> means wrapping data and the code that uses it in one class and <b>hiding the data</b>. Fields are made <b>private</b>; the outside world uses <b>public getters and setters</b>. Then the class, and only the class, decides how its data can change.</p>
+<div class="defcard rv"><div class="dh"><span>📘 Definition</span></div><dl class="defs"><dt>Access modifier</dt><dd>A keyword that says <b>who may use</b> a class, field, method or constructor: <code>private</code>, <i>(default)</i>, <code>protected</code>, <code>public</code>.</dd><dt>Encapsulation</dt><dd>Hiding the fields (<code>private</code>) and offering controlled access through methods.</dd><dt>Getter</dt><dd>A method that <b>returns</b> a field: <code>getName()</code>. Boolean fields often use <code>isActive()</code>.</dd><dt>Setter</dt><dd>A method that <b>changes</b> a field: <code>setName(String name)</code>.</dd></dl></div>
+<div class="analogy rv"><span class="ico">🌍</span><div><b>Real world: bank counter</b> You cannot walk into the vault and take cash (the field is <b>private</b>). You go to the counter (<b>public methods</b>) and ask. The cashier checks your account, the limit and your signature before giving the money.</div></div>
+<div class="tbl-wrap rv"><table class="t"><tr><th>Modifier</th><th>Same class</th><th>Same package</th><th>Subclass (other package)</th><th>Everywhere</th></tr>
+<tr><td><code>private</code></td><td>✔</td><td>✘</td><td>✘</td><td>✘</td></tr>
+<tr><td><i>(default, no keyword)</i></td><td>✔</td><td>✔</td><td>✘</td><td>✘</td></tr>
+<tr><td><code>protected</code></td><td>✔</td><td>✔</td><td>✔</td><td>✘</td></tr>
+<tr><td><code>public</code></td><td>✔</td><td>✔</td><td>✔</td><td>✔</td></tr>
+</table></div>
+<div class="callout rv"><b>Rule of thumb</b>Fields: <code>private</code>. Methods that make up the class's service: <code>public</code>. Helper methods used only inside the class: <code>private</code>. <code>protected</code> is for inheritance (later in the course).</div>
+<h3><span class="lbl anim">Visualizer</span> A private field is reached only through public methods</h3>
+<div class="stage rv" data-demo="getset"></div>
+<h3><span class="lbl ex">Program</span> Private fields with getters and setters</h3>
+<div class="grid2 rv">
+<pre class="code">class Student {
+    private String name;
+    private int marks;
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public int getMarks() {
+        return marks;
+    }
+
+    public void setMarks(int marks) {
+        this.marks = marks;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Student s = new Student();
+        s.setName("Asha");
+        s.setMarks(88);
+        System.out.println(s.getName() + " " + s.getMarks());
+    }
+}</pre>
+<div>
+<div class="out">Asha 88</div></div></div>
+<details class="fold rv" open><summary>Line-by-line explanation</summary><div class="body"><div class="tbl-wrap"><table class="t lbl-t"><tr><th>Line</th><th>What it does</th></tr>
+<tr><td class="mono">2–3</td><td>Both fields are <code>private</code>: invisible outside <code>Student</code>.</td></tr>
+<tr><td class="mono">5–11</td><td>A getter returns the field; a setter assigns it. The names follow the pattern <code>get</code> / <code>set</code> + field name with a capital letter.</td></tr>
+<tr><td class="mono">26–28</td><td><code>main</code> works only through the public methods.</td></tr>
+</table></div></div></details>
+<h3><span class="lbl ex">Program</span> Read-only and computed properties</h3>
+<div class="grid2 rv">
+<pre class="code">class Rectangle {
+    private final int length;
+    private final int width;
+
+    public Rectangle(int length, int width) {
+        this.length = length;
+        this.width = width;
+    }
+
+    public int getLength() {
+        return length;
+    }
+
+    public int getArea() {
+        return length * width;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Rectangle r = new Rectangle(6, 4);
+        System.out.println(r.getLength());
+        System.out.println(r.getArea());
+    }
+}</pre>
+<div>
+<div class="out">6
+24</div></div></div>
+<details class="fold rv" open><summary>Line-by-line explanation</summary><div class="body"><div class="tbl-wrap"><table class="t lbl-t"><tr><th>Line</th><th>What it does</th></tr>
+<tr><td class="mono">2–3</td><td><code>final</code> fields can be set only once, in the constructor: no setter, so the value is <b>read-only</b>.</td></tr>
+<tr><td class="mono">15–17</td><td>A getter does not have to return a stored field. <code>getArea()</code> is <b>calculated</b> on demand.</td></tr>
+</table></div></div></details>
+<div class="grid2 rv"><div class="callout"><b>Why not just make fields public?</b><br>• Nobody can store <code>marks = -999</code>.<br>• You can change how the data is stored later without breaking the code that uses the class.<br>• You can make a field <b>read-only</b> (getter only).<br>• You can add logging or calculation without touching callers.</div><div class="callout warn"><b>What the compiler says</b><br>Writing <code>s.marks = 50;</code> when <code>marks</code> is private gives: <code>marks has private access in Student</code>. That error is the protection working.</div></div>
+<div class="predict rv" data-answer="11"><div class="q">What is the output?</div><pre class="code" data-plain>class A {
+    private int v = 3;
+    public int getV() {
+        return v;
+    }
+    public void setV(int v) {
+        this.v = v + 1;
+    }
+}
+public class Main {
+    public static void main(String[] args) {
+        A a = new A();
+        a.setV(10);
+        System.out.println(a.getV());
+    }
+}</pre><div class="opts"><button>11</button><button>10</button><button>3</button><button>4</button></div><div class="why"><code>setV(10)</code> stores <code>10 + 1 = 11</code>. The class controls what happens to the data. <code>getV()</code> returns <b>11</b>.</div></div>
+<div class="predict rv" data-answer="10 true"><div class="q">What is the output?</div><pre class="code" data-plain>class S {
+    private int n = 5;
+    int twice() {
+        return n * 2;
+    }
+    boolean same(S other) {
+        return this.n == other.n;
+    }
+}
+public class Main {
+    public static void main(String[] args) {
+        S x = new S();
+        S y = new S();
+        System.out.println(x.twice() + " " + x.same(y));
+    }
+}</pre><div class="opts"><button>10 true</button><button>10 false</button><button>5 true</button><button>Compile error</button></div><div class="why">Private means private to the <b>class</b>, not to the object: <code>same</code> may read <code>other.n</code>. Both n are 5: <b>10 true</b>.</div></div>
+<h3><span class="lbl ex">Common mistakes</span> Spot these before they cost you marks</h3><div class="tbl-wrap rv"><table class="t"><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr>
+<tr><td>Making all fields <code>public</code> "for simplicity"</td><td>Any code can put in invalid values</td><td><code>private</code> fields + getters/setters</td></tr>
+<tr><td>Setter <code>setAge(int age) { age = age; }</code></td><td>Assigns the parameter to itself (no <code>this</code>)</td><td><code>this.age = age;</code></td></tr>
+<tr><td>A getter that returns <code>void</code></td><td>Nothing comes back</td><td>The return type equals the field's type</td></tr>
+<tr><td>Adding a setter for <b>every</b> field automatically</td><td>Weakens the protection (anyone can still change anything)</td><td>Add setters only where changing is allowed; use <code>final</code> or getter-only otherwise</td></tr>
+<tr><td>Getter named <code>getmarks()</code> or <code>getMark()</code></td><td>Frameworks and teammates expect <code>getMarks()</code></td><td><code>get</code> + field name, capitalised</td></tr>
+</table></div>
+<div class="ladder">
+<details class="fold rv"><summary><b>1. Make <code>Employee</code> with private <code>name</code> and <code>salary</code> and public getters and setters. Create one, set the values and print them.</b> <span class="pbadge">Getters and setters</span></summary><div class="body">
+<div class="grid2"><div><div class="jhead">Sample</div><div class="out">Meena 30000</div></div><div><div class="jhead">Hints</div><ol><li><code>getSalary()</code> returns <code>int</code>.</li><li>Use <code>this.</code> in the setters.</li></ol></div></div>
+<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">class Employee {
+    private String name;
+    private int salary;
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public int getSalary() {
+        return salary;
+    }
+
+    public void setSalary(int salary) {
+        this.salary = salary;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Employee e = new Employee();
+        e.setName("Meena");
+        e.setSalary(30000);
+        System.out.println(e.getName() + " " + e.getSalary());
+    }
+}</pre></div></details></div></details>
+<details class="fold rv"><summary><b>2. Give <code>Circle</code> a private <code>radius</code>, a constructor, <code>getRadius()</code> and a computed <code>getArea()</code> (use 3.14). No setter: the circle is read-only.</b> <span class="pbadge">Read-only class</span></summary><div class="body">
+<div class="grid2"><div><div class="jhead">Sample</div><div class="out">5.0
+78.5</div></div><div><div class="jhead">Hints</div><ol><li><code>private final double radius;</code></li><li><code>return 3.14 * radius * radius;</code></li></ol></div></div>
+<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">class Circle {
+    private final double radius;
+
+    public Circle(double radius) {
+        this.radius = radius;
+    }
+
+    public double getRadius() {
+        return radius;
+    }
+
+    public double getArea() {
+        return 3.14 * radius * radius;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Circle c = new Circle(5);
+        System.out.println(c.getRadius());
+        System.out.println(c.getArea());
+    }
+}</pre></div></details></div></details>
+<details class="fold rv"><summary><b>3. <code>BankAccount</code> with a private <code>balance</code>, <code>deposit(int)</code> and <code>withdraw(int)</code> (only when there is enough money) and a <code>getBalance()</code>. No <code>setBalance</code>. Do: deposit 1000, withdraw 300, withdraw 2000, then print.</b> <span class="pbadge">No setter by design</span></summary><div class="body">
+<div class="grid2"><div><div class="jhead">Sample</div><div class="out">700</div></div><div><div class="jhead">Hints</div><ol><li>Without <code>setBalance</code>, the only ways to change the balance are the two rules.</li><li><code>withdraw</code> ignores amounts above the balance.</li></ol></div></div>
+<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">class BankAccount {
+    private int balance;
+
+    public void deposit(int amt) {
+        if (amt &gt; 0)
+            balance += amt;
+    }
+
+    public void withdraw(int amt) {
+        if (amt &gt; 0 &amp;&amp; amt &lt;= balance)
+            balance -= amt;
+    }
+
+    public int getBalance() {
+        return balance;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        BankAccount a = new BankAccount();
+        a.deposit(1000);
+        a.withdraw(300);
+        a.withdraw(2000);
+        System.out.println(a.getBalance());
+    }
+}</pre></div></details></div></details>
+<details class="fold rv"><summary><b>4. Read a name and a salary. Build an <code>Employee</code> through a constructor with private fields. Print <code>name earns salary</code> using the getters.</b> <span class="pbadge">Constructor + getters</span></summary><div class="body">
+<div class="grid2"><div><div class="jhead">Sample</div><div class="out jinp">Meena 30000</div><div class="out">Meena earns 30000</div></div><div><div class="jhead">Hints</div><ol><li>No setters are needed here.</li><li>Use <code>sc.next()</code> and <code>sc.nextInt()</code>.</li></ol></div></div>
+<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">import java.util.*;
+
+class Employee {
+    private String name;
+    private int salary;
+
+    public Employee(String name, int salary) {
+        this.name = name;
+        this.salary = salary;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public int getSalary() {
+        return salary;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        Employee e = new Employee(sc.next(), sc.nextInt());
+        System.out.println(e.getName() + " earns " + e.getSalary());
+    }
+}</pre></div></details></div></details>
+</div>
+<div class="rv" data-kc="encap"></div>
+</section>
+
+<section class="topic" id="valid">
+  <h2><span class="num">05</span> Data validation in setters</h2>
+  <p class="lead">A setter is the right place to <b>check</b> a new value before it enters the object. If the check fails, the setter can <b>reject</b> the value, <b>correct</b> it, or <b>report</b> the problem. Either way, the object never holds invalid data.</p>
+<div class="defcard rv"><div class="dh"><span>📘 Definition</span></div><dl class="defs"><dt>Validation</dt><dd>Checking that a value is acceptable (range, not empty, positive …) before using it.</dd><dt>Invariant</dt><dd>A rule that must always be true for an object, e.g. <code>0 &lt;= marks &lt;= 100</code>.</dd><dt>Reject</dt><dd>Ignore the bad value, keep the old one, and tell the caller (message, <code>false</code>, or an exception).</dd><dt>Clamp</dt><dd>Replace the bad value by the nearest acceptable one.</dd></dl></div>
+<div class="analogy rv"><span class="ico">🌍</span><div><b>Real world: lift button</b> A lift has floors 0 to 10. If you press 15, the lift does not go to floor 15. It either ignores the button (<b>reject</b>) or takes you to the top floor (<b>clamp</b>).</div></div>
+<div class="tbl-wrap rv"><table class="t"><tr><th>Check</th><th>Code in the setter</th><th>Typical field</th></tr>
+<tr><td>Range</td><td><code>if (m >= 0 &amp;&amp; m <= 100)</code></td><td>marks, age, percentage</td></tr>
+<tr><td>Positive</td><td><code>if (amount > 0)</code></td><td>price, balance, quantity</td></tr>
+<tr><td>Not empty</td><td><code>if (name != null &amp;&amp; !name.isEmpty())</code></td><td>name, title</td></tr>
+<tr><td>Allowed values</td><td><code>if (grade == 'A' || grade == 'B')</code></td><td>grade, gender code</td></tr>
+<tr><td>Format</td><td><code>if (phone.length() == 10)</code></td><td>phone, pincode</td></tr>
+</table></div>
+<h3><span class="lbl anim">Visualizer</span> Setter with validation: reject or clamp (try your own values)</h3>
+<div class="stage rv" data-demo="valid"></div>
+<h3><span class="lbl ex">Program</span> Reject with a message and return a result</h3>
+<div class="grid2 rv">
+<pre class="code">class Student {
+    private int marks;
+
+    public boolean setMarks(int m) {
+        if (m &lt; 0 || m &gt; 100) {
+            System.out.println("Marks must be 0 to 100");
+            return false;
+        }
+        marks = m;
+        return true;
+    }
+
+    public int getMarks() {
+        return marks;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Student s = new Student();
+        System.out.println(s.setMarks(82));
+        System.out.println(s.setMarks(120));
+        System.out.println(s.getMarks());
+    }
+}</pre>
+<div>
+<div class="out">true
+Marks must be 0 to 100
+false
+82</div></div></div>
+<details class="fold rv" open><summary>Line-by-line explanation</summary><div class="body"><div class="tbl-wrap"><table class="t lbl-t"><tr><th>Line</th><th>What it does</th></tr>
+<tr><td class="mono">5–8</td><td>Check first; leave early with <code>return false</code> when the value is bad.</td></tr>
+<tr><td class="mono">9–10</td><td>Reaching this line means the value was valid.</td></tr>
+<tr><td class="mono">23–25</td><td>The caller can use the <code>boolean</code> to react. The invalid 120 never entered the object: marks is still 82.</td></tr>
+</table></div></div></details>
+<h3><span class="lbl ex">Program</span> Validate inside the constructor too</h3>
+<div class="grid2 rv">
+<pre class="code">class Account {
+    private String owner;
+    private int balance;
+
+    public Account(String owner, int balance) {
+        setOwner(owner);
+        setBalance(balance);
+    }
+
+    public void setOwner(String owner) {
+        if (owner != null &amp;&amp; !owner.isEmpty())
+            this.owner = owner;
+        else
+            this.owner = "Unknown";
+    }
+
+    public void setBalance(int balance) {
+        this.balance = Math.max(0, balance);
+    }
+
+    public String toString() {
+        return owner + " " + balance;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        System.out.println(new Account("Asha", 500));
+        System.out.println(new Account("", -40));
+    }
+}</pre>
+<div>
+<div class="out">Asha 500
+Unknown 0</div></div></div>
+<details class="fold rv" open><summary>Line-by-line explanation</summary><div class="body"><div class="tbl-wrap"><table class="t lbl-t"><tr><th>Line</th><th>What it does</th></tr>
+<tr><td class="mono">6–7</td><td>The constructor <b>reuses the setters</b>, so the same rules apply from the very first moment.</td></tr>
+<tr><td class="mono">11–15</td><td>An empty name is replaced by <code>"Unknown"</code>.</td></tr>
+<tr><td class="mono">19</td><td>A negative balance becomes 0: <b>clamping</b> with <code>Math.max</code>.</td></tr>
+<tr><td class="mono">22–24</td><td><code>toString()</code> lets <code>println</code> print the object nicely.</td></tr>
+</table></div></div></details>
+<div class="predict rv" data-answer="25"><div class="q">What is the output?</div><pre class="code" data-plain>class T {
+    private int age;
+    void setAge(int a) {
+        if (a &gt; 0 &amp;&amp; a &lt; 120)
+            age = a;
+    }
+    int getAge() {
+        return age;
+    }
+}
+public class Main {
+    public static void main(String[] args) {
+        T t = new T();
+        t.setAge(25);
+        t.setAge(-3);
+        t.setAge(200);
+        System.out.println(t.getAge());
+    }
+}</pre><div class="opts"><button>25</button><button>200</button><button>-3</button><button>0</button></div><div class="why">Only the first call passes the check. The other two are ignored, so <b>25</b> stays.</div></div>
+<h3><span class="lbl ex">Common mistakes</span> Spot these before they cost you marks</h3><div class="tbl-wrap rv"><table class="t"><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr>
+<tr><td>Validation done in <code>main</code> before each call</td><td>Easy to forget; other code can skip it</td><td>Put the check <b>inside the setter</b> once</td></tr>
+<tr><td>Setter that validates but a <b>public</b> field next to it</td><td>Callers use the field and skip the setter</td><td>Make the field <code>private</code></td></tr>
+<tr><td>Constructor assigns <code>this.marks = m</code> directly</td><td>Validation is bypassed at creation</td><td>Call the setter from the constructor</td></tr>
+<tr><td>Rejecting silently with no message or result</td><td>The caller never learns the value was not stored</td><td>Print a message, return <code>boolean</code>, or throw an exception (later)</td></tr>
+<tr><td>Wrong range test: <code>m > 0 || m < 100</code></td><td>True for every number</td><td>Use <code>&amp;&amp;</code> for a range: <code>m >= 0 &amp;&amp; m <= 100</code></td></tr>
+</table></div>
+<div class="ladder">
+<details class="fold rv"><summary><b>1. <code>Student</code> with private <code>marks</code>. <code>setMarks</code> accepts only 0–100 (otherwise prints <code>Invalid</code>). Try 75, 130 and print the stored marks.</b> <span class="pbadge">Range check</span></summary><div class="body">
+<div class="grid2"><div><div class="jhead">Sample</div><div class="out">Invalid
+75</div></div><div><div class="jhead">Hints</div><ol><li><code>if (m >= 0 && m <= 100)</code>.</li><li>Else print <code>Invalid</code>.</li></ol></div></div>
+<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">class Student {
+    private int marks;
+
+    public void setMarks(int m) {
+        if (m &gt;= 0 &amp;&amp; m &lt;= 100)
+            marks = m;
+        else
+            System.out.println("Invalid");
+    }
+
+    public int getMarks() {
+        return marks;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Student s = new Student();
+        s.setMarks(75);
+        s.setMarks(130);
+        System.out.println(s.getMarks());
+    }
+}</pre></div></details></div></details>
+<details class="fold rv"><summary><b>2. <code>Product</code> with a private <code>price</code>. <code>setPrice</code> must reject zero or negative values and return <code>true</code> or <code>false</code>. Print both results.</b> <span class="pbadge">boolean setter</span></summary><div class="body">
+<div class="grid2"><div><div class="jhead">Sample</div><div class="out">true
+false
+499</div></div><div><div class="jhead">Hints</div><ol><li>Return <code>false</code> before assigning.</li><li>Return <code>true</code> at the end.</li></ol></div></div>
+<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">class Product {
+    private int price;
+
+    public boolean setPrice(int p) {
+        if (p &lt;= 0)
+            return false;
+        price = p;
+        return true;
+    }
+
+    public int getPrice() {
+        return price;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Product p = new Product();
+        System.out.println(p.setPrice(499));
+        System.out.println(p.setPrice(-5));
+        System.out.println(p.getPrice());
+    }
+}</pre></div></details></div></details>
+<details class="fold rv"><summary><b>3. <code>Person</code> with a private <code>age</code>. Valid age: 0 to 120. Invalid values are **clamped**. Set 150, then -5, print the age after each.</b> <span class="pbadge">Clamping</span></summary><div class="body">
+<div class="grid2"><div><div class="jhead">Sample</div><div class="out">120
+0</div></div><div><div class="jhead">Hints</div><ol><li><code>age = Math.max(0, Math.min(120, a));</code></li><li>The result after 150 is 120, after -5 it is 0.</li></ol></div></div>
+<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">class Person {
+    private int age;
+
+    public void setAge(int a) {
+        age = Math.max(0, Math.min(120, a));
+    }
+
+    public int getAge() {
+        return age;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Person p = new Person();
+        p.setAge(150);
+        System.out.println(p.getAge());
+        p.setAge(-5);
+        System.out.println(p.getAge());
+    }
+}</pre></div></details></div></details>
+<details class="fold rv"><summary><b>4. A <code>Student</code> has a private <code>name</code>. The setter rejects <code>null</code> and empty text (keeps the old name). Read a name from input (use <code>nextLine</code>) and print the stored name or <code>Unknown</code> if none was stored.</b> <span class="pbadge">Text validation</span></summary><div class="body">
+<div class="grid2"><div><div class="jhead">Sample</div><div class="out jinp">   </div><div class="out">Unknown</div></div><div><div class="jhead">Hints</div><ol><li>Start with <code>name = "Unknown"</code> as the field's value.</li><li><code>if (n != null && !n.trim().isEmpty())</code>.</li></ol></div></div>
+<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">import java.util.*;
+
+class Student {
+    private String name = "Unknown";
+
+    public void setName(String n) {
+        if (n != null &amp;&amp; !n.trim().isEmpty())
+            name = n.trim();
+    }
+
+    public String getName() {
+        return name;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        Student s = new Student();
+        s.setName(sc.nextLine());
+        System.out.println(s.getName());
+    }
+}</pre></div></details></div></details>
+<details class="fold rv"><summary><b>5. Full mini task: <code>BankAccount</code> with a constructor <code>(String owner, int opening)</code>, private fields, <code>deposit</code> (amount > 0), <code>withdraw</code> (0 < amount <= balance) and <code>getBalance</code>. Open with 1000, deposit 500, deposit -10, withdraw 2000, withdraw 700. Print the balance.</b> <span class="pbadge">Everything together</span></summary><div class="body">
+<div class="grid2"><div><div class="jhead">Sample</div><div class="out">800</div></div><div><div class="jhead">Hints</div><ol><li>The constructor can call <code>deposit</code>-style logic or set the field directly if <code>opening >= 0</code>.</li><li>Invalid operations change nothing.</li></ol></div></div>
+<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">class BankAccount {
+    private String owner;
+    private int balance;
+
+    public BankAccount(String owner, int opening) {
+        this.owner = owner;
+        this.balance = opening &gt;= 0 ? opening : 0;
+    }
+
+    public void deposit(int amt) {
+        if (amt &gt; 0)
+            balance += amt;
+    }
+
+    public void withdraw(int amt) {
+        if (amt &gt; 0 &amp;&amp; amt &lt;= balance)
+            balance -= amt;
+    }
+
+    public int getBalance() {
+        return balance;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        BankAccount a = new BankAccount("Asha", 1000);
+        a.deposit(500);
+        a.deposit(-10);
+        a.withdraw(2000);
+        a.withdraw(700);
+        System.out.println(a.getBalance());
+    }
+}</pre></div></details></div></details>
+</div>
+<div class="rv" data-kc="valid"></div>
+</section>
+
+<section class="topic" id="build">
+  <h2><span class="num">06</span> Putting it together: a well-designed class</h2>
+  <p class="lead">A good class has <b>private fields</b>, <b>constructors</b> that give a valid start, <b>setters that validate</b>, <b>getters</b> for reading, and methods that carry out the class's job. Use this checklist every time you write a class.</p>
+<div class="tbl-wrap rv"><table class="t"><tr><th>Step</th><th>Question to ask</th><th>Code</th></tr>
+<tr><td>1. Fields</td><td>What data does each object hold?</td><td><code>private</code> fields</td></tr>
+<tr><td>2. Constructors</td><td>What must be known to create a valid object?</td><td>Parameterised constructor; chain with <code>this(...)</code></td></tr>
+<tr><td>3. Rules</td><td>Which values are illegal?</td><td>Validate in setters; call the setters from the constructor</td></tr>
+<tr><td>4. Reading</td><td>What may the outside see?</td><td>Getters (only for what is needed)</td></tr>
+<tr><td>5. Behaviour</td><td>What does the object do?</td><td>Methods such as <code>deposit()</code>, <code>area()</code></td></tr>
+<tr><td>6. Shared data</td><td>Is anything common to all objects?</td><td><code>static</code> counter or constant</td></tr>
+</table></div>
+<h3><span class="lbl ex">Program</span> A complete example</h3>
+<div class="grid2 rv">
+<pre class="code">class Student {
+    private static int count = 0;
+    private final int roll;
+    private String name;
+    private int marks;
+
+    public Student(String name, int marks) {
+        count++;
+        this.roll = count;
+        setName(name);
+        setMarks(marks);
+    }
+
+    public Student(String name) {
+        this(name, 0);
+    }
+
+    public void setName(String name) {
+        this.name = (name == null || name.isEmpty()) ? "Unknown" : name;
+    }
+
+    public void setMarks(int marks) {
+        if (marks &gt;= 0 &amp;&amp; marks &lt;= 100)
+            this.marks = marks;
+    }
+
+    public int getRoll() {
+        return roll;
+    }
+
+    public String getGrade() {
+        if (marks &gt;= 90) return "A";
+        if (marks &gt;= 75) return "B";
+        if (marks &gt;= 40) return "C";
+        return "F";
+    }
+
+    public static int getCount() {
+        return count;
+    }
+
+    public String toString() {
+        return roll + " " + name + " " + marks + " " + getGrade();
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Student a = new Student("Asha", 92);
+        Student b = new Student("Ravi");
+        Student c = new Student("", 140);
+        b.setMarks(78);
+        System.out.println(a);
+        System.out.println(b);
+        System.out.println(c);
+        System.out.println(Student.getCount());
+    }
+}</pre>
+<div>
+<div class="out">1 Asha 92 A
+2 Ravi 78 B
+3 Unknown 0 F
+3</div></div></div>
+<details class="fold rv" open><summary>Line-by-line explanation</summary><div class="body"><div class="tbl-wrap"><table class="t lbl-t"><tr><th>Line</th><th>What it does</th></tr>
+<tr><td class="mono">2</td><td>A <b>static</b> counter shared by all students.</td></tr>
+<tr><td class="mono">3</td><td><code>final</code>: the roll number is set once and has no setter.</td></tr>
+<tr><td class="mono">7–12</td><td>The constructor reuses the validating setters.</td></tr>
+<tr><td class="mono">15–17</td><td>A chained constructor for students without marks.</td></tr>
+<tr><td class="mono">20, 24–26</td><td>Validation in the setters.</td></tr>
+<tr><td class="mono">42–44</td><td>A <b>static</b> getter for the shared counter.</td></tr>
+<tr><td class="mono">47–49</td><td><code>toString()</code> controls how <code>println(student)</code> looks.</td></tr>
+</table></div></div></details>
+<div class="predict rv" data-answer="5 0"><div class="q">What is the output?</div><pre class="code" data-plain>class R {
+    private int v;
+    R(int v) {
+        setV(v);
+    }
+    void setV(int v) {
+        if (v &gt; 0)
+            this.v = v;
+    }
+    int getV() {
+        return v;
+    }
+}
+public class Main {
+    public static void main(String[] args) {
+        R r1 = new R(5);
+        R r2 = new R(-5);
+        r1.setV(-1);
+        System.out.println(r1.getV() + " " + r2.getV());
+    }
+}</pre><div class="opts"><button>5 0</button><button>-1 -5</button><button>5 -5</button><button>0 0</button></div><div class="why"><code>r1</code> keeps 5 (the later -1 is rejected). <code>r2</code> was created with -5, which the setter (called by the constructor) rejected, so its <code>v</code> stays at the default <b>0</b>.</div></div>
+<div class="grid2 rv"><div class="callout ok"><b>Looking ahead</b><br>Next topics (Inheritance, Polymorphism, Abstraction, Interfaces) all build on this: private data, clear constructors and a small public interface.</div><div class="callout"><b>Common exam questions</b><br>• Difference between constructor and method<br>• What is constructor overloading? What is <code>this()</code>?<br>• Why make fields private?<br>• Default vs parameterised constructor</div></div>
+<h3><span class="lbl ex">Common mistakes</span> Spot these before they cost you marks</h3><div class="tbl-wrap rv"><table class="t"><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr>
+<tr><td>Skipping constructors and setting fields one by one in <code>main</code></td><td>Objects may be half-filled</td><td>Constructor gives a valid start</td></tr>
+<tr><td>Every method <code>public</code>, every field <code>public</code></td><td>No encapsulation at all</td><td>Public only what callers need</td></tr>
+<tr><td>Static counter that is <code>public</code> and writable</td><td>Anyone can reset it</td><td><code>private static</code> with a getter</td></tr>
+</table></div>
+<div class="ladder">
+<details class="fold rv"><summary><b>1. Design a <code>Book</code> class: private <code>title</code>, <code>price</code>, a constructor with validation (price must be positive, otherwise 1), getters, and a method <code>discount(int percent)</code> that returns the discounted price. Print the price after a 10% discount of a 500 book.</b> <span class="pbadge">Full class design</span></summary><div class="body">
+<div class="grid2"><div><div class="jhead">Sample</div><div class="out">450</div></div><div><div class="jhead">Hints</div><ol><li><code>price - price * percent / 100</code>.</li><li>Validate in <code>setPrice</code> and call it from the constructor.</li></ol></div></div>
+<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">class Book {
+    private String title;
+    private int price;
+
+    public Book(String title, int price) {
+        this.title = title;
+        setPrice(price);
+    }
+
+    public void setPrice(int price) {
+        this.price = price &gt; 0 ? price : 1;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public int getPrice() {
+        return price;
+    }
+
+    public int discount(int percent) {
+        return price - price * percent / 100;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Book b = new Book("Java", 500);
+        System.out.println(b.discount(10));
+    }
+}</pre></div></details></div></details>
+<details class="fold rv"><summary><b>2. Give every <code>Ticket</code> an automatic id from a private static counter (first id 1). Create three tickets and print their ids and the total count.</b> <span class="pbadge">Static id generator + final field</span></summary><div class="body">
+<div class="grid2"><div><div class="jhead">Sample</div><div class="out">1 2 3
+3</div></div><div><div class="jhead">Hints</div><ol><li><code>private static int next = 1;</code></li><li><code>private final int id;</code> set in the constructor with <code>id = next++</code>.</li></ol></div></div>
+<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">class Ticket {
+    private static int next = 1;
+    private final int id;
+
+    public Ticket() {
+        id = next++;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public static int getCount() {
+        return next - 1;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Ticket a = new Ticket();
+        Ticket b = new Ticket();
+        Ticket c = new Ticket();
+        System.out.println(a.getId() + " " + b.getId() + " " + c.getId());
+        System.out.println(Ticket.getCount());
+    }
+}</pre></div></details></div></details>
+</div>
+<div class="rv" data-kc="build"></div>
+</section>
+
+</main>
+</div>
+
+<script>
+/* KIOT Training Visualizers — shared behaviour */
+(function () {
+  const root = document.documentElement;
+
+  /* ---------- theme ---------- */
+  let saved = null;
+  try { saved = localStorage.getItem("kiot-theme"); } catch (e) {}
+  if (saved) root.dataset.theme = saved;
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-theme-toggle]");
+    if (!b) return;
+    root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
+    try { localStorage.setItem("kiot-theme", root.dataset.theme); } catch (e) {}
+  });
+
+  /* ---------- Java syntax highlighter (patched) ---------- */
+  const KW = new Set("abstract assert break case catch class const continue default do else enum extends final finally for goto if implements import instanceof interface native new package private protected public return static strictfp super switch synchronized this throw throws transient try volatile while true false null var".split(" "));
+  const TY = new Set("int char float double long short byte boolean void String StringBuilder StringBuffer Character Scanner System Math Object Integer Double Arrays List ArrayList".split(" "));
+  const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  function hlLine(line) {
+    if (/^\s*#/.test(line) && !/^\s*#\s*\w+\s*:/.test(line) && /^\s*#(include|define)/.test(line)) return `<span class="tk-pp">${esc(line)}</span>`;
+    const re = /(\/\/.*$|\/\*.*?\*\/)|("(?:\\.|[^"\\])*")|('(?:\\.|[^'\\])*')|(\b\d+(?:\.\d+)?[fFuUlL]*\b|\b0x[0-9a-fA-F]+\b)|([A-Za-z_]\w*)(?=\s*\()|([A-Za-z_]\w*)/g;
+    let out = "", last = 0, m;
+    while ((m = re.exec(line))) {
+      out += esc(line.slice(last, m.index));
+      const t = m[0];
+      if (m[1]) out += `<span class="tk-com">${esc(t)}</span>`;
+      else if (m[2] || m[3]) out += `<span class="tk-str">${esc(t)}</span>`;
+      else if (m[4]) out += `<span class="tk-num">${esc(t)}</span>`;
+      else if (m[5]) out += KW.has(t) ? `<span class="tk-kw">${t}</span>` : TY.has(t) ? `<span class="tk-ty">${t}</span>` : `<span class="tk-fn">${t}</span>`;
+      else out += KW.has(t) ? `<span class="tk-kw">${t}</span>` : TY.has(t) ? `<span class="tk-ty">${t}</span>` : t;
+      last = re.lastIndex;
+    }
+    return out + esc(line.slice(last));
+  }
+  function highlight(pre) {
+    const src = pre.textContent.replace(/^\n/, "").replace(/\s+$/, "");
+    pre.innerHTML = src.split("\n").map((l) => `<span class="ln">${hlLine(l) || " "}</span>`).join("");
+  }
+  window.KIOT = window.KIOT || {};
+  KIOT.highlight = highlight;
+  KIOT.hlLine = hlLine;
+  KIOT.esc = esc;
+
+  /* ---------- Step player ----------
+     KIOT.player(container, {steps:[{cap, hl:[lineIdx]}], render(i), code: preEl, auto:ms}) */
+  KIOT.player = function (host, opt) {
+    const steps = opt.steps;
+    host.classList.add("player");
+    host.innerHTML = `
+      <div class="schips" role="group" aria-label="Animation steps">${steps.map((st, k) => `<button type="button" data-k="${k}"><i>${k + 1}</i>${st.label || "Step " + (k + 1)}</button>`).join("")}</div>
+      <div class="cap" aria-live="polite"></div>
+      <div class="pctl">
+        <button class="btn sm" data-a="reset" title="Back to the first step">⏮ Reset</button>
+        <button class="btn sm" data-a="prev" title="Previous step (←)">◀ Previous</button>
+        <button class="btn sm primary" data-a="next" title="Next step (→)">Next Step ▶</button>
+        <button class="btn sm" data-a="play" title="Play / pause the animation">▶ Play</button>
+        <span class="cnt"></span>
+      </div>`;
+    const cap = host.querySelector(".cap"), cnt = host.querySelector(".cnt"), chips = [...host.querySelectorAll(".schips button")];
+    let i = 0, timer = null;
+    function go(n) {
+      i = Math.max(0, Math.min(steps.length - 1, n));
+      const s = steps[i];
+      cap.innerHTML = s.cap;
+      cnt.textContent = `Step ${i + 1} of ${steps.length}`;
+      chips.forEach((c, k) => { c.classList.toggle("seen", k < i); c.classList.toggle("cur", k === i); });
+      const cc = chips[i]; if (cc && cc.parentElement.scrollWidth > cc.parentElement.clientWidth) cc.parentElement.scrollTo({ left: cc.offsetLeft - 40, behavior: "smooth" });
+      if (opt.code) {
+        const lines = opt.code.querySelectorAll(".ln");
+        lines.forEach((l, k) => l.classList.toggle("hl", (s.hl || []).includes(k)));
+      }
+      host.querySelector('[data-a="prev"]').disabled = i === 0;
+      host.querySelector('[data-a="next"]').disabled = i === steps.length - 1;
+      opt.render(i, s);
+    }
+    function stop() { clearInterval(timer); timer = null; const pb = host.querySelector('[data-a="play"]'); pb.classList.remove("on"); pb.textContent = "▶ Play"; }
+    host.addEventListener("click", (e) => {
+      const chip = e.target.closest(".schips button"); if (chip) { stop(); go(+chip.dataset.k); return; }
+      const a = e.target.closest("[data-a]"); if (!a) return;
+      const act = a.dataset.a;
+      if (act === "reset") { stop(); go(0); }
+      if (act === "prev") { stop(); go(i - 1); }
+      if (act === "next") { stop(); go(i + 1); }
+      if (act === "play") {
+        if (timer) return stop();
+        if (i === steps.length - 1) go(0);
+        a.classList.add("on"); a.textContent = "⏸ Pause";
+        timer = setInterval(() => { if (i >= steps.length - 1) stop(); else go(i + 1); }, opt.auto || 2200);
+      }
+    });
+    go(0);
+    return { go, stop, get i() { return i; } };
+  };
+
+  /* ---------- predict-then-reveal ---------- */
+  function wirePredict(p) {
+    const ans = p.dataset.answer;
+    p.querySelectorAll(".opts button").forEach((b) => {
+      b.addEventListener("click", () => {
+        if (b.textContent.trim() === ans) {
+          b.classList.add("right");
+          p.querySelectorAll(".opts button").forEach((x) => { if (x.textContent.trim() === ans) x.classList.add("right"); });
+          p.classList.add("done");
+        } else {
+          b.classList.add("wrong");
+          setTimeout(() => b.classList.remove("wrong"), 400);
+          p.dataset.tries = (+p.dataset.tries || 0) + 1;
+          if (+p.dataset.tries >= 2) { p.querySelectorAll(".opts button").forEach((x) => { if (x.textContent.trim() === ans) x.classList.add("right"); }); p.classList.add("done"); }
+        }
+      });
+    });
+  }
+
+  /* ---------- one-topic-at-a-time lessons ---------- */
+  function setupLessons() {
+    const secs = [...document.querySelectorAll("main section.topic[id]")];
+    const toc = document.querySelector(".toc");
+    if (!secs.length || !toc) return;
+    const title = (sec) => sec.querySelector("h2").textContent.replace(/^\s*\d+\s*/, "").trim();
+    let pref = "one"; try { pref = localStorage.getItem("kiot-view") || "one"; } catch (e) {}
+    document.body.classList.toggle("one-topic", pref === "one");
+    secs.forEach((sec, k) => {
+      const eb = document.createElement("div"); eb.className = "lesson-eyebrow";
+      eb.textContent = `${document.body.dataset.lesson || "Lesson"} · Topic ${k + 1} of ${secs.length}`;
+      sec.prepend(eb);
+      const prev = secs[k - 1], next = secs[k + 1];
+      const nav = document.createElement("nav"); nav.className = "topic-nav"; nav.setAttribute("aria-label", "Previous and next topic");
+      nav.innerHTML = (prev ? `<a href="#${prev.id}"><small>← Previous</small>${title(prev)}</a>` : `<span></span>`) +
+        (next ? `<a class="next" href="#${next.id}"><small>Next →</small>${title(next)}</a>` : (document.body.dataset.next ? `<a class="next" href="${document.body.dataset.next}"><small>Up next →</small>${document.body.dataset.nextTitle || "Next session"}</a>` : `<span></span>`));
+      sec.appendChild(nav);
+    });
+    const tocLinks = [...toc.querySelectorAll("a[href^='#']")];
+    tocLinks.forEach((a) => { const k = secs.findIndex((x) => "#" + x.id === a.getAttribute("href")); if (k >= 0 && !a.querySelector(".num-i")) a.innerHTML = `<span class="num-i">${String(k + 1).padStart(2, "0")}</span>` + a.textContent.replace(/^\s*\d+\s*·\s*/, ""); });
+    const main = document.querySelector("main");
+    const sel = document.createElement("select"); sel.className = "msel"; sel.setAttribute("aria-label", "Choose topic");
+    sel.innerHTML = secs.map((x, k) => `<option value="${x.id}">${k + 1}. ${title(x)}</option>`).join("");
+    sel.onchange = () => { location.hash = sel.value; };
+    main.prepend(sel);
+    function show(scroll) {
+      const id = location.hash.slice(1);
+      let k = secs.findIndex((x) => x.id === id);
+      if (k < 0) {
+        if (id && document.getElementById(id) && document.body.classList.contains("one-topic")) { // deep link inside a section
+          const host = document.getElementById(id).closest("section.topic"); k = secs.indexOf(host);
+        }
+        if (k < 0) k = 0;
+      }
+      secs.forEach((x, j) => x.classList.toggle("current", j === k));
+      document.body.classList.toggle("first-topic", k === 0);
+      tocLinks.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#" + secs[k].id));
+      sel.value = secs[k].id;
+      if (scroll && document.body.classList.contains("one-topic")) scrollTo({ top: 0, behavior: "auto" });
+      else if (scroll) secs[k].scrollIntoView();
+      document.querySelectorAll("section.topic.current .rv").forEach((el) => el.classList.add("in"));
+    }
+    addEventListener("hashchange", () => show(true));
+    show(false);
+    document.querySelectorAll("[data-view-toggle]").forEach((b) => b.addEventListener("click", () => {
+      const one = !document.body.classList.contains("one-topic");
+      document.body.classList.toggle("one-topic", one);
+      try { localStorage.setItem("kiot-view", one ? "one" : "all"); } catch (e) {}
+      show(true);
+    }));
+    KIOT.lessonMode = () => document.body.classList.contains("one-topic");
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll("pre.code").forEach((pre) => {
+      highlight(pre);
+      if (pre.hasAttribute("data-plain")) return;
+      pre.classList.add("nums");
+      const raw = pre.innerText;
+      const w = document.createElement("div"); w.className = "codewrap";
+      pre.replaceWith(w); w.appendChild(pre);
+      const b = document.createElement("button"); b.type = "button"; b.className = "copy"; b.textContent = "Copy";
+      b.onclick = async () => {
+        try { await navigator.clipboard.writeText(raw); }
+        catch (e) { const r = document.createRange(); r.selectNodeContents(pre); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }
+        b.textContent = "Copied ✓"; b.classList.add("done"); setTimeout(() => { b.textContent = "Copy"; b.classList.remove("done"); }, 1500);
+      };
+      w.appendChild(b);
+    });
+    setupLessons();
+    document.querySelectorAll(".predict").forEach(wirePredict);
+
+    /* reading progress */
+    const bar = document.createElement("div"); bar.className = "progress"; document.body.appendChild(bar);
+    const onScroll = () => {
+      const h = document.documentElement.scrollHeight - innerHeight;
+      bar.style.width = (h > 0 ? (scrollY / h) * 100 : 0) + "%";
+    };
+    const top = document.createElement("button"); top.className = "totop"; top.title = "Back to top"; top.setAttribute("aria-label", "Back to top"); top.textContent = "↑";
+    top.onclick = () => scrollTo({ top: 0, behavior: "smooth" }); document.body.appendChild(top);
+    addEventListener("scroll", () => { onScroll(); top.classList.toggle("show", scrollY > 900); }, { passive: true }); onScroll();
+
+    /* TOC scroll-spy */
+    const links = [...document.querySelectorAll(".toc a[href^='#']")];
+    if (links.length && "IntersectionObserver" in window) {
+      const map = new Map(links.map((a) => [a.getAttribute("href").slice(1), a]));
+      const io = new IntersectionObserver((ents) => {
+        ents.forEach((en) => {
+          if (en.isIntersecting && !document.body.classList.contains("one-topic")) { links.forEach((l) => l.classList.remove("active")); const a = map.get(en.target.id); if (a) a.classList.add("active"); }
+        });
+      }, { rootMargin: "-30% 0px -60% 0px" });
+      map.forEach((_, id) => { const s = document.getElementById(id); if (s) io.observe(s); });
+    }
+
+    /* reveal on scroll */
+    if ("IntersectionObserver" in window) {
+      const rio = new IntersectionObserver((ents) => ents.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("in"); rio.unobserve(en.target); } }), { threshold: 0.08 });
+      document.querySelectorAll(".rv").forEach((el) => rio.observe(el));
+    } else document.querySelectorAll(".rv").forEach((el) => el.classList.add("in"));
+
+    /* keyboard: → / ← drive the player nearest the viewport centre */
+    addEventListener("keydown", (e) => {
+      if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      const ps = [...document.querySelectorAll(".player")];
+      let best = null, bd = 1e9;
+      ps.forEach((p) => { const r = p.getBoundingClientRect(); const d = Math.abs(r.top + r.height / 2 - innerHeight / 2); if (r.bottom > 0 && r.top < innerHeight && d < bd) { bd = d; best = p; } });
+      if (!best) return;
+      e.preventDefault();
+      best.querySelector(e.key === "ArrowRight" ? '[data-a="next"]' : '[data-a="prev"]').click();
+    });
+  });
+})();
+</script>
+<script>
+/* ===== Java Day 1 visualizer: engine (flowchart, lab, knowledge check, planner) ===== */
+(function () {
+  "use strict";
+  const JV = (window.JV = { demos: {}, quiz: {}, done: {}, KEYS: ["ctor", "chain", "encap", "valid", "build"] });
+  const esc = (s) => KIOT.esc(String(s)).replace(/"/g, "&quot;");
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+  const fmt = (t) => esc(t).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\n/g, "<br>");
+  let _u = 0; const uid = () => ++_u;
+  Object.assign(JV, { esc, $, $$, fmt, uid });
+
+  /* ---------- Flowchart (SVG) ----------
+     spec: {w,h,label,lanes:[{x,y,w,h,t}],nodes:[{id,t:start|end|proc|dec|io,x,y,txt,w?,h?}],
+            edges:[{a,b,f:'t|b|l|r',t:'t|b|l|r',via:[[x,y]],l:'Yes',lp:[x,y],id?}]}  */
+  JV.flow = function (spec) {
+    const k = uid(), D = { start: [124, 38], end: [124, 38], proc: [176, 46], dec: [196, 80], io: [184, 46] };
+    const N = {};
+    spec.nodes.forEach((n) => { const d = D[n.t] || D.proc; N[n.id] = Object.assign({ w: d[0], h: d[1] }, n); });
+    const anc = (n, s) => (s === "t" ? [n.x, n.y - n.h / 2] : s === "b" ? [n.x, n.y + n.h / 2] : s === "l" ? [n.x - n.w / 2, n.y] : [n.x + n.w / 2, n.y]);
+    const vert = (s) => s === "t" || s === "b";
+    function route(e) {
+      const A = N[e.a], B = N[e.b], f = e.f || "b", t = e.t || "t", p = anc(A, f), q = anc(B, t);
+      if (e.via) return [p, ...e.via, q];
+      if (vert(f) && vert(t)) { const my = (p[1] + q[1]) / 2; return p[0] === q[0] ? [p, q] : [p, [p[0], my], [q[0], my], q]; }
+      if (!vert(f) && !vert(t)) { const mx = (p[0] + q[0]) / 2; return p[1] === q[1] ? [p, q] : [p, [mx, p[1]], [mx, q[1]], q]; }
+      return vert(f) ? [p, [p[0], q[1]], q] : [p, [q[0], p[1]], q];
+    }
+    let s = `<svg viewBox="0 0 ${spec.w} ${spec.h}" role="img" aria-label="${esc(spec.label || "Flowchart")}" style="max-width:${spec.w}px">`;
+    s += `<defs><marker id="ma${k}" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--ink3)"/></marker><marker id="mb${k}" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--brand)"/></marker></defs>`;
+    (spec.lanes || []).forEach((l) => { s += `<g class="lane"><rect x="${l.x}" y="${l.y}" width="${l.w}" height="${l.h}" rx="16"/><text x="${l.x + 14}" y="${l.y + 20}">${esc(l.t)}</text></g>`; });
+    spec.edges.forEach((e) => {
+      const pts = route(e), id = e.id || e.a + ">" + e.b, d = "M" + pts.map((p) => p.join(" ")).join("L");
+      s += `<path class="fe" data-id="${id}" d="${d}" marker-end="url(#ma${k})"/>`;
+      if (e.l) {
+        const f = e.f || "b", p = pts[0], lp = e.lp || [p[0] + (f === "l" ? -8 : 9), p[1] + (f === "b" ? 15 : f === "t" ? -9 : -8)];
+        s += `<text class="fl" data-lid="${id}" x="${lp[0]}" y="${lp[1]}" text-anchor="${f === "l" ? "end" : "start"}">${esc(e.l)}</text>`;
+      }
+    });
+    spec.nodes.forEach((n0) => {
+      const n = N[n0.id], x = n.x, y = n.y, w = n.w, h = n.h; let shape;
+      if (n.t === "start" || n.t === "end") shape = `<rect class="sh" x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="${h / 2}"/>`;
+      else if (n.t === "dec") shape = `<polygon class="sh" points="${x},${y - h / 2} ${x + w / 2},${y} ${x},${y + h / 2} ${x - w / 2},${y}"/>`;
+      else if (n.t === "io") shape = `<polygon class="sh" points="${x - w / 2 + 14},${y - h / 2} ${x + w / 2},${y - h / 2} ${x + w / 2 - 14},${y + h / 2} ${x - w / 2},${y + h / 2}"/>`;
+      else shape = `<rect class="sh" x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="8"/>`;
+      const L = String(n.txt).split("\n"), lh = 15;
+      const text = L.map((t, i) => `<text x="${x}" y="${y - ((L.length - 1) * lh) / 2 + i * lh}">${esc(t)}</text>`).join("");
+      s += `<g class="fn ${n.t}" data-id="${n.id}">${shape}${text}</g>`;
+    });
+    s += "</svg>";
+    const el = document.createElement("div"); el.className = "jflow"; el.innerHTML = s;
+    const gs = {}, ps = {}, ls = {};
+    $$(".fn", el).forEach((g) => (gs[g.dataset.id] = g));
+    $$(".fe", el).forEach((p) => (ps[p.dataset.id] = p));
+    $$(".fl", el).forEach((t) => (ls[t.dataset.lid] = t));
+    function set(st) {
+      st = st || {}; const seen = new Set(st.seen || []), on = new Set(st.edges || []);
+      Object.keys(gs).forEach((id) => { gs[id].classList.toggle("cur", id === st.cur); gs[id].classList.toggle("seen", seen.has(id) && id !== st.cur); });
+      Object.keys(ps).forEach((id) => { const o = on.has(id); ps[id].classList.toggle("on", o); ps[id].setAttribute("marker-end", `url(#${o ? "mb" : "ma"}${k})`); if (ls[id]) ls[id].classList.toggle("on", o); });
+    }
+    return { el, set };
+  };
+  /* flow state for step i of a node path */
+  JV.at = (path, i, keepSeen) => ({ cur: path[i], seen: keepSeen === false ? [] : path.slice(0, i), edges: i > 0 ? [path[i - 1] + ">" + path[i]] : [] });
+
+  /* ---------- Lab: code + (flowchart) + variables + output + step player ---------- */
+  JV.lab = function (host, cfg) {
+    host.classList.add("jlab");
+    const inputs = cfg.inputs || [], hasFlow = !!cfg.flow, hasExtra = !!cfg.extra;
+    const mk = (i) => {
+      i._id = "in" + uid();
+      if (i.type === "select") return `<label for="${i._id}">${i.label}</label><select id="${i._id}">${i.opts.map((o) => { const v = Array.isArray(o) ? o[0] : o, t = Array.isArray(o) ? o[1] : o; return `<option value="${esc(v)}"${String(v) === String(i.def) ? " selected" : ""}>${esc(t)}</option>`; }).join("")}</select>`;
+      if (i.type === "text") return `<label for="${i._id}">${i.label}</label><input id="${i._id}" type="text" value="${esc(i.def)}" maxlength="${i.max || 24}" style="width:${i.w || 140}px">`;
+      return `<label for="${i._id}">${i.label}</label><input id="${i._id}" type="number" value="${i.def}" min="${i.min}" max="${i.max}" style="width:${i.w || 84}px">`;
+    };
+    host.innerHTML =
+      (inputs.length ? `<div class="ctrls">${inputs.map(mk).join("")}${cfg.note ? `<span class="muted">${cfg.note}</span>` : ""}</div>` : "") +
+      `<div class="jgrid${hasFlow || hasExtra ? "" : " single"}"><div class="jl"><div class="jhead">Java code</div><pre class="code" data-plain></pre><div class="jphase"></div></div>` +
+      (hasFlow || hasExtra ? `<div class="jr">${hasFlow ? `<div><div class="jhead">Flowchart</div><div class="jfh"></div></div>` : ""}${hasExtra ? `<div class="jxh"></div>` : ""}</div>` : "") +
+      `</div><div class="jstate"><div class="jvars"></div><div class="jheap"></div></div><div class="out" aria-live="polite"></div><div class="jpl"></div>`;
+    const pre = $("pre.code", host), jfh = $(".jfh", host), jxh = $(".jxh", host), jph = $(".jphase", host), jvars = $(".jvars", host), jheap = $(".jheap", host), out = $(".out", host), plHost = $(".jpl", host);
+    let player = null, flowObj = null, prev = {};
+    function vals() {
+      const v = {};
+      inputs.forEach((i) => {
+        const el = document.getElementById(i._id);
+        if (i.type === "select" || i.type === "text") v[i.id] = el.value;
+        else { let n = parseInt(el.value, 10); if (!isFinite(n)) n = i.def; v[i.id] = Math.max(i.min, Math.min(i.max, n)); }
+      });
+      return v;
+    }
+    function render(i, s) {
+      if (flowObj) flowObj.set(s.flow);
+      const now = {};
+      jvars.innerHTML = (s.vars || []).map((x) => {
+        now[x.n] = String(x.v);
+        const cls = !(x.n in prev) ? "new" : prev[x.n] !== now[x.n] ? "chg" : "";
+        return `<div class="vbox ${cls}"><i>${esc(x.t || "")}${x.s ? " · " + esc(x.s) : ""}</i><b>${esc(x.n)}</b><em>${esc(x.v)}</em></div>`;
+      }).join("");
+      prev = now;
+      jheap.innerHTML = (s.heap || []).map((x) => `<div class="hbox"><small>heap object</small><b>${esc(x.a)}</b><em>${esc(x.v)}</em></div>`).join("");
+      out.textContent = s.out || "";
+      jph.innerHTML = (s.phase ? `<span class="ph ph-${esc(s.phase.toLowerCase())}">${esc(s.phase)}</span>` : "") + (s.chips || []).map((c) => `<span class="jchip"><b>${esc(c[0])}</b>${esc(c[1])}</span>`).join("");
+      if (jxh) {
+        if (s.stack) jxh.innerHTML = `<div class="jhead">Call stack (top = running)</div><div class="jstack">${s.stack.slice().reverse().map((f, k) => `<div class="frame${k === 0 ? " top" : ""}"><b>${esc(f.n)}</b><br>${(f.rows || []).map((r) => `<span>${esc(r[0])} = <em>${esc(r[1])}</em></span>`).join("")}</div>`).join("")}</div>`;
+        else jxh.innerHTML = s.extra || "";
+      }
+    }
+    function build() {
+      const v = vals(); if (player) player.stop();
+      const code = typeof cfg.code === "function" ? cfg.code(v) : cfg.code;
+      pre.textContent = code.join("\n"); KIOT.highlight(pre); pre.classList.add("nums");
+      if (hasFlow) { flowObj = JV.flow(typeof cfg.flow === "function" ? cfg.flow(v) : cfg.flow); jfh.replaceChildren(flowObj.el); }
+      prev = {};
+      player = KIOT.player(plHost, { code: pre, steps: cfg.make(v), auto: cfg.auto || 1900, render });
+    }
+    inputs.forEach((i) => host.addEventListener("input", (e) => { if (e.target.id === i._id) build(); }));
+    host.addEventListener("change", (e) => { if (inputs.some((i) => i._id === e.target.id)) build(); });
+    build();
+    return { rebuild: build };
+  };
+
+  /* ---------- Knowledge check ---------- */
+  function codeBlock(src) { const p = document.createElement("pre"); p.className = "code"; p.setAttribute("data-plain", ""); p.textContent = src; KIOT.highlight(p); p.classList.add("nums"); return p; }
+  JV.kc = function (host, key) {
+    const Q = JV.quiz[key]; if (!Q) return;
+    const st = { mcq: 0, pred: 0, ans: 0, total: Q.mcq.length + Q.pred.length };
+    host.classList.add("kc");
+    host.innerHTML = `<h3>Knowledge check <span class="muted">· 5 MCQs · 2 output predictions · 2 coding challenges · 1 concept question</span></h3>
+      <div class="kcbar"><button class="btn sm on" data-t="mcq">5 MCQs</button><button class="btn sm" data-t="pred">2 Output prediction</button><button class="btn sm" data-t="code">2 Coding challenges</button><button class="btn sm" data-t="con">1 Concept</button><span class="kcscore"></span></div>
+      <div class="kcpanel"></div>
+      <div class="kcfoot"><button class="btn sm" data-done>✓ Mark this topic complete</button><span class="muted kcmsg"></span></div>`;
+    const panel = $(".kcpanel", host), score = $(".kcscore", host), msg = $(".kcmsg", host);
+    const upd = () => {
+      score.textContent = `MCQ ${st.mcq}/${Q.mcq.length} · Predict ${st.pred}/${Q.pred.length}`;
+      if (st.ans === st.total) msg.textContent = st.mcq + st.pred === st.total ? "Perfect score. Mark the topic complete." : "All answered. Re-read the explanations, then mark the topic complete.";
+    };
+    function quiz(list, kind, label) {
+      return list.map((q, n) => {
+        const d = document.createElement("div"); d.className = "qz";
+        d.innerHTML = `<div class="qt"><small>${label} ${n + 1}</small>${fmt(q.q)}</div><div class="opts">${q.o.map((o, i) => `<button type="button" data-i="${i}">${fmt(o)}</button>`).join("")}</div><div class="fb"></div>`;
+        if (q.code) $(".qt", d).after(codeBlock(q.code));
+        $$("button", d).forEach((b) => b.addEventListener("click", () => {
+          if (d.classList.contains("done")) return;
+          const i = +b.dataset.i, ok = i === q.a;
+          b.classList.add(ok ? "right" : "wrong"); if (!ok) $$("button", d)[q.a].classList.add("right");
+          d.classList.add("done"); st.ans++; if (ok) st[kind]++;
+          $(".fb", d).innerHTML = `<b class="${ok ? "ok" : "no"}">${ok ? "✓ Correct." : "✗ Not quite."}</b> ${fmt(q.e)}`; upd();
+        }));
+        return d;
+      });
+    }
+    function codes() {
+      return Q.code.map((c, n) => {
+        const d = document.createElement("div"); d.className = "qz";
+        d.innerHTML = `<div class="qt"><small>Coding challenge ${n + 1}</small>${fmt(c.t)}</div>
+          <div class="sample">${c.inp ? `<div class="out inp">${esc(c.inp)}</div>` : ""}<div class="out">${esc(c.out)}</div></div>
+          <div class="chiprow2"><button type="button" data-h>💡 Hint</button><button type="button" data-s>Show solution</button></div>
+          <div class="fb"><b class="ok">Hint:</b> ${fmt(c.h)}</div><div class="sol"></div>`;
+        $("[data-h]", d).onclick = () => d.classList.toggle("done");
+        $("[data-s]", d).onclick = () => { const o = d.classList.toggle("open"); $("[data-s]", d).textContent = o ? "Hide solution" : "Show solution"; };
+        $(".sol", d).append(codeBlock(c.sol));
+        if (c.why) { const p = document.createElement("p"); p.className = "note"; p.innerHTML = fmt(c.why); $(".sol", d).append(p); }
+        return d;
+      });
+    }
+    function concept() {
+      const d = document.createElement("div"); d.className = "qz";
+      d.innerHTML = `<div class="qt"><small>Concept question</small>${fmt(Q.con.q)}</div><textarea placeholder="Write your answer in your own words, then compare with the model answer." aria-label="Your answer"></textarea>
+        <div class="chiprow2" style="margin-top:10px"><button type="button" data-s>Show model answer</button></div><div class="sol"><div class="verdict ok">${fmt(Q.con.a)}</div></div>`;
+      $("[data-s]", d).onclick = () => { const o = d.classList.toggle("open"); $("[data-s]", d).textContent = o ? "Hide model answer" : "Show model answer"; };
+      return [d];
+    }
+    const tabs = { mcq: () => quiz(Q.mcq, "mcq", "MCQ"), pred: () => quiz(Q.pred, "pred", "Predict the output"), code: codes, con: concept };
+    const cache = {};
+    function show(t) { $$(".kcbar [data-t]", host).forEach((b) => b.classList.toggle("on", b.dataset.t === t)); cache[t] = cache[t] || tabs[t](); panel.replaceChildren(...cache[t]); }
+    $(".kcbar", host).addEventListener("click", (e) => { const b = e.target.closest("[data-t]"); if (b) show(b.dataset.t); });
+    $("[data-done]", host).onclick = () => JV.setDone(key, !JV.done[key]);
+    show("mcq"); upd(); JV.syncDone();
+  };
+
+  /* ---------- Planner & progress ---------- */
+  JV.PLAN = [
+ {
+  "k": "ctor",
+  "t": "Constructors: default, parameterised, overloaded",
+  "sub": [
+   "Same name as the class, no return type",
+   "Default constructor and when it disappears",
+   "Overloading",
+   "Problem ladder (5 problems)"
+  ],
+  "obj": "Write constructors and predict which one new will run.",
+  "m": 40,
+  "pr": "Book · Student · Rectangle · validation in constructor · array from constructor"
+ },
+ {
+  "k": "chain",
+  "t": "this() chaining and the copy constructor",
+  "sub": [
+   "this(...) must be first",
+   "Order of execution",
+   "Copy constructor vs alias",
+   "Problem ladder (4 problems)"
+  ],
+  "obj": "Chain constructors and explain the difference between a copy and an alias.",
+  "m": 40,
+  "pr": "Account · three-level chain · copy Student · alias vs copy"
+ },
+ {
+  "k": "encap",
+  "t": "Access modifiers, getters and setters",
+  "sub": [
+   "private, default, protected, public",
+   "Getters and setters",
+   "Read-only classes",
+   "Problem ladder (4 problems)"
+  ],
+  "obj": "Hide the fields of a class and expose them through getters and setters.",
+  "m": 40,
+  "pr": "Employee · read-only Circle · BankAccount · constructor + getters"
+ },
+ {
+  "k": "valid",
+  "t": "Data validation in setters",
+  "sub": [
+   "Range, positive, not-empty checks",
+   "Reject or clamp",
+   "Validate in the constructor too",
+   "Problem ladder (5 problems)"
+  ],
+  "obj": "Protect an object so it can never hold an invalid value.",
+  "m": 35,
+  "pr": "Marks 0–100 · price · age clamp · name · BankAccount"
+ },
+ {
+  "k": "build",
+  "t": "Putting it together",
+  "sub": [
+   "Class design checklist",
+   "Complete Student example",
+   "Static id generator"
+  ],
+  "obj": "Design a complete class using every idea of the day.",
+  "m": 25,
+  "pr": "Book with discount · Ticket ids"
+ }
+];
+  const LS = "kiot-j10an-done";
+  try { JV.done = JSON.parse(localStorage.getItem(LS) || "{}") || {}; } catch (e) { JV.done = {}; }
+  JV.setDone = (k, v) => { JV.done[k] = !!v; try { localStorage.setItem(LS, JSON.stringify(JV.done)); } catch (e) {} JV.syncDone(); };
+  JV.syncDone = () => {
+    const n = JV.KEYS.filter((k) => JV.done[k]).length, pct = Math.round((n / JV.KEYS.length) * 100);
+    $$(".plan input[type=checkbox]").forEach((c) => { c.checked = !!JV.done[c.dataset.k]; c.closest("tr").classList.toggle("done", c.checked); });
+    $$("[data-done]").forEach((b) => { const k = b.closest(".kc").dataset.kc; b.classList.toggle("on", !!JV.done[k]); b.textContent = JV.done[k] ? "✓ Topic complete (click to undo)" : "✓ Mark this topic complete"; });
+    $$(".toc a").forEach((a) => { const h = (a.getAttribute("href") || "").slice(1); a.classList.toggle("done", !!JV.done[h]); });
+    const left = JV.PLAN.filter((p) => !JV.done[p.k]).reduce((s, p) => s + p.m, 0);
+    const pp = $("#jvProg"); if (pp) pp.innerHTML = `<b>${n}</b> / ${JV.KEYS.length} done`;
+    const r = $("#jvRing"); if (r) { r.style.setProperty("--p", pct); r.innerHTML = `<b>${pct}%</b>`; }
+    const b = $("#jvBar"); if (b) b.style.width = pct + "%";
+    const t = $("#jvTxt"); if (t) t.innerHTML = n === JV.KEYS.length ? "All 5 topics complete. Well done: now try the problem ladders again without the hints." : `<b>${n} of ${JV.KEYS.length}</b> topics complete · about <b>${left} min</b> of learning time left`;
+  };
+  JV.planner = function (host) {
+    host.innerHTML = `<div class="pstat"><div class="ring" id="jvRing" style="--p:0"><b>0%</b></div><div style="flex:1;min-width:220px"><div id="jvTxt" style="margin-bottom:10px"></div><div class="pbar"><i id="jvBar"></i></div><p class="note" style="margin:10px 0 0">Tick a row when you have finished the topic and its knowledge check. Your progress is saved in this browser.</p></div></div>
+      <div class="tbl-wrap" style="margin-top:var(--s4)"><table class="t plan"><thead><tr><th>Done</th><th>Topic</th><th>Subtopics</th><th>Learning objective</th><th>Time</th><th>Practice</th></tr></thead><tbody>
+      ${JV.PLAN.map((p, i) => `<tr><td><input type="checkbox" data-k="${p.k}" aria-label="Mark ${esc(p.t)} complete"></td><td><b>${i + 1}. <a href="#${p.k}">${esc(p.t)}</a></b></td><td><ul>${p.sub.map((s) => `<li>${esc(s)}</li>`).join("")}</ul></td><td>${esc(p.obj)}</td><td class="min">${p.m} min</td><td>${esc(p.pr)}</td></tr>`).join("")}
+      </tbody><tfoot><tr><td></td><td colspan="3"><b>Total learning time</b> (plus a 15-minute break in the 1:15–4:30 session)</td><td class="min">${JV.PLAN.reduce((s, p) => s + p.m, 0)} min</td><td></td></tr></tfoot></table></div>`;
+    host.addEventListener("change", (e) => { const c = e.target.closest("input[data-k]"); if (c) JV.setDone(c.dataset.k, c.checked); });
+    JV.syncDone();
+  };
+
+  document.addEventListener("DOMContentLoaded", () => {
+    $$("[data-demo]").forEach((el) => { const f = JV.demos[el.dataset.demo]; if (!f) { console.error("missing demo", el.dataset.demo); return; } try { f(el); } catch (e) { console.error("demo failed:", el.dataset.demo, e); el.innerHTML = '<p class="warnline">Demo failed to load: ' + esc(e.message) + "</p>"; } });
+    $$("[data-kc]").forEach((el) => JV.kc(el, el.dataset.kc));
+    const pl = $("[data-planner]"); if (pl) JV.planner(pl);
+    JV.syncDone();
+  });
+})();
+
+/* ===== Day 8 shared helpers (array cells, memory picture, input stream) ===== */
+(function () {
+  "use strict";
+  const JV = window.JV, esc = JV.esc;
+  const H = (JV.h8 = {});
+  H.vr = (n, v, t, s) => ({ n, t: t || "int", v: String(v), s });
+  H.nums = (s, lo, hi, def) => {
+    let a = (String(s).match(/-?\d+/g) || []).slice(0, hi).map((x) => Math.max(-99, Math.min(999, parseInt(x, 10))));
+    return a.length < lo ? def.slice() : a;
+  };
+  /* cells: vals array, o = {cur,hit,chg,bad,dim:[idx], ptr:{idx:"i, j"}} */
+  H.arr = (vals, o) => {
+    o = o || {}; const L = o.lab || null; const S = (k) => new Set(o[k] || []), cur = S("cur"), hit = S("hit"), chg = S("chg"), bad = S("bad"), dim = S("dim"), p = o.ptr || {};
+    return '<div class="arr' + (o.sm ? " sm" : "") + '">' + vals.map((v, i) => `<div class="ac${cur.has(i) ? " cur" : ""}${hit.has(i) ? " hit" : ""}${chg.has(i) ? " chg" : ""}${bad.has(i) ? " bad" : ""}${dim.has(i) ? " dim" : ""}"><span class="p">${p[i] || ""}</span><em>${v === null || v === undefined ? "·" : esc(v)}</em><small>${L ? esc(L[i]) : "[" + i + "]"}</small></div>`).join("") + "</div>";
+  };
+  H.row = (label, html) => `<div class="arow"><b>${label}</b>${html}</div>`;
+  /* memory picture: refs [{n,v,on}], objs [{id,t,html,dead,nul}] */
+  H.mem = (refs, objs, empty) =>
+    `<div class="mem8"><div><div class="jhead">Stack (variables)</div>${refs.map((r) => `<div class="sref${r.on ? " on" : ""}"><b>${esc(r.n)}</b><em>${esc(r.v)}</em></div>`).join("")}</div><div><div class="jhead">Heap (objects)</div>${objs.map((o) => `<div class="hobj${o.dead ? " dead" : ""}${o.nul ? " nul" : ""}"><small>${esc(o.t)}${o.id ? " @" + o.id : ""}${o.dead ? " · garbage" : ""}</small>${o.html}</div>`).join("") || `<p class="muted">${empty || "Nothing created yet."}</p>`}</div></div>`;
+  /* input stream: tokens, next index to read */
+  H.strm = (tokens, next) => '<div class="jhead">Keyboard input (what the user typed)</div><div class="stream">' + tokens.map((t, i) => `<i class="${i < next ? "used" : i === next ? "now" : ""}">${esc(t)}</i>`).join("") + "</div>";
+  H.exc = (msg) => `<div class="excbox">${esc(msg)}</div>`;
+  H.fix = (arr) => arr.map((x) => x);
+})();
+
+/* ===== Day 10 AN demos: constructors, this() chaining, getters/setters, validation ===== */
+(function () {
+  "use strict";
+  const JV = window.JV, H = JV.h8, esc = JV.esc, D = JV.demos, vr = H.vr, mem = H.mem;
+  const word = (s, def, max) => { const t = String(s || "").replace(/[^A-Za-z]/g, "").slice(0, max || 8); return t ? t[0].toUpperCase() + t.slice(1).toLowerCase() : def; };
+  const cl = (n, lo, hi, def) => { n = parseInt(n, 10); if (!isFinite(n)) n = def; return Math.max(lo, Math.min(hi, n)); };
+  const ref = (n, v, on) => ({ n, v, on: !!on });
+  const obj = (id, t, html, dead) => ({ id, t, html, dead: !!dead });
+  const fl = (pairs) => pairs.map(([k, v, c]) => `<div class="fld${c ? " " + c : ""}"><code>${esc(k)}</code> = <b>${esc(String(v))}</b></div>`).join("");
+  const q = (s) => (s === null ? "null" : '"' + s + '"');
+
+  /* ---------- 1. three constructors ---------- */
+  D.ctor = (host) => JV.lab(host, {
+    auto: 1300, extra: true,
+    inputs: [{ id: "o", type: "text", label: "owner", def: "Asha", w: 90, max: 8 }, { id: "b", type: "number", label: "balance", def: 500, min: 0, max: 9999, w: 70 }],
+    code: (v) => ["class Account {", "    String owner;", "    int balance;", "", "    Account() {", '        owner = "Unknown";', "        balance = 0;", "    }", "", "    Account(String owner, int balance) {", "        this.owner = owner;", "        this.balance = balance;", "    }", "", "    Account(String owner) {", "        this.owner = owner;", "        balance = 100;", "    }", "", "    void show() {", '        System.out.println(owner + " " + balance);', "    }", "}", "", "public class Main {", "    public static void main(String[] args) {", "        Account a1 = new Account();", `        Account a2 = new Account("${word(v.o, "Asha")}", ${cl(v.b, 0, 9999, 500)});`, `        Account a3 = new Account("${word(v.o, "Asha")}");`, "        a1.show();", "        a2.show();", "        a3.show();", "    }", "}"],
+    make: (v) => {
+      const o = word(v.o, "Asha"), b = cl(v.b, 0, 9999, 500), S = [];
+      const A = (id, ow, ba) => obj(id, "Account object", fl([["owner", q(ow)], ["balance", ba]]));
+      const objs = []; const R = [];
+      S.push({ label: "Start", cap: "A <b>constructor</b> is a special method that runs <b>automatically</b> when you write <code>new</code>. Its job: put the new object into a valid starting state. It has the <b>same name as the class</b> and <b>no return type</b>.", hl: [4, 9, 14], extra: mem([], [], "Three constructors with different parameter lists (<b>constructor overloading</b>).") });
+      S.push({ label: "new Account()", phase: "BODY", cap: "No arguments, so Java picks the constructor with <b>no parameters</b> (the one written by us). It sets safe default values.", hl: [26, 4, 5, 6], vars: [vr("a1", "@H1", "Account")], extra: mem([ref("a1  (Account)", "@H1", true)], [A("H1", "Unknown", 0)]) });
+      objs.push(A("H1", "Unknown", 0)); R.push(ref("a1  (Account)", "@H1"));
+      S.push({ label: "(String, int)", phase: "BODY", cap: `Two arguments (a String and an int) match the <b>parameterised</b> constructor. <code>this.owner = owner</code> copies the parameter into the field.`, hl: [27, 9, 10, 11], vars: [vr("a2", "@H2", "Account")], extra: mem(R.concat([ref("a2  (Account)", "@H2", true)]), objs.concat([A("H2", o, b)])) });
+      objs.push(A("H2", o, b)); R.push(ref("a2  (Account)", "@H2"));
+      S.push({ label: "(String)", phase: "BODY", cap: "One String argument matches the third constructor. The balance is not given, so the constructor sets a <b>starting balance of 100</b>. Java chooses by the <b>number, type and order</b> of the arguments.", hl: [28, 14, 15, 16], vars: [vr("a3", "@H3", "Account")], extra: mem(R.concat([ref("a3  (Account)", "@H3", true)]), objs.concat([A("H3", o, 100)])) });
+      objs.push(A("H3", o, 100)); R.push(ref("a3  (Account)", "@H3"));
+      S.push({ label: "show 1", phase: "BODY", cap: "Three objects, three different starting states, one class.", hl: [29], out: "Unknown 0", extra: mem(R, objs) });
+      S.push({ label: "show 2", phase: "BODY", cap: "The values passed to the constructor.", hl: [30], out: `Unknown 0\n${o} ${b}`, extra: mem(R, objs) });
+      S.push({ label: "show 3", phase: "EXIT", cap: "The one-argument constructor gave balance 100.", hl: [31], out: `Unknown 0\n${o} ${b}\n${o} 100`, extra: mem(R, objs) });
+      return S;
+    },
+  });
+
+  /* ---------- 2. this() chaining and copy constructor ---------- */
+  D.chain = (host) => JV.lab(host, {
+    auto: 1200, extra: true,
+    inputs: [{ id: "m", type: "select", label: "Create with", def: "one", opts: [["none", "new Account()"], ["one", 'new Account("Asha")'], ["copy", "new Account(a)  (copy constructor)"]] }],
+    code: (v) => ["class Account {", "    String owner;", "    int balance;", "", "    Account() {", '        this("Unknown", 0);', '        System.out.println("no-arg done");', "    }", "", "    Account(String owner) {", "        this(owner, 100);", '        System.out.println("1-arg done");', "    }", "", "    Account(String owner, int balance) {", "        this.owner = owner;", "        this.balance = balance;", '        System.out.println("2-arg done");', "    }", "", "    Account(Account other) {", "        this(other.owner, other.balance);", '        System.out.println("copy done");', "    }", "}", "", "public class Main {", "    public static void main(String[] args) {", '        Account a = new Account("Ravi", 250);', v.m === "none" ? "        Account b = new Account();" : v.m === "one" ? '        Account b = new Account("Asha");' : "        Account b = new Account(a);", '        System.out.println(b.owner + " " + b.balance);', "    }", "}"],
+    make: (v) => {
+      const mode = v.m, S = [];
+      const A = (id, ow, ba, cc) => obj(id, "Account object", fl([["owner", q(ow), cc ? "chg" : ""], ["balance", ba, cc ? "chg" : ""]]));
+      const frames = (list, on) => `<div class="jhead">Constructor call stack (top = running)</div><div class="cstack">${list.map((f, i) => `<div class="cframe${i === on ? " on" : ""}">${esc(f[0])}<small>${esc(f[1])}</small></div>`).join("")}</div>`;
+      const A0 = A("H1", "Ravi", 250);
+      let out = "2-arg done";
+      const base = (extra, objs, ra) => frames.apply(null, extra) + mem([ref("a  (Account)", "@H1"), ref("b  (Account)", ra || "—", !!ra)], objs);
+      S.push({ label: "a made", phase: "INIT", cap: 'First <code>a = new Account("Ravi", 250)</code>: the 2-arg constructor runs, sets both fields and prints <code>2-arg done</code>.', hl: [28], out, vars: [vr("a", "@H1", "Account")], extra: mem([ref("a  (Account)", "@H1")], [A0]) });
+      const bobj = (ow, ba) => A("H2", ow, ba, 1), empty = obj("H2", "Account object", fl([["owner", "null"], ["balance", 0]]));
+      let c1, c2, c3, fin, line;
+      if (mode === "none") { c1 = ["Account()", "this(\"Unknown\", 0)"]; c2 = ["Account(String, int)", "sets the fields"]; fin = ["Unknown", 0]; line = 29; }
+      else if (mode === "one") { c1 = ["Account(String)", "this(owner, 100)"]; c2 = ["Account(String, int)", "sets the fields"]; fin = ["Asha", 100]; line = 29; }
+      else { c1 = ["Account(Account other)", "this(other.owner, other.balance)"]; c2 = ["Account(String, int)", "sets the fields"]; fin = ["Ravi", 250]; line = 29; }
+      const startLine = mode === "none" ? 4 : mode === "one" ? 9 : 20, thisLine = startLine + 1, after = startLine + 2;
+      S.push({ label: "new …", phase: "BODY", cap: `<code>new</code> creates an empty object (all fields default) and calls the matching constructor: <b>${c1[0]}</b>.`, hl: [line, startLine], extra: base([[[c1[0], "starts"]], 0], [A0, empty], "@H2") });
+      S.push({ label: "this(…)", phase: "BODY", cap: `The <b>first statement</b> is <code>${c1[1]}</code>. <code>this(...)</code> <b>calls another constructor of the same class</b>, so the field-setting code is written only once.`, hl: [thisLine], extra: base([[[c2[0], c2[1]], [c1[0], "waiting at this(...)"]], 0], [A0, empty], "@H2") });
+      S.push({ label: "fields set", phase: "BODY", cap: `The 2-arg constructor does the real work: <code>owner = ${q(fin[0])}</code>, <code>balance = ${fin[1]}</code>, then prints <code>2-arg done</code>.`, hl: [15, 16, 17], out: out + "\n2-arg done", extra: base([[[c2[0], "sets the fields, then returns"], [c1[0], "waiting at this(...)"]], 0], [A0, bobj(fin[0], fin[1])], "@H2") });
+      out += "\n2-arg done";
+      const lbl = mode === "none" ? "no-arg done" : mode === "one" ? "1-arg done" : "copy done";
+      S.push({ label: "back", phase: "BODY", cap: `The inner constructor has finished and returns. The caller resumes <b>after</b> its <code>this(...)</code> line and prints <code>${lbl}</code>. Chains finish from the <b>inside out</b>.`, hl: [after], out: out + "\n" + lbl, extra: base([[[c1[0], "finishes"]], 0], [A0, bobj(fin[0], fin[1])], "@H2") });
+      out += "\n" + lbl;
+      S.push({ label: "print b", phase: "EXIT", cap: mode === "copy" ? "<b>Copy constructor</b>: a constructor that takes an object of its own class and copies its fields. <code>b</code> is a <b>new, separate</b> object with the same values as <code>a</code> (unlike <code>b = a</code>, which would share one object)." : "Both objects exist, each with its own values.", hl: [30], out: out + `\n${fin[0]} ${fin[1]}`, extra: mem([ref("a  (Account)", "@H1"), ref("b  (Account)", "@H2")], [A0, A("H2", fin[0], fin[1])]) });
+      return S;
+    },
+  });
+
+  /* ---------- 3. private field with getter and setter ---------- */
+  D.getset = (host) => JV.lab(host, {
+    auto: 1200, extra: true,
+    inputs: [{ id: "b", type: "number", label: "deposit", def: 500, min: 0, max: 9999, w: 70 }, { id: "c", type: "number", label: "deposit 2", def: 250, min: 0, max: 9999, w: 70 }],
+    code: (v) => ["class Account {", "    private int balance;", "", "    public int getBalance() {", "        return balance;", "    }", "", "    public void deposit(int amt) {", "        balance = balance + amt;", "    }", "}", "", "public class Main {", "    public static void main(String[] args) {", "        Account acc = new Account();", `        acc.deposit(${cl(v.b, 0, 9999, 500)});`, `        acc.deposit(${cl(v.c, 0, 9999, 250)});`, "        System.out.println(acc.getBalance());", "        // acc.balance = 99999;   // compile error: balance has private access", "    }", "}"],
+    make: (v) => {
+      const b = cl(v.b, 0, 9999, 500), c = cl(v.c, 0, 9999, 250), S = [];
+      let bal = 0;
+      const lock = (ch) => obj("H1", "Account object", `<div class="fld bad"><code>🔒 private int balance</code> = <b>${bal}</b></div>` + `<div class="fld${ch ? " chg" : ""}"><code>public getBalance()</code> · <code>public deposit(int)</code></div>`);
+      const R = [ref("acc  (Account)", "@H1", true)];
+      S.push({ label: "Idea", cap: "<b>Encapsulation</b> = keep the data <b>private</b> inside the class and let the outside world use it only through <b>public methods</b>. The class stays in control of its own data.", hl: [1, 3, 7], extra: mem([], [], "Object not created yet.") });
+      S.push({ label: "new", phase: "BODY", cap: "The object is created with <code>balance = 0</code>. The field is <b>private</b>: only code inside <code>Account</code> can touch it.", hl: [14], vars: [vr("acc", "@H1", "Account")], extra: mem(R, [lock()]) });
+      bal += b; S.push({ label: "deposit", phase: "BODY", cap: `<code>acc.deposit(${b})</code>: <code>main</code> cannot reach <code>balance</code>, so it calls the <b>public method</b>, and the method (inside the class) updates the field: <b>${bal}</b>.`, hl: [15, 7, 8], extra: mem(R, [lock(1)]) });
+      bal += c; S.push({ label: "deposit", phase: "BODY", cap: `Second deposit of ${c}: balance <b>${bal}</b>.`, hl: [16, 7, 8], extra: mem(R, [lock(1)]) });
+      S.push({ label: "getter", phase: "EXIT", cap: "A <b>getter</b> returns the value so the outside can <b>read</b> it. The caller gets a copy of the number, not access to the field.", hl: [17, 3, 4], out: String(bal), extra: mem(R, [lock()]) });
+      return S;
+    },
+  });
+
+  /* ---------- 4. validation in setters ---------- */
+  D.valid = (host) => JV.lab(host, {
+    auto: 1100, extra: true,
+    inputs: [{ id: "p", type: "select", label: "Bad value is…", def: "reject", opts: [["reject", "rejected with a message"], ["clamp", "clamped into 0–100"]] }, { id: "a", type: "number", label: "try 1", def: 85, min: -999, max: 999, w: 60 }, { id: "b", type: "number", label: "try 2", def: 150, min: -999, max: 999, w: 60 }, { id: "c", type: "number", label: "try 3", def: -5, min: -999, max: 999, w: 60 }],
+    code: (v) => {
+      const a = cl(v.a, -999, 999, 85), b = cl(v.b, -999, 999, 150), c = cl(v.c, -999, 999, -5);
+      const head = ["class Student {", "    private int marks;", "", "    public void setMarks(int m) {"];
+      const set = v.p === "clamp" ? ["        marks = Math.max(0, Math.min(100, m));", "    }"] : ["        if (m >= 0 && m <= 100)", "            marks = m;", "        else", '            System.out.println("Invalid: " + m);', "    }"];
+      const tail = ["", "    public int getMarks() {", "        return marks;", "    }", "}", "", "public class Main {", "    public static void main(String[] args) {", "        Student s = new Student();", `        s.setMarks(${a});`, `        s.setMarks(${b});`, `        s.setMarks(${c});`, "        System.out.println(s.getMarks());", "    }", "}"];
+      return head.concat(set, tail);
+    },
+    make: (v) => {
+      const clamp = v.p === "clamp", vals = [cl(v.a, -999, 999, 85), cl(v.b, -999, 999, 150), cl(v.c, -999, 999, -5)], S = [];
+      const off = clamp ? 0 : 3, sBody = clamp ? [4] : null; // reject version has 3 more lines inside setMarks
+      const callLine = (k) => 15 + off + k, setHl = clamp ? [3, 4] : [3, 4], getHl = [clamp ? 7 : 10, clamp ? 8 : 11], printLine = 18 + off;
+      let marks = 0, out = "";
+      const O = (ch, bad) => obj("H1", "Student object", `<div class="fld${bad ? " bad" : ch ? " chg" : ""}"><code>🔒 private int marks</code> = <b>${marks}</b></div>`);
+      const R = (m) => [ref("s  (Student)", "@H1", true)].concat(m === undefined ? [] : [ref("m  (parameter)", m, true)]);
+      S.push({ label: "Idea", cap: "A <b>setter</b> is the <b>gatekeeper</b> of a private field. Because nobody can write to <code>marks</code> directly, the setter can <b>check every value</b> first, so the object never holds invalid data (marks must be 0 to 100).", hl: [1, 3], extra: mem([], [], "Object not created yet.") });
+      S.push({ label: "new", phase: "BODY", cap: "A new <code>Student</code>. <code>marks</code> starts at 0.", hl: [clamp ? 14 : 17], vars: [vr("s", "@H1", "Student")], extra: mem(R(), [O()]) });
+      vals.forEach((m, k) => {
+        const ok = m >= 0 && m <= 100, nm = clamp ? Math.max(0, Math.min(100, m)) : ok ? m : marks;
+        S.push({ label: `set(${m})`, phase: "CHECK", cap: clamp ? `<code>setMarks(${m})</code>: the value is forced into the range with <code>Math.max(0, Math.min(100, m))</code> → <b>${nm}</b>.` : `<code>setMarks(${m})</code>: is <code>${m} &gt;= 0 &amp;&amp; ${m} &lt;= 100</code>? <b>${ok ? "true" : "false"}</b>.`, hl: [callLine(k)].concat(clamp ? [3, 4] : [3, 4]), vars: [vr("m", m)], extra: mem(R(m), [O()]) });
+        if (clamp) { marks = nm; S.push({ label: ok ? "kept" : "clamped", phase: "BODY", cap: ok ? `${m} is already inside the range: <code>marks = ${nm}</code>.` : `${m} is outside 0–100, so it is <b>replaced by ${nm}</b>. The object stays valid.`, hl: [4], extra: mem(R(m), [O(1, !ok)]) }); }
+        else if (ok) { marks = m; S.push({ label: "accepted", phase: "BODY", cap: `Valid: <code>marks = ${m}</code>.`, hl: [4, 5], extra: mem(R(m), [O(1)]) }); }
+        else { out += (out ? "\n" : "") + "Invalid: " + m; S.push({ label: "rejected", phase: "BODY", cap: `Invalid. The <code>else</code> branch prints a message and the field is <b>left unchanged</b> (${marks}). The bad value never enters the object.`, hl: [6, 7], out, extra: mem(R(m), [O(0, 1)]) }); }
+      });
+      out += (out ? "\n" : "") + marks;
+      S.push({ label: "getMarks", phase: "EXIT", cap: `The getter returns the stored value: <b>${marks}</b>. With a <b>public</b> field the three bad assignments would have been accepted silently.`, hl: [printLine].concat(getHl), out, extra: mem(R(), [O()]) });
+      return S;
+    },
+  });
+})();
+
+(function(){var Q=window.JV.quiz;
+Q["ctor"]={"mcq": [{"q": "Which statement about a constructor is true?", "o": ["It has the class name and no return type", "It must return `void`", "It is called by name like a method", "It can be `static`"], "a": 0, "e": "A constructor has the **same name as the class** and **no return type**. It runs automatically on `new`."}, {"q": "A class has only `Student(String n)`. What does `new Student()` do?", "o": ["Creates a Student with name null", "Compile error: no no-arg constructor", "Runs `Student(String)` with null", "Creates an empty class"], "a": 1, "e": "Writing any constructor removes the free default one, so `new Student()` no longer compiles unless you add it."}, {"q": "What is constructor overloading?", "o": ["Calling a constructor twice", "Several constructors with different parameter lists in one class", "A constructor that is too long", "A constructor in a subclass"], "a": 1, "e": "Overloading = same name, different parameter lists. Java picks one from the arguments."}, {"q": "When does a constructor run?", "o": ["When the class is compiled", "Each time `new` creates an object", "When a method is called", "When the program ends"], "a": 1, "e": "Once per object, right when `new` creates it."}, {"q": "`void Student() { }` inside class `Student` is…", "o": ["A constructor", "An ordinary method named Student", "A compile error", "A static block"], "a": 1, "e": "With a return type (`void`) it is a **method**, not a constructor."}], "pred": [{"q": "What is the output?", "code": "class A {\n    int x;\n    A() {\n        x = 1;\n    }\n    A(int x) {\n        this.x = x + 10;\n    }\n}\npublic class Main {\n    public static void main(String[] args) {\n        A p = new A();\n        A q = new A(5);\n        System.out.println(p.x + \" \" + q.x);\n    }\n}", "o": ["1 15", "1 5", "0 15", "15 1"], "a": 0, "e": "`new A()` sets x = 1. `new A(5)` sets x = 5 + 10 = 15."}, {"q": "What is the output?", "code": "class B {\n    String s;\n    B(String s) {\n        this.s = s;\n    }\n}\npublic class Main {\n    public static void main(String[] args) {\n        B b = new B(\"hi\");\n        B c = b;\n        c.s = \"bye\";\n        System.out.println(b.s);\n    }\n}", "o": ["bye", "hi", "null", "Compile error"], "a": 0, "e": "`c = b` is an alias, so changing `c.s` changes the same object."}], "code": [{"t": "Read a title and a price. Create a `Book` using a constructor and print `title costs price`.", "inp": "Java 450", "out": "Java costs 450", "h": "`Book(String title, int price)` and `new Book(sc.next(), sc.nextInt())`.", "sol": "import java.util.*;\n\nclass Book {\n    String title;\n    int price;\n\n    Book(String title, int price) {\n        this.title = title;\n        this.price = price;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        Book b = new Book(sc.next(), sc.nextInt());\n        System.out.println(b.title + \" costs \" + b.price);\n    }\n}"}, {"t": "Read a side length. `Square` has a no-arg constructor (side 1) and `Square(int side)`. Print the area of `new Square(side)`, then the area of `new Square()`.", "inp": "6", "out": "36\n1", "h": "Two constructors in one class; `int area()` returns `side * side`.", "sol": "import java.util.*;\n\nclass Square {\n    int side;\n\n    Square() {\n        side = 1;\n    }\n\n    Square(int side) {\n        this.side = side;\n    }\n\n    int area() {\n        return side * side;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        System.out.println(new Square(sc.nextInt()).area());\n        System.out.println(new Square().area());\n    }\n}"}], "con": {"q": "Explain how a **constructor** differs from a **method**. Use the words **class name**, **return type** and **new**.", "a": "A constructor has exactly the **class name** and has **no return type**, while a method has its own name and a return type (even `void`). A constructor is run automatically by **new**, once for each object, and its job is to set the object up; a method is called explicitly by name and can run any number of times."}};
+Q["chain"]={"mcq": [{"q": "What does `this(...)` do inside a constructor?", "o": ["Calls a method named this", "Calls another constructor of the same class", "Creates a copy of the class", "Calls the parent class"], "a": 1, "e": "`this(...)` calls **another constructor of the same class**."}, {"q": "Where must `this(...)` appear in a constructor?", "o": ["Anywhere", "As the first statement", "As the last statement", "Inside a loop"], "a": 1, "e": "It must be the **first statement**; otherwise the compiler reports an error."}, {"q": "What is a copy constructor?", "o": ["A constructor with no parameters", "A constructor that takes an object of its own class and copies its fields", "A method that clones arrays", "A static constructor"], "a": 1, "e": "Example: `Point(Point p) { this(p.x, p.y); }`. It builds a new, independent object with the same values."}, {"q": "After `Point b = a;`, how many Point objects exist (if `a` was the only one before)?", "o": ["2", "1", "0", "It depends"], "a": 1, "e": "`b = a` copies the reference only. Still one object, two names."}, {"q": "Why use constructor chaining?", "o": ["It makes programs run faster", "To avoid repeating the setup code in each constructor", "To create static objects", "It is required by Java"], "a": 1, "e": "One constructor holds the real setup, and the others call it. Fix it in one place."}], "pred": [{"q": "What is the output?", "code": "class D {\n    D() {\n        this(2);\n        System.out.print(\"X\");\n    }\n    D(int n) {\n        System.out.print(\"Y\" + n);\n    }\n}\npublic class Main {\n    public static void main(String[] args) {\n        new D();\n    }\n}", "o": ["Y2X", "XY2", "Y2", "X"], "a": 0, "e": "`D()` calls `D(2)` first (prints Y2), then continues with its own print (X): **Y2X**."}, {"q": "What is the output?", "code": "class P {\n    int x;\n    P(int x) {\n        this.x = x;\n    }\n    P(P o) {\n        this(o.x);\n    }\n}\npublic class Main {\n    public static void main(String[] args) {\n        P a = new P(4);\n        P b = new P(a);\n        P c = a;\n        a.x = 9;\n        System.out.println(b.x + \" \" + c.x);\n    }\n}", "o": ["4 9", "9 9", "4 4", "9 4"], "a": 0, "e": "`b` is a real copy (stays 4). `c` is an alias of `a`, so it shows 9."}], "code": [{"t": "Read an owner name. `Account(String owner)` must call `this(owner, 100)`. Print `owner balance` for the new account.", "inp": "Asha", "out": "Asha 100", "h": "A two-argument constructor does the assignment; the one-argument one chains to it.", "sol": "import java.util.*;\n\nclass Account {\n    String owner;\n    int balance;\n\n    Account(String owner, int balance) {\n        this.owner = owner;\n        this.balance = balance;\n    }\n\n    Account(String owner) {\n        this(owner, 100);\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        Account a = new Account(sc.next());\n        System.out.println(a.owner + \" \" + a.balance);\n    }\n}"}, {"t": "Read `x` and `y`. Create a `Point`, copy it with a copy constructor, change the original's `x` to 0, and print the copy's `x` and `y`.", "inp": "3 8", "out": "3 8", "h": "`Point(Point p) { this(p.x, p.y); }`", "sol": "import java.util.*;\n\nclass Point {\n    int x, y;\n\n    Point(int x, int y) {\n        this.x = x;\n        this.y = y;\n    }\n\n    Point(Point p) {\n        this(p.x, p.y);\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        Point a = new Point(sc.nextInt(), sc.nextInt());\n        Point c = new Point(a);\n        a.x = 0;\n        System.out.println(c.x + \" \" + c.y);\n    }\n}"}], "con": {"q": "Explain **constructor chaining**. Use the words **this(...)**, **first statement** and **repeat**.", "a": "Constructor chaining means one constructor calling another constructor of the same class with **this(...)**. The call must be the **first statement**. The shorter constructors supply default values and hand over to the full constructor, so the setup code is written once and not **repeated** in every constructor. The chain finishes from the inside out: the last constructor completes first."}};
+Q["encap"]={"mcq": [{"q": "What is encapsulation?", "o": ["Making everything public", "Hiding data (private) and giving controlled access through methods", "Creating many objects", "Using static methods"], "a": 1, "e": "Encapsulation = private data + public methods that control access."}, {"q": "Which modifier allows access only inside the same class?", "o": ["public", "protected", "private", "default"], "a": 2, "e": "`private` members are visible only inside their own class."}, {"q": "What is a getter?", "o": ["A method that changes a field", "A method that returns the value of a field", "A constructor", "A static block"], "a": 1, "e": "A getter reads: `public int getMarks() { return marks; }`."}, {"q": "`s.marks = 50;` fails to compile when `marks` is…", "o": ["public", "private (and `s` is used from another class)", "static", "int"], "a": 1, "e": "The message is: marks has private access in Student."}, {"q": "How can you make a field read-only from outside?", "o": ["Make it public", "Private field with a getter but no setter", "Make it static", "Use two setters"], "a": 1, "e": "With only a getter, outside code can read but not change the value."}], "pred": [{"q": "What is the output?", "code": "class A {\n    private int n = 2;\n    public int getN() {\n        return n;\n    }\n    public void setN(int n) {\n        this.n = n * n;\n    }\n}\npublic class Main {\n    public static void main(String[] args) {\n        A a = new A();\n        a.setN(5);\n        System.out.println(a.getN());\n    }\n}", "o": ["25", "5", "2", "10"], "a": 0, "e": "The setter stores 5 × 5 = 25."}, {"q": "What is the output?", "code": "class R {\n    private final int w;\n    R(int w) {\n        this.w = w;\n    }\n    int getW() {\n        return w;\n    }\n    int twice() {\n        return w * 2;\n    }\n}\npublic class Main {\n    public static void main(String[] args) {\n        R r = new R(7);\n        System.out.println(r.getW() + r.twice());\n    }\n}", "o": ["21", "14", "7", "77"], "a": 0, "e": "7 + 14 = 21 (numbers are added, not joined)."}], "code": [{"t": "Read a name and an age. Store them in a `Person` with private fields and getters, then print `name age`.", "inp": "Meena 29", "out": "Meena 29", "h": "`private String name; private int age;` + a constructor + two getters.", "sol": "import java.util.*;\n\nclass Person {\n    private String name;\n    private int age;\n\n    Person(String name, int age) {\n        this.name = name;\n        this.age = age;\n    }\n\n    public String getName() {\n        return name;\n    }\n\n    public int getAge() {\n        return age;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        Person p = new Person(sc.next(), sc.nextInt());\n        System.out.println(p.getName() + \" \" + p.getAge());\n    }\n}"}, {"t": "`BankAccount` has a private `balance` and only `deposit` and `getBalance`. Read two deposits and print the balance.", "inp": "400 250", "out": "650", "h": "No setter for `balance`.", "sol": "import java.util.*;\n\nclass BankAccount {\n    private int balance;\n\n    public void deposit(int amt) {\n        balance += amt;\n    }\n\n    public int getBalance() {\n        return balance;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        BankAccount a = new BankAccount();\n        a.deposit(sc.nextInt());\n        a.deposit(sc.nextInt());\n        System.out.println(a.getBalance());\n    }\n}"}], "con": {"q": "Why do we make fields **private** and use **getters and setters**? Use the words **control**, **invalid** and **change**.", "a": "Private fields cannot be touched from outside, so the class keeps **control** of its data. Setters can reject **invalid** values, getters can be left out to make a field read-only, and the class can **change** how the data is stored later without breaking the code that uses it. With public fields any code could put in wrong values."}};
+Q["valid"]={"mcq": [{"q": "Where is the best place to validate a marks value (0 to 100)?", "o": ["Everywhere in `main` before each call", "Inside the setter", "In a comment", "In the getter"], "a": 1, "e": "Put the rule once, inside the setter, so every caller is checked."}, {"q": "Which condition correctly accepts marks from 0 to 100?", "o": ["`m > 0 || m < 100`", "`m >= 0 && m <= 100`", "`m >= 0 || m <= 100`", "`m > 100 && m < 0`"], "a": 1, "e": "A range needs **both** limits at once: `&&`."}, {"q": "`marks = Math.max(0, Math.min(100, m));` is an example of…", "o": ["Rejecting", "Clamping", "Overloading", "Chaining"], "a": 1, "e": "Clamping forces the value into the nearest valid range."}, {"q": "Why should the constructor call the setters?", "o": ["It is faster", "So the same validation applies when the object is created", "Setters are static", "Java requires it"], "a": 1, "e": "Otherwise `new Student(\"A\", 999)` would bypass the check."}, {"q": "A setter finds an invalid value. Which is **not** a reasonable reaction?", "o": ["Ignore it and keep the old value, with a message", "Clamp it", "Return false", "Store it anyway"], "a": 3, "e": "Storing invalid data defeats the purpose of validation."}], "pred": [{"q": "What is the output?", "code": "class S {\n    private int m;\n    void set(int v) {\n        if (v >= 0 && v <= 100)\n            m = v;\n    }\n    int get() {\n        return m;\n    }\n}\npublic class Main {\n    public static void main(String[] args) {\n        S s = new S();\n        s.set(60);\n        s.set(101);\n        s.set(-1);\n        System.out.println(s.get());\n    }\n}", "o": ["60", "101", "-1", "0"], "a": 0, "e": "Only 60 is valid; the later calls are rejected."}, {"q": "What is the output?", "code": "class T {\n    private int a;\n    void set(int v) {\n        a = Math.max(0, Math.min(10, v));\n    }\n    int get() {\n        return a;\n    }\n}\npublic class Main {\n    public static void main(String[] args) {\n        T t = new T();\n        t.set(15);\n        int x = t.get();\n        t.set(-4);\n        System.out.println(x + \" \" + t.get());\n    }\n}", "o": ["10 0", "15 -4", "10 -4", "0 10"], "a": 0, "e": "15 is clamped to 10; -4 is clamped to 0."}], "code": [{"t": "Read a number. `setMarks` accepts 0 to 100 only. Print the stored marks (0 if the number was invalid).", "inp": "150", "out": "0", "h": "A rejected value leaves the field at its default 0.", "sol": "import java.util.*;\n\nclass Student {\n    private int marks;\n\n    public void setMarks(int m) {\n        if (m >= 0 && m <= 100)\n            marks = m;\n    }\n\n    public int getMarks() {\n        return marks;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        Student s = new Student();\n        s.setMarks(sc.nextInt());\n        System.out.println(s.getMarks());\n    }\n}"}, {"t": "Read three numbers. A `Wallet` has `add(int amt)` that accepts only positive amounts, and `getTotal()`. Add all three and print the total.", "inp": "100 -30 50", "out": "150", "h": "`if (amt > 0)` in `add`.", "sol": "import java.util.*;\n\nclass Wallet {\n    private int total;\n\n    public void add(int amt) {\n        if (amt > 0)\n            total += amt;\n    }\n\n    public int getTotal() {\n        return total;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        Wallet w = new Wallet();\n        w.add(sc.nextInt());\n        w.add(sc.nextInt());\n        w.add(sc.nextInt());\n        System.out.println(w.getTotal());\n    }\n}"}], "con": {"q": "Describe what a **setter with validation** protects. Use the words **invalid**, **private** and **always**.", "a": "A setter with validation checks each new value before it is stored. Because the field is **private**, the setter is the only way in, so **invalid** values can never get into the object. The rule (for example 0 to 100) is therefore **always** true for every object of the class, whoever calls the setter. The setter can reject the value or correct it."}};
+Q["build"]={"mcq": [{"q": "Which design gives the best protection for a `balance` field?", "o": ["public int balance;", "private int balance; with `deposit` and `withdraw` methods that check amounts", "static int balance;", "private int balance; with a public setBalance with no checks"], "a": 1, "e": "Private field + methods with rules: the class controls every change."}, {"q": "Why is a roll number often `private final` with no setter?", "o": ["To make it slower", "It is set once at creation and must never change", "So it can be static", "Java requires it"], "a": 1, "e": "`final` + no setter = fixed after the constructor."}, {"q": "Which member should be `static` in a `Student` class?", "o": ["name", "marks", "A counter of how many students exist", "The roll number of one student"], "a": 2, "e": "Shared data (like a counter) is static; per-student data is not."}, {"q": "What does overriding `toString()` change?", "o": ["How `println(obj)` prints the object", "The field names", "The constructor", "The class name"], "a": 0, "e": "`println(obj)` calls `obj.toString()`. A good `toString` prints useful text instead of an address-like code."}, {"q": "Constructor `Student(String n)` calls `this(n, 0)`. What is that?", "o": ["Overriding", "Constructor chaining", "A copy constructor", "A static call"], "a": 1, "e": "One constructor passing default values to the full one."}], "pred": [{"q": "What is the output?", "code": "class C {\n    private static int n = 0;\n    private final int id;\n    C() {\n        id = ++n;\n    }\n    int getId() {\n        return id;\n    }\n}\npublic class Main {\n    public static void main(String[] args) {\n        C a = new C();\n        C b = new C();\n        C c = new C();\n        System.out.println(a.getId() + \" \" + c.getId());\n    }\n}", "o": ["1 3", "0 2", "3 3", "1 1"], "a": 0, "e": "The shared counter gives ids 1, 2, 3 in creation order."}, {"q": "What is the output?", "code": "class P {\n    private int v;\n    P(int v) {\n        this.v = v > 0 ? v : 1;\n    }\n    int get() {\n        return v;\n    }\n}\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println(new P(-8).get() + new P(8).get());\n    }\n}", "o": ["9", "0", "-8", "16"], "a": 0, "e": "The invalid -8 becomes 1: 1 + 8 = 9."}], "code": [{"t": "Read `n` ticket requests. Each `new Ticket()` gets the next id from a static counter starting at 1. Print the id of the last ticket.", "inp": "5", "out": "5", "h": "`private static int next = 1;` and `id = next++;` in the constructor.", "sol": "import java.util.*;\n\nclass Ticket {\n    private static int next = 1;\n    private final int id;\n\n    Ticket() {\n        id = next++;\n    }\n\n    int getId() {\n        return id;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        Ticket t = null;\n        for (int i = 0; i < n; i++)\n            t = new Ticket();\n        System.out.println(t.getId());\n    }\n}"}, {"t": "Read an opening balance, then an amount to withdraw. `BankAccount` allows the withdrawal only when `0 < amount <= balance`. Print the final balance.", "inp": "1000 400", "out": "600", "h": "Validate inside `withdraw`.", "sol": "import java.util.*;\n\nclass BankAccount {\n    private int balance;\n\n    BankAccount(int opening) {\n        balance = opening >= 0 ? opening : 0;\n    }\n\n    void withdraw(int amt) {\n        if (amt > 0 && amt <= balance)\n            balance -= amt;\n    }\n\n    int getBalance() {\n        return balance;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        BankAccount a = new BankAccount(sc.nextInt());\n        a.withdraw(sc.nextInt());\n        System.out.println(a.getBalance());\n    }\n}"}], "con": {"q": "List the steps to design a good class. Use the words **private**, **constructor**, **validate** and **getter**.", "a": "1. Decide the fields and make them **private**. 2. Write a **constructor** (or several, chained) that gives a valid starting state. 3. Write setters or action methods that **validate** every change. 4. Add a **getter** only for what the outside needs to read. 5. Add the behaviour methods, and use `static` only for data shared by all objects."}};
+})();
+</script>
+</body>
+</html>

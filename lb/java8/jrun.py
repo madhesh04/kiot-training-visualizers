@@ -14,6 +14,11 @@ def run(src, stdin=""):
     full = wrap(src); h = hashlib.md5((full + "\0" + stdin).encode()).hexdigest(); f = os.path.join(CACHE, h + ".out")
     if os.path.exists(f): return open(f, encoding="utf8").read()
     d = tempfile.mkdtemp(); p = os.path.join(d, "Main.java"); open(p, "w").write(full)
-    r = subprocess.run(["java", "-Xshare:auto", p], input=stdin, capture_output=True, text=True, timeout=60)
+    if len(re.findall(r"^(?:public\s+)?class\s+\w+", full, re.M)) > 1:  # several top-level classes: compile, then run Main
+        c = subprocess.run(["javac", "-d", d, p], capture_output=True, text=True, timeout=60)
+        if c.returncode != 0: raise SystemExit("JAVAC FAILED:\n" + full + "\n" + c.stderr)
+        r = subprocess.run(["java", "-cp", d, "Main"], input=stdin, capture_output=True, text=True, timeout=60)
+    else:
+        r = subprocess.run(["java", "-Xshare:auto", p], input=stdin, capture_output=True, text=True, timeout=60)
     if r.returncode != 0: raise SystemExit("JAVA FAILED:\n" + full + "\n" + r.stderr)
     out = r.stdout.rstrip("\n"); open(f, "w", encoding="utf8").write(out); return out
