@@ -627,6 +627,26 @@ pre.anat .tk.on{background:color-mix(in srgb,var(--accent) 30%,transparent);outl
   .bits .bv i.sp{margin-left:3px}
 }
 
+/* ---------- lab fits the screen: code never clipped, controls always reachable ---------- */
+.stage.jlab{overflow:visible}
+.jlab .jl{position:sticky;top:calc(var(--bar,64px) + 12px);align-self:start}
+.jlab .jl pre.code{max-height:calc(100vh - var(--bar,64px) - 250px);min-height:180px;overflow:auto;scroll-behavior:smooth}
+.jlab .jpl{position:sticky;bottom:0;z-index:7;margin:var(--s3) calc(var(--s5)*-1) calc(var(--s5)*-1);padding:0 var(--s5) var(--s3);
+  background:linear-gradient(to bottom,transparent,var(--bg2) 14px);border-radius:0 0 20px 20px}
+.jlab .jpl .player{margin-top:0!important;padding:var(--s3);background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 -10px 28px rgba(0,0,0,.28)}
+.jlab .jpl .player .cap{min-height:0;padding:8px 14px;font-size:.95rem;line-height:1.5}
+.jlab .jpl .player .pctl{margin-top:var(--s2)}
+.jlab .jpl .schips{margin-bottom:var(--s2)}
+@media (max-height:760px){
+  .jlab .jl pre.code{max-height:calc(100vh - var(--bar,64px) - 300px)}
+  .jlab .jpl .player .cap{font-size:.88rem;padding:6px 12px}
+}
+@media (max-width:900px){
+  .jlab .jl{position:static}
+  .jlab .jl pre.code{max-height:46vh}
+}
+@media (prefers-reduced-motion:reduce){.jlab .jl pre.code{scroll-behavior:auto}}
+
 /* ===== Day 8: array visuals (cells, memory picture, input stream) ===== */
 .arr{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;margin:6px 0}
 .ac{min-width:50px;text-align:center}
@@ -1621,6 +1641,12 @@ System.out.println(steps);</pre><div class="opts"><button>2</button><button>3</b
       prev = {};
       player = KIOT.player(plHost, { code: pre, steps: cfg.make(v), auto: cfg.auto || 1900, render });
     }
+    /* keep the highlighted line visible inside the code panel (scrolls the panel only, never the page) */
+    new MutationObserver(() => {
+      const h = pre.querySelector(".ln.hl"); if (!h) return;
+      const top = h.offsetTop, bot = top + h.offsetHeight;
+      if (top < pre.scrollTop + 24 || bot > pre.scrollTop + pre.clientHeight - 24) pre.scrollTop = Math.max(0, top - pre.clientHeight / 2 + h.offsetHeight / 2);
+    }).observe(pre, { subtree: true, attributes: true, attributeFilter: ["class"] });
     inputs.forEach((i) => host.addEventListener("input", (e) => { if (e.target.id === i._id) build(); }));
     host.addEventListener("change", (e) => { if (inputs.some((i) => i._id === e.target.id)) build(); });
     build();

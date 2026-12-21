@@ -113,6 +113,12 @@
       prev = {};
       player = KIOT.player(plHost, { code: pre, steps: cfg.make(v), auto: cfg.auto || 1900, render });
     }
+    /* keep the highlighted line visible inside the code panel (scrolls the panel only, never the page) */
+    new MutationObserver(() => {
+      const h = pre.querySelector(".ln.hl"); if (!h) return;
+      const top = h.offsetTop, bot = top + h.offsetHeight;
+      if (top < pre.scrollTop + 24 || bot > pre.scrollTop + pre.clientHeight - 24) pre.scrollTop = Math.max(0, top - pre.clientHeight / 2 + h.offsetHeight / 2);
+    }).observe(pre, { subtree: true, attributes: true, attributeFilter: ["class"] });
     inputs.forEach((i) => host.addEventListener("input", (e) => { if (e.target.id === i._id) build(); }));
     host.addEventListener("change", (e) => { if (inputs.some((i) => i._id === e.target.id)) build(); });
     build();
