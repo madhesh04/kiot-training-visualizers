@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Java monster league</title>
+<meta name="description" content="A classroom team quiz on Java OOP: teams, a question board, steals, power-ups, a final wager and downloadable marks.">
+<style>
+@font-face{font-family:"Lilita One";src:url(fonts/lilita-one-latin-400-normal.woff2)}
+@font-face{font-family:Nunito;font-weight:600;src:url(fonts/nunito-latin-600-normal.woff2)}
+@font-face{font-family:Nunito;font-weight:800;src:url(fonts/nunito-latin-800-normal.woff2)}
+@font-face{font-family:"JetBrains Mono";font-weight:500;src:url(fonts/jetbrains-mono-latin-500-normal.woff2)}
+:root{color-scheme:light;--deep:#0b4a50;--deep2:#07363b;--sun:#ffc93c;--coral:#ff7a4d;--pink:#e5195f;--cream:#fff6df;--ink:#17282b;--ok:#138a4c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--deep);color:var(--cream);font:600 16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.d{font-family:"Lilita One",Nunito,sans-serif;font-weight:400;line-height:1.08;margin:0}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;border:0;border-radius:12px;padding:8px 16px;background:var(--cream);color:var(--ink);font-weight:800;cursor:pointer;box-shadow:0 4px 0 #0004}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #0004}
+button:disabled{opacity:.4;cursor:default}
+button.go{background:var(--pink);color:#fff}
+:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#scene{position:relative;height:clamp(270px,42vh,400px);overflow:hidden;background:linear-gradient(#ffd75e,#ff9a5a 70%,#ff7a4d)}
+#scene>svg.bg{position:absolute;inset:0;width:100%;height:100%}
+#top{position:relative;z-index:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px max(2vw,16px);color:var(--ink)}
+#top h1{font-size:clamp(24px,3vw,38px);margin-right:auto}
+#top button{min-height:44px;padding:6px 14px;background:#fff6dfd9;box-shadow:none}
+#towers{position:absolute;z-index:1;left:max(2vw,8px);right:max(2vw,8px);bottom:0;top:64px;display:flex;gap:clamp(3px,.8vw,14px);align-items:flex-end}
+.tw{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;background:none;box-shadow:none;padding:0;border-radius:0;color:#fff}
+.tw:active{transform:none;box-shadow:none}
+.tw .mon{width:clamp(34px,7vw,88px);flex:none;margin-bottom:-5px}
+.tw .col{width:100%;border-radius:12px 12px 0 0;padding:6px 3px 4px;text-align:center;transition:height .9s cubic-bezier(.3,1.5,.5,1);box-shadow:inset -10px 0 0 #0002,inset 0 5px 0 #fff5;overflow:hidden;flex:none}
+.tw .col b{display:block;font:400 clamp(18px,2.4vw,32px)/1 "Lilita One",sans-serif}
+.tw .col span{display:block;font-size:13px;line-height:1.15;margin-top:3px;white-space:pre-line}
+.tw.turn .mon{animation:hop .7s infinite alternate ease-in-out}
+.tw.turn .col{outline:4px solid #fff;outline-offset:-4px}
+@keyframes hop{to{transform:translateY(-10px)}}
+@media(max-width:640px){.tw .col span{display:none}}
+.mon{display:block;overflow:visible}
+</style>
+<div id="scene">
+  <svg class="bg" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <circle cx="930" cy="150" r="92" fill="#fff1b8"/><circle cx="930" cy="150" r="130" fill="#fff1b8" opacity=".3"/>
+    <g fill="#ffe9b0" opacity=".85"><path d="M120 120q10-34 44-26 18-30 52-12 32-8 36 24 26 4 18 26H112q-10-8 8-12z"/><path d="M560 90q8-24 32-18 14-22 38-8 24-6 28 18 18 4 12 18H552q-8-6 8-10z"/></g>
+    <path d="M0 300Q150 190 320 280T640 250T980 260T1200 220V400H0z" fill="#f0694a"/>
+    <path d="M0 340Q200 260 420 330T860 310T1200 300V400H0z" fill="#c9443f"/>
+    <path d="M0 380Q300 320 620 370T1200 350V400H0z" fill="#8f2f41"/>
+  </svg>
+  <div id="top"><h1>Java monster league</h1>
+    <button id="bTeams">Teams</button><button id="bBoard">Board</button><button id="bMarks">Marks</button>
+    <button id="bUndo">Undo</button><button id="bSound" aria-pressed="true">Sound on</button><button id="bFull">Full screen</button></div>
+  <div id="towers"></div>
+</div>
+<div id="note" role="status" hidden style="background:var(--sun);color:var(--ink);padding:8px max(2vw,16px)"></div>
+
+<style>
+.v{padding:18px max(2vw,16px) 40px;max-width:1500px;margin:auto}
+.v h2{font-size:clamp(24px,2.6vw,36px)}
+#tg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:16px}
+.tc{border-radius:18px;padding:12px;color:#fff;box-shadow:inset 0 -8px 0 #0002}
+.tc.tgt{outline:5px dashed var(--sun)}
+.tc header{display:flex;gap:8px;align-items:center}
+.tc .mon{width:66px;flex:none;background:var(--cream);border-radius:16px;padding:5px}
+.tc input{width:100%;background:#0002;border:0;border-radius:10px;padding:6px 10px;color:inherit;font:400 21px "Lilita One",sans-serif;min-height:44px}
+.st{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.st button{background:#fff;color:var(--ink);min-height:44px;padding:4px 10px;font-size:15px;box-shadow:none;border-radius:10px}
+.st button small{font-size:13px;opacity:.7;margin-left:4px}
+.st button.off{background:#0003;color:#fff;text-decoration:line-through}
+.st button.sel{outline:4px solid var(--sun)}
+</style>
+<section class="v" id="vTeams">
+  <div class="bar"><h2 style="margin-right:auto">Meet the teams</h2>
+    <label class="bar" style="gap:6px">Teams <select id="nT" style="min-height:44px;border-radius:10px;border:0;padding:4px 10px;background:var(--cream);color:var(--ink)"><option>5</option><option>6</option><option>7</option><option>8</option><option selected>9</option></select></label>
+    <button id="bList">Class list</button><button id="bShuf">Shuffle teams</button><button id="bMove" aria-pressed="false">Move a student</button><button class="go" id="bStart">Start the game</button></div>
+  <p id="tHelp" style="margin:8px 0 0"></p>
+  <div id="tg"></div>
+</section>
+
+<style>
+#turn{display:flex;gap:14px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+#turn h2{margin-right:auto}
+#board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;min-width:640px}
+#board h3{background:var(--deep2);border-radius:12px;padding:10px 6px;text-align:center;font-size:clamp(14px,1.5vw,22px);display:grid;place-items:center}
+#board button{font:400 clamp(24px,2.6vw,38px)/1 "Lilita One",sans-serif;background:var(--sun);min-height:clamp(44px,6.4vh,64px);padding:4px;box-shadow:0 5px 0 #c78a00;transition:transform .15s}
+#board button:hover:not(:disabled){transform:scale(1.05) rotate(-1deg);background:#fff}
+#board button:disabled{opacity:1;background:var(--deep2);box-shadow:none}
+#board button:disabled .mon{width:34px;margin:auto}
+</style>
+<section class="v" id="vBoard" hidden>
+  <div id="turn"></div>
+  <div style="overflow-x:auto;padding:4px 4px 8px"><div id="board"></div></div>
+</section>
+
+<style>
+table{border-collapse:collapse;width:100%;background:var(--cream);color:var(--ink);border-radius:14px;overflow:hidden;margin-top:12px}
+th,td{padding:8px 12px;text-align:left;border-bottom:1px solid #17282b22}th{background:var(--sun)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+#pod{display:flex;justify-content:center;align-items:flex-end;gap:12px;margin:6px 0 24px;text-align:center}
+#pod>div{flex:0 1 220px}#pod .mon{width:min(100%,130px);margin:auto}
+#pod .p{border-radius:14px 14px 0 0;color:#fff;padding:12px 6px;box-shadow:inset 0 6px 0 #fff5}
+</style>
+<section class="v" id="vMarks" hidden>
+  <div id="pod"></div>
+  <div class="bar"><h2 style="margin-right:auto">Student marks</h2><button id="bCsv" class="go">Download CSV</button><button id="bCopy">Copy for Sheets</button><button id="bNew">New game</button></div>
+  <p style="margin:8px 0 0">Own points come from questions the student answered, plus 5 for a good explanation.</p>
+  <div style="overflow-x:auto"><table id="mt"></table></div>
+</section>
+
+<style>
+#q{position:fixed;inset:0;z-index:20;overflow:auto;background:var(--deep2);display:grid;grid-template-columns:minmax(200px,25%) minmax(0,1fr)}
+#qs{padding:20px;color:#fff;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
+#qs>.mon{width:min(70%,190px);background:var(--cream);border-radius:28px;padding:14px}
+#qs h2{font-size:clamp(22px,2.2vw,34px)}
+#who{background:#fff;color:var(--ink);border-radius:14px;padding:10px 14px;width:100%;font-size:19px;font-weight:800}
+#who small{display:block;font-size:13px;font-weight:600}
+#tm{font:400 clamp(44px,5vw,76px)/1 "Lilita One",sans-serif;font-variant-numeric:tabular-nums}
+#tm.low{animation:hop .3s infinite alternate}
+#tb{width:100%;height:12px;border-radius:9px;background:#0003;overflow:hidden}#tb i{display:block;height:100%;background:#fff;transition:width 1s linear}
+#qs .pw{display:grid;gap:8px;width:100%}
+#qm{padding:clamp(16px,2.4vw,36px);display:flex;flex-direction:column;gap:14px;max-width:1200px;width:100%}
+#qm .m{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#qm .val{background:var(--sun);color:var(--ink);border-radius:10px;padding:4px 14px;font:400 24px "Lilita One",sans-serif}
+#qt{font-size:clamp(23px,2.5vw,38px)}
+pre{margin:0;overflow-x:auto;background:#021e21;color:#eafbf4;border-radius:14px;padding:14px 18px;font:500 clamp(14px,1.35vw,20px)/1.42 "JetBrains Mono",monospace}
+#op{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}@media(max-width:560px){#op{grid-template-columns:1fr}}
+#op button{display:flex;gap:12px;align-items:center;text-align:left;font-size:clamp(17px,1.5vw,23px);min-height:62px;color:#fff;box-shadow:0 5px 0 #0005}
+#op button b{font:400 26px "Lilita One",sans-serif}
+#op button:disabled{opacity:1}#op .x{background:#36555a!important;text-decoration:line-through;opacity:.55!important}
+#op .r{background:var(--ok)!important;outline:5px solid var(--sun)}
+#res{background:var(--cream);color:var(--ink);border-radius:16px;padding:14px 18px;font-size:clamp(17px,1.4vw,21px)}
+#res h3{font-size:28px;margin-bottom:4px}#res .bar{margin-top:10px}#res button:not(.go):not([data-s]){background:var(--deep);color:#fff}
+@media(max-width:760px){#q{display:block}#qs{padding:12px}#qs>.mon{width:80px}#qs .pw{grid-template-columns:repeat(3,1fr)}#qs .pw button{padding:4px}}
+.cf{position:fixed;top:-20px;width:11px;height:17px;z-index:50;pointer-events:none;animation:fall 2.4s linear forwards}
+@keyframes fall{to{transform:translate(var(--x),110vh) rotate(900deg)}}
+dialog{border:0;border-radius:18px;padding:22px;background:var(--cream);color:var(--ink);max-width:min(92vw,560px);width:100%}
+dialog::backdrop{background:#021e21cc}dialog h2{margin-bottom:10px}
+.wg{display:grid;grid-template-columns:1fr 90px auto;gap:8px;align-items:center;margin:6px 0}.wg input{min-height:44px;border:2px solid #17282b55;border-radius:10px;padding:4px 8px;background:#fff}
+</style>
+<div id="q" hidden><aside id="qs"></aside><main id="qm"></main></div>
+<dialog id="dlg"></dialog>
+
+<script src="questions.js"></script>
+<script>
+{
+// ---- Class list. Real names are never stored in this repo: load them with the "Class list" button.
+// They stay in this browser only (localStorage).
+const RKEY='monsterLeague.roster';
+const sample=()=>Array.from({length:53},(_,i)=>{const n=String(i+1).padStart(3,'0');return [n,'Student '+n.slice(1)]});
+let ROLL=sample(),NAME={};
+try{const r=JSON.parse(localStorage.getItem(RKEY));if(Array.isArray(r)&&r.length>1)ROLL=r}catch{}
+const setNames=()=>NAME=Object.fromEntries(ROLL);setNames();
+const isSample=()=>ROLL[0][1].startsWith('Student 0');
+const TEAMS=[['Heap Heroes','#d62246'],['Static Strikers','#6b3fd4'],['Super Callers','#0a7f78'],['Final Bosses','#1f5fd6'],['Private Eyes','#c2347f'],['Override Outlaws','#6b4030'],['Constructor Crew','#2c7a34'],['Object Ninjas','#25364f'],['Byte Bandits','#a8480c']];
+const PTS=[10,20,30,40,50,60], OC=['#1f5fd6','#a8480c','#6b3fd4','#b01f5a'];
+const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const shuf=(a,r=Math.random)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+// ---- Monsters: one drawing function, nine characters
+let uid=0;
+const BODY=['M50 14C80 14 90 42 88 66 86 88 70 94 50 94S14 88 12 66C10 42 20 14 50 14z','M22 24Q50 8 78 24 88 58 82 92H18Q12 58 22 24z','M50 12C66 12 68 34 76 48 96 74 78 94 50 94S4 74 24 48C32 34 34 12 50 12z','M14 92V48Q16 14 50 14T86 48V92L74 82 62 93 50 82 38 93 26 82z','M50 12L64 24 82 24 82 42 92 56 82 70 80 90 50 94 20 90 18 70 8 56 18 42 18 24 36 24z'];
+const TOP=['<path d="M26 26Q12 14 16 0 32 4 38 18zM74 26Q88 14 84 0 68 4 62 18z" fill="#fff6df"/>','<path d="M38 20Q34 4 24 2M62 20Q66 4 76 2" fill="none" stroke="C" stroke-width="5"/><circle cx="23" cy="3" r="6" fill="#ffc93c"/><circle cx="77" cy="3" r="6" fill="#ffc93c"/>','<path d="M38 18Q36 0 50-4 48 6 58 0 58 8 66 8 62 14 62 20z" fill="#ffc93c"/>','<ellipse cx="18" cy="26" rx="13" ry="17" fill="C"/><ellipse cx="82" cy="26" rx="13" ry="17" fill="C"/><ellipse cx="18" cy="27" rx="6" ry="9" fill="#ffb3a0"/><ellipse cx="82" cy="27" rx="6" ry="9" fill="#ffb3a0"/>','<path d="M50 20L42-4 58-4z" fill="#fff6df"/>'];
+const LOOK=[[0,0,2],[1,1,1],[2,3,2],[3,0,3],[0,3,1],[4,2,2],[3,1,2],[1,4,2],[2,2,3]];
+function mon(i){
+  const [b,t,n]=LOOK[i%9],c=TEAMS[i%9][1],id='m'+uid++;
+  const ex=n===1?[50]:n===2?[35,65]:[28,50,72],r=n===1?17:n===2?12:9;
+  return `<svg class="mon" viewBox="0 -8 100 104" aria-hidden="true"><defs><clipPath id="${id}"><path d="${BODY[b]}"/></clipPath></defs>${TOP[t].replaceAll('"C"','"'+c+'"')}
+  <g clip-path="url(#${id})"><rect y="-8" width="100" height="110" fill="${c}"/><path d="M70 0Q92 50 62 104H110V0z" fill="#000" opacity=".2"/><ellipse cx="46" cy="86" rx="24" ry="20" fill="#fff" opacity=".28"/><path d="M18 40Q22 20 42 18" fill="none" stroke="#fff" stroke-width="5" opacity=".45" stroke-linecap="round"/></g>
+  ${ex.map(x=>`<circle cx="${x}" cy="44" r="${r}" fill="#fff"/><circle cx="${x+2}" cy="46" r="${r*.52}" fill="#17282b"/><circle cx="${x+4}" cy="43" r="${r*.18}" fill="#fff"/>`).join('')}
+  <path d="M34 65Q50 ${i%2?86:80} 66 65z" fill="#5b0f22"/><path d="${i%3?'M42 65l4 7 4-7':'M38 65l4 6 4-6zM54 65l4 6 4-6'}z" fill="#fff"/></svg>`;
+}
+
+// ---- State
+const KEY='monsterLeague.v1';
+let S,hist=[];
+const localDay=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function deal(n,r){ // each skill group is dealt one per team, so teams stay even
+  const t=Array.from({length:n},()=>[]);let slots=[];
+  ROLL.forEach(([k],i)=>{if(i%n===0){const left=ROLL.length-i;slots=shuf([...t.keys()],r);if(left<n)slots=slots.slice(0,left)}t[slots.pop()].push(k)});
+  return t.map(m=>m.sort());
+}
+function fresh(n=9,r,keep){
+  const gold=shuf([...Array(36).keys()].filter(i=>i%6>0)).slice(0,4);
+  return {id:localDay()+'-'+Date.now().toString(36),at:0,view:'Teams',teams:deal(n,r).map((m,i)=>({n:keep?.[i]||TEAMS[i][0],m,s:0,fire:0,pw:{dbl:1,half:1,time:1}})),off:{},turn:0,used:{},gold,st:{},cur:null,fin:0,on:false};
+}
+let seed=22;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+S=fresh(9,rnd);
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.teams&&d.teams.every(t=>t.m.every(k=>NAME[k])))S=d}catch{}
+function save(){S.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
+const mark=()=>{hist.push(JSON.stringify(S));if(hist.length>60)hist.shift()};
+function note(t){$('note').textContent=t;$('note').hidden=false;clearTimeout(note.t);note.t=setTimeout(()=>$('note').hidden=true,5000)}
+const here=i=>S.teams[i].m.filter(k=>!S.off[k]);
+const stat=k=>S.st[k]||(S.st[k]={a:0,c:0,p:0});
+const Qat=i=>CATS[Math.floor(i/6)].qs[i%6];
+
+// ---- Sound and confetti
+let ac=null,snd=true;
+function beep(notes,type='triangle'){if(!snd)return;try{ac=ac||new AudioContext();ac.resume?.();let t=ac.currentTime;notes.forEach(([f,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d);t+=d*.75})}catch{}}
+const sfx={ok:()=>beep([[523,.14],[659,.14],[784,.14],[1047,.4]]),bad:()=>beep([[220,.2],[165,.45]],'sawtooth'),pick:()=>beep([[440,.08],[660,.12]]),tick:()=>beep([[880,.06]],'square'),gold:()=>beep([[659,.1],[784,.1],[988,.1],[1319,.1],[1568,.5]]),spin:()=>beep([[600,.04]],'square')};
+function confetti(n=70){if(still)return;for(let i=0;i<n;i++){const e=document.createElement('i');e.className='cf';e.style.cssText=`left:${Math.random()*100}vw;background:${['#ffc93c','#e5195f','#fff6df','#ff7a4d','#3fc6b8'][i%5]};--x:${Math.random()*240-120}px;animation-delay:${Math.random()*.6}s`;document.body.append(e);setTimeout(()=>e.remove(),3200)}}
+
+// ---- Drawing
+const ranked=()=>S.teams.map((t,i)=>({t,i})).sort((a,b)=>b.t.s-a.t.s);
+const rankOf=i=>1+S.teams.filter(t=>t.s>S.teams[i].s).length;
+function towers(){
+  const w=$('towers');
+  if(w.children.length!==S.teams.length)w.innerHTML=S.teams.map((t,i)=>`<button class="tw" data-i="${i}">${mon(i)}<div class="col" style="background:${TEAMS[i][1]}"><b></b><span></span></div></button>`).join('');
+  const max=Math.max(120,...S.teams.map(t=>t.s));
+  S.teams.forEach((t,i)=>{const e=w.children[i];e.classList.toggle('turn',S.on&&S.turn===i);e.setAttribute('aria-label',`${t.n}, ${t.s} points`);
+    const c=e.querySelector('.col');c.style.height=`calc(62px + (100% - 62px - clamp(34px,7vw,88px)) * ${t.s/max})`;c.children[0].textContent=t.s;c.children[1].textContent=t.n+(t.fire>1?'\nOn fire!':'')});
+}
+let mv=null; // null | 'pick' | roll number
+function teams(){
+  $('nT').value=S.teams.length;$('nT').disabled=S.on;$('bShuf').disabled=S.on;$('bList').disabled=S.on;$('bStart').textContent=S.on?'Back to the board':'Start the game';
+  $('bMove').textContent=mv?'Cancel move':'Move a student';$('bMove').setAttribute('aria-pressed',!!mv);
+  const out=Object.keys(S.off).filter(k=>S.off[k]&&NAME[k]).length;
+  $('tHelp').textContent=mv==='pick'?'Tap the student you want to move.':mv?`Now tap the new team for ${NAME[mv]}.`:`Tap a name to mark a student absent. ${ROLL.length-out} playing, ${out} absent. Team names can be edited.${isSample()?' These are sample names: use Class list to load yours.':''}`;
+  $('tg').innerHTML=S.teams.map((t,i)=>`<div class="tc${mv&&mv!=='pick'?' tgt':''}" data-t="${i}" style="background:${TEAMS[i][1]}"><header>${mon(i)}<input id="tn${i}" value="${esc(t.n)}" maxlength="24" aria-label="Team name"></header><div class="st">${t.m.map(k=>`<button data-k="${esc(k)}" class="${S.off[k]?'off':''} ${mv===k?'sel':''}" aria-pressed="${!S.off[k]}">${esc(NAME[k])}<small>${esc(k.slice(-3))}</small></button>`).join('')}</div></div>`).join('');
+}
+function board(){
+  const t=S.teams[S.turn],left=36-Object.keys(S.used).length;
+  $('turn').innerHTML=`<div style="width:64px">${mon(S.turn)}</div><h2>${esc(t.n)}, ${left?'pick a tile':'the board is cleared'}</h2><span>${left} tiles left</span><button id="bSkip">Skip turn</button><button class="go" id="bFinal">${S.fin?'See the podium':'Final wager'}</button>`;
+  $('board').innerHTML=CATS.map(c=>`<h3>${esc(c.name)}</h3>`).join('')+PTS.map((p,r)=>CATS.map((c,k)=>{const i=k*6+r,u=S.used[i];return `<button data-q="${i}" ${u!==undefined?'disabled':''} aria-label="${esc(c.name)} for ${p}">${u===undefined?p:u>=0?mon(u):''}</button>`}).join('')).join('');
+  $('bSkip').onclick=()=>{mark();next();save();draw()};$('bFinal').onclick=()=>S.fin?go('Marks',true):finalAsk();
+}
+const next=()=>{for(let k=0;k<S.teams.length;k++){S.turn=(S.turn+1)%S.teams.length;if(here(S.turn).length)return}};
+function rows(){
+  const h=[['Roll no.','Student','Team','Present','Questions answered','Correct','Own points','Team score']];
+  return h.concat(ROLL.map(([k,n])=>{const i=S.teams.findIndex(t=>t.m.includes(k)),s=S.st[k]||{a:0,c:0,p:0};return [k,n,S.teams[i]?.n||'',S.off[k]?'No':'Yes',s.a,s.c,s.p,S.teams[i]?.s??0]}).sort((a,b)=>b[6]-a[6]||b[7]-a[7]||(a[0]<b[0]?-1:1)));
+}
+function marks(){
+  const r=ranked().slice(0,3),o=[r[1],r[0],r[2]],h=[90,140,60];
+  $('pod').innerHTML=S.teams.some(t=>t.s)?o.map((x,k)=>`<div>${mon(x.i)}<div class="p" style="background:${TEAMS[x.i][1]};min-height:${h[k]}px"><h2>${rankOf(x.i)}</h2><b>${esc(x.t.n)}</b><br>${x.t.s} points</div></div>`).join(''):'';
+  const R=rows();$('mt').innerHTML=R.map((x,j)=>'<tr>'+x.map((c,i)=>`<${j?'td':'th'} class="${i>3?'n':''}">${esc(c)}</${j?'td':'th'}>`).join('')+'</tr>').join('');
+}
+function draw(){
+  for(const v of ['Teams','Board','Marks'])$('v'+v).hidden=S.view!==v;
+  towers();S.view==='Teams'?teams():S.view==='Board'?board():marks();
+  $('bUndo').disabled=!hist.length;$('q').hidden=!S.cur;if(S.cur)question();
+}
+function go(v,party){S.view=v;save();draw();scrollTo(0,0);if(party){confetti(140);sfx.gold()}}
+
+// ---- Question round
+let clock=0,left=0,full=30,spinT=0;
+function choose(i){const h=here(i),lo=Math.min(...h.map(k=>S.st[k]?.a||0));return shuf(h.filter(k=>(S.st[k]?.a||0)===lo))[0]||null}
+function openQ(i){
+  mark();const q=Qat(i);S.cur={i,t:S.turn,by:choose(S.turn),ord:shuf([0,1,2,3]),out:[],ph:'ask',dbl:false};
+  S.gold.includes(i)?(sfx.gold(),confetti(40)):sfx.pick();
+  save();draw();$('q').scrollTop=0;spin();run(q.c?60:30);
+}
+function spin(){ // name roulette
+  clearInterval(spinT);const e=$('whoN'),c=S.cur;if(!e||still||!c.by)return;const h=here(c.t);let n=0;
+  spinT=setInterval(()=>{const x=$('whoN');if(!x||n++>14){clearInterval(spinT);if(x&&S.cur)x.textContent=NAME[S.cur.by];return}x.textContent=NAME[h[n%h.length]];sfx.spin()},80);
+}
+function run(s){clearInterval(clock);left=full=s;tm();clock=setInterval(()=>{left--;if(left<=5&&left>0)sfx.tick();if(left<=0){left=0;clearInterval(clock);sfx.bad()}tm()},1000)}
+function tm(){const e=$('tm');if(!e)return;e.textContent=left||'Time up';e.classList.toggle('low',left>0&&left<=5);$('tb').firstChild.style.width=100*left/full+'%'}
+const worth=c=>PTS[c.i%6]*(S.gold.includes(c.i)?2:1)*(c.dbl?2:1);
+function question(){
+  const c=S.cur,q=Qat(c.i),t=S.teams[c.t],live=c.ph==='ask'||c.ph==='stealask',done=c.ph==='done',steal=c.ph==='stealask';
+  $('qs').style.background=TEAMS[c.t][1];
+  $('qs').innerHTML=mon(c.t)+`<h2>${esc(t.n)}</h2><div id="who"><small>${steal?'Stealing':'Answering'}</small><span id="whoN">${esc(NAME[c.by]||'Whole team')}</span></div>`+
+   (live?`<button id="bWho">Pick someone else</button><div id="tm"></div><div id="tb"><i></i></div>`:'')+
+   (c.ph==='ask'?`<div class="pw"><button data-p="dbl" ${t.pw.dbl?'':'disabled'}>Double or lose</button><button data-p="half" ${t.pw.half?'':'disabled'}>Remove two</button><button data-p="time" ${t.pw.time?'':'disabled'}>30 more seconds</button></div>`:'');
+  $('qm').innerHTML=`<div class="m"><span class="val">${worth(c)}</span><b>${esc(CATS[Math.floor(c.i/6)].name)}</b>${S.gold.includes(c.i)?'<span class="val" style="background:var(--pink);color:#fff">Golden tile, double points</span>':''}${c.dbl?'<span class="val">Double or lose</span>':''}${steal?'<span class="val">Steal for '+worth(c)/2+'</span>':''}<button id="bU2" style="margin-left:auto">Undo</button></div>
+   <h2 id="qt">${esc(q.q)}</h2>${q.c?`<pre>${esc(q.c)}</pre>`:''}
+   <div id="op">${c.ord.map((o,k)=>`<button data-o="${o}" style="background:${OC[k]}" class="${done&&o===0?'r':c.out.includes(o)?'x':''}" ${live&&!c.out.includes(o)?'':'disabled'}><b>${'ABCD'[k]}</b><span>${esc(q.o[o])}</span></button>`).join('')}</div>`+
+   (live?`<div class="bar"><button id="bNo">No answer</button><button id="bPause">Stop the clock</button></div>`:'')+
+   (c.ph==='steal'?`<div id="res"><h3>Not this time. Who can steal it?</h3>Tap the first team to raise a hand. A correct steal earns ${worth(c)/2}.<div class="bar">${S.teams.map((x,i)=>i===c.t||!here(i).length?'':`<button data-s="${i}" style="background:${TEAMS[i][1]};color:#fff">${esc(x.n)}</button>`).join('')}<button id="bShow">No steal, show answer</button></div></div>`:'')+
+   (done?`<div id="res"><h3>${esc(c.msg)}</h3>${esc(q.e)}<div class="bar">${c.by&&c.won?`<button id="bEx" ${c.ex?'disabled':''}>${c.ex?'Explanation bonus added':esc(NAME[c.by])+' explained it well, +5'}</button>`:''}<button class="go" id="bNext">Next team</button></div></div>`:'');
+  tm();
+  const on=(i,f)=>{const e=$(i);if(e)e.onclick=f};
+  on('bWho',()=>{const h=here(c.t).filter(k=>k!==c.by);if(h.length){c.by=shuf(h)[0];save();draw();spin()}});
+  on('bNo',()=>answer(-1));on('bPause',()=>{clearInterval(clock);$('bPause').disabled=true});
+  on('bU2',()=>$('bUndo').click());
+  on('bShow',()=>{mark();c.ph='done';c.msg='The answer';S.used[c.i]=-1;save();draw()});
+  on('bEx',()=>{mark();c.ex=true;stat(c.by).p+=5;S.teams[c.t].s+=5;sfx.ok();save();draw()});
+  on('bNext',()=>{mark();S.turn=c.first??c.t;S.cur=null;next();save();draw();if(Object.keys(S.used).length===36)note('Board cleared. Time for the final wager.')});
+}
+function answer(o){
+  clearInterval(spinT);clearInterval(clock);mark();const c=S.cur,t=S.teams[c.t],steal=c.ph==='stealask',v=steal?worth(c)/2:worth(c);
+  if(c.by)stat(c.by).a++;
+  if(o===0){
+    let b=0;if(!steal){t.fire++;if(t.fire>1)b=10}
+    t.s+=v+b;if(c.by){stat(c.by).c++;stat(c.by).p+=v}
+    S.used[c.i]=c.t;c.ph='done';c.won=true;c.msg=`${t.n} ${steal?'steal':'win'} ${v}${b?' plus 10 for a hot streak':''}!`;sfx.ok();confetti();
+  }else{
+    if(steal){if(o>0)c.out.push(o)}else c.out=o>0?[o]:[];sfx.bad();
+    if(!steal){t.fire=0;if(c.dbl)t.s=Math.max(0,t.s-worth(c)/2);c.first=c.t;c.ph='steal'}
+    else{c.ph='done';c.msg='No one got it';S.used[c.i]=-1}
+  }
+  save();draw();
+}
+$('q').onclick=e=>{
+  const b=e.target.closest('button');if(!b||b.disabled||!S.cur)return;const c=S.cur,t=S.teams[c.t];
+  if(b.dataset.o)answer(+b.dataset.o);
+  else if(b.dataset.s){mark();c.t=+b.dataset.s;c.by=choose(c.t);c.ph='stealask';save();draw();spin();run(20)}
+  else if(b.dataset.p){mark();const p=b.dataset.p;t.pw[p]=0;if(p==='dbl')c.dbl=true;if(p==='half')c.out.push(...shuf([1,2,3].filter(x=>!c.out.includes(x))).slice(0,2));if(p==='time'){const l=left+30;run(l)}sfx.gold();save();draw()}
+};
+addEventListener('keydown',e=>{const c=S.cur;if(!c||$('dlg').open||!/ask$/.test(c.ph)||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;const k='abcd'.indexOf(e.key.toLowerCase());if(k<0)return;const o=c.ord[k];if(!c.out.includes(o))answer(o)});
+
+$('board').onclick=e=>{const b=e.target.closest('[data-q]');if(b&&!b.disabled&&!S.cur){if(!here(S.turn).length)next();openQ(+b.dataset.q)}};
+
+// ---- Dialogs
+const dlg=$('dlg');
+$('bList').onclick=()=>{
+  dlg.style.maxWidth='';
+  dlg.innerHTML=`<h2>Class list</h2><p>One student per line: roll number, name. Put stronger students first and the teams come out balanced. The list stays in this browser.</p><textarea id="rl" rows="10" aria-label="Class list" placeholder="001, Student name" style="width:100%;font:16px 'JetBrains Mono',monospace;border:2px solid #17282b55;border-radius:10px;padding:10px;background:#fff;color:#17282b"></textarea><p id="rlE" role="alert" style="color:#b01f1f"></p><div class="bar"><button class="go" id="rlY">Use this list</button><label style="cursor:pointer;text-decoration:underline">Open a file<input type="file" id="rlF" accept=".txt,.csv" hidden></label><button id="rlS">Sample names</button><button id="dN">Cancel</button></div>`;
+  if(!isSample())$('rl').value=ROLL.map(x=>x.join(', ')).join('\n');
+  dlg.showModal();$('dN').onclick=()=>dlg.close();
+  const use=(l,keep)=>{ROLL=l;setNames();hist=[];try{keep?localStorage.setItem(RKEY,JSON.stringify(l)):localStorage.removeItem(RKEY)}catch{}S=fresh(S.teams.length,undefined,S.teams.map(t=>t.n));mv=null;save();dlg.close();draw();note(l.length+' students loaded and split into teams.')};
+  $('rlF').onchange=async e=>{const f=e.target.files[0];if(f)$('rl').value=await f.text()};
+  $('rlS').onclick=()=>use(sample(),false);
+  $('rlY').onclick=()=>{
+    const l=$('rl').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map((x,i)=>{const m=x.match(/^"?([\w-]*\d[\w-]*)"?\s*[,\t;]\s*"?(.+?)"?$/);return m?[m[1],m[2].trim()]:[String(i+1).padStart(3,'0'),x]});
+    const d=l.map(x=>x[0]).find((k,i,a)=>a.indexOf(k)!==i);
+    if(l.length<S.teams.length)return void($('rlE').textContent='Add at least one student per team.');
+    if(d)return void($('rlE').textContent='Roll number '+d+' appears twice.');
+    use(l,true);
+  };
+};
+function ask(h,p,yes,f){dlg.innerHTML=`<h2>${esc(h)}</h2><p>${esc(p)}</p><div class="bar"><button class="go" id="dY">${esc(yes)}</button><button id="dN">Cancel</button></div>`;dlg.showModal();$('dY').onclick=()=>{dlg.close();f()};$('dN').onclick=()=>dlg.close()}
+function finalAsk(){
+  const q=FINALS[Math.floor(Math.random()*FINALS.length)],ord=shuf([0,1,2,3]);
+  dlg.innerHTML=`<h2>Final wager</h2><p>Each team bets up to its full score before seeing the question.</p>${S.teams.map((t,i)=>`<label class="wg" style="grid-template-columns:1fr 60px 100px"><b>${esc(t.n)}</b><span>${t.s}</span><input id="w${i}" type="number" inputmode="numeric" min="0" max="${t.s}" value="0"></label>`).join('')}<div class="bar"><button class="go" id="fQ">Show the question</button><button id="fC">Cancel</button></div>`;
+  dlg.style.maxWidth='';dlg.showModal();$('fC').onclick=()=>dlg.close();
+  $('fQ').onclick=()=>{
+    const w=S.teams.map((t,i)=>Math.max(0,Math.min(t.s,Math.floor(+$('w'+i).value)||0)));
+    sfx.gold();dlg.style.maxWidth='min(94vw,1000px)';
+    dlg.innerHTML=`<h2>${esc(q.q)}</h2><pre>${esc(q.c)}</pre><div class="bar" style="margin:12px 0">${ord.map((o,k)=>`<b data-f="${o}" style="background:${OC[k]};color:#fff;padding:10px 16px;border-radius:12px;font-size:20px">${'ABCD'[k]}. ${esc(q.o[o])}</b>`).join('')}</div><div id="fA"><p>Teams write one letter on paper and hold it up together.</p><button class="go" id="fR">Reveal the answer</button></div>`;
+    $('fR').onclick=()=>{
+      dlg.querySelectorAll('[data-f]').forEach(e=>{if(e.dataset.f==='0')e.style.outline='6px solid #ffc93c';else e.style.opacity=.35});
+      $('fA').innerHTML=`<p>${esc(q.e)}</p><p><b>Tick every team that got it right.</b></p><div class="bar">${S.teams.map((t,i)=>`<label class="bar" style="gap:8px;min-height:44px;background:${TEAMS[i][1]};color:#fff;border-radius:12px;padding:4px 14px"><input type="checkbox" id="c${i}" style="width:22px;height:22px">${esc(t.n)} (${w[i]})</label>`).join('')}</div><div class="bar" style="margin-top:14px"><button class="go" id="fD">Go to the podium</button></div>`;
+      $('fD').onclick=()=>{mark();S.teams.forEach((t,i)=>t.s+=$('c'+i).checked?w[i]:-w[i]);S.fin=1;dlg.close();go('Marks',true)};
+    };
+  };
+}
+
+// ---- Buttons
+$('towers').onclick=e=>{const b=e.target.closest('.tw');if(!b)return;const i=+b.dataset.i;
+  dlg.style.maxWidth='';dlg.innerHTML=`<h2>${esc(S.teams[i].n)}</h2><p>${S.teams[i].s} points, position ${rankOf(i)}</p><div class="bar">${[5,10,-5,-10].map(p=>`<button data-a="${p}">${p>0?'+':''}${p}</button>`).join('')}<button id="dT">Make it their turn</button><button id="dN">Close</button></div>`;dlg.showModal();
+  dlg.querySelectorAll('[data-a]').forEach(x=>x.onclick=()=>{mark();S.teams[i].s=Math.max(0,S.teams[i].s+ +x.dataset.a);dlg.close();save();draw()});$('dN').onclick=()=>dlg.close();$('dT').onclick=()=>{mark();S.turn=i;dlg.close();save();draw()}};
+$('tg').onclick=e=>{
+  const b=e.target.closest('[data-k]'),c=e.target.closest('[data-t]');
+  if(mv==='pick'){if(b){mv=b.dataset.k;teams()}return}
+  if(mv){if(c){mark();S.teams.forEach(t=>t.m=t.m.filter(k=>k!==mv));S.teams[+c.dataset.t].m.push(mv);S.teams[+c.dataset.t].m.sort();mv=null;save();draw()}return}
+  if(b){mark();const k=b.dataset.k;S.off[k]?delete S.off[k]:S.off[k]=1;save();draw();$('tg').querySelector(`[data-k="${CSS.escape(k)}"]`)?.focus()}
+};
+$('tg').oninput=e=>{if(/^tn\d/.test(e.target.id)){S.teams[+e.target.id.slice(2)].n=e.target.value.trim()||'Team '+(+e.target.id.slice(2)+1);save();towers()}};
+function reshuffle(n){mark();const o=S.off,k=S.teams.map(t=>t.n);S={...fresh(n,undefined,k),off:o};mv=null;save();sfx.gold();confetti(40);draw()}
+$('bShuf').onclick=()=>reshuffle(S.teams.length);$('nT').onchange=e=>reshuffle(+e.target.value);
+$('bMove').onclick=()=>{mv=mv?null:'pick';teams()};
+$('bStart').onclick=()=>{if(!S.on){mark();S.on=true;S.turn=Math.floor(Math.random()*S.teams.length);if(!here(S.turn).length)next();sfx.gold();confetti()}go('Board')};
+$('bTeams').onclick=()=>go('Teams');$('bBoard').onclick=()=>S.on?go('Board'):$('bStart').click();$('bMarks').onclick=()=>go('Marks');
+$('bUndo').onclick=()=>{const h=hist.pop();if(!h)return;clearInterval(clock);clearInterval(spinT);S=JSON.parse(h);save();draw();note('Last action undone.')};
+$('bSound').onclick=()=>{snd=!snd;$('bSound').textContent=snd?'Sound on':'Sound off';$('bSound').setAttribute('aria-pressed',snd)};
+$('bFull').onclick=()=>{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();p?.catch?.(()=>note('Full screen is blocked here. Open the page in its own tab or press F11.'))};
+$('bNew').onclick=()=>ask('Start a new game?','Scores go back to zero and teams stay the same. Download the marks first.','New game',()=>{mark();const f=fresh(S.teams.length),o=S;S={...f,teams:o.teams.map(t=>({...t,s:0,fire:0,pw:{dbl:1,half:1,time:1}})),off:o.off};go('Teams')});
+const file=sep=>rows().map(r=>r.map(c=>{c=String(c);if(/^[=+@-]/.test(c)&&isNaN(c))c="'"+c;return sep===','?'"'+c.replace(/"/g,'""')+'"':c}).join(sep)).join('\n');
+$('bCsv').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+file(',')],{type:'text/csv'}));a.download='Java game marks '+localDay()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+$('bCopy').onclick=async()=>{try{await navigator.clipboard.writeText(file('\t'));note('Marks copied. Paste them into your sheet.')}catch{note('Copying was blocked in this browser.')}};
+draw();if(S.cur&&/ask$/.test(S.cur.ph)){run(Qat(S.cur.i).c?60:30)}
+}
+</script>
+</body>
+</html>
