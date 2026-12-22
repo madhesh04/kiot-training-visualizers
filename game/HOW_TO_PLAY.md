@@ -120,4 +120,4 @@ All questions are in [`questions.js`](questions.js), six per topic from easy to 
 
 ## Putting it online
 
-The game is plain HTML with no build step. Merge the branch into `main` and deploy the repository as usual. It appears at `/game/`. It is not linked from the site's home page, so share the address only when you want to.
+The game is plain HTML with no build step. Pushing to `main` puts it on the site at `/game/`. It is linked from the **Class Games** section of the home page.

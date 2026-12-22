@@ -470,6 +470,9 @@ html[data-theme="light"] .predict .q::before{color:#b45309}
   <div class="track">📝 <b>Weekly Assessments</b><span class="bar"></span><span class="muted mono">Questions &amp; solutions</span></div>
   <div class="days" id="aTrack"></div>
 
+  <div class="track">🎮 <b>Class Games</b><span class="bar"></span><span class="muted mono">Team quiz</span></div>
+  <div class="days" id="gTrack"></div>
+
   <footer>Built for the KIOT Salem C &amp; Java training (Dec 2026) · Trainer: Madhesh P · iamneo<br>
     Tip: use <kbd>←</kbd> <kbd>→</kbd> to step through the animation on screen.</footer>
 </main>
@@ -744,6 +747,16 @@ document.getElementById("aTrack").innerHTML = ASSESS.map(x=>`<div class="day liv
     <div class="s"><b>QS</b><span>${x.paper}</span></div>
     <div class="s"><b>TOP</b><span>${x.topics}</span></div>
     <div class="links"><a class="btn sm primary" href="${x.path}">Open ▶</a></div></div>`).join("");
+/* class games: projector quizzes run by the trainer */
+const GAMES = [
+  {n:1, title:"Java Monster League", when:"Days 10 & 13 · OOPs to Polymorphism", play:"Teams · 36 questions · steals · power-ups · final wager", topics:"classes, constructors, encapsulation, inheritance, polymorphism, bug hunt", path:"game/", guide:"https://github.com/madhesh04/kiot-training-visualizers/blob/main/game/HOW_TO_PLAY.md"},
+];
+document.getElementById("gTrack").innerHTML = GAMES.map(x=>`<div class="day live rv"><span class="st live">● Live</span><div class="d">GAME ${String(x.n).padStart(2,"0")}</div>
+    <h3>${x.title}</h3>
+    <div class="s"><b>ON</b><span>${x.when}</span></div>
+    <div class="s"><b>HOW</b><span>${x.play}</span></div>
+    <div class="s"><b>TOP</b><span>${x.topics}</span></div>
+    <div class="links"><a class="btn sm primary" href="${x.path}">Play ▶</a><a class="btn sm" href="${x.guide}">Guide</a></div></div>`).join("");
 </script>
 </body>
 </html>
