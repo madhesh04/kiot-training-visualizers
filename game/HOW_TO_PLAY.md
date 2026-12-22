@@ -1,8 +1,8 @@
-# Java monster league: how to run the game
+# Java Hero League: how to run the game
 
-A team quiz for the projector, covering classes and objects, constructors, encapsulation, inheritance and polymorphism. The trainer runs everything from one computer. Students need only paper for the final question.
+A comic-book team quiz for the projector. Each team fights with its own hero. It covers classes and objects, constructors, encapsulation, inheritance and polymorphism. The trainer runs everything from one computer. Students need only paper for the final question.
 
-**Allow 45 to 60 minutes.** You do not have to clear the board: start the final wager whenever time is nearly up.
+**Allow 45 to 60 minutes.** You do not have to clear the board: start the final showdown whenever time is nearly up.
 
 ## Before class
 
@@ -29,7 +29,19 @@ Put stronger students first. The game deals students out in that order, so every
 
 ## 2. Check the teams
 
-![Teams screen](screenshots/01-teams.png)
+![Hero line-up and teams](screenshots/01-heroes.png)
+
+| Team | Hero | Power (a Java idea) |
+|---|---|---|
+| Heap Heroes | Heap Titan | Stores every object made with new |
+| Static Strikers | Miss Constant | One copy, shared by all objects |
+| Super Callers | Loudhail | Calls the parent with super |
+| Final Bosses | The Final Word | Cannot be overridden |
+| Private Eyes | Agent Getter | Private data, public getters |
+| Override Outlaws | Rewrite | Changes what a method does |
+| Constructor Crew | Foreman New | Builds each object right |
+| Object Ninjas | Instance | Each object keeps its own values |
+| Byte Bandits | Bitsy | Turns code into bytecode |
 
 | To do this | Do this |
 |---|---|
@@ -39,13 +51,13 @@ Put stronger students first. The game deals students out in that order, so every
 | Mix the teams again | Press **Shuffle teams** |
 | Move one student | Press **Move a student**, tap the name, then tap the new team |
 
-Shuffling and changing the number of teams are locked once the game starts. Press **Start the game** and a random team goes first.
+Shuffling and changing the number of teams are locked once the game starts. Press **Start the battle** and a random team goes first.
 
-## 3. Pick a tile
+## 3. Pick a mission
 
 ![Question board](screenshots/03-board.png)
 
-The team named above the board picks a topic and a value. Higher values are harder. Four tiles are secretly **golden** and count double.
+The team named above the board picks a topic and a value. Higher values are harder. Four missions are secretly **golden** and count double. The **Power levels** panel shows every team's score.
 
 ## 4. Ask the question
 
@@ -54,35 +66,35 @@ The team named above the board picks a topic and a value. Higher values are hard
 - The game spins and picks who answers. It favours students who have answered least. Press **Pick someone else** if needed.
 - The clock gives 60 seconds for code questions and 30 for the rest. **Stop the clock** pauses it.
 - Click the option the student says, or press **A, B, C or D** on the keyboard.
-- When time runs out, the game waits for you. Take an answer or press **No answer**.
+- When time runs out, a "Time out!" blast appears and the game waits for you. Take an answer or press **No answer**.
 
 Each team can use each power-up once per game:
 
 | Power-up | What it does |
 |---|---|
 | **Double or lose** | Doubles the points. A wrong answer loses the tile's normal value |
-| **Remove two** | Crosses out two wrong options |
-| **30 more seconds** | Adds 30 seconds |
+| **X-ray: remove two** | Crosses out two wrong options |
+| **Freeze: 30 seconds** | Adds 30 seconds |
 
 ## 5. Correct answer
 
-![Correct answer](screenshots/05-correct.png)
+![Compiled blast](screenshots/05-compiled-blast.png)
 
-The team gets the points and the explanation appears. If the student explains the answer well, press the **+5** button. Then press **Next team**.
+The hero leaps, a "Compiled!" blast lands, the team gets the points and the explanation appears. If the student explains the answer well, press the **+5** button. Then press **Next mission**.
 
-A team that answers correctly on two or more of its turns in a row is **on fire** and gets 10 extra points each time.
+A team that answers correctly on two or more of its turns in a row gets a **power surge**: 10 extra points each time.
 
 ## 6. Wrong answer: steal
 
 ![Steal screen](screenshots/06-steal.png)
 
-Tap the first team to raise a hand. They get 20 seconds, and a correct steal earns half the points. If nobody wants it, press **No steal, show answer**. The turn order does not change after a steal.
+The screen shakes with a "Syntax error!" blast. Tap the first team to raise a hand and their hero jumps in. They get 20 seconds, and a correct steal earns half the points. If nobody wants it, press **No steal, show answer**. The turn order does not change after a steal.
 
-## 7. Final wager
+## 7. Final showdown
 
-![Final wager](screenshots/07-wager.png)
+![Final showdown](screenshots/07-wager.png)
 
-1. Press **Final wager** on the board.
+1. Press **Final showdown** on the board.
 2. Enter each team's bet, up to its full score.
 3. Press **Show the question**. Teams write one letter on paper and hold it up together.
 4. Press **Reveal the answer**, tick every team that got it right, then press **Go to the podium**.
@@ -101,17 +113,18 @@ Teams that were right win their bet. The others lose it.
 - **Copy for Sheets** copies the same table so you can paste it.
 - **New game** resets the scores and keeps the teams. Download the marks first.
 
-**Own points** are what the student earned by answering, plus any explanation bonus. **Team score** also includes hot streaks, the final wager and your adjustments. The board has 36 questions, so in a large class some students will not get a turn. Treat the marks as a bonus, not a test score.
+**Own points** are what the student earned by answering, plus any explanation bonus. **Team score** also includes power surges, the final showdown and your adjustments. The board has 36 questions, so in a large class some students will not get a turn. Treat the marks as a bonus, not a test score.
 
 ## Fixing problems
 
 | Problem | Fix |
 |---|---|
 | Clicked the wrong thing | Press **Undo**. It works during a question too |
-| Need to correct a score | Tap that team's tower, then +5, +10, -5 or -10 |
-| Wrong team's turn | Tap the right team's tower, then **Make it their turn** |
+| Need to correct a score | Tap that team in **Power levels**, then +5, +10, -5 or -10 |
+| Wrong team's turn | Tap the right team in **Power levels**, then **Make it their turn** |
 | Page was closed or refreshed | Open it again in the same browser. The game continues |
 | Names are missing on another computer | Load the class list there. Nothing is shared between computers |
+| The effects do not move | The computer has "reduce motion" or "animation effects off" set. Turn animations on in its display settings |
 | No sound | Check the **Sound on** button and the computer volume |
 
 ## Changing the questions
