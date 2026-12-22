@@ -44,10 +44,11 @@ button.go{background:var(--red);font-family:var(--fun);font-weight:400;font-size
 .tw .mon{position:absolute;left:calc(50% - 6px);bottom:38px;height:calc(100% - 38px - clamp(74px,6.6vw,94px));width:auto;transform:translateX(-50%)}
 .tw .nm{position:absolute;left:0;right:0;bottom:0;height:42px;padding-right:32px;display:grid;place-items:center;background:var(--ink);color:#fff;font:400 clamp(13px,1.4vw,21px)/1 var(--fun);letter-spacing:.4px;white-space:nowrap}
 .tw.turn{outline:5px solid #fff;outline-offset:-10px}
+body.busy #top button:not(#bSound):not(#bUndo){pointer-events:none;opacity:.6}
 @media(max-width:820px){.tw h3,.tw .nm{display:none}.tw .mon{bottom:0;height:88%}#towers{height:130px;padding-right:18px}}
 </style>
 <div id="top" class="rays"><div class="bar"><h1>Java Hero League</h1>
-<button id="bTeams">Heroes</button><button id="bBoard">Board</button><button id="bPicker">Name picker</button><button id="bMarks">Marks</button>
+<button id="bTeams">Heroes</button><button id="bBoard">Board</button><button id="bPicker">Spin the wheel</button><button id="bMarks">Marks</button>
 <button id="bUndo">Undo</button><button id="bSound" aria-pressed="true">Sound on</button><button id="bFull">Full screen</button></div>
 <div id="towers"></div></div>
 <div id="note" role="status" hidden style="background:#fff;border-bottom:5px solid var(--ink);padding:8px max(2vw,16px)"></div>
@@ -65,14 +66,15 @@ button.go{background:var(--red);font-family:var(--fun);font-weight:400;font-size
 .st button{border-width:3px;padding:2px 9px;font-size:16px;box-shadow:none}
 .st button small{font-size:14px;margin-left:5px}
 .st button.off{background:#16110d2e;text-decoration:line-through}
+#tray{background:#fff;border:5px solid var(--ink);box-shadow:6px 6px 0 var(--ink);padding:14px 16px;margin-top:16px}#tray h3{font-size:27px;margin-right:auto}.tc.act{outline:7px solid var(--red);outline-offset:2px}.tc.pool{cursor:pointer}
 .st button.sel{background:var(--red)}
 </style>
 <section class="v" id="vTeams">
 <div class="bar"><h2 style="margin-right:auto">Meet the squads</h2>
-<label class="bar" style="gap:6px">Teams <select id="nT" style="min-height:44px;border:4px solid var(--ink);padding:4px 10px;background:#fff"><option>5</option><option>6</option><option>7</option><option>8</option><option selected>9</option></select></label>
-<button id="bList">Class list</button><button id="bShuf">Shuffle teams</button><button id="bMove" aria-pressed="false">Move a student</button><button class="go" id="bStart">Start the battle</button></div>
+<label class="bar" style="gap:6px">Teams <select id="nT" style="min-height:44px;border:4px solid var(--ink);padding:4px 10px;background:#fff"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option selected>9</option></select></label>
+<button id="bList">Class list</button><button id="bShuf">Shuffle teams</button><button id="bCus" aria-pressed="false">Custom teams</button><button id="bMove" aria-pressed="false">Move a student</button><button class="go" id="bStart">Start the battle</button></div>
 <p id="tHelp" style="margin:8px 0 0;font-size:18px"></p>
-<div id="tg"></div>
+<div id="tray" hidden></div><div id="tg"></div>
 </section>
 
 <style>
@@ -107,22 +109,27 @@ button.go{background:var(--red);font-family:var(--fun);font-weight:400;font-size
 </section>
 
 <style>
-#pk{--sky:#ff2e88;--sky2:#ff6fae;border-bottom:6px solid var(--ink);display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);align-items:end;gap:10px;padding:0 max(2vw,16px);min-height:clamp(330px,56vh,520px)}
-#pk .mon{width:100%;height:auto;max-height:48vh}
-#pk .c{align-self:center;display:grid;justify-items:center;gap:16px;padding:18px 0;text-align:center}
-#pk .n{position:relative;width:min(100%,820px);min-height:clamp(210px,36vh,340px);display:grid;place-items:center;align-content:center;padding:30px 13%}
+#pk{--sky:#5a2bd0;--sky2:#6f43e0;border-bottom:6px solid var(--ink);display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:clamp(14px,3vw,54px);padding:16px max(2vw,16px)}
+#pk .wb{position:relative;width:min(74vh,48vw,680px);aspect-ratio:1}
+#whl,#whl svg{display:block;width:100%;height:100%}#whl{filter:drop-shadow(0 9px 0 #16110d88)}#whl svg{will-change:transform;font-family:"Comic Neue","Comic Sans MS",sans-serif;font-weight:700}
+#pk .ptr{position:absolute;right:calc(clamp(46px,5vw,72px)*-.62);top:50%;width:clamp(46px,5vw,72px);margin-top:calc(clamp(46px,5vw,72px)*-.43);transform-origin:90% 50%;transition:transform .07s}
+#pkGo{position:absolute;left:50%;top:50%;width:25%;aspect-ratio:1;margin:-12.5%;border:6px solid var(--ink);border-radius:50%;background:var(--red);color:#fff;padding:0;font:400 clamp(21px,2.9vw,42px)/1 var(--fun);letter-spacing:1px;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill}
+#pkGo:hover:enabled{transform:scale(1.08)}#pkGo:active:enabled{transform:scale(.94)}#pkGo:disabled{opacity:1}
+#pk .c{display:grid;justify-items:center;gap:14px;text-align:center}
+#pk select{min-height:46px;border:4px solid var(--ink);padding:4px 10px;background:#fff;color:var(--ink);max-width:100%}
+#pk .n{position:relative;width:min(100%,760px);min-height:clamp(210px,40vh,360px);display:grid;place-items:center;align-content:center;padding:30px 14%}
 #pk .n svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-#pk .n b{position:relative;font:700 clamp(32px,5vw,74px)/1.04 "Comic Neue","Comic Sans MS",sans-serif;overflow-wrap:anywhere}
-#pk .n span{position:relative;font-size:clamp(18px,1.7vw,26px)}
-#pk .n.hit{animation:pop .5s cubic-bezier(.2,1.4,.4,1)}@keyframes pop{0%{transform:scale(.5) rotate(-9deg)}60%{transform:scale(1.1) rotate(3deg)}}
-#pk .go{font-size:32px;min-height:62px;padding:4px 32px}
-#pkL{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#pkL span{border:3px solid var(--ink);background:#fff;padding:3px 11px;font-size:17px}
-@media(max-width:760px){#pk{grid-template-columns:minmax(0,1fr)}#pk>.mon{display:none}#pk .n{padding-inline:16%}}
+#pk .n b{position:relative;font:700 clamp(28px,4vw,62px)/1.04 "Comic Neue","Comic Sans MS",sans-serif;overflow-wrap:anywhere}
+#pk .n span{position:relative;font-size:clamp(17px,1.6vw,24px)}
+#pk .n.hit{animation:pop .55s cubic-bezier(.2,1.4,.4,1)}@keyframes pop{0%{transform:scale(.4) rotate(-12deg)}60%{transform:scale(1.14) rotate(4deg)}}
+#pk .dn{background:#fff;border:4px solid var(--ink);padding:9px 16px}
+#pkL{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#pkL button{border-width:3px;padding:3px 11px;box-shadow:none}#pkL .off{background:#16110d2e;text-decoration:line-through}
+@media(max-width:820px){#pk{grid-template-columns:minmax(0,1fr);justify-items:center}#pk .wb{width:min(86vw,560px)}#pk .ptr{right:-14px}#pk .n{min-height:170px}}
 </style>
 <section id="vPicker" hidden>
 <div id="pk" class="rays"></div>
 <div class="v"><div class="bar"><h2 id="pkC" style="margin-right:auto"></h2><button id="pkR">Start over</button></div>
-<p style="margin:6px 0 0">Teams are not used here. Points go to the student only and appear in Marks. Absent students are skipped.</p>
+<p id="pkT" style="margin:6px 0 0"></p><p style="margin:2px 0 0">Tap a name to choose it yourself. Student points go to that student only and appear in Marks.</p>
 <div id="pkL"></div></div>
 </section>
 
@@ -142,7 +149,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 <section id="vMarks" hidden>
 <div id="pod" class="rays"></div>
 <div class="v"><div class="bar"><h2 style="margin-right:auto">Hero marks</h2><button id="bCsv" class="go">Download CSV</button><button id="bCopy">Copy for Sheets</button><button id="bNew">New game</button></div>
-<p style="margin:8px 0 0">Own points come from questions the student answered, plus 5 for a good explanation and any name picker points.</p>
+<p style="margin:8px 0 0">Own points come from questions the student answered, plus 5 for a good explanation and any wheel points.</p>
 <div style="overflow-x:auto"><table id="mt"></table></div></div>
 </section>
 
@@ -257,9 +264,42 @@ const stat=k=>S.st[k]||(S.st[k]={a:0,c:0,p:0});
 const Qat=i=>CATS[Math.floor(i/6)].qs[i%6];
 
 // ---- Sound and confetti
-let ac=null,snd=true;
-function beep(notes,type='triangle'){if(!snd)return;try{ac=ac||new AudioContext();ac.resume?.();let t=ac.currentTime;notes.forEach(([f,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d);t+=d*.75})}catch{}}
-const sfx={ok:()=>beep([[523,.14],[659,.14],[784,.14],[1047,.4]]),bad:()=>beep([[220,.2],[165,.45]],'sawtooth'),pick:()=>beep([[440,.08],[660,.12]]),tick:()=>beep([[880,.06]],'square'),gold:()=>beep([[659,.1],[784,.1],[988,.1],[1319,.1],[1568,.5]]),spin:()=>beep([[600,.04]],'square')};
+// ---- Sound: every effect is made here, no audio files
+let ac=null,out=null,snd=true,live=[];
+function au(){
+  if(!ac){ac=new AudioContext();const g=ac.createGain(),c=ac.createDynamicsCompressor();g.gain.value=.8;c.threshold.value=-16;c.ratio.value=8;g.connect(c).connect(ac.destination);out=g;
+    const b=ac.createBuffer(1,ac.sampleRate,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;au.n=b}
+  ac.resume?.();return ac.currentTime+.01;
+}
+function env(g,t,d,v,at){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+at);g.gain.exponentialRampToValueAtTime(.0001,t+d)}
+function tone(t,f,d,o={}){const s=ac.createOscillator(),g=ac.createGain();s.type=o.w||'triangle';s.frequency.setValueAtTime(f,t);if(o.to)s.frequency.exponentialRampToValueAtTime(o.to,t+d);env(g,t,d,o.v||.2,o.at||.008);
+  if(o.lp){const l=ac.createBiquadFilter();l.type='lowpass';l.frequency.value=o.lp;s.connect(l).connect(g)}else s.connect(g);g.connect(o.bus||out);s.start(t);s.stop(t+d+.03)}
+function hiss(t,d,o={}){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=au.n;s.loop=true;f.type=o.k||'bandpass';f.Q.value=o.q||1;f.frequency.setValueAtTime(o.f||1500,t);if(o.to)f.frequency.exponentialRampToValueAtTime(o.to,t+d);env(g,t,d,o.v||.2,o.at||.004);s.connect(f).connect(g).connect(o.bus||out);s.start(t,Math.random()*.9);s.stop(t+d+.03)}
+const kick=(t,v=.7)=>{tone(t,150,.32,{to:42,v,w:'sine'});hiss(t,.04,{f:3000,v:v*.3})};
+const brass=(t,fs,d,v=.09)=>fs.forEach(f=>{tone(t,f,d,{w:'sawtooth',v,at:.03,lp:2600});tone(t,f*1.006,d,{w:'sawtooth',v:v*.7,at:.03,lp:2200})});
+const crash=(t,v=.22)=>{hiss(t,1.5,{k:'highpass',f:5200,v});hiss(t,.5,{f:2400,q:.6,v:v*.7})};
+const cheer=(t,d,v=.05)=>{for(let i=0;i<d*42;i++)hiss(t+Math.random()*d,.05,{f:900+Math.random()*1700,q:1.4,v:v*(.5+Math.random())});hiss(t,d,{f:900,to:1500,q:.8,v:v*1.1,at:d*.3})};
+const play=f=>(...a)=>{if(!snd)return;try{f(au(),...a)}catch{}};
+function hush(){live.forEach(g=>{try{g.gain.cancelScheduledValues(0);g.gain.setValueAtTime(0,ac.currentTime);g.disconnect()}catch{}});live=[]}
+const sfx={
+  pick:play(t=>{hiss(t,.28,{f:500,to:5200,q:1.1,v:.9,at:.12});kick(t+.2,.5);tone(t+.2,520,.12,{w:'square',v:.26});tone(t+.3,780,.24,{w:'square',v:.3})}),
+  ok:play(t=>{kick(t);[[523,659,784],[523,659,784],[523,659,784]].forEach((c,i)=>brass(t+i*.11,c,.1));brass(t+.36,[523,659,784,1047],.85,.1);kick(t+.36);crash(t+.36);cheer(t+.4,1.5)}),
+  bad:play(t=>{hiss(t,.22,{f:300,q:.7,v:.4});kick(t,.8);[311,294,277].forEach((f,i)=>brass(t+.12+i*.2,[f,f/2],.2,.15));brass(t+.72,[247,123],.75,.16);tone(t+.72,247,.75,{to:196,w:'sawtooth',v:.07,lp:1500})}),
+  tick:play((t,n=5)=>{if(n<=5){tone(t,900+(5-n)*120,.09,{w:'square',v:.12});kick(t,.5);kick(t+.2,.35)}else{kick(t,.38);kick(t+.18,.24)}}),
+  gold:play(t=>{[659,784,988,1319,1568,1976].forEach((f,i)=>tone(t+i*.075,f,.4,{v:.13}));brass(t+.45,[523,659,784,988],.9,.07);crash(t+.45,.16)}),
+  spin:play(t=>{tone(t,1250,.05,{w:'square',v:.35,at:.002});hiss(t,.035,{f:3600,q:.8,v:.7,at:.001})}),
+  click:play((t,p=0)=>{tone(t,1500-700*p,.05,{w:'square',v:.32+.3*p,at:.002});tone(t,420-120*p,.06,{v:.4+.3*p,at:.002});hiss(t,.035,{f:3400-1500*p,q:.8,v:.7+.5*p,at:.001})}),
+  whirl:play((t,d)=>{const b=ac.createGain();b.connect(out);live.push(b);
+    hiss(t,.7,{f:400,to:4200,q:1.2,v:.26,at:.25,bus:b});
+    tone(t,98,d,{to:392,w:'sawtooth',v:.06,at:d*.8,lp:900,bus:b});tone(t,147,d,{to:588,w:'triangle',v:.05,at:d*.8,bus:b});
+    for(let x=0,i=0;x<d-.05;i++){const p=x/d;hiss(t+x,.07,{f:230+p*140,q:.9,v:.05+.3*p*p*(i%2?.7:1),bus:b});x+=.085-.04*p}
+    for(let x=0;x<d-.3;x+=x<d*.55?.6:.3)tone(t+x,95,.22,{to:46,w:'sine',v:.38,bus:b})}),
+  land:play(t=>{kick(t,.9);crash(t,.28);brass(t,[392,523,659],.14,.1);brass(t+.17,[392,523,659],.12,.1);brass(t+.32,[523,659,784,1047],1.2,.11);kick(t+.32,.8);[1047,1319,1568,2093].forEach((f,i)=>tone(t+.4+i*.07,f,.5,{v:.09}));cheer(t+.35,2.1,.06)}),
+  next:play(t=>{hiss(t,.25,{f:700,to:4800,q:1.4,v:.26,at:.1});kick(t+.22);brass(t+.22,[392,494,587],.13,.09);brass(t+.38,[523,659,784],.42,.09)}),
+  power:play(t=>{tone(t,180,.45,{to:1400,w:'sawtooth',v:.12,lp:3000});hiss(t,.45,{f:600,to:6000,q:2,v:.2,at:.3});tone(t+.45,1568,.35,{v:.16});crash(t+.45,.12)}),
+  final:play(t=>{for(let i=0;i<14;i++)kick(t+i*.07,.15+i*.03);[0,.3,.6].forEach((x,i)=>brass(t+1+x,[[262,330,392],[294,370,440],[330,415,494]][i],.26,.1));brass(t+1.95,[392,523,659,784],1.5,.11);kick(t+1.95,.9);crash(t+1.95,.3)}),
+  win:play(t=>{[[523,659,784],[523,659,784],[587,740,880],[523,659,784],[698,880,1047],[784,988,1175]].forEach((c,i)=>brass(t+[0,.18,.36,.62,.8,1.06][i],c,i>4?1.7:.2,.1));[0,.36,.8,1.06].forEach(x=>kick(t+x,.8));crash(t+1.06,.32);cheer(t+.8,3.4,.08)})
+};
 function confetti(n=70){if(still)return;for(let i=0;i<n;i++){const e=document.createElement('i');e.className='cf';e.style.cssText=`left:${Math.random()*100}vw;background:${['#1fb6e0','#ff2e88','#ffffff','#5a2bd0','#ff7a1a'][i%5]};--x:${Math.random()*240-120}px;animation-delay:${Math.random()*.6}s`;document.body.append(e);setTimeout(()=>e.remove(),3200)}}
 
 // ---- Comic blast
@@ -287,19 +327,29 @@ function towers(){
 }
 let mv=null; // null | 'pick' | roll number
 function teams(){
-  $('nT').value=S.teams.length;$('nT').disabled=S.on;$('bShuf').disabled=S.on;$('bList').disabled=S.on;$('bStart').textContent=S.on?'Back to the board':'Start the battle';
+  const P=S.pool;$('bCus').hidden=!!S.on;$('bCus').textContent=P?'Back to random teams':'Custom teams';$('bMove').hidden=$('bShuf').hidden=!!P;$('bStart').hidden=!!P;$('tray').hidden=!P;
+  if(P)$('tray').innerHTML=`<div class="bar"><h3>${P.length?P.length+' students to place':'Everyone is placed'}</h3><button id="trF" ${P.length?'':'disabled'}>Place the rest randomly</button><button class="go" id="trD">Teams are ready</button></div><div class="st">${P.map(k=>`<button data-k="${esc(k)}">${esc(NAME[k])}<small>${esc(k.slice(-3))}</small></button>`).join('')}</div>`;
+  if(act>=S.teams.length)act=0;$('nT').value=S.teams.length;$('nT').disabled=S.on;$('bShuf').disabled=S.on;$('bList').disabled=S.on;$('bStart').textContent=S.on?'Back to the board':'Start the battle';
   $('bMove').textContent=mv?'Cancel move':'Move a student';$('bMove').setAttribute('aria-pressed',!!mv);
   const out=Object.keys(S.off).filter(k=>S.off[k]&&NAME[k]).length;
-  $('tHelp').textContent=mv==='pick'?'Tap the student you want to move.':mv?`Now tap the new team for ${NAME[mv]}.`:`Tap a name to mark a student absent. ${ROLL.length-out} playing, ${out} absent. Team names can be edited.${isSample()?' These are sample names: use Class list to load yours.':''}`;
-  $('tg').innerHTML=S.teams.map((t,i)=>`<div class="tc${mv&&mv!=='pick'?' tgt':''}" data-t="${i}" style="background:${TEAMS[i][1]}"><header><div class="pic">${mon(i)}</div><input id="tn${i}" value="${esc(t.n)}" maxlength="24" aria-label="Team name"></header><div class="st">${t.m.map(k=>`<button data-k="${esc(k)}" class="${S.off[k]?'off':''} ${mv===k?'sel':''}" aria-pressed="${!S.off[k]}">${esc(NAME[k])}<small>${esc(k.slice(-3))}</small></button>`).join('')}</div></div>`).join('');
+  $('tHelp').textContent=P?`Adding to ${S.teams[act].n}. Tap a name to add it, or tap another team card to switch. Tap a name in a team to take it out.`:mv==='pick'?'Tap the student you want to move.':mv?`Now tap the new team for ${NAME[mv]}.`:`Tap a name to mark a student absent. ${ROLL.length-out} playing, ${out} absent. Team names can be edited.${isSample()?' These are sample names: use Class list to load yours.':''}`;
+  $('tg').innerHTML=S.teams.map((t,i)=>`<div class="tc${mv&&mv!=='pick'?' tgt':''}${P?' pool'+(i===act?' act':''):''}" data-t="${i}" style="background:${TEAMS[i][1]}"><header><div class="pic">${mon(i)}</div><input id="tn${i}" value="${esc(t.n)}" maxlength="24" aria-label="Team name"></header><div class="st">${t.m.map(k=>`<button data-k="${esc(k)}" class="${S.off[k]?'off':''} ${mv===k?'sel':''}" aria-pressed="${!S.off[k]}">${esc(NAME[k])}<small>${esc(k.slice(-3))}</small></button>`).join('')}</div></div>`).join('');
 }
 function board(){
   const t=S.teams[S.turn],left=36-Object.keys(S.used).length;
   $('turn').innerHTML=`<div class="w"><div class="h">${mon(S.turn)}</div><div class="b"><svg viewBox="0 0 40 30" width="40" height="30" aria-hidden="true"><path d="M40 2L2 26 40 24" fill="#fff" stroke="#16110d" stroke-width="5" stroke-linejoin="round"/></svg><h2>${esc(t.n)}${left?', pick a mission!':', the board is clear!'}</h2>${TEAMS[S.turn][2]} is ready. ${left} missions left.</div><div class="bar"><button id="bSkip">Skip turn</button><button class="go" id="bFinal">${S.fin?'See the podium':'Final showdown'}</button></div></div>`;
   $('board').innerHTML=CATS.map(c=>`<h3>${esc(c.name)}</h3>`).join('')+PTS.map((p,r)=>CATS.map((c,k)=>{const i=k*6+r,u=S.used[i];return `<button data-q="${i}" style="${u===undefined?'background:'+TONE[r]+';':''}animation-delay:${(r+k)*.04}s" ${u!==undefined?'disabled':''} aria-label="${esc(c.name)} for ${p}">${u===undefined?p:u>=0?mon(u):''}</button>`}).join('')).join('');
-  $('bSkip').onclick=()=>{mark();next();save();draw()};$('bFinal').onclick=()=>S.fin?go('Marks',true):finalAsk();
+  $('bSkip').onclick=()=>{mark();next();save();draw();announce()};$('bFinal').onclick=()=>S.fin?go('Marks',true):finalAsk();
 }
-const next=()=>{for(let k=0;k<S.teams.length;k++){S.turn=(S.turn+1)%S.teams.length;if(here(S.turn).length)return}};
+// Turn order: each round every team plays once, in a fresh random order, and no team plays twice in a row
+const ready=()=>[...S.teams.keys()].filter(i=>here(i).length);
+function next(){
+  let b=(S.bag||ready().filter(i=>i!==S.turn)).filter(i=>S.teams[i]&&here(i).length);
+  if(!b.length){b=ready();S.bag=null;const o=b.filter(i=>i!==S.turn);const p=shuf(o.length?o:b)[0]??S.turn;S.bag=b.filter(i=>i!==p);S.turn=p;return}
+  const p=shuf(b)[0];S.bag=b.filter(i=>i!==p);S.turn=p;
+}
+function giveTurn(i){if(i===S.turn)return;S.bag=[...(S.bag||ready()).filter(x=>x!==i&&x!==S.turn),S.turn];S.turn=i}
+const announce=()=>{sfx.next();boom(esc(S.teams[S.turn].n).replace(' ','<br>'),TEAMS[S.turn][4])};
 function rows(){
   const h=[['Roll no.','Student','Team','Present','Questions answered','Correct','Own points','Team score']];
   return h.concat(ROLL.map(([k,n])=>{const i=S.teams.findIndex(t=>t.m.includes(k)),s=S.st[k]||{a:0,c:0,p:0};return [k,n,S.teams[i]?.n||'',S.off[k]?'No':'Yes',s.a,s.c,s.p,S.teams[i]?.s??0]}).sort((a,b)=>b[6]-a[6]||b[7]-a[7]||(a[0]<b[0]?-1:1)));
@@ -315,31 +365,109 @@ function draw(){
   towers();S.view==='Teams'?teams():S.view==='Board'?board():S.view==='Picker'?picker():marks();
   $('bUndo').disabled=!hist.length;$('q').hidden=!S.cur;if(S.cur)question();
 }
-function go(v,party){S.view=v;save();draw();scrollTo(0,0);if(party){confetti(140);sfx.gold()}}
+function go(v,party){document.querySelector('.boom')?.remove();S.view=v;save();draw();scrollTo(0,0);if(party){confetti(140);sfx.win()}}
 
-// ---- Name picker: one student from the whole class, no repeats until everyone has had a turn
-let roll=0;
+// ---- Spin the wheel: whole class, teams, one team, or your own list
+// The result is drawn first, then the wheel turns to it. Least-used teams go first, so chances stay equal but the order is random.
+let spinning=null,rot=0;
+const PAL=['#ffe100','#ff8fc0','#8fd3ff','#ff9a4d','#a5ead0','#c9bcff','#ffffff'];
+const W=()=>S.wh=S.wh||{src:'all',done:{s:S.picked||[],t:[],c:[]},ord:{},res:null,own:[]};
 const inClass=()=>ROLL.map(x=>x[0]).filter(k=>!S.off[k]);
+const teamOf=k=>S.teams.findIndex(t=>t.m.includes(k));
+const bin=()=>{const s=W().src;return s==='teams'?'t':s==='own'?'c':'s'};
+function names(){ // everyone who can be on this wheel
+  const w=W();
+  if(w.src==='teams')return S.teams.map((t,i)=>({id:'T'+i,n:t.n,sub:here(i).length+' players',g:i})).filter(x=>here(x.g).length);
+  if(w.src==='own')return w.own.map((n,i)=>({id:'C'+i,n,sub:'',g:i}));
+  const l=w.src==='all'?inClass():here(+w.src.slice(1));
+  return l.map(k=>({id:k,n:NAME[k],sub:'Roll no. '+k,g:teamOf(k)}));
+}
+function order(l){const w=W(),o=w.ord[w.src]||[],ids=l.map(x=>x.id);const keep=o.filter(i=>ids.includes(i));w.ord[w.src]=[...keep,...shuf(ids.filter(i=>!keep.includes(i)))];return w.ord[w.src].map(i=>l.find(x=>x.id===i))}
+const waiting=()=>{const w=W(),d=w.done[bin()];return names().filter(x=>!d.includes(x.id))};
+function onWheel(){const w=W(),l=waiting(),r=w.res&&names().find(x=>x.id===w.res.id);if(r&&!l.some(x=>x.id===r.id))l.push(r);return order(l.length?l:names())}
+function drawFrom(){ // random name from the teams that have had the fewest turns this round
+  const w=W(),b=bin();let l=waiting();
+  if(!l.length){const all=names().map(x=>x.id),last=w.res?.id;w.done[b]=w.done[b].filter(i=>!all.includes(i));w.ord={};l=names();if(l.length>1)l=l.filter(x=>x.id!==last);note('Everyone has had a turn. A new round starts.')}
+  if(w.src!=='all')return shuf(l)[0];
+  const used={};w.done.s.forEach(k=>{const g=teamOf(k);used[g]=(used[g]||0)+1});
+  const gs=[...new Set(l.map(x=>x.g))],lo=Math.min(...gs.map(g=>used[g]||0)),g=shuf(gs.filter(g=>(used[g]||0)===lo))[0];
+  return shuf(l.filter(x=>x.g===g))[0];
+}
+function wheelSvg(l){
+  const n=l.length,A=360/n,R=300,p=a=>[(R*Math.cos(a*Math.PI/180)).toFixed(2),(R*Math.sin(a*Math.PI/180)).toFixed(2)].join(' ');
+  return `<svg viewBox="-306 -306 612 612" aria-hidden="true">${l.map((x,i)=>{
+    const c=PAL[i===n-1&&n%7===1&&n>1?3:i%7],f=Math.min(n<13?34:23,R*A*Math.PI/180*.66,365/x.n.length);
+    return (n===1?`<circle r="${R}" fill="${c}" stroke="#16110d" stroke-width="4"/>`:`<path d="M0 0L${p((i-.5)*A)}A${R} ${R} 0 0 1 ${p((i+.5)*A)}z" fill="${c}" stroke="#16110d" stroke-width="${n>30?2.5:4}"/>`)+
+    `<text transform="rotate(${i*A}) translate(272 0)" text-anchor="end" dominant-baseline="central" font-size="${f.toFixed(1)}" fill="#16110d">${esc(x.n)}</text>`}).join('')}<circle r="${R}" fill="none" stroke="#16110d" stroke-width="10"/></svg>`;
+}
+const turnWheel=()=>{const e=$('whl')?.firstChild;if(e)e.style.transform=`rotate(${rot}deg)`};
 function picker(){
-  const p=S.pk,all=inClass(),got=(S.picked||[]).filter(k=>all.includes(k)),i=p?Math.max(0,S.teams.findIndex(t=>t.m.includes(p.k))):7;
-  $('pk').innerHTML=mon(i)+`<div class="c"><div class="n ${roll?'':'still'}"><svg viewBox="0 0 620 400" preserveAspectRatio="none" aria-hidden="true"><path d="${BLAST}" fill="${roll?'#1fb6e0':'#ffe100'}" stroke="#16110d" stroke-width="9" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><b id="pkN" aria-live="${roll?'off':'polite'}">${esc(p&&NAME[p.k]||'Who is next?')}</b><span id="pkS">${p&&!roll?'Roll no. '+esc(p.k):''}</span></div>
-   <div class="bar" style="justify-content:center"><button class="go" id="pkGo" ${roll||!all.length?'disabled':''}>${p?'Pick the next one':'Pick a student'}</button>${p&&!roll?(p.done?`<b style="background:#fff;border:4px solid #16110d;padding:9px 16px">${esc(p.done)}</b>`:`<button data-g="10" style="background:#4fe08a">Correct, +10</button><button data-g="5" style="background:#1fb6e0">Good try, +5</button><button data-g="0">No answer</button>`):''}</div></div>`;
-  $('pkC').textContent=`${got.length} of ${all.length} picked`;$('pkR').disabled=!got.length||!!roll;
-  $('pkL').innerHTML=got.slice(roll?1:0).map(k=>`<span>${esc(NAME[k])} ${esc(k.slice(-3))}</span>`).join('');
+  if(spinning)return;
+  const w=W();if(/^t\d/.test(w.src)&&!S.teams[+w.src.slice(1)])w.src='all';
+  const all=names(),l=all.length?onWheel():[],left=waiting(),r=w.res&&all.find(x=>x.id===w.res.id),n=l.length;
+  if(r)rot=-l.findIndex(x=>x.id===r.id)*360/n+(w.res.j||0)*360/n;
+  $('pk').innerHTML=`<div class="wb"><div id="whl">${n?wheelSvg(l):''}</div><svg class="ptr" viewBox="0 0 70 60" aria-hidden="true"><path d="M4 30L62 4V56z" fill="#ff3b1f" stroke="#16110d" stroke-width="7" stroke-linejoin="round"/></svg><button id="pkGo" ${n?'':'disabled'}>Spin!</button></div>
+  <div class="c"><div class="bar"><label class="bar" style="gap:8px;color:#fff;font-size:20px">Spin for <select id="pkSrc"><option value="all">Whole class</option><option value="teams">Teams</option>${S.teams.map((t,i)=>here(i).length?`<option value="t${i}">${esc(t.n)} only</option>`:'').join('')}<option value="own">My own list</option></select></label>${w.src==='own'?'<button id="pkOwn">Edit my list</button>':''}</div>
+  <div class="n"><svg viewBox="0 0 620 400" preserveAspectRatio="none" aria-hidden="true"><path d="${BLAST}" fill="#ffe100" stroke="#16110d" stroke-width="9" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><b id="pkN" aria-live="polite">${r?esc(r.n):n?'Who is next?':w.src==='own'?'Add your list':'No one here'}</b><span id="pkS">${r?esc(r.sub):''}</span></div>
+  <div class="bar" style="justify-content:center;min-height:52px">${!r?'':w.res.done?`<b class="dn">${esc(w.res.done)}</b>`:w.src==='own'?'':w.src==='teams'?`<button data-g="10" style="background:#4fe08a">Team +10</button><button data-g="5" style="background:#1fb6e0">Team +5</button>${S.on?'<button data-turn="1">Give them the board</button>':''}`:`<button data-g="10" style="background:#4fe08a">Correct, +10</button><button data-g="5" style="background:#1fb6e0">Good try, +5</button><button data-g="0">No answer</button>`}</div></div>`;
+  $('pkSrc').value=w.src;turnWheel();
+  $('pkC').textContent=`${all.length-left.length} of ${all.length} had a turn`;$('pkR').disabled=all.length===left.length;
+  $('pkT').textContent=w.src==='all'?'Every team gets the same number of turns, in random order. Nobody repeats until everyone has had one.':w.src==='own'?'Your list is saved in this browser. Points are not recorded for it.':'Nobody repeats until everyone on this wheel has had a turn.';
+  $('pkL').innerHTML=[...all].sort((a,b)=>a.n.localeCompare(b.n)).map(x=>{const d=!left.some(y=>y.id===x.id);return `<button data-id="${esc(x.id)}" class="${d?'off':''}">${esc(x.n)}${bin()==='s'?` <small>${esc(x.id.slice(-3))}</small>`:''}</button>`}).join('');
 }
-function pickOne(){
-  const all=inClass();if(!all.length||roll)return;
-  mark();let left=all.filter(k=>!(S.picked||[]).includes(k));
-  if(!left.length){S.picked=[];left=all.filter(k=>k!==S.pk?.k);if(!left.length)left=all;note('Everyone has had a turn. Starting a new round.')}
-  const k=shuf(left)[0];S.picked=[k,...(S.picked||[])];S.pk={k};save();
-  const land=()=>{roll=0;if(S.view!=='Picker')return;draw();$('pk').querySelector('.n').classList.add('hit');sfx.gold();confetti(50);$('pkGo').focus()};
-  if(still)return land();
-  let n=0;const step=()=>{const e=$('pkN');if(!roll)return;if(n++>20||S.view!=='Picker')return land();if(e)e.textContent=NAME[all[Math.floor(Math.random()*all.length)]];sfx.spin();roll=setTimeout(step,45+n*n*.55)};
-  roll=1;draw();step();
+function land(){
+  const x=spinning;spinning=null;if(!x)return;hush();
+  if(S.view!=='Picker')return;
+  document.body.classList.remove('busy');draw();$('pk').querySelector('.n').classList.add('hit');sfx.land();confetti(90);$('pkGo').focus({preventScroll:true});
 }
-$('pk').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.id==='pkGo')return pickOne();
-  if(b.dataset.g&&S.pk&&!S.pk.done){mark();const g=+b.dataset.g,s=stat(S.pk.k);s.a++;if(g===10)s.c++;s.p+=g;S.pk.done=g?'+'+g+' points added':'No points this time';g?sfx.ok():sfx.bad();if(g)confetti(40);save();draw()}};
-$('pkR').onclick=()=>{mark();S.picked=[];S.pk=null;save();draw()};
+function stopSpin(){if(!spinning)return;cancelAnimationFrame(spinning.f);spinning=null;document.body.classList.remove('busy');hush()}
+function take(x){const w=W(),b=bin();w.done[b]=[x.id,...w.done[b].filter(i=>i!==x.id)];w.res={id:x.id,j:(Math.random()-.5)*.7}}
+function spinWheel(){
+  if(spinning||!names().length)return;
+  mark();const w=W();
+  const x=drawFrom();w.res=null;const l=onWheel(),n=l.length,A=360/n,i=l.findIndex(y=>y.id===x.id);
+  $('whl').innerHTML=wheelSvg(l);take(x);save();
+  if(still){spinning={};return land()}
+  const from=((rot%360)+360)%360,aim=(-i+w.res.j)*A,D=5600+Math.random()*1400,to=aim+360*Math.ceil((from-aim)/360)+360*(6+Math.floor(Math.random()*3));
+  document.body.classList.add('busy');$('pkN').textContent='...';$('pkS').textContent='';$('pk').querySelectorAll('.c button,select').forEach(e=>e.disabled=true);$('pkGo').disabled=true;$('pkL').querySelectorAll('button').forEach(e=>e.disabled=true);$('pkR').disabled=true;
+  sfx.whirl(D/1000);let t0=0,seg=null,ptr=$('pk').querySelector('.ptr');const me=spinning={};
+  const step=t=>{if(spinning!==me)return;if(S.view!=='Picker')return stopSpin();t0=t0||t;const p=Math.min(1,(t-t0)/D),e=1-Math.pow(1-p,3.6);
+    rot=from+(to-from)*e;turnWheel();
+    const k=Math.round(-rot/A);if(k!==seg){if(seg!==null){sfx.click(p);ptr.style.transform='rotate(-16deg)';setTimeout(()=>ptr.style.transform='',45);const y=l[((k%n)+n)%n];if(y)$('pkN').textContent=y.n}seg=k}
+    if(p<1)me.f=requestAnimationFrame(step);else setTimeout(()=>spinning===me&&land(),260)};
+  me.f=requestAnimationFrame(step);
+}
+function ownList(){
+  dlg.style.maxWidth='';dlg.innerHTML=`<h2>My own list</h2><p>One name per line, up to 80. Use it for groups, topics, prizes or guests.</p><textarea id="ow" rows="10" aria-label="My own list" style="width:100%;border:4px solid #16110d;padding:10px"></textarea><div class="bar" style="margin-top:12px"><button class="go" id="owY">Use this list</button><button id="dN">Cancel</button></div>`;
+  $('ow').value=W().own.join('\n');dlg.showModal();$('dN').onclick=()=>dlg.close();
+  $('owY').onclick=()=>{mark();const w=W();w.own=$('ow').value.split(/\r?\n/).map(x=>x.trim().slice(0,40)).filter(Boolean).slice(0,80);w.done.c=[];w.ord={};w.res=null;w.src='own';dlg.close();save();draw()};
+}
+$('pk').onchange=e=>{if(e.target.id!=='pkSrc')return;mark();const w=W();w.src=e.target.value;w.res=null;rot=0;save();draw();if(w.src==='own'&&!w.own.length)ownList()};
+$('pk').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const w=W();
+  if(b.id==='pkGo')return spinWheel();if(b.id==='pkOwn')return ownList();if(!w.res)return;
+  if(b.dataset.turn){mark();giveTurn(+w.res.id.slice(1));return go('Board')}
+  if(b.dataset.g&&!w.res.done){mark();const g=+b.dataset.g;
+    if(w.src==='teams')S.teams[+w.res.id.slice(1)].s+=g;else{const s=stat(w.res.id);s.a++;if(g===10)s.c++;s.p+=g}
+    w.res.done=g?'+'+g+' points added':'No points this time';g===10?sfx.ok():g?sfx.pick():sfx.bad();if(g)confetti(40);save();draw()}};
+$('pkL').onclick=e=>{const b=e.target.closest('[data-id]');if(!b||b.disabled||spinning)return;const x=names().find(y=>y.id===b.dataset.id);if(!x)return;mark();take(x);save();spinning={};land();scrollTo({top:0,behavior:still?'auto':'smooth'})};
+$('pkR').onclick=()=>{mark();const w=W(),all=names().map(x=>x.id),b=bin();w.done[b]=w.done[b].filter(i=>!all.includes(i));w.res=null;w.ord={};save();draw()};
+
+// ---- Custom teams: tap a team, then tap the students to put in it
+let act=0;
+function customTeams(n=S.teams.length){
+  mark();const nm=S.teams.map(t=>t.n);S={...S,teams:Array.from({length:n},(_,i)=>({n:nm[i]||TEAMS[i][0],m:[],s:0,fire:0,pw:{dbl:1,half:1,time:1}})),pool:ROLL.map(x=>x[0])};
+  if(S.wh)S.wh={...S.wh,src:'all',done:{...S.wh.done,t:[]},ord:{},res:null};act=0;mv=null;save();draw();
+}
+function place(k){
+  mark();const at=teamOf(k);
+  if(at>=0){S.teams[at].m=S.teams[at].m.filter(x=>x!==k);S.pool.push(k);S.pool.sort()}
+  else{S.pool=S.pool.filter(x=>x!==k);S.teams[act].m.push(k);S.teams[act].m.sort()}
+  sfx.click(.2);save();draw();
+}
+function fillRest(){mark();for(const k of shuf(S.pool)){const lo=Math.min(...S.teams.map(t=>t.m.length));shuf(S.teams.filter(t=>t.m.length===lo))[0].m.push(k)}S.pool=[];S.teams.forEach(t=>t.m.sort());sfx.pick();save();draw()}
+$('tray').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k)return place(b.dataset.k);
+  if(b.id==='trF')return fillRest();if(b.id==='trD'){const c=S.teams.filter(t=>t.m.length).length;if(c<2)return note('Put students in at least two teams first.');mark();delete S.pool;S.teams=S.teams.filter(t=>t.m.length);sfx.gold();confetti(40);save();draw()}};
+$('bCus').onclick=()=>S.pool?reshuffle(S.teams.length):customTeams();
 
 // ---- Question round
 let clock=0,left=0,full=30,spinT=0;
@@ -353,7 +481,7 @@ function spin(){ // name roulette
   clearInterval(spinT);const e=$('whoN'),c=S.cur;if(!e||still||!c.by)return;const h=here(c.t);let n=0;
   spinT=setInterval(()=>{const x=$('whoN');if(!x||n++>14){clearInterval(spinT);if(x&&S.cur)x.textContent=NAME[S.cur.by];return}x.textContent=NAME[h[n%h.length]];sfx.spin()},80);
 }
-function run(s){clearInterval(clock);left=full=s;tm();clock=setInterval(()=>{left--;if(left<=5&&left>0)sfx.tick();if(left<=0){left=0;clearInterval(clock);sfx.bad();boom('Time out!','#5a2bd0',1)}tm()},1000)}
+function run(s){clearInterval(clock);left=full=s;tm();clock=setInterval(()=>{left--;if(left<=10&&left>0)sfx.tick(left);if(left<=0){left=0;clearInterval(clock);sfx.bad();boom('Time out!','#5a2bd0',1)}tm()},1000)}
 function tm(){const e=$('tm');if(!e)return;e.textContent=left;$('tb').classList.toggle('low',left<=10);$('tb').firstChild.style.width=100*left/full+'%'}
 const worth=c=>PTS[c.i%6]*(S.gold.includes(c.i)?2:1)*(c.dbl?2:1);
 function question(){
@@ -375,7 +503,7 @@ function question(){
   on('bU2',()=>$('bUndo').click());
   on('bShow',()=>{mark();c.ph='done';c.msg='The answer';S.used[c.i]=-1;save();draw()});
   on('bEx',()=>{mark();c.ex=true;stat(c.by).p+=5;S.teams[c.t].s+=5;sfx.ok();save();draw()});
-  on('bNext',()=>{mark();S.turn=c.first??c.t;S.cur=null;next();save();draw();if(Object.keys(S.used).length===36)note('Board cleared. Time for the final showdown.')});
+  on('bNext',()=>{mark();S.turn=c.first??c.t;S.cur=null;next();save();draw();if(Object.keys(S.used).length<36)announce();if(Object.keys(S.used).length===36)note('Board cleared. Time for the final showdown.')});
 }
 function answer(o){
   clearInterval(spinT);clearInterval(clock);mark();const c=S.cur,t=S.teams[c.t],steal=c.ph==='stealask',v=steal?worth(c)/2:worth(c);
@@ -395,7 +523,7 @@ $('q').onclick=e=>{
   const b=e.target.closest('button');if(!b||b.disabled||!S.cur)return;const c=S.cur,t=S.teams[c.t];
   if(b.dataset.o)answer(+b.dataset.o);
   else if(b.dataset.s){mark();c.t=+b.dataset.s;c.by=choose(c.t);c.ph='stealask';save();draw();spin();run(20)}
-  else if(b.dataset.p){mark();const p=b.dataset.p;t.pw[p]=0;if(p==='dbl')c.dbl=true;if(p==='half')c.out.push(...shuf([1,2,3].filter(x=>!c.out.includes(x))).slice(0,2));if(p==='time'){const l=left+30;run(l)}sfx.gold();save();draw()}
+  else if(b.dataset.p){mark();const p=b.dataset.p;t.pw[p]=0;if(p==='dbl')c.dbl=true;if(p==='half')c.out.push(...shuf([1,2,3].filter(x=>!c.out.includes(x))).slice(0,2));if(p==='time'){const l=left+30;run(l)}sfx.power();save();draw()}
 };
 addEventListener('keydown',e=>{const c=S.cur;if(!c||$('dlg').open||!/ask$/.test(c.ph)||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;const k='abcd'.indexOf(e.key.toLowerCase());if(k<0)return;const o=c.ord[k];if(!c.out.includes(o))answer(o)});
 
@@ -426,9 +554,9 @@ function finalAsk(){
   dlg.style.maxWidth='';dlg.showModal();$('fC').onclick=()=>dlg.close();
   $('fQ').onclick=()=>{
     const w=S.teams.map((t,i)=>Math.max(0,Math.min(t.s,Math.floor(+$('w'+i).value)||0)));
-    sfx.gold();dlg.style.maxWidth='min(94vw,1000px)';
+    sfx.final();dlg.style.maxWidth='min(94vw,1000px)';
     dlg.innerHTML=`<h2 class="qf">${esc(q.q)}</h2><pre>${esc(q.c)}</pre><div class="bar" style="margin:12px 0">${ord.map((o,k)=>`<b data-f="${o}" style="background:${OC[k]};border:4px solid #16110d;padding:10px 16px;font-size:20px">${'ABCD'[k]}. ${esc(q.o[o])}</b>`).join('')}</div><div id="fA"><p>Teams write one letter on paper and hold it up together.</p><button class="go" id="fR">Reveal the answer</button></div>`;
-    $('fR').onclick=()=>{
+    $('fR').onclick=()=>{sfx.land();
       dlg.querySelectorAll('[data-f]').forEach(e=>{if(e.dataset.f==='0'){e.style.background='#4fe08a'}else e.style.opacity=.35});
       $('fA').innerHTML=`<p>${esc(q.e)}</p><p><b>Tick every team that got it right.</b></p><div class="bar">${S.teams.map((t,i)=>`<label class="bar" style="gap:8px;min-height:44px;background:${TEAMS[i][1]};border:4px solid #16110d;padding:4px 14px"><input type="checkbox" id="c${i}" style="width:22px;height:22px">${esc(t.n)} (${w[i]})</label>`).join('')}</div><div class="bar" style="margin-top:14px"><button class="go" id="fD">Go to the podium</button></div>`;
       $('fD').onclick=()=>{mark();S.teams.forEach((t,i)=>t.s+=$('c'+i).checked?w[i]:-w[i]);S.fin=1;dlg.close();go('Marks',true)};
@@ -439,23 +567,24 @@ function finalAsk(){
 // ---- Buttons
 $('towers').onclick=$('power').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const i=+b.dataset.i;
   dlg.style.maxWidth='';dlg.innerHTML=`<h2>${esc(S.teams[i].n)}</h2><p>${S.teams[i].s} points, position ${rankOf(i)}</p><div class="bar">${[5,10,-5,-10].map(p=>`<button data-a="${p}">${p>0?'+':''}${p}</button>`).join('')}<button id="dT">Make it their turn</button><button id="dN">Close</button></div>`;dlg.showModal();
-  dlg.querySelectorAll('[data-a]').forEach(x=>x.onclick=()=>{mark();S.teams[i].s=Math.max(0,S.teams[i].s+ +x.dataset.a);dlg.close();save();draw()});$('dN').onclick=()=>dlg.close();$('dT').onclick=()=>{mark();S.turn=i;dlg.close();save();draw()}};
+  dlg.querySelectorAll('[data-a]').forEach(x=>x.onclick=()=>{mark();S.teams[i].s=Math.max(0,S.teams[i].s+ +x.dataset.a);dlg.close();save();draw()});$('dN').onclick=()=>dlg.close();$('dT').onclick=()=>{mark();giveTurn(i);dlg.close();save();draw()}};
 $('tg').onclick=e=>{
+  if(S.pool){const k=e.target.closest('[data-k]'),t=e.target.closest('[data-t]');if(k)return place(k.dataset.k);if(t&&act!==+t.dataset.t){act=+t.dataset.t;const f=e.target.closest('input')?.id;teams();if(f)$(f).focus()}return}
   const b=e.target.closest('[data-k]'),c=e.target.closest('[data-t]');
   if(mv==='pick'){if(b){mv=b.dataset.k;teams()}return}
   if(mv){if(c){mark();S.teams.forEach(t=>t.m=t.m.filter(k=>k!==mv));S.teams[+c.dataset.t].m.push(mv);S.teams[+c.dataset.t].m.sort();mv=null;save();draw()}return}
   if(b){mark();const k=b.dataset.k;S.off[k]?delete S.off[k]:S.off[k]=1;save();draw();$('tg').querySelector(`[data-k="${CSS.escape(k)}"]`)?.focus()}
 };
 $('tg').oninput=e=>{if(/^tn\d/.test(e.target.id)){S.teams[+e.target.id.slice(2)].n=e.target.value.trim()||'Team '+(+e.target.id.slice(2)+1);save();towers()}};
-function reshuffle(n){mark();const o=S.off,k=S.teams.map(t=>t.n);S={...fresh(n,undefined,k),off:o,st:S.st,picked:S.picked,pk:S.pk};mv=null;save();sfx.gold();confetti(40);draw()}
-$('bShuf').onclick=()=>reshuffle(S.teams.length);$('nT').onchange=e=>reshuffle(+e.target.value);
+function reshuffle(n){mark();const o=S.off,k=S.teams.map(t=>t.n);S={...fresh(n,undefined,k),off:o,st:S.st,wh:S.wh&&{...S.wh,src:'all',done:{...S.wh.done,t:[]},ord:{},res:null}};mv=null;save();sfx.gold();confetti(40);draw()}
+$('bShuf').onclick=()=>reshuffle(S.teams.length);$('nT').onchange=e=>S.pool?customTeams(+e.target.value):reshuffle(+e.target.value);
 $('bMove').onclick=()=>{mv=mv?null:'pick';teams()};
-$('bStart').onclick=()=>{if(!S.on){mark();S.on=true;S.turn=Math.floor(Math.random()*S.teams.length);if(!here(S.turn).length)next();sfx.gold();confetti()}go('Board')};
+$('bStart').onclick=()=>{if(!S.on){mark();const g=ready();if(g.length<2)return note('You need at least two teams with students.');S.on=true;delete S.pool;S.turn=shuf(g)[0];S.bag=g.filter(i=>i!==S.turn);confetti();go('Board');return announce()}go('Board')};
 $('bTeams').onclick=()=>go('Teams');$('bBoard').onclick=()=>S.on?go('Board'):$('bStart').click();$('bMarks').onclick=()=>go('Marks');$('bPicker').onclick=()=>go('Picker');
-$('bUndo').onclick=()=>{const h=hist.pop();if(!h)return;clearTimeout(roll);roll=0;clearInterval(clock);clearInterval(spinT);S=JSON.parse(h);save();draw();note('Last action undone.')};
-$('bSound').onclick=()=>{snd=!snd;$('bSound').textContent=snd?'Sound on':'Sound off';$('bSound').setAttribute('aria-pressed',snd)};
+$('bUndo').onclick=()=>{const h=hist.pop();if(!h)return;stopSpin();clearInterval(clock);clearInterval(spinT);S=JSON.parse(h);save();draw();note('Last action undone.')};
+$('bSound').onclick=()=>{snd=!snd;$('bSound').textContent=snd?'Sound on':'Sound off';$('bSound').setAttribute('aria-pressed',snd);snd?sfx.ok():hush()};
 $('bFull').onclick=()=>{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();p?.catch?.(()=>note('Full screen is blocked here. Open the page in its own tab or press F11.'))};
-$('bNew').onclick=()=>ask('Start a new game?','Scores go back to zero and teams stay the same. Download the marks first.','New game',()=>{mark();const f=fresh(S.teams.length),o=S;S={...f,teams:o.teams.map(t=>({...t,s:0,fire:0,pw:{dbl:1,half:1,time:1}})),off:o.off};go('Teams')});
+$('bNew').onclick=()=>ask('Start a new game?','Scores go back to zero and teams stay the same. Download the marks first.','New game',()=>{mark();const f=fresh(S.teams.length),o=S;S={...f,teams:o.teams.map(t=>({...t,s:0,fire:0,pw:{dbl:1,half:1,time:1}})),off:o.off,wh:{src:'all',done:{s:[],t:[],c:[]},ord:{},res:null,own:o.wh?.own||[]}};go('Teams')});
 const file=sep=>rows().map(r=>r.map(c=>{c=String(c);if(/^[=+@-]/.test(c)&&isNaN(c))c="'"+c;return sep===','?'"'+c.replace(/"/g,'""')+'"':c}).join(sep)).join('\n');
 $('bCsv').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+file(',')],{type:'text/csv'}));a.download='Java game marks '+localDay()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
 $('bCopy').onclick=async()=>{try{await navigator.clipboard.writeText(file('\t'));note('Marks copied. Paste them into your sheet.')}catch{note('Copying was blocked in this browser.')}};

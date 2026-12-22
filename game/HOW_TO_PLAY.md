@@ -47,11 +47,24 @@ Put stronger students first. The game deals students out in that order, so every
 |---|---|
 | Mark a student absent | Tap the name. Tap again to bring them back |
 | Rename a team | Type over the team name |
-| Change the number of teams | Use the **Teams** menu (5 to 9) |
+| Change the number of teams | Use the **Teams** menu (2 to 9) |
 | Mix the teams again | Press **Shuffle teams** |
 | Move one student | Press **Move a student**, tap the name, then tap the new team |
 
-Shuffling and changing the number of teams are locked once the game starts. Press **Start the battle** and a random team goes first.
+### Make your own teams
+
+![Custom teams](screenshots/12-custom-teams.png)
+
+1. Press **Custom teams** and choose how many teams you want (2 to 9).
+2. Tap a team card to select it, then tap the students to add. Tap a student in a team to take them out.
+3. Press **Place the rest randomly** if you want the game to finish the job.
+4. Press **Teams are ready**. Students you did not place stay out of the team game but are still on the wheel.
+
+**Back to random teams** undoes your choices and deals new teams.
+
+Custom teams, shuffling and changing the number of teams are locked once the game starts. Press **Start the battle** and a random team goes first.
+
+**Whose turn is it?** The game draws the order at random. In each round every team plays once, the order changes every round, and no team plays twice in a row. With 9 teams, each team gets exactly 4 missions.
 
 ## 3. Pick a mission
 
@@ -113,22 +126,30 @@ Teams that were right win their bet. The others lose it.
 - **Copy for Sheets** copies the same table so you can paste it.
 - **New game** resets the scores and keeps the teams. Download the marks first.
 
-**Own points** are what the student earned by answering, plus any explanation bonus and name picker points. **Team score** also includes power surges, the final showdown and your adjustments. The board has 36 questions, so in a large class some students will not get a turn. Treat the marks as a bonus, not a test score.
+**Own points** are what the student earned by answering, plus any explanation bonus and wheel points. **Team score** also includes power surges, the final showdown and your adjustments. The board has 36 questions, so in a large class some students will not get a turn. Treat the marks as a bonus, not a test score.
 
-## Name picker: choose one student
+## Spin the wheel
 
-![Name picker](screenshots/11-name-picker.png)
+![The wheel](screenshots/11-wheel.png)
 
-Use this when you want one student instead of a team, for revision or a quick question. You can open it at any time, even before a game starts.
+Use the wheel to choose a student, a team or anything else at random. You can open it at any time, even before a game starts.
 
-1. Press **Name picker** at the top, then **Pick a student**. The names spin and stop on one student.
-2. Ask your question.
-3. Press **Correct, +10**, **Good try, +5** or **No answer**.
-4. Press **Pick the next one**.
+1. Press **Spin the wheel** at the top.
+2. Choose who is on it under **Spin for**.
+3. Press **Spin!** and wait for it to stop.
+4. Give points, then spin again.
 
-- Nobody is picked twice until everyone present has had a turn. **Start over** clears the list sooner.
-- Absent students are skipped. Mark them on the **Heroes** screen.
-- Points go to the student's **Own points** in Marks. Team scores do not change.
+| Spin for | What it does |
+|---|---|
+| **Whole class** | Every student who is present. Each team gets the same number of turns, in random order |
+| **Teams** | Picks a team. You can give it points or, during a game, the next turn on the board |
+| **One team only** | Picks a student from that team |
+| **My own list** | Type any names or topics, one per line. Points are not recorded |
+
+- **To choose someone yourself,** tap their name in the list under the wheel.
+- Nobody repeats until everyone on the wheel has had a turn. **Start over** clears this sooner.
+- Absent students are left off. Mark them on the **Heroes** screen.
+- Student points go to **Own points** in Marks. Team scores do not change.
 - **New game** clears these points too, so download the marks first.
 
 ## Fixing problems
