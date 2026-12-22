@@ -113,7 +113,23 @@ Teams that were right win their bet. The others lose it.
 - **Copy for Sheets** copies the same table so you can paste it.
 - **New game** resets the scores and keeps the teams. Download the marks first.
 
-**Own points** are what the student earned by answering, plus any explanation bonus. **Team score** also includes power surges, the final showdown and your adjustments. The board has 36 questions, so in a large class some students will not get a turn. Treat the marks as a bonus, not a test score.
+**Own points** are what the student earned by answering, plus any explanation bonus and name picker points. **Team score** also includes power surges, the final showdown and your adjustments. The board has 36 questions, so in a large class some students will not get a turn. Treat the marks as a bonus, not a test score.
+
+## Name picker: choose one student
+
+![Name picker](screenshots/11-name-picker.png)
+
+Use this when you want one student instead of a team, for revision or a quick question. You can open it at any time, even before a game starts.
+
+1. Press **Name picker** at the top, then **Pick a student**. The names spin and stop on one student.
+2. Ask your question.
+3. Press **Correct, +10**, **Good try, +5** or **No answer**.
+4. Press **Pick the next one**.
+
+- Nobody is picked twice until everyone present has had a turn. **Start over** clears the list sooner.
+- Absent students are skipped. Mark them on the **Heroes** screen.
+- Points go to the student's **Own points** in Marks. Team scores do not change.
+- **New game** clears these points too, so download the marks first.
 
 ## Fixing problems
 

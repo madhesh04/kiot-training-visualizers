@@ -749,7 +749,7 @@ document.getElementById("aTrack").innerHTML = ASSESS.map(x=>`<div class="day liv
     <div class="links"><a class="btn sm primary" href="${x.path}">Open ▶</a></div></div>`).join("");
 /* class games: projector quizzes run by the trainer */
 const GAMES = [
-  {n:1, title:"Java Hero League", when:"Days 10 & 13 · OOPs to Polymorphism", play:"9 heroes · 36 questions · steals · power-ups · final showdown", topics:"classes, constructors, encapsulation, inheritance, polymorphism, bug hunt", path:"game/", guide:"https://github.com/madhesh04/kiot-training-visualizers/blob/main/game/HOW_TO_PLAY.md"},
+  {n:1, title:"Java Hero League", when:"Days 10 & 13 · OOPs to Polymorphism", play:"9 heroes · 36 questions · steals · power-ups · final showdown · name picker", topics:"classes, constructors, encapsulation, inheritance, polymorphism, bug hunt", path:"game/", guide:"https://github.com/madhesh04/kiot-training-visualizers/blob/main/game/HOW_TO_PLAY.md"},
 ];
 document.getElementById("gTrack").innerHTML = GAMES.map(x=>`<div class="day live rv"><span class="st live">● Live</span><div class="d">GAME ${String(x.n).padStart(2,"0")}</div>
     <h3>${x.title}</h3>
