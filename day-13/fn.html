@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Day 13 · FN — Inheritance | KIOT Training</title>
+<title>Day 13 · FN — Abstraction | KIOT Training</title>
 <style>
 /* KIOT Training Visualizers — shared styles (v2: spacing & rhythm pass)
    Projector-first: big type, high contrast, generous whitespace. Dark default + light toggle. */
@@ -691,1014 +691,1059 @@ pre.anat .tk.on{background:color-mix(in srgb,var(--accent) 30%,transparent);outl
 
 </style>
 </head>
-<body data-lesson="Day 13 · Forenoon · Inheritance" data-next="../index.html" data-next-title="All days">
+<body data-lesson="Day 13 · Forenoon · Abstraction" data-next="../index.html" data-next-title="All days">
 <a class="skiplink" href="#main">Skip to lesson</a>
 <header class="topbar">
   <a class="brand" href="../index.html"><span class="logo">{ }</span><span class="txt">KIOT Visualizers</span></a>
-  <span class="crumb">Day 13 · Forenoon · Inheritance</span>
+  <span class="crumb">Day 13 · Forenoon · Abstraction</span>
   <span class="spacer"></span>
-  <span class="pill" id="jvProg" title="Topics completed"><b>0</b> / 4 done</span>
+  <span class="pill" id="jvProg" title="Topics completed"><b>0</b> / 3 done</span>
   <button class="btn sm viewtoggle" data-view-toggle title="Switch between one topic at a time and all topics on one page"><span class="lbl-one">☰ Show all topics</span><span class="lbl-all">▣ One topic at a time</span></button>
   <button class="btn sm icon" data-theme-toggle title="Light / dark theme" aria-label="Toggle theme">◐</button>
 </header>
 
 <div class="layout">
 <nav class="toc">
-  <h4>Day 13 · Forenoon · Inheritance</h4>
+  <h4>Day 13 · Forenoon · Abstraction</h4>
   <a href="#plan">1 · Learning planner</a>
-  <a href="#inherit">2 · extends and its kinds</a>
-  <a href="#superkw">3 · The super keyword</a>
-  <a href="#order">4 · Constructor order</a>
-  <a href="#nomulti">5 · No multiple inheritance</a>
+  <a href="#abstract">2 · Abstract classes and methods</a>
+  <a href="#absctor">3 · Constructors in abstract classes</a>
+  <a href="#template">4 · Template-style design</a>
   <h4>Jump</h4>
-  <a href="../day-10/an.html">← Day 10 · AN — Constructors & Encapsulation</a>
-  <a href="an.html">Day 13 · AN — Polymorphism ▶</a>
+  <a href="../day-12/an.html">← Day 12 · AN — Polymorphism</a>
+  <a href="an.html">Day 13 · AN — Interface ▶</a>
   <a href="../index.html">All days</a>
 </nav>
 
 <main id="main">
 <div class="hero rv">
   <div class="tag">Day 13 · Forenoon · 9:00 AM – 12:15 PM · OOP in Java</div>
-  <h1>Inheritance: <span class="g">extends, super &amp; constructor order</span></h1>
-  <p>A <b>child class</b> takes over everything its <b>parent</b> has and adds more. You learn <b>extends</b> and the three kinds of inheritance, the <b>super</b> keyword (constructor, method, field), the order in which <b>constructors</b> run, and why Java allows only <b>one parent class</b>. Every topic has a step-by-step visualizer, a problem ladder and a knowledge check.</p>
-  <div class="chips"><span class="chip">extends</span><span class="chip">is-a</span><span class="chip">single</span><span class="chip">multilevel</span><span class="chip">hierarchical</span><span class="chip">super</span><span class="chip">super()</span><span class="chip">super.method()</span><span class="chip">constructor order</span><span class="chip">diamond problem</span></div>
+  <h1>Abstraction: <span class="g">abstract classes, constructors &amp; templates</span></h1>
+  <p>An <b>abstract class</b> is a half-finished parent: it keeps the code every child shares and leaves <b>gaps</b> (abstract methods) for the children to fill. You learn <b>abstract classes and methods</b>, the <b>constructors</b> that still run inside them, and the <b>template-style</b> design that fixes an algorithm's order and lets each child supply just the steps that differ. Every program here has been run on real Java.</p>
+  <div class="chips"><span class="chip">abstract class</span><span class="chip">abstract method</span><span class="chip">concrete method</span><span class="chip">no new on abstract</span><span class="chip">super(...)</span><span class="chip">template method</span><span class="chip">final</span><span class="chip">hook</span></div>
 </div>
 <section class="topic" id="plan">
   <h2><span class="num">01</span> Learning planner</h2>
-  <p class="lead">Until now one class stood alone. Today you connect classes into a <b>family</b>: a child class <b>inherits</b> everything its parent has, and adds more. Inheritance is the biggest way Java <b>reuses code</b>. Four topics: <code>extends</code> and the kinds of inheritance, the <code>super</code> keyword, the order in which constructors run, and why a class cannot have two parents. Tick a topic when you finish its check.</p>
+  <p class="lead">Yesterday you built <b>families</b> of classes. Today you decide <b>what a family must promise</b>. An <b>abstract class</b> is a half-finished parent: it holds the shared code and leaves <b>gaps</b> that every child must fill in. Three topics: <code>abstract</code> classes and methods, <b>constructors</b> inside abstract classes, and the <b>template-style</b> design that uses both.</p>
 <div class="stage rv" data-planner></div>
-<div class="grid2 rv"><div class="callout"><b>Why inheritance?</b>A <code>Dog</code>, a <code>Cat</code> and a <code>Cow</code> all have a name and can eat. Instead of writing <code>name</code> and <code>eat()</code> three times, write them once in <code>Animal</code> and let the others <b>extend</b> it. Fix a bug once, and every child gets the fix.</div><div class="callout ok"><b>Is-a test</b>Use <code>extends</code> only when you can say <b>"X is a Y"</b>: a Dog is an Animal, a Manager is an Employee. If you can only say "X has a Y" (a Car has an Engine), use a <b>field</b>, not <code>extends</code>.</div></div>
+<div class="grid2 rv"><div class="callout"><b>What is abstraction?</b>Showing <b>what</b> something does and hiding <b>how</b>. You press the power button of a TV remote without knowing the electronics inside. In Java an abstract class says "every shape has an <code>area()</code>" and each shape decides <b>how</b> to calculate it.</div><div class="callout ok"><b>When to make a class abstract</b>When the class is a <b>general idea</b> and no real object of it makes sense: you never meet a plain "Shape" or a plain "Employee", only circles and managers. Make the idea abstract and the real things concrete.</div></div>
 </section>
 
-<section class="topic" id="inherit">
-  <h2><span class="num">02</span> Inheritance: extends and its kinds</h2>
-  <p class="lead"><b>Inheritance</b> lets a new class (the <b>child</b>) take over the fields and methods of an existing class (the <b>parent</b>) and add its own. The keyword is <code>extends</code>.</p>
-<div class="defcard rv"><div class="dh"><span>📘 Definition</span></div><dl class="defs"><dt>Inheritance</dt><dd>A class acquiring the fields and methods of another class. It models an <b>is-a</b> relationship.</dd><dt>Superclass (parent, base)</dt><dd>The class being inherited from: <code>Animal</code> in <code>class Dog extends Animal</code>.</dd><dt>Subclass (child, derived)</dt><dd>The class that inherits: <code>Dog</code>. It gets the parent's members and may add new ones.</dd><dt>extends</dt><dd>The keyword that creates the link: <code>class Child extends Parent</code>.</dd><dt>Reuse</dt><dd>Code written once in the parent works for every child. This is the main benefit.</dd><dt>Object</dt><dd>The class at the very top: every class without an <code>extends</code> silently extends <code>java.lang.Object</code>.</dd></dl></div>
-<div class="analogy rv"><span class="ico">🌍</span><div><b>Real world: a family</b> A child inherits the family name and the house rules from the parents without anyone writing them again. The child then adds their own things: a hobby, a skill. A <b>Puppy</b> inherits from <b>Dog</b>, which inherits from <b>Animal</b>, just like a grandchild has traits from both parents and grandparents.</div></div>
-<div class="rv"><div class="jhead">Syntax</div><pre class="code" data-plain>class Parent {
-    // fields and methods shared by all children
+<section class="topic" id="abstract">
+  <h2><span class="num">02</span> Abstract classes and methods</h2>
+  <p class="lead">An <b>abstract class</b> is declared with the keyword <code>abstract</code> and <b>cannot be instantiated</b>. It may contain <b>abstract methods</b>: methods with <b>no body</b> that every concrete child must implement.</p>
+<div class="defcard rv"><div class="dh"><span>📘 Definition</span></div><dl class="defs"><dt>Abstraction</dt><dd>Showing the <b>essential</b> (what an object does) and hiding the details (how).</dd><dt>abstract class</dt><dd>A class marked <code>abstract</code>. It cannot be created with <code>new</code>, but it can be <b>extended</b> and used as a <b>reference type</b>.</dd><dt>abstract method</dt><dd>A method with <b>no body</b>, ending in <code>;</code>: <code>abstract double area();</code>. It is a promise the children must keep.</dd><dt>concrete method</dt><dd>A normal method with a body. An abstract class may contain any number of them.</dd><dt>Implementing</dt><dd>A child writing the body of an inherited abstract method (the same name and parameters).</dd><dt>Concrete class</dt><dd>A normal, complete class. A child of an abstract class is concrete only when it implements <b>all</b> inherited abstract methods.</dd></dl></div>
+<div class="analogy rv"><span class="ico">🌍</span><div><b>Real world: a driving licence form</b> The government has a <b>blank form</b> with fixed fields (name, photo, category). The form itself is not a licence: it cannot be used to drive. Each person fills in the gaps and gets a <b>real licence</b>. The blank form is the <b>abstract class</b>; each filled licence is a <b>concrete child</b>.</div></div>
+<div class="rv"><div class="jhead">Syntax</div><pre class="code" data-plain>abstract class Shape {
+    abstract double area();        // no body, ends with ;
+
+    void info() {                  // normal method: has a body
+        System.out.println("Area = " + area());
+    }
 }
 
-class Child extends Parent {
-    // inherits everything accessible from Parent
-    // plus its own new fields and methods
+class Circle extends Shape {
+    double area() {                // the child supplies the body
+        return 3.14 * 2 * 2;
+    }
 }
 
-Child c = new Child();
-c.parentMethod();   // allowed: inherited
-c.childMethod();    // its own</pre></div>
-<div class="tbl-wrap rv"><table class="t"><tr><th>Kind</th><th>Shape</th><th>Allowed with classes?</th></tr>
-<tr><td>Single</td><td><code>B extends A</code></td><td>Yes</td></tr>
-<tr><td>Multilevel</td><td><code>C extends B</code>, <code>B extends A</code> (a chain)</td><td>Yes</td></tr>
-<tr><td>Hierarchical</td><td><code>B extends A</code> and <code>C extends A</code> (one parent, many children)</td><td>Yes</td></tr>
-<tr><td>Multiple</td><td><code>C extends A, B</code> (two parents)</td><td><b>No</b>: see the last topic</td></tr>
+Shape s = new Circle();            // OK: reference of the abstract type
+// Shape t = new Shape();          // error: Shape is abstract</pre></div>
+<div class="tbl-wrap rv"><table class="t"><tr><th>Question</th><th>Abstract class</th></tr>
+<tr><td>Can I write <code>new</code> on it?</td><td><b>No</b>: <i>Shape is abstract; cannot be instantiated</i></td></tr>
+<tr><td>Can it have abstract methods?</td><td>Yes: any number, no body</td></tr>
+<tr><td>Can it have normal methods and fields?</td><td>Yes: this is the main advantage</td></tr>
+<tr><td>Can it have constructors?</td><td>Yes (next topic)</td></tr>
+<tr><td>Can a class with an abstract method be non-abstract?</td><td><b>No</b>: the class itself must be <code>abstract</code></td></tr>
+<tr><td>Can I use it as a reference type?</td><td>Yes: <code>Shape s = new Circle();</code></td></tr>
+<tr><td>What must a child do?</td><td>Implement <b>every</b> abstract method, or be <code>abstract</code> itself</td></tr>
 </table></div>
-<h3><span class="lbl anim">Visualizer</span> extends in action: choose the kind of hierarchy and watch the method lookup go up the chain</h3>
-<div class="stage rv" data-demo="inherit"></div>
-<h3><span class="lbl ex">Program</span> A complete program: Employee and Manager</h3>
+<h3><span class="lbl anim">Visualizer</span> abstract class: try the correct version, then see what the compiler says to the two common mistakes</h3>
+<div class="stage rv" data-demo="abstractcls"></div>
+<h3><span class="lbl ex">Program</span> A complete program: a family of shapes</h3>
 <div class="grid2 rv">
-<pre class="code">class Employee {
+<pre class="code">abstract class Shape {
     String name;
-    int salary;
+
+    abstract double area();
 
     void show() {
-        System.out.println(name + " earns " + salary);
+        System.out.println(name + " area = " + area());
     }
 }
 
-class Manager extends Employee {
-    int bonus;
+class Circle extends Shape {
+    int r;
 
-    void showBonus() {
-        System.out.println(name + " bonus " + bonus);
+    Circle(int r) {
+        this.r = r;
+        name = "Circle";
+    }
+
+    double area() {
+        return 3.14 * r * r;
+    }
+}
+
+class Rect extends Shape {
+    int l, w;
+
+    Rect(int l, int w) {
+        this.l = l;
+        this.w = w;
+        name = "Rect";
+    }
+
+    double area() {
+        return l * w;
     }
 }
 
 public class Main {
     public static void main(String[] args) {
-        Manager m = new Manager();
-        m.name = "Meena";
-        m.salary = 50000;
-        m.bonus = 8000;
-        m.show();
-        m.showBonus();
-        Employee e = new Employee();
-        e.name = "Ravi";
-        e.salary = 30000;
-        e.show();
+        Shape[] list = { new Circle(2), new Rect(3, 4) };
+        for (Shape s : list) {
+            s.show();
+        }
     }
 }</pre>
 <div>
-<div class="out">Meena earns 50000
-Meena bonus 8000
-Ravi earns 30000</div></div></div>
+<div class="out">Circle area = 12.56
+Rect area = 12.0</div></div></div>
 <details class="fold rv" open><summary>Line-by-line explanation</summary><div class="body"><div class="tbl-wrap"><table class="t lbl-t"><tr><th>Line</th><th>What it does</th></tr>
-<tr><td class="mono">1–8</td><td>The <b>parent</b>: fields and a method that every employee needs.</td></tr>
-<tr><td class="mono">10–16</td><td><code>Manager extends Employee</code>: it gets <code>name</code>, <code>salary</code> and <code>show()</code> automatically and adds <code>bonus</code> and <code>showBonus()</code>.</td></tr>
-<tr><td class="mono">21–22</td><td><code>name</code> and <code>salary</code> were never declared in Manager: they are <b>inherited</b>.</td></tr>
-<tr><td class="mono">24</td><td><code>show()</code> is an inherited method, called on a Manager.</td></tr>
-<tr><td class="mono">26–29</td><td>A plain <code>Employee</code> has no <code>bonus</code>: inheritance only flows <b>downwards</b>, from parent to child.</td></tr>
+<tr><td class="mono">1–9</td><td>The <b>abstract parent</b>: a shared field, one <b>gap</b> (<code>area()</code>) and one ready-made method that uses the gap.</td></tr>
+<tr><td class="mono">11–22</td><td><code>Circle</code> implements <code>area()</code> with the circle formula and sets the inherited <code>name</code>.</td></tr>
+<tr><td class="mono">24–36</td><td><code>Rect</code> implements the <b>same method</b> in its own way.</td></tr>
+<tr><td class="mono">40</td><td>An array of the <b>abstract type</b> holds different concrete objects.</td></tr>
+<tr><td class="mono">41–43</td><td><code>s.show()</code> is inherited code; inside it <code>area()</code> runs the version of the <b>real object</b>: circle for the first, rectangle for the second.</td></tr>
 </table></div></div></details>
-<div class="grid2 rv"><div class="callout warn"><b>What is NOT visible to the child?</b><br><code>private</code> members are inherited by the object but the child's code <b>cannot name them</b>. Use a getter, or declare the field <code>protected</code> (visible to children and to the same package). Constructors are <b>never</b> inherited: each class writes its own.</div><div class="callout"><b>Everything is an Object</b><br>If a class has no <code>extends</code>, Java makes it extend <code>Object</code>. That is why every object already has methods like <code>toString()</code> and <code>equals()</code>, even if you never wrote them.</div></div>
-<h3><span class="lbl ex">Program</span> private, protected and a getter</h3>
+<h3><span class="lbl ex">Program</span> Abstract methods can take parameters and return values</h3>
 <div class="grid2 rv">
-<pre class="code">class Person {
-    private String name;
-    protected int age;
+<pre class="code">abstract class Account {
+    int balance;
 
-    void setName(String n) {
-        name = n;
+    Account(int balance) {
+        this.balance = balance;
     }
 
-    String getName() {
-        return name;
-    }
-}
+    abstract int interest(int years);
 
-class Student extends Person {
-    void intro() {
-        // System.out.println(name);   // error: name has private access in Person
-        System.out.println(getName() + " is " + age);
+    void report(int years) {
+        System.out.println("Interest after " + years + " years: " + interest(years));
     }
 }
 
-public class Main {
-    public static void main(String[] args) {
-        Student s = new Student();
-        s.setName("Asha");
-        s.age = 19;
-        s.intro();
+class Savings extends Account {
+    Savings(int balance) {
+        super(balance);
     }
-}</pre>
-<div>
-<div class="out">Asha is 19</div></div></div>
-<details class="fold rv" open><summary>Line-by-line explanation</summary><div class="body"><div class="tbl-wrap"><table class="t lbl-t"><tr><th>Line</th><th>What it does</th></tr>
-<tr><td class="mono">2</td><td><code>private</code>: only the code inside <code>Person</code> can use <code>name</code>, even for a child.</td></tr>
-<tr><td class="mono">3</td><td><code>protected</code>: the child (and the same package) can use <code>age</code> directly.</td></tr>
-<tr><td class="mono">16</td><td>Naming <code>name</code> here would not compile: <i>name has private access in Person</i>.</td></tr>
-<tr><td class="mono">17</td><td>The child reaches the private data through the parent's <b>public getter</b>.</td></tr>
-<tr><td class="mono">24–25</td><td><code>setName</code> is inherited; the private field is set <b>by the parent's own method</b>.</td></tr>
-</table></div></div></details>
-<h3><span class="lbl ex">Program</span> is-a uses extends, has-a uses a field</h3>
-<div class="grid2 rv">
-<pre class="code">class Engine {
-    int hp = 90;
-}
 
-class Car {
-    Engine engine = new Engine();   // has-a: a Car HAS an Engine
-
-    void show() {
-        System.out.println("Car with " + engine.hp + " hp");
+    int interest(int years) {
+        return balance * 4 * years / 100;
     }
-}
-
-class SportsCar extends Car {       // is-a: a SportsCar IS a Car
 }
 
 public class Main {
     public static void main(String[] args) {
-        new SportsCar().show();
+        Account a = new Savings(1000);
+        a.report(3);
     }
 }</pre>
 <div>
-<div class="out">Car with 90 hp</div></div></div>
+<div class="out">Interest after 3 years: 120</div></div></div>
 <details class="fold rv" open><summary>Line-by-line explanation</summary><div class="body"><div class="tbl-wrap"><table class="t lbl-t"><tr><th>Line</th><th>What it does</th></tr>
-<tr><td class="mono">6</td><td>A car <b>contains</b> an engine: the engine is an object stored in a <b>field</b> (composition). <code>Car extends Engine</code> would be wrong.</td></tr>
-<tr><td class="mono">13</td><td>A sports car <b>is a kind of</b> car: <code>extends</code> is right, and it inherits <code>show()</code> and the engine.</td></tr>
-<tr><td class="mono">18</td><td><code>new SportsCar()</code> creates an object and calls the <b>inherited</b> method straight away.</td></tr>
+<tr><td class="mono">8</td><td>An abstract method may have <b>parameters</b> and a <b>return type</b>: the child must match both exactly.</td></tr>
+<tr><td class="mono">10–12</td><td><code>report</code> is written <b>once</b> and works for every kind of account.</td></tr>
+<tr><td class="mono">20–22</td><td><code>Savings</code> gives the formula: 4 percent a year on 1000 for 3 years = 120.</td></tr>
+<tr><td class="mono">27</td><td>The reference is the abstract <code>Account</code>; the object is a <code>Savings</code>.</td></tr>
 </table></div></div></details>
-<div class="predict rv" data-answer="15 10"><div class="q">What is the output?</div><pre class="code" data-plain>class A {
-    int x = 10;
+<div class="predict rv" data-answer="Meow!
+Woof!"><div class="q">What is the output?</div><pre class="code" data-plain>abstract class Pet {
+    abstract String sound();
+
+    void speak() {
+        System.out.println(sound() + "!");
+    }
+}
+class Dog extends Pet {
+    String sound() {
+        return "Woof";
+    }
+}
+class Cat extends Pet {
+    String sound() {
+        return "Meow";
+    }
+}
+public class Main {
+    public static void main(String[] args) {
+        Pet p = new Cat();
+        p.speak();
+        p = new Dog();
+        p.speak();
+    }
+}</pre><div class="opts"><button>Meow!
+Woof!</button><button>Woof!
+Meow!</button><button>!
+!</button><button>Compile error</button></div><div class="why"><code>speak()</code> is inherited from Pet, but <code>sound()</code> is resolved on the <b>real object</b>: Cat first (<code>Meow!</code>), then the reference is re-pointed to a Dog (<code>Woof!</code>).</div></div>
+<div class="predict rv" data-answer="16"><div class="q">What is the output?</div><pre class="code" data-plain>abstract class A {
+    int x = 5;
+    abstract int twice();
+
+    int plusOne() {
+        return x + 1;
+    }
 }
 class B extends A {
-    int y = 5;
-}
-public class Main {
-    public static void main(String[] args) {
-        B b = new B();
-        b.x = b.x + b.y;
-        A a = new A();
-        System.out.println(b.x + " " + a.x);
-    }
-}</pre><div class="opts"><button>15 10</button><button>15 15</button><button>10 10</button><button>Compile error</button></div><div class="why">The B object has its <b>own copy</b> of the inherited <code>x</code>: 10 + 5 = 15. The separate A object still has <code>x = 10</code>.</div></div>
-<div class="predict rv" data-answer="shape circle"><div class="q">What is the output?</div><pre class="code" data-plain>class Shape {
-    String describe() {
-        return "shape";
-    }
-}
-class Circle extends Shape {
-    String describe2() {
-        return "circle";
+    int twice() {
+        return x * 2;
     }
 }
 public class Main {
     public static void main(String[] args) {
-        Circle c = new Circle();
-        System.out.println(c.describe() + " " + c.describe2());
+        A a = new B();
+        System.out.println(a.twice() + a.plusOne());
     }
-}</pre><div class="opts"><button>shape circle</button><button>circle shape</button><button>shape</button><button>Compile error</button></div><div class="why"><code>describe()</code> is inherited from Shape; <code>describe2()</code> is Circle's own. Both work on a Circle.</div></div>
+}</pre><div class="opts"><button>16</button><button>10</button><button>6</button><button>Compile error</button></div><div class="why"><code>twice()</code> = 5 * 2 = 10 and <code>plusOne()</code> = 6. The sum is <b>16</b>: the abstract class's <b>own field</b> <code>x</code> is part of the object.</div></div>
 <h3><span class="lbl ex">Common mistakes</span> Spot these before they cost you marks</h3><div class="tbl-wrap rv"><table class="t"><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr>
-<tr><td><code>class Car extends Engine</code></td><td>A car is <b>not</b> an engine; it <b>has</b> one</td><td>Put an <code>Engine</code> object in a field of Car</td></tr>
-<tr><td>Re-declaring the parent's field in the child (<code>String name;</code> again)</td><td>It creates a <b>second, hidden</b> field and the parent's code and the child's code now see different values</td><td>Declare it once, in the parent</td></tr>
-<tr><td>Using <code>e.bonus</code> on a plain <code>Employee</code></td><td><code>bonus</code> exists only in Manager: <i>cannot find symbol</i></td><td>Inheritance goes <b>down</b> only: children get the parent's members, never the reverse</td></tr>
-<tr><td>Reading a parent's <code>private</code> field directly in the child</td><td><i>name has private access</i></td><td>Use a getter or make the field <code>protected</code></td></tr>
-<tr><td>Using <code>extends</code> just to reuse one method</td><td>The "is-a" test fails and the design gets confusing</td><td>Use a field (has-a) or a helper class</td></tr>
+<tr><td><code>Shape s = new Shape();</code> on an abstract class</td><td><i>Shape is abstract; cannot be instantiated</i></td><td>Create a <b>concrete child</b>: <code>new Circle()</code>. Keep <code>Shape</code> as the reference type</td></tr>
+<tr><td>A child that forgets one abstract method</td><td><i>Circle is not abstract and does not override abstract method area() in Shape</i></td><td>Implement every abstract method, or declare the child <code>abstract</code> too</td></tr>
+<tr><td><code>abstract double area() { return 0; }</code></td><td><i>abstract methods cannot have a body</i></td><td>An abstract method ends with <code>;</code>. If you want a body, remove <code>abstract</code></td></tr>
+<tr><td>An abstract method inside a normal class</td><td><i>Shape is not abstract and does not override abstract method area()</i></td><td>The class holding any abstract method must be marked <code>abstract</code></td></tr>
+<tr><td>Using <code>abstract</code> together with <code>final</code> or <code>private</code> on a method</td><td>The two meanings contradict: abstract needs a child to replace it</td><td>An abstract method must be overridable: no <code>final</code>, no <code>private</code></td></tr>
 </table></div>
 <div class="ladder">
-<details class="fold rv"><summary><b>1. Create <code>Vehicle</code> with <code>String brand</code> and <code>void honk()</code> (prints <code>Beep</code>). Create <code>Bike extends Vehicle</code> with <code>int gears</code>. Make a Bike, set brand and gears, call <code>honk()</code> and print <code>brand + " " + gears</code>.</b> <span class="pbadge">Single inheritance</span></summary><div class="body">
-<div class="grid2"><div><div class="jhead">Sample</div><div class="out">Beep
-Hero 6</div></div><div><div class="jhead">Hints</div><ol><li><code>class Bike extends Vehicle</code>.</li><li><code>brand</code> and <code>honk()</code> are inherited: use them on the Bike object.</li></ol></div></div>
-<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">class Vehicle {
-    String brand;
+<details class="fold rv"><summary><b>1. Create <code>abstract class Animal</code> with an abstract <code>String sound()</code> and a normal <code>void speak()</code> that prints the sound. Make <code>Dog</code> (<code>Woof</code>) and <code>Cow</code> (<code>Moo</code>). Call <code>speak()</code> on one of each through <code>Animal</code> references.</b> <span class="pbadge">Abstract method and a shared method</span></summary><div class="body">
+<div class="grid2"><div><div class="jhead">Sample</div><div class="out">Woof
+Moo</div></div><div><div class="jhead">Hints</div><ol><li><code>speak()</code> calls <code>sound()</code> and prints it.</li><li>Declare the variables as <code>Animal a = new Dog();</code>.</li></ol></div></div>
+<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">abstract class Animal {
+    abstract String sound();
 
-    void honk() {
-        System.out.println("Beep");
+    void speak() {
+        System.out.println(sound());
     }
 }
 
-class Bike extends Vehicle {
-    int gears;
+class Dog extends Animal {
+    String sound() {
+        return "Woof";
+    }
+}
+
+class Cow extends Animal {
+    String sound() {
+        return "Moo";
+    }
 }
 
 public class Main {
     public static void main(String[] args) {
-        Bike b = new Bike();
-        b.brand = "Hero";
-        b.gears = 6;
-        b.honk();
-        System.out.println(b.brand + " " + b.gears);
+        Animal a = new Dog();
+        Animal b = new Cow();
+        a.speak();
+        b.speak();
     }
 }</pre></div></details></div></details>
-<details class="fold rv"><summary><b>2. Multilevel: <code>Person</code> (name, <code>greet()</code> prints <code>Hello <name></code>) → <code>Student</code> (adds <code>roll</code>) → <code>Topper</code> (adds <code>rank</code>). Create a Topper, fill all three fields, call <code>greet()</code> and print the roll and rank.</b> <span class="pbadge">Multilevel chain</span></summary><div class="body">
-<div class="grid2"><div><div class="jhead">Sample</div><div class="out">Hello Asha
-7 1</div></div><div><div class="jhead">Hints</div><ol><li>Each class extends the one before it.</li><li>A Topper has name, roll and rank all in one object.</li></ol></div></div>
-<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">class Person {
-    String name;
+<details class="fold rv"><summary><b>2. Read <code>r</code> and <code>l w</code>. <code>abstract class Shape</code> has <code>abstract int area()</code>. <code>Square(side)</code> and <code>Rect(l, w)</code> extend it. Put one of each in a <code>Shape[]</code>, and print the **total** area using one loop.</b> <span class="pbadge">Abstract array and a loop</span></summary><div class="body">
+<div class="grid2"><div><div class="jhead">Sample</div><div class="out jinp">5 3 4</div><div class="out">37</div></div><div><div class="jhead">Hints</div><ol><li>Square area is <code>side * side</code>; use <code>r</code> as the side.</li><li><code>total += s.area();</code></li></ol></div></div>
+<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">import java.util.*;
 
-    void greet() {
-        System.out.println("Hello " + name);
-    }
-}
-
-class Student extends Person {
-    int roll;
-}
-
-class Topper extends Student {
-    int rank;
-}
-
-public class Main {
-    public static void main(String[] args) {
-        Topper t = new Topper();
-        t.name = "Asha";
-        t.roll = 7;
-        t.rank = 1;
-        t.greet();
-        System.out.println(t.roll + " " + t.rank);
-    }
-}</pre></div></details></div></details>
-<details class="fold rv"><summary><b>3. Hierarchical: <code>Shape</code> has <code>String color</code>. <code>Rectangle</code> (length, width) and <code>Square</code> (side) both extend Shape and each has <code>int area()</code>. Print the colour and area of one of each.</b> <span class="pbadge">One parent, two children</span></summary><div class="body">
-<div class="grid2"><div><div class="jhead">Sample</div><div class="out">Red 15
-Blue 16</div></div><div><div class="jhead">Hints</div><ol><li>Both children inherit <code>color</code>.</li><li><code>area()</code> is written separately in each child.</li></ol></div></div>
-<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">class Shape {
-    String color;
-}
-
-class Rectangle extends Shape {
-    int length, width;
-
-    int area() {
-        return length * width;
-    }
+abstract class Shape {
+    abstract int area();
 }
 
 class Square extends Shape {
     int side;
+
+    Square(int side) {
+        this.side = side;
+    }
 
     int area() {
         return side * side;
     }
 }
 
-public class Main {
-    public static void main(String[] args) {
-        Rectangle r = new Rectangle();
-        r.color = "Red";
-        r.length = 5;
-        r.width = 3;
-        Square s = new Square();
-        s.color = "Blue";
-        s.side = 4;
-        System.out.println(r.color + " " + r.area());
-        System.out.println(s.color + " " + s.area());
+class Rect extends Shape {
+    int l, w;
+
+    Rect(int l, int w) {
+        this.l = l;
+        this.w = w;
     }
-}</pre></div></details></div></details>
-<details class="fold rv"><summary><b>4. Read a deposit and an interest percentage. <code>Account</code> has <code>balance</code> and <code>deposit(int)</code>. <code>SavingsAccount extends Account</code> adds <code>addInterest(int percent)</code>: balance grows by that percent. Print the final balance.</b> <span class="pbadge">Child adds behaviour using inherited data</span></summary><div class="body">
-<div class="grid2"><div><div class="jhead">Sample</div><div class="out jinp">1000 10</div><div class="out">1100</div></div><div><div class="jhead">Hints</div><ol><li><code>balance += balance * percent / 100;</code> inside the child method.</li><li>The child can use <code>balance</code> if it is not private.</li></ol></div></div>
-<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">import java.util.*;
 
-class Account {
-    int balance;
-
-    void deposit(int amt) {
-        balance += amt;
-    }
-}
-
-class SavingsAccount extends Account {
-    void addInterest(int percent) {
-        balance += balance * percent / 100;
+    int area() {
+        return l * w;
     }
 }
 
 public class Main {
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
-        SavingsAccount a = new SavingsAccount();
-        a.deposit(sc.nextInt());
-        a.addInterest(sc.nextInt());
-        System.out.println(a.balance);
+        int r = sc.nextInt(), l = sc.nextInt(), w = sc.nextInt();
+        Shape[] list = { new Square(r), new Rect(l, w) };
+        int total = 0;
+        for (Shape s : list) {
+            total += s.area();
+        }
+        System.out.println(total);
     }
 }</pre></div></details></div></details>
-</div>
-<div class="rv" data-kc="inherit"></div>
-</section>
+<details class="fold rv"><summary><b>3. Read a salary. <code>abstract class Staff</code> has <code>int salary</code> (set in a constructor) and <code>abstract int bonus()</code>, plus <code>int total()</code> returning salary + bonus. <code>Teacher</code> gives a bonus of 10 percent, <code>Clerk</code> a bonus of 5 percent. Print the total of each for the same salary.</b> <span class="pbadge">Shared field, two formulas</span></summary><div class="body">
+<div class="grid2"><div><div class="jhead">Sample</div><div class="out jinp">20000</div><div class="out">22000
+21000</div></div><div><div class="jhead">Hints</div><ol><li>The child constructor calls <code>super(salary)</code>.</li><li><code>return salary * 10 / 100;</code> for the teacher.</li></ol></div></div>
+<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">import java.util.*;
 
-<section class="topic" id="superkw">
-  <h2><span class="num">03</span> The super keyword</h2>
-  <p class="lead">Inside a child class, <code>super</code> means <b>the parent part of this same object</b>. It has three jobs: call a parent <b>constructor</b>, call a parent <b>method</b> that the child has replaced, and read a parent <b>variable</b> that the child has hidden.</p>
-<div class="defcard rv"><div class="dh"><span>📘 Definition</span></div><dl class="defs"><dt>super(...)</dt><dd>Calls a <b>constructor</b> of the parent. It must be the <b>first line</b> of the child's constructor.</dd><dt>super.method()</dt><dd>Calls the <b>parent's version</b> of a method, even though the child has defined its own with the same name.</dd><dt>super.field</dt><dd>Reads the <b>parent's field</b> when the child declared a field with the same name (the child's one hides it).</dd><dt>Method overriding</dt><dd>A child writing a method with the <b>same name and parameters</b> as the parent's, to replace it. (Fully covered in the afternoon.)</dd><dt>Field hiding</dt><dd>A child field with the same name as a parent's field: both exist, <code>super.</code> reaches the parent's.</dd></dl></div>
-<div class="analogy rv"><span class="ico">🌍</span><div><b>Real world: "ask my parents"</b> If someone asks you something and you answer in your own way, that is overriding. If you say "first let me ask my parents, and then I will add my part", that is <code>super.method()</code>. <code>super(...)</code> is the parents being <b>introduced first</b> when a new child is born.</div></div>
-<div class="tbl-wrap rv"><table class="t"><tr><th>Form</th><th>Where</th><th>Meaning</th></tr>
-<tr><td><code>super(args);</code></td><td>First line of a constructor</td><td>Run the parent constructor that matches <code>args</code></td></tr>
-<tr><td><code>super.show();</code></td><td>Inside an instance method</td><td>Run the parent's <code>show()</code></td></tr>
-<tr><td><code>super.name</code></td><td>Inside an instance method or constructor</td><td>The parent's <code>name</code> field</td></tr>
-</table></div>
-<h3><span class="lbl anim">Visualizer</span> super in one program: constructor, method and field (choose whether info() calls super.info())</h3>
-<div class="stage rv" data-demo="superkw"></div>
-<h3><span class="lbl ex">Program</span> super(...) passes data up to the parent constructor</h3>
-<div class="grid2 rv">
-<pre class="code">class Person {
-    String name;
+abstract class Staff {
+    int salary;
 
-    Person(String name) {
-        this.name = name;
-        System.out.println("Person created: " + name);
+    Staff(int salary) {
+        this.salary = salary;
+    }
+
+    abstract int bonus();
+
+    int total() {
+        return salary + bonus();
     }
 }
 
-class Student extends Person {
-    int roll;
+class Teacher extends Staff {
+    Teacher(int s) {
+        super(s);
+    }
 
-    Student(String name, int roll) {
-        super(name);
-        this.roll = roll;
-        System.out.println("Student created: " + roll);
+    int bonus() {
+        return salary * 10 / 100;
     }
 }
 
-public class Main {
-    public static void main(String[] args) {
-        Student s = new Student("Asha", 101);
-        System.out.println(s.name + " " + s.roll);
+class Clerk extends Staff {
+    Clerk(int s) {
+        super(s);
     }
-}</pre>
-<div>
-<div class="out">Person created: Asha
-Student created: 101
-Asha 101</div></div></div>
-<details class="fold rv" open><summary>Line-by-line explanation</summary><div class="body"><div class="tbl-wrap"><table class="t lbl-t"><tr><th>Line</th><th>What it does</th></tr>
-<tr><td class="mono">4–7</td><td>The parent constructor needs a <code>name</code>.</td></tr>
-<tr><td class="mono">14</td><td><code>super(name)</code> hands the name up. The parent builds its part <b>first</b>.</td></tr>
-<tr><td class="mono">15–16</td><td>Only then does the child's own code run.</td></tr>
-<tr><td class="mono">23</td><td><code>name</code> was set by the parent; <code>roll</code> by the child.</td></tr>
-</table></div></div></details>
-<div class="callout warn rv"><b>The most common error</b><br>If the parent has <b>only</b> a constructor with parameters, the child <b>must</b> call it with <code>super(...)</code>. Otherwise the compiler tries to insert <code>super();</code> and stops:<br><code>error: constructor Animal in class Animal cannot be applied to given types; required: String</code></div>
-<h3><span class="lbl ex">Program</span> super.method() and super.field</h3>
-<div class="grid2 rv">
-<pre class="code">class Shape {
-    String color = "white";
 
-    void draw() {
-        System.out.println("Drawing a shape");
-    }
-}
-
-class Circle extends Shape {
-    String color = "red";
-
-    void draw() {
-        super.draw();
-        System.out.println("Drawing a " + color + " circle (parent color: " + super.color + ")");
+    int bonus() {
+        return salary * 5 / 100;
     }
 }
 
 public class Main {
     public static void main(String[] args) {
-        Circle c = new Circle();
-        c.draw();
+        Scanner sc = new Scanner(System.in);
+        int s = sc.nextInt();
+        Staff a = new Teacher(s);
+        Staff b = new Clerk(s);
+        System.out.println(a.total());
+        System.out.println(b.total());
     }
-}</pre>
-<div>
-<div class="out">Drawing a shape
-Drawing a red circle (parent color: white)</div></div></div>
-<details class="fold rv" open><summary>Line-by-line explanation</summary><div class="body"><div class="tbl-wrap"><table class="t lbl-t"><tr><th>Line</th><th>What it does</th></tr>
-<tr><td class="mono">2</td><td>The parent's field.</td></tr>
-<tr><td class="mono">10</td><td>The child declares a field with the <b>same name</b>: it <b>hides</b> the parent's, but the parent's still exists.</td></tr>
-<tr><td class="mono">12–15</td><td><code>Circle.draw()</code> replaces <code>Shape.draw()</code>; <code>super.draw()</code> reuses the parent's work first.</td></tr>
-<tr><td class="mono">14</td><td><code>color</code> = the child's <code>"red"</code>; <code>super.color</code> = the parent's <code>"white"</code>.</td></tr>
-</table></div></div></details>
-<div class="predict rv" data-answer="P7 Q"><div class="q">What is the output?</div><pre class="code" data-plain>class P {
-    P() {
-        System.out.print("P ");
-    }
-    P(int n) {
-        System.out.print("P" + n + " ");
+}</pre></div></details></div></details>
+<details class="fold rv"><summary><b>4. <code>abstract class Vehicle</code> has <code>abstract int wheels()</code> and <code>String describe()</code> returning <code>"I have " + wheels() + " wheels"</code>. Write <code>Bike</code> (2) and <code>Car</code> (4) and print <code>describe()</code> for an array of both.</b> <span class="pbadge">Abstract method used by a shared method</span></summary><div class="body">
+<div class="grid2"><div><div class="jhead">Sample</div><div class="out">I have 2 wheels
+I have 4 wheels</div></div><div><div class="jhead">Hints</div><ol><li><code>describe()</code> is written once in Vehicle.</li><li>Use an <code>Vehicle[]</code> and a for-each loop.</li></ol></div></div>
+<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">abstract class Vehicle {
+    abstract int wheels();
+
+    String describe() {
+        return "I have " + wheels() + " wheels";
     }
 }
-class Q extends P {
-    Q() {
-        super(7);
-        System.out.print("Q ");
-    }
-}
-public class Main {
-    public static void main(String[] args) {
-        new Q();
-    }
-}</pre><div class="opts"><button>P7 Q</button><button>P Q</button><button>Q P7</button><button>Q</button></div><div class="why"><code>super(7)</code> chooses the <b>int</b> constructor of P, which prints <code>P7</code>. Then the child's body prints <code>Q</code>. The no-arg constructor of P is <b>not</b> used.</div></div>
-<div class="predict rv" data-answer="11"><div class="q">What is the output?</div><pre class="code" data-plain>class A {
-    int f() {
+
+class Bike extends Vehicle {
+    int wheels() {
         return 2;
-    }
-}
-class B extends A {
-    int f() {
-        return super.f() * 5;
-    }
-}
-class C extends B {
-    int f() {
-        return super.f() + 1;
-    }
-}
-public class Main {
-    public static void main(String[] args) {
-        System.out.println(new C().f());
-    }
-}</pre><div class="opts"><button>11</button><button>3</button><button>10</button><button>7</button></div><div class="why"><code>C.f()</code> = <code>B.f() + 1</code>. <code>B.f()</code> = <code>A.f() * 5</code> = 10. So 10 + 1 = 11. Each <code>super</code> goes <b>one level up</b>.</div></div>
-<h3><span class="lbl ex">Common mistakes</span> Spot these before they cost you marks</h3><div class="tbl-wrap rv"><table class="t"><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr>
-<tr><td>Writing <code>super(name);</code> <b>after</b> another statement</td><td><code>super(...)</code> must be the <b>first line</b> of the constructor</td><td>Move it to the top; do the rest below</td></tr>
-<tr><td>Parent has only <code>Person(String name)</code> and the child writes no <code>super(...)</code></td><td>The compiler inserts <code>super();</code> which does not exist: compile error</td><td>Call <code>super(name);</code> explicitly</td></tr>
-<tr><td>Using both <code>this(...)</code> and <code>super(...)</code> in one constructor</td><td>Each must be the first line: only one can be</td><td>Let <code>this(...)</code> chain to a constructor that calls <code>super(...)</code></td></tr>
-<tr><td>Using <code>super</code> inside a <code>static</code> method</td><td>Static code has no object, so there is no parent part of it</td><td>Use <code>super</code> only in instance methods and constructors</td></tr>
-</table></div>
-<div class="ladder">
-<details class="fold rv"><summary><b>1. <code>Person(String name)</code> and <code>Employee extends Person</code> with <code>int id</code>. Employee's constructor takes both and passes <code>name</code> up with <code>super</code>. Print the name and id of one employee.</b> <span class="pbadge">super(...) in a constructor</span></summary><div class="body">
-<div class="grid2"><div><div class="jhead">Sample</div><div class="out">Meena 501</div></div><div><div class="jhead">Hints</div><ol><li><code>Employee(String name, int id) { super(name); this.id = id; }</code>.</li><li>The parent stores the name.</li></ol></div></div>
-<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">class Person {
-    String name;
-
-    Person(String name) {
-        this.name = name;
-    }
-}
-
-class Employee extends Person {
-    int id;
-
-    Employee(String name, int id) {
-        super(name);
-        this.id = id;
-    }
-}
-
-public class Main {
-    public static void main(String[] args) {
-        Employee e = new Employee("Meena", 501);
-        System.out.println(e.name + " " + e.id);
-    }
-}</pre></div></details></div></details>
-<details class="fold rv"><summary><b>2. <code>Bank</code> has <code>int rate()</code> returning 5. <code>SBI extends Bank</code> overrides <code>rate()</code> to return **the parent's rate plus 2**, using <code>super</code>. Print the SBI rate.</b> <span class="pbadge">super.method()</span></summary><div class="body">
-<div class="grid2"><div><div class="jhead">Sample</div><div class="out">7</div></div><div><div class="jhead">Hints</div><ol><li><code>return super.rate() + 2;</code></li><li>Do not copy the number 5: reuse the parent.</li></ol></div></div>
-<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">class Bank {
-    int rate() {
-        return 5;
-    }
-}
-
-class SBI extends Bank {
-    int rate() {
-        return super.rate() + 2;
-    }
-}
-
-public class Main {
-    public static void main(String[] args) {
-        SBI s = new SBI();
-        System.out.println(s.rate());
-    }
-}</pre></div></details></div></details>
-<details class="fold rv"><summary><b>3. <code>Parent</code> and <code>Child</code> both declare <code>String tag</code> (values <code>"P"</code> and <code>"C"</code>). A <code>Child</code> method <code>show()</code> prints both tags using <code>tag</code> and <code>super.tag</code>.</b> <span class="pbadge">Field hiding and super.field</span></summary><div class="body">
-<div class="grid2"><div><div class="jhead">Sample</div><div class="out">C P</div></div><div><div class="jhead">Hints</div><ol><li><code>tag</code> alone is the child's.</li><li><code>super.tag</code> is the parent's.</li></ol></div></div>
-<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">class Parent {
-    String tag = "P";
-}
-
-class Child extends Parent {
-    String tag = "C";
-
-    void show() {
-        System.out.println(tag + " " + super.tag);
-    }
-}
-
-public class Main {
-    public static void main(String[] args) {
-        new Child().show();
-    }
-}</pre></div></details></div></details>
-<details class="fold rv"><summary><b>4. Read <code>l w h</code>. <code>Rectangle(int l, int w)</code> stores length and width. <code>Box extends Rectangle</code> has <code>Box(int l, int w, int h)</code> which passes <code>l</code> and <code>w</code> to <code>super</code>, and a method <code>volume()</code>. Print the volume.</b> <span class="pbadge">Passing several values up</span></summary><div class="body">
-<div class="grid2"><div><div class="jhead">Sample</div><div class="out jinp">2 3 4</div><div class="out">24</div></div><div><div class="jhead">Hints</div><ol><li><code>super(l, w);</code> as the first line.</li><li><code>volume() { return length * width * h; }</code></li></ol></div></div>
-<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">import java.util.*;
-
-class Rectangle {
-    int length, width;
-
-    Rectangle(int l, int w) {
-        length = l;
-        width = w;
-    }
-}
-
-class Box extends Rectangle {
-    int h;
-
-    Box(int l, int w, int h) {
-        super(l, w);
-        this.h = h;
-    }
-
-    int volume() {
-        return length * width * h;
-    }
-}
-
-public class Main {
-    public static void main(String[] args) {
-        Scanner sc = new Scanner(System.in);
-        int l = sc.nextInt(), w = sc.nextInt(), h = sc.nextInt();
-        Box b = new Box(l, w, h);
-        System.out.println(b.volume());
-    }
-}</pre></div></details></div></details>
-</div>
-<div class="rv" data-kc="superkw"></div>
-</section>
-
-<section class="topic" id="order">
-  <h2><span class="num">04</span> Constructor execution order</h2>
-  <p class="lead">When you create a child object, <b>whose</b> constructor runs first? Always the <b>parent's</b>. A child can only be built on top of a finished parent, so the chain of constructors runs from the <b>top of the family down</b>.</p>
-<div class="defcard rv"><div class="dh"><span>📘 Definition</span></div><dl class="defs"><dt>Implicit super()</dt><dd>If a constructor does not begin with <code>this(...)</code> or <code>super(...)</code>, the compiler inserts <code>super();</code> as its <b>first line</b>.</dd><dt>Constructor chain</dt><dd>Each constructor calls its parent's, up to <code>Object</code>. Bodies then run <b>from the top downwards</b>.</dd><dt>Field initialisers</dt><dd>Fields with a value (<code>int x = 5;</code>) are set <b>right after</b> <code>super()</code> returns and <b>before</b> the rest of the constructor body.</dd></dl></div>
-<div class="analogy rv"><span class="ico">🌍</span><div><b>Real world: building a house</b> A builder lays the <b>foundation</b> (grandparent), then builds the <b>ground floor</b> (parent), then the <b>first floor</b> (child). You cannot build the first floor first. Constructors work the same way: each one waits until the level beneath it is finished.</div></div>
-<div class="tbl-wrap rv"><table class="t"><tr><th>Step</th><th>What happens for <code>new C()</code> where C extends B extends A</th></tr>
-<tr><td>1</td><td><code>C()</code> starts and <b>pauses</b> at its (invisible) <code>super()</code></td></tr>
-<tr><td>2</td><td><code>B()</code> starts and pauses at <code>super()</code></td></tr>
-<tr><td>3</td><td><code>A()</code> runs its body (then <code>Object</code> is already done)</td></tr>
-<tr><td>4</td><td><code>B()</code> resumes: field initialisers, then its body</td></tr>
-<tr><td>5</td><td><code>C()</code> resumes: field initialisers, then its body</td></tr>
-</table></div>
-<h3><span class="lbl anim">Visualizer</span> Constructor chain: choose which class to create and watch the call stack</h3>
-<div class="stage rv" data-demo="ctorder"></div>
-<h3><span class="lbl ex">Program</span> super(5) skips the choice: parent constructors with arguments</h3>
-<div class="grid2 rv">
-<pre class="code">class Grand {
-    Grand() {
-        System.out.println("Grand: no-arg");
-    }
-}
-
-class Parent extends Grand {
-    Parent(int n) {
-        System.out.println("Parent: " + n);
-    }
-}
-
-class Kid extends Parent {
-    Kid() {
-        super(5);
-        System.out.println("Kid: done");
-    }
-}
-
-public class Main {
-    public static void main(String[] args) {
-        new Kid();
-    }
-}</pre>
-<div>
-<div class="out">Grand: no-arg
-Parent: 5
-Kid: done</div></div></div>
-<details class="fold rv" open><summary>Line-by-line explanation</summary><div class="body"><div class="tbl-wrap"><table class="t lbl-t"><tr><th>Line</th><th>What it does</th></tr>
-<tr><td class="mono">9–11</td><td><code>Parent(int)</code> has no explicit call, so the compiler adds <code>super();</code> and Grand's no-arg constructor runs first.</td></tr>
-<tr><td class="mono">16</td><td><code>Kid()</code> chooses the <b>int</b> constructor of Parent.</td></tr>
-<tr><td class="mono">Output</td><td><b>Grand → Parent → Kid</b>: always top-down, whatever the arguments are.</td></tr>
-</table></div></div></details>
-<h3><span class="lbl ex">Program</span> super() first, then field initialisers, then the body</h3>
-<div class="grid2 rv">
-<pre class="code">class Base {
-    Base() {
-        System.out.println("Base constructor");
-    }
-}
-
-class Derived extends Base {
-    int x = init("field x");
-
-    Derived() {
-        System.out.println("Derived constructor");
-    }
-
-    static int init(String s) {
-        System.out.println(s);
-        return 1;
-    }
-}
-
-public class Main {
-    public static void main(String[] args) {
-        new Derived();
-    }
-}</pre>
-<div>
-<div class="out">Base constructor
-field x
-Derived constructor</div></div></div>
-<details class="fold rv" open><summary>Line-by-line explanation</summary><div class="body"><div class="tbl-wrap"><table class="t lbl-t"><tr><th>Line</th><th>What it does</th></tr>
-<tr><td class="mono">9</td><td>A field with an initial value: it runs <code>init(...)</code> when the field is set.</td></tr>
-<tr><td class="mono">2–4</td><td>The parent constructor finishes first.</td></tr>
-<tr><td class="mono">Output</td><td><b>Base constructor</b>, then <b>field x</b> (child's initialiser), then <b>Derived constructor</b> (rest of the body).</td></tr>
-</table></div></div></details>
-<div class="predict rv" data-answer="A B C A B"><div class="q">What is the output?</div><pre class="code" data-plain>class A {
-    A() {
-        System.out.print("A ");
-    }
-}
-class B extends A {
-    B() {
-        System.out.print("B ");
-    }
-}
-class C extends B {
-    C() {
-        System.out.print("C ");
-    }
-}
-public class Main {
-    public static void main(String[] args) {
-        new C();
-        new B();
-    }
-}</pre><div class="opts"><button>A B C A B</button><button>C B A B A</button><button>A B C B A</button><button>C B A A B</button></div><div class="why"><code>new C()</code> prints <code>A B C</code> (top-down). <code>new B()</code> prints <code>A B</code>: B's parent runs first as well.</div></div>
-<div class="predict rv" data-answer="P Q1 Q0"><div class="q">What is the output?</div><pre class="code" data-plain>class P {
-    P() {
-        System.out.print("P ");
-    }
-}
-class Q extends P {
-    Q() {
-        this(1);
-        System.out.print("Q0 ");
-    }
-    Q(int n) {
-        System.out.print("Q" + n + " ");
-    }
-}
-public class Main {
-    public static void main(String[] args) {
-        new Q();
-    }
-}</pre><div class="opts"><button>P Q1 Q0</button><button>Q0 Q1 P</button><button>P Q0 Q1</button><button>Q1 P Q0</button></div><div class="why"><code>Q()</code> calls <code>this(1)</code> first. <code>Q(int)</code> has the implicit <code>super()</code>, so <b>P</b> prints, then <b>Q1</b>, then control returns to <code>Q()</code> which prints <b>Q0</b>.</div></div>
-<h3><span class="lbl ex">Common mistakes</span> Spot these before they cost you marks</h3><div class="tbl-wrap rv"><table class="t"><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr>
-<tr><td>Expecting the child constructor's output before the parent's</td><td>The parent part is always built first</td><td>Read the chain from the top of the family downwards</td></tr>
-<tr><td>Putting setup code in the child that the parent constructor needs</td><td>The parent finishes <b>before</b> the child's body starts</td><td>Pass the needed values up with <code>super(args)</code></td></tr>
-<tr><td>Forgetting that <code>new B()</code> also runs <code>A()</code></td><td>Every constructor in the chain runs, even for a middle class</td><td>Count one constructor per level of the family</td></tr>
-<tr><td>Thinking <code>super()</code> must be written</td><td>It is added automatically, but only if a <b>no-arg</b> parent constructor exists</td><td>Write <code>super(args)</code> yourself when the parent needs arguments</td></tr>
-</table></div>
-<div class="ladder">
-<details class="fold rv"><summary><b>1. Create <code>Vehicle</code>, <code>Car extends Vehicle</code> and <code>SportsCar extends Car</code>. Each constructor prints its own class name. Create one <code>SportsCar</code> and say the printed order <b>before</b> you run it.</b> <span class="pbadge">Order of a three-level chain</span></summary><div class="body">
-<div class="grid2"><div><div class="jhead">Sample</div><div class="out">Vehicle
-Car
-SportsCar</div></div><div><div class="jhead">Hints</div><ol><li>Parents first.</li><li>Only one object is created, but three constructors run.</li></ol></div></div>
-<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">class Vehicle {
-    Vehicle() {
-        System.out.println("Vehicle");
     }
 }
 
 class Car extends Vehicle {
-    Car() {
-        System.out.println("Car");
-    }
-}
-
-class SportsCar extends Car {
-    SportsCar() {
-        System.out.println("SportsCar");
+    int wheels() {
+        return 4;
     }
 }
 
 public class Main {
     public static void main(String[] args) {
-        new SportsCar();
-    }
-}</pre></div></details></div></details>
-<details class="fold rv"><summary><b>2. <code>Parent(String name)</code> prints <code>Parent <name></code>. <code>Child(String name, int age)</code> calls <code>super(name)</code> and prints <code>Child <age></code>. Create <code>new Child("Asha", 12)</code>.</b> <span class="pbadge">Arguments passed up the chain</span></summary><div class="body">
-<div class="grid2"><div><div class="jhead">Sample</div><div class="out">Parent Asha
-Child 12</div></div><div><div class="jhead">Hints</div><ol><li><code>super(name);</code> is the first line.</li><li>The parent prints first.</li></ol></div></div>
-<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">class Parent {
-    Parent(String name) {
-        System.out.println("Parent " + name);
-    }
-}
-
-class Child extends Parent {
-    Child(String name, int age) {
-        super(name);
-        System.out.println("Child " + age);
-    }
-}
-
-public class Main {
-    public static void main(String[] args) {
-        new Child("Asha", 12);
-    }
-}</pre></div></details></div></details>
-<details class="fold rv"><summary><b>3. <code>Parent</code> has <code>static int count</code> increased inside its constructor. Create two <code>Child</code> objects and one <code>Parent</code>. Print <code>count</code>. Explain why it is 3.</b> <span class="pbadge">Parent constructor runs for every child</span></summary><div class="body">
-<div class="grid2"><div><div class="jhead">Sample</div><div class="out">3</div></div><div><div class="jhead">Hints</div><ol><li>Each <code>new Child()</code> runs the parent constructor too.</li><li><code>static</code> keeps one shared counter.</li></ol></div></div>
-<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">class Parent {
-    static int count = 0;
-
-    Parent() {
-        count++;
-    }
-}
-
-class Child extends Parent {
-}
-
-public class Main {
-    public static void main(String[] args) {
-        new Child();
-        new Child();
-        new Parent();
-        System.out.println(Parent.count);
-    }
-}</pre></div></details></div></details>
-<details class="fold rv"><summary><b>4. Read <code>n</code>. <code>Parent(int x)</code> prints <code>Parent got <x></code>. <code>Child(int n)</code> calls <code>super(n * 2)</code> and prints <code>Child got <n></code>. Create a Child with the input.</b> <span class="pbadge">Computing the value for super</span></summary><div class="body">
-<div class="grid2"><div><div class="jhead">Sample</div><div class="out jinp">4</div><div class="out">Parent got 8
-Child got 4</div></div><div><div class="jhead">Hints</div><ol><li>You can use an expression in <code>super(...)</code>.</li><li>The parent prints first, with the doubled value.</li></ol></div></div>
-<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">import java.util.*;
-
-class Parent {
-    Parent(int x) {
-        System.out.println("Parent got " + x);
-    }
-}
-
-class Child extends Parent {
-    Child(int n) {
-        super(n * 2);
-        System.out.println("Child got " + n);
-    }
-}
-
-public class Main {
-    public static void main(String[] args) {
-        Scanner sc = new Scanner(System.in);
-        new Child(sc.nextInt());
+        Vehicle[] v = { new Bike(), new Car() };
+        for (Vehicle x : v) {
+            System.out.println(x.describe());
+        }
     }
 }</pre></div></details></div></details>
 </div>
-<div class="rv" data-kc="order"></div>
+<div class="rv" data-kc="abstract"></div>
 </section>
 
-<section class="topic" id="nomulti">
-  <h2><span class="num">05</span> Why no multiple inheritance with classes</h2>
-  <p class="lead">A Java class can have <b>exactly one</b> parent class. <code>class C extends A, B</code> does not compile. The reason is <b>ambiguity</b>: if both parents have the same method, which one would the child get?</p>
-<div class="defcard rv"><div class="dh"><span>📘 Definition</span></div><dl class="defs"><dt>Multiple inheritance</dt><dd>A class with <b>two or more</b> parent classes. Allowed in C++, <b>not</b> in Java (for classes).</dd><dt>Ambiguity</dt><dd>Two inherited members with the same name and different bodies: the compiler cannot know which one you mean.</dd><dt>Diamond problem</dt><dd>B and C both extend A, and D extends B and C. D inherits A <b>twice</b> through two paths. The classic reason designers avoided multiple inheritance.</dd><dt>Interface</dt><dd>A Java feature that lets one class take abilities from <b>many</b> sources safely. Covered in the next topics (Abstraction and Interface).</dd></dl></div>
-<div class="analogy rv"><span class="ico">🌍</span><div><b>Real world: two bosses</b> If two bosses give you opposite orders for the same task, you freeze. One boss gives a clear line of command. A Java class has one parent for the same reason: the lookup path for every method is a <b>single line upwards</b>.</div></div>
-<h3><span class="lbl anim">Visualizer</span> Try extends Father, Mother: see why it fails, then see the one-parent version</h3>
-<div class="stage rv" data-demo="diamond"></div>
-<h3><span class="lbl ex">Program</span> Multilevel inheritance is fine: a single line upwards</h3>
+<section class="topic" id="absctor">
+  <h2><span class="num">03</span> Constructors in abstract classes</h2>
+  <p class="lead">You can never write <code>new</code> on an abstract class, yet it <b>can have constructors</b>. They run when a <b>child</b> object is created, through <code>super(...)</code>, and set up the parent's part of the object.</p>
+<div class="defcard rv"><div class="dh"><span>📘 Definition</span></div><dl class="defs"><dt>Constructor of an abstract class</dt><dd>Ordinary constructor code. It is <b>not</b> called with <code>new</code> directly; a child constructor calls it with <code>super(...)</code>.</dd><dt>super(...)</dt><dd>First line of the child constructor: runs the abstract parent's constructor, so the shared fields are initialised <b>first</b>.</dd><dt>Implicit super()</dt><dd>If the child writes no <code>super(...)</code>, Java inserts <code>super();</code>. This works only if the parent has a <b>no-argument</b> constructor.</dd><dt>Shared state</dt><dd>Fields in the abstract class (name, balance) are stored once in the parent's part of every child object.</dd><dt>Order</dt><dd>Parent constructor first, child constructor second, then any method call.</dd></dl></div>
+<div class="analogy rv"><span class="ico">🌍</span><div><b>Real world: a company joining form</b> Every new employee, whatever the role, first fills the <b>common joining form</b> (name, ID, bank details): the abstract parent's constructor. Only then does the <b>role-specific</b> onboarding (a manager's team, a developer's laptop) happen: the child's constructor. HR never hires a plain "Employee", but the common form is always filled in.</div></div>
+<div class="rv"><div class="jhead">Syntax</div><pre class="code" data-plain>abstract class Employee {
+    String name;
+
+    Employee(String name) {        // abstract class constructor
+        this.name = name;
+    }
+}
+
+class Manager extends Employee {
+    Manager(String name) {
+        super(name);               // runs Employee's constructor FIRST
+    }
+}
+
+// Employee e = new Employee("x");   // error: abstract
+Employee e = new Manager("Meena");   // Employee(name) runs, then Manager(name)</pre></div>
+<h3><span class="lbl anim">Visualizer</span> Follow the constructors: parent part first, then child part. Switch off super(name) to see the compile error</h3>
+<div class="stage rv" data-demo="absctor"></div>
+<h3><span class="lbl ex">Program</span> A complete program: order of constructors and methods</h3>
 <div class="grid2 rv">
-<pre class="code">class Grandparent {
-    void house() {
-        System.out.println("Grandparent's house");
+<pre class="code">abstract class Base {
+    Base() {
+        System.out.println("Base constructor");
+        init();
+    }
+
+    abstract void init();
+
+    void hello() {
+        System.out.println("Hello from Base");
     }
 }
 
-class Parent extends Grandparent {
-    void car() {
-        System.out.println("Parent's car");
-    }
-}
+class Child extends Base {
+    int n = 7;
 
-class Child extends Parent {
-    void bike() {
-        System.out.println("Child's bike");
+    Child() {
+        System.out.println("Child constructor, n = " + n);
+    }
+
+    void init() {
+        System.out.println("init sees n = " + n);
     }
 }
 
 public class Main {
     public static void main(String[] args) {
         Child c = new Child();
-        c.house();
-        c.car();
-        c.bike();
+        c.hello();
     }
 }</pre>
 <div>
-<div class="out">Grandparent's house
-Parent's car
-Child's bike</div></div></div>
+<div class="out">Base constructor
+init sees n = 0
+Child constructor, n = 7
+Hello from Base</div></div></div>
 <details class="fold rv" open><summary>Line-by-line explanation</summary><div class="body"><div class="tbl-wrap"><table class="t lbl-t"><tr><th>Line</th><th>What it does</th></tr>
-<tr><td class="mono">8</td><td><code>Parent</code> has one parent: <code>Grandparent</code>.</td></tr>
-<tr><td class="mono">14</td><td><code>Child</code> has one parent: <code>Parent</code>, so indirectly it also inherits from <code>Grandparent</code>.</td></tr>
-<tr><td class="mono">22–24</td><td>Each call has exactly <b>one</b> way to be found: Child → Parent → Grandparent. No ambiguity.</td></tr>
+<tr><td class="mono">2–5</td><td>The abstract parent's constructor prints, then calls the <b>abstract</b> <code>init()</code>.</td></tr>
+<tr><td class="mono">15</td><td><code>n = 7</code> is a <b>field initialiser</b> of <code>Child</code>: it runs only <b>after</b> the parent constructor has finished.</td></tr>
+<tr><td class="mono">21–23</td><td><code>init()</code> is the child's version, called while the parent constructor is still running. At that moment <code>n</code> still holds <b>0</b>, not 7!</td></tr>
+<tr><td class="mono">28–29</td><td>Order: Base constructor, then <code>init()</code> (child's code, n = 0), then the Child constructor (n = 7).</td></tr>
 </table></div></div></details>
-<div class="rv"><div class="jhead">Syntax</div><pre class="code" data-plain>// NOT allowed for classes
-class Child extends Father, Mother { }
+<h3><span class="lbl ex">Program</span> Several children, one shared constructor</h3>
+<div class="grid2 rv">
+<pre class="code">abstract class Item {
+    String name;
+    int price;
+    static int count = 0;
 
-// Allowed: one class parent plus many interfaces (next topics)
-class Child extends Father implements Swimmer, Singer { }</pre></div>
-<div class="grid2 rv"><div class="callout"><b>So how do I get abilities from two places?</b><br>Pick the <b>one</b> class that gives the main identity as the parent. For extra abilities use an <b>interface</b>, or put an object inside a field (has-a) and ask it to do the work.</div><div class="callout ok"><b>What the lookup rule is</b><br>When you call a method, Java starts at the object's own class and walks <b>up</b> the single chain until it finds it. The first match wins: the <b>nearest</b> ancestor.</div></div>
-<div class="predict rv" data-answer="P"><div class="q">What is the output?</div><pre class="code" data-plain>class G {
-    String who() {
-        return "G";
+    Item(String name, int price) {
+        this.name = name;
+        this.price = price;
+        count++;
+    }
+
+    abstract int tax();
+
+    int total() {
+        return price + tax();
     }
 }
-class P extends G {
-    String who() {
-        return "P";
+
+class Book extends Item {
+    Book(String n, int p) {
+        super(n, p);
+    }
+
+    int tax() {
+        return 0;
     }
 }
-class C extends P {
+
+class Gadget extends Item {
+    Gadget(String n, int p) {
+        super(n, p);
+    }
+
+    int tax() {
+        return price * 18 / 100;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Item a = new Book("Java", 400);
+        Item b = new Gadget("Mouse", 500);
+        System.out.println(a.name + " " + a.total());
+        System.out.println(b.name + " " + b.total());
+        System.out.println("Items: " + Item.count);
+    }
+}</pre>
+<div>
+<div class="out">Java 400
+Mouse 590
+Items: 2</div></div></div>
+<details class="fold rv" open><summary>Line-by-line explanation</summary><div class="body"><div class="tbl-wrap"><table class="t lbl-t"><tr><th>Line</th><th>What it does</th></tr>
+<tr><td class="mono">6–10</td><td>The <b>one</b> constructor in the abstract class stores the data and counts every item created, whichever child it is.</td></tr>
+<tr><td class="mono">12</td><td>The only thing that differs between children: how the <b>tax</b> is worked out.</td></tr>
+<tr><td class="mono">21, 31</td><td>Each child passes its data up with <code>super(n, p)</code>: no copy and paste.</td></tr>
+<tr><td class="mono">41–45</td><td>Books are tax free (400); a gadget costs 500 + 18 percent = 590. <code>count</code> reaches 2.</td></tr>
+</table></div></div></details>
+<div class="predict rv" data-answer="P Q R "><div class="q">What is the output?</div><pre class="code" data-plain>abstract class P {
+    P() {
+        System.out.print("P ");
+    }
+}
+class Q extends P {
+    Q() {
+        System.out.print("Q ");
+    }
+}
+class R extends Q {
+    R() {
+        System.out.print("R ");
+    }
 }
 public class Main {
     public static void main(String[] args) {
-        System.out.println(new C().who());
+        new R();
     }
-}</pre><div class="opts"><button>P</button><button>G</button><button>C</button><button>Compile error</button></div><div class="why">C has no <code>who()</code>, so the search goes up: <b>P</b> has one, and the first match wins. G's version is never reached.</div></div>
-<div class="predict rv" data-answer="3"><div class="q">What is the output?</div><pre class="code" data-plain>class A {
-    int v = 1;
+}</pre><div class="opts"><button>P Q R </button><button>R Q P </button><button>R </button><button>Compile error</button></div><div class="why">Each constructor starts with an implicit <code>super()</code>, so the chain runs <b>from the top down</b>: abstract P, then Q, then R.</div></div>
+<div class="predict rv" data-answer="11"><div class="q">What is the output?</div><pre class="code" data-plain>abstract class T {
+    int v;
+
+    T(int v) {
+        this.v = v * 2;
+    }
 }
-class B extends A {
-    int w = v + 1;
-}
-class C extends B {
-    int z = v + w;
+class U extends T {
+    U(int v) {
+        super(v + 1);
+        this.v = this.v + 1;
+    }
 }
 public class Main {
     public static void main(String[] args) {
-        System.out.println(new C().z);
+        T t = new U(4);
+        System.out.println(t.v);
     }
-}</pre><div class="opts"><button>3</button><button>2</button><button>1</button><button>Compile error</button></div><div class="why">A's <code>v</code> is 1. B's <code>w = v + 1</code> = 2. C's <code>z = v + w</code> = 1 + 2 = 3. A C object has all three fields.</div></div>
+}</pre><div class="opts"><button>11</button><button>10</button><button>9</button><button>Compile error</button></div><div class="why"><code>super(v + 1)</code> passes 5; the parent stores <code>5 * 2 = 10</code>. Then the child adds 1: <b>11</b>.</div></div>
 <h3><span class="lbl ex">Common mistakes</span> Spot these before they cost you marks</h3><div class="tbl-wrap rv"><table class="t"><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr>
-<tr><td><code>class C extends A, B</code></td><td><i>'{' expected</i>: only one class can follow <code>extends</code></td><td>Choose one parent; use interfaces for the rest</td></tr>
-<tr><td><code>class A extends B</code> and <code>class B extends A</code></td><td>A cycle: <i>cyclic inheritance</i> compile error</td><td>Inheritance must form a tree with one root (<code>Object</code>)</td></tr>
-<tr><td>Making a long chain just to reuse a method</td><td>Each level makes the code harder to follow</td><td>Keep hierarchies shallow (2 or 3 levels) and use the is-a test</td></tr>
-<tr><td>Thinking the child gets only the parent, not the grandparent</td><td>A multilevel child inherits <b>everything</b> up the chain</td><td>A Child of Parent of Grandparent has all their accessible members</td></tr>
+<tr><td>Child constructor with no <code>super(...)</code> when the abstract parent only has <code>Parent(String name)</code></td><td><i>constructor Employee in class Employee cannot be applied to given types</i></td><td>Write <code>super(name);</code> as the <b>first line</b></td></tr>
+<tr><td><code>super(...)</code> placed after other statements</td><td><i>call to super must be first statement in constructor</i></td><td>It must always be the very first line</td></tr>
+<tr><td>Calling an overridable (abstract) method from the parent's constructor</td><td>The child's fields are <b>not yet set</b>: it sees 0 or null</td><td>Keep constructors simple; do not call methods the child will override</td></tr>
+<tr><td>Thinking <code>new Employee(...)</code> becomes legal because a constructor exists</td><td>Constructors in an abstract class are called only through <code>super(...)</code></td><td>Create the <b>child</b> object instead</td></tr>
+<tr><td>Setting the parent's field again in every child</td><td>Repeated code, easy to forget one</td><td>Put the shared setup in the abstract class constructor and call <code>super</code></td></tr>
 </table></div>
 <div class="ladder">
-<details class="fold rv"><summary><b>1. Build <code>Animal</code> → <code>Mammal</code> → <code>Dog</code>, each with one method printing its level (<code>animal</code>, <code>mammal</code>, <code>dog</code>). Create a Dog and call all three methods. In a comment, explain why <code>Dog extends Mammal, Pet</code> would not compile.</b> <span class="pbadge">Multilevel chain</span></summary><div class="body">
-<div class="grid2"><div><div class="jhead">Sample</div><div class="out">animal
-mammal
-dog</div></div><div><div class="jhead">Hints</div><ol><li>Each class adds one method.</li><li>A Dog object can call all three.</li></ol></div></div>
-<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">class Animal {
-    void animal() {
-        System.out.println("animal");
-    }
-}
-
-class Mammal extends Animal {
-    void mammal() {
-        System.out.println("mammal");
-    }
-}
-
-class Dog extends Mammal {
-    void dog() {
-        System.out.println("dog");
-    }
-}
-
-public class Main {
-    public static void main(String[] args) {
-        Dog d = new Dog();
-        d.animal();
-        d.mammal();
-        d.dog();
-        // class Dog extends Mammal, Pet {}   // not allowed: two parent classes
-    }
-}</pre></div></details></div></details>
-<details class="fold rv"><summary><b>2. <code>Person</code> (name) → <code>Employee</code> (salary) → <code>Manager</code> (bonus). Add <code>int totalPay()</code> to Manager returning salary + bonus. Print the name and total pay.</b> <span class="pbadge">Using inherited fields in the last child</span></summary><div class="body">
-<div class="grid2"><div><div class="jhead">Sample</div><div class="out">Meena 45000</div></div><div><div class="jhead">Hints</div><ol><li>The Manager object has name, salary and bonus.</li><li><code>return salary + bonus;</code></li></ol></div></div>
-<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">class Person {
+<details class="fold rv"><summary><b>1. <code>abstract class Person</code> has <code>String name</code> and a constructor that stores it. <code>abstract String role()</code>. Make <code>Student</code> (<code>Student</code>) and <code>Teacher</code> (<code>Teacher</code>). Print <code>name + " is a " + role()</code> for one of each.</b> <span class="pbadge">Constructor plus abstract method</span></summary><div class="body">
+<div class="grid2"><div><div class="jhead">Sample</div><div class="out">Asha is a Student
+Ravi is a Teacher</div></div><div><div class="jhead">Hints</div><ol><li>The children call <code>super(name)</code>.</li><li><code>role()</code> returns the text.</li></ol></div></div>
+<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">abstract class Person {
     String name;
-}
 
-class Employee extends Person {
-    int salary;
-}
-
-class Manager extends Employee {
-    int bonus;
-
-    int totalPay() {
-        return salary + bonus;
+    Person(String name) {
+        this.name = name;
     }
-}
 
-public class Main {
-    public static void main(String[] args) {
-        Manager m = new Manager();
-        m.name = "Meena";
-        m.salary = 40000;
-        m.bonus = 5000;
-        System.out.println(m.name + " " + m.totalPay());
-    }
-}</pre></div></details></div></details>
-<details class="fold rv"><summary><b>3. School: <code>Person</code> (name). <code>Teacher extends Person</code> (subject) and <code>Student extends Person</code> (roll). Create one of each and print a line for each.</b> <span class="pbadge">Hierarchical siblings</span></summary><div class="body">
-<div class="grid2"><div><div class="jhead">Sample</div><div class="out">Latha teaches Java
-Asha roll 12</div></div><div><div class="jhead">Hints</div><ol><li>Teacher and Student share only what Person has.</li><li>They are separate classes: no Teacher field exists in a Student.</li></ol></div></div>
-<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">class Person {
-    String name;
-}
-
-class Teacher extends Person {
-    String subject;
+    abstract String role();
 }
 
 class Student extends Person {
-    int roll;
+    Student(String n) {
+        super(n);
+    }
+
+    String role() {
+        return "Student";
+    }
+}
+
+class Teacher extends Person {
+    Teacher(String n) {
+        super(n);
+    }
+
+    String role() {
+        return "Teacher";
+    }
 }
 
 public class Main {
     public static void main(String[] args) {
-        Teacher t = new Teacher();
-        t.name = "Latha";
-        t.subject = "Java";
-        Student s = new Student();
-        s.name = "Asha";
-        s.roll = 12;
-        System.out.println(t.name + " teaches " + t.subject);
-        System.out.println(s.name + " roll " + s.roll);
+        Person a = new Student("Asha");
+        Person b = new Teacher("Ravi");
+        System.out.println(a.name + " is a " + a.role());
+        System.out.println(b.name + " is a " + b.role());
     }
 }</pre></div></details></div></details>
-<details class="fold rv"><summary><b>4. Read <code>a</code> and <code>n</code>. <code>Basic</code> has <code>int add(int x, int y)</code>. <code>Advanced extends Basic</code> adds <code>int multiply(int x, int y)</code>. <code>Scientific extends Advanced</code> adds <code>int power(int base, int n)</code> (use a loop). Print <code>a + n</code>, <code>a * n</code> and <code>a ^ n</code> using one <code>Scientific</code> object.</b> <span class="pbadge">Multilevel utility classes</span></summary><div class="body">
-<div class="grid2"><div><div class="jhead">Sample</div><div class="out jinp">6 3</div><div class="out">9
-18
-216</div></div><div><div class="jhead">Hints</div><ol><li>One object of the last class can call all three methods.</li><li><code>power</code>: multiply <code>result</code> by <code>base</code> n times.</li></ol></div></div>
+<details class="fold rv"><summary><b>2. Predict then write: an abstract <code>Machine</code> constructor prints <code>Machine on</code>; <code>Printer extends Machine</code> prints <code>Printer on</code> in its constructor. Create one Printer and print <code>done</code>. Show the three lines.</b> <span class="pbadge">Constructor order</span></summary><div class="body">
+<div class="grid2"><div><div class="jhead">Sample</div><div class="out">Machine on
+Printer on
+done</div></div><div><div class="jhead">Hints</div><ol><li>The abstract parent's constructor runs first.</li><li>No <code>super()</code> call needed: Machine has a no-argument constructor.</li></ol></div></div>
+<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">abstract class Machine {
+    Machine() {
+        System.out.println("Machine on");
+    }
+
+    abstract void work();
+}
+
+class Printer extends Machine {
+    Printer() {
+        System.out.println("Printer on");
+    }
+
+    void work() {
+        System.out.println("Printing");
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Machine m = new Printer();
+        System.out.println("done");
+    }
+}</pre></div></details></div></details>
+<details class="fold rv"><summary><b>3. Read <code>a b</code>. <code>abstract class Calc</code> stores <code>x</code> and <code>y</code> in a constructor and has <code>abstract int run()</code>. <code>AddCalc</code> returns the sum, <code>MulCalc</code> the product. Print the result of each.</b> <span class="pbadge">Two numbers through super</span></summary><div class="body">
+<div class="grid2"><div><div class="jhead">Sample</div><div class="out jinp">6 7</div><div class="out">13
+42</div></div><div><div class="jhead">Hints</div><ol><li>Both children use <code>super(x, y)</code>.</li><li>Use <code>Calc c1 = new AddCalc(a, b);</code>.</li></ol></div></div>
 <details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">import java.util.*;
 
-class Basic {
-    int add(int x, int y) {
+abstract class Calc {
+    int x, y;
+
+    Calc(int x, int y) {
+        this.x = x;
+        this.y = y;
+    }
+
+    abstract int run();
+}
+
+class AddCalc extends Calc {
+    AddCalc(int x, int y) {
+        super(x, y);
+    }
+
+    int run() {
         return x + y;
     }
 }
 
-class Advanced extends Basic {
-    int multiply(int x, int y) {
-        return x * y;
+class MulCalc extends Calc {
+    MulCalc(int x, int y) {
+        super(x, y);
     }
-}
 
-class Scientific extends Advanced {
-    int power(int base, int n) {
-        int result = 1;
-        for (int i = 0; i &lt; n; i++) {
-            result *= base;
-        }
-        return result;
+    int run() {
+        return x * y;
     }
 }
 
 public class Main {
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
-        int a = sc.nextInt(), n = sc.nextInt();
-        Scientific s = new Scientific();
-        System.out.println(s.add(a, n));
-        System.out.println(s.multiply(a, n));
-        System.out.println(s.power(a, n));
+        int a = sc.nextInt(), b = sc.nextInt();
+        Calc c1 = new AddCalc(a, b);
+        Calc c2 = new MulCalc(a, b);
+        System.out.println(c1.run());
+        System.out.println(c2.run());
+    }
+}</pre></div></details></div></details>
+<details class="fold rv"><summary><b>4. Give <code>abstract class Ticket</code> a <code>static int issued</code> counter increased in its constructor and an <code>abstract int fare()</code>. <code>Bus</code> costs 20, <code>Train</code> costs 50. Create two buses and one train and print the total fare and <code>issued</code>.</b> <span class="pbadge">Counter in an abstract constructor</span></summary><div class="body">
+<div class="grid2"><div><div class="jhead">Sample</div><div class="out">90 3</div></div><div><div class="jhead">Hints</div><ol><li><code>issued++;</code> in the constructor of Ticket.</li><li>A child with no explicit constructor still runs the parent's no-argument constructor.</li></ol></div></div>
+<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">abstract class Ticket {
+    static int issued = 0;
+
+    Ticket() {
+        issued++;
+    }
+
+    abstract int fare();
+}
+
+class Bus extends Ticket {
+    int fare() {
+        return 20;
+    }
+}
+
+class Train extends Ticket {
+    int fare() {
+        return 50;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Ticket[] t = { new Bus(), new Bus(), new Train() };
+        int total = 0;
+        for (Ticket x : t) {
+            total += x.fare();
+        }
+        System.out.println(total + " " + Ticket.issued);
     }
 }</pre></div></details></div></details>
 </div>
-<div class="rv" data-kc="nomulti"></div>
+<div class="rv" data-kc="absctor"></div>
+</section>
+
+<section class="topic" id="template">
+  <h2><span class="num">04</span> Template-style design</h2>
+  <p class="lead">A <b>template-style</b> abstract class writes the <b>whole algorithm</b> once, fixes the <b>order of its steps</b>, and leaves only the steps that <b>change</b> as abstract methods. Children plug in just those steps.</p>
+<div class="defcard rv"><div class="dh"><span>📘 Definition</span></div><dl class="defs"><dt>Template method</dt><dd>A <b>concrete</b> method in the abstract class that calls a fixed sequence of steps, some of them abstract.</dd><dt>Hook step</dt><dd>An abstract (or overridable) method that children fill in: the part that varies.</dd><dt>final method</dt><dd>Marking the template method <code>final</code> stops children from changing the order of the steps.</dd><dt>Inversion of control</dt><dd>The <b>parent</b> calls the child's code, not the other way round: "don't call us, we'll call you".</dd><dt>Benefit</dt><dd>The common code is written <b>once</b>; a new variation needs only the few steps that are different.</dd></dl></div>
+<div class="analogy rv"><span class="ico">🌍</span><div><b>Real world: making a hot drink</b> Tea and coffee follow the same recipe: <b>boil water, brew, pour into a cup, add extras</b>. Boiling and pouring are identical. Only <b>brew</b> (steep tea or filter coffee) and <b>extras</b> (lemon or milk) differ. The recipe is the <b>template</b>; brew and extras are the <b>abstract steps</b>.</div></div>
+<div class="rv"><div class="jhead">Syntax</div><pre class="code" data-plain>abstract class Drink {
+    final void make() {            // the template: fixed order
+        boil();
+        brew();                    // varies
+        pour();
+        addExtras();               // varies
+    }
+
+    void boil() { ... }            // shared step
+    abstract void brew();          // child's step
+    void pour() { ... }            // shared step
+    abstract void addExtras();     // child's step
+}</pre></div>
+<h3><span class="lbl anim">Visualizer</span> Template-style design: the parent fixes the order, the child fills the open step</h3>
+<div class="stage rv" data-demo="template"></div>
+<h3><span class="lbl ex">Program</span> A complete program: a drink-making template</h3>
+<div class="grid2 rv">
+<pre class="code">abstract class Drink {
+    final void make() {
+        System.out.println("Boil water");
+        brew();
+        System.out.println("Pour into cup");
+        extras();
+    }
+
+    abstract void brew();
+
+    abstract void extras();
+}
+
+class Tea extends Drink {
+    void brew() {
+        System.out.println("Steep the tea");
+    }
+
+    void extras() {
+        System.out.println("Add lemon");
+    }
+}
+
+class Coffee extends Drink {
+    void brew() {
+        System.out.println("Filter the coffee");
+    }
+
+    void extras() {
+        System.out.println("Add milk");
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Drink d = new Tea();
+        d.make();
+        System.out.println("---");
+        d = new Coffee();
+        d.make();
+    }
+}</pre>
+<div>
+<div class="out">Boil water
+Steep the tea
+Pour into cup
+Add lemon
+---
+Boil water
+Filter the coffee
+Pour into cup
+Add milk</div></div></div>
+<details class="fold rv" open><summary>Line-by-line explanation</summary><div class="body"><div class="tbl-wrap"><table class="t lbl-t"><tr><th>Line</th><th>What it does</th></tr>
+<tr><td class="mono">2–7</td><td>The <b>template</b>: shared steps are written here; <code>brew()</code> and <code>extras()</code> are calls to the <b>gaps</b>. <code>final</code> locks the order.</td></tr>
+<tr><td class="mono">9–11</td><td>The two <b>abstract</b> steps that vary.</td></tr>
+<tr><td class="mono">14–22</td><td><code>Tea</code> only writes its two steps; it never repeats <i>boil</i> or <i>pour</i>.</td></tr>
+<tr><td class="mono">37–41</td><td><code>make()</code> is the same method for both objects, but the <b>middle</b> lines change with the object.</td></tr>
+</table></div></div></details>
+<h3><span class="lbl ex">Program</span> A template with a hook and a decision</h3>
+<div class="grid2 rv">
+<pre class="code">abstract class Exam {
+    final void conduct() {
+        System.out.println("Hand out papers");
+        write();
+        if (needsViva()) {
+            System.out.println("Hold viva");
+        }
+        System.out.println("Collect papers");
+    }
+
+    abstract void write();
+
+    boolean needsViva() {
+        return false;
+    }
+}
+
+class TheoryExam extends Exam {
+    void write() {
+        System.out.println("Write 3 hours");
+    }
+}
+
+class LabExam extends Exam {
+    void write() {
+        System.out.println("Run programs");
+    }
+
+    @Override
+    boolean needsViva() {
+        return true;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        new TheoryExam().conduct();
+        System.out.println("---");
+        new LabExam().conduct();
+    }
+}</pre>
+<div>
+<div class="out">Hand out papers
+Write 3 hours
+Collect papers
+---
+Hand out papers
+Run programs
+Hold viva
+Collect papers</div></div></div>
+<details class="fold rv" open><summary>Line-by-line explanation</summary><div class="body"><div class="tbl-wrap"><table class="t lbl-t"><tr><th>Line</th><th>What it does</th></tr>
+<tr><td class="mono">2–9</td><td>The template contains a <b>decision</b> that depends on a step the child may change.</td></tr>
+<tr><td class="mono">13–15</td><td><code>needsViva()</code> is <b>not abstract</b>: it has a <b>default</b> answer (<code>false</code>). Such an optional step is called a <b>hook</b>.</td></tr>
+<tr><td class="mono">18–22</td><td><code>TheoryExam</code> fills the one required step and keeps the default hook.</td></tr>
+<tr><td class="mono">29–32</td><td><code>LabExam</code> also <b>overrides</b> the hook, so the viva step appears for it only.</td></tr>
+</table></div></div></details>
+<div class="predict rv" data-answer="S A E S B1 B2 E "><div class="q">What is the output?</div><pre class="code" data-plain>abstract class Task {
+    final void run() {
+        System.out.print("S ");
+        step();
+        System.out.print("E ");
+    }
+
+    abstract void step();
+}
+class A extends Task {
+    void step() {
+        System.out.print("A ");
+    }
+}
+class B extends Task {
+    void step() {
+        System.out.print("B1 B2 ");
+    }
+}
+public class Main {
+    public static void main(String[] args) {
+        new A().run();
+        new B().run();
+    }
+}</pre><div class="opts"><button>S A E S B1 B2 E </button><button>A S E B1 B2 S E </button><button>S E S E </button><button>Compile error</button></div><div class="why">The <b>template</b> <code>run()</code> always prints <code>S</code>, then the child's step, then <code>E</code>. Only the middle changes.</div></div>
+<div class="predict rv" data-answer="base go"><div class="q">Will this compile and what is the output?</div><pre class="code" data-plain>abstract class Base {
+    final void go() {
+        System.out.println("base go");
+    }
+}
+class Kid extends Base {
+    void other() {
+        System.out.println("kid go");
+    }
+}
+public class Main {
+    public static void main(String[] args) {
+        new Kid().go();
+    }
+}</pre><div class="opts"><button>base go</button><button>kid go</button><button>Compile error</button><button>No output</button></div><div class="why">The child wrote a <b>different</b> method (<code>other</code>), so the <code>final go()</code> is simply inherited and runs: <code>base go</code>. (Trying to <b>override</b> a final template method would be a compile error.)</div></div>
+<h3><span class="lbl ex">Common mistakes</span> Spot these before they cost you marks</h3><div class="tbl-wrap rv"><table class="t"><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr>
+<tr><td>Forgetting <code>final</code> on the template method</td><td>A child can override the whole method and break the guaranteed order</td><td>Mark the template <code>final</code></td></tr>
+<tr><td>Making every step abstract</td><td>Children repeat code that could be shared</td><td>Put steps that are <b>always the same</b> in the parent as normal methods</td></tr>
+<tr><td>Making a step abstract that most children leave as it is</td><td>Every child must write it even when empty</td><td>Give it a <b>default body</b> (a hook) and let only some children override it</td></tr>
+<tr><td>Calling the steps from <code>main</code> in the right order each time</td><td>Callers can forget a step or reorder them</td><td>Call only the template method: <code>obj.make();</code></td></tr>
+<tr><td>Using inheritance when the steps never differ</td><td>No variation means no need for a template</td><td>A plain method is enough</td></tr>
+</table></div>
+<div class="ladder">
+<details class="fold rv"><summary><b>1. Write <code>abstract class Greeter</code> with a <code>final void greet()</code> that prints <code>Welcome</code>, then calls <code>abstract String name()</code> printed as <code>Hello <name></code>, then prints <code>Bye</code>. Make <code>Student</code> return <code>Asha</code> and <code>Teacher</code> return <code>Ravi</code>. Greet both.</b> <span class="pbadge">Basic template</span></summary><div class="body">
+<div class="grid2"><div><div class="jhead">Sample</div><div class="out">Welcome
+Hello Asha
+Bye
+Welcome
+Hello Ravi
+Bye</div></div><div><div class="jhead">Hints</div><ol><li>The template prints, calls the abstract step, prints again.</li><li>Use <code>System.out.println("Hello " + name());</code>.</li></ol></div></div>
+<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">abstract class Greeter {
+    final void greet() {
+        System.out.println("Welcome");
+        System.out.println("Hello " + name());
+        System.out.println("Bye");
+    }
+
+    abstract String name();
+}
+
+class Student extends Greeter {
+    String name() {
+        return "Asha";
+    }
+}
+
+class Teacher extends Greeter {
+    String name() {
+        return "Ravi";
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        new Student().greet();
+        new Teacher().greet();
+    }
+}</pre></div></details></div></details>
+<details class="fold rv"><summary><b>2. Read <code>n</code>. <code>abstract class Counter</code> has a <code>final void run(int n)</code> that loops <code>i</code> from 1 to <code>n</code> and calls <code>abstract void each(int i)</code> for every value. <code>Show</code> prints <code>i</code>; <code>Square</code> prints <code>i * i</code>. Run both for the same <code>n</code>.</b> <span class="pbadge">Template with a loop</span></summary><div class="body">
+<div class="grid2"><div><div class="jhead">Sample</div><div class="out jinp">5</div><div class="out">1 2 3 4 5 
+1 4 9 16 25 </div></div><div><div class="jhead">Hints</div><ol><li>The loop lives in the parent.</li><li>Each child writes only the body of one iteration.</li></ol></div></div>
+<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">import java.util.*;
+
+abstract class Counter {
+    final void run(int n) {
+        for (int i = 1; i &lt;= n; i++) {
+            each(i);
+        }
+        System.out.println();
+    }
+
+    abstract void each(int i);
+}
+
+class Show extends Counter {
+    void each(int i) {
+        System.out.print(i + " ");
+    }
+}
+
+class Square extends Counter {
+    void each(int i) {
+        System.out.print(i * i + " ");
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int n = sc.nextInt();
+        new Show().run(n);
+        new Square().run(n);
+    }
+}</pre></div></details></div></details>
+<details class="fold rv"><summary><b>3. A <code>Game</code> template <code>play()</code> prints <code>Start</code>, calls <code>abstract void turn()</code> **twice**, then prints <code>Over</code>. <code>Chess</code> prints <code>Move piece</code>, <code>Cricket</code> prints <code>Bowl</code>. Play both.</b> <span class="pbadge">Repeated step</span></summary><div class="body">
+<div class="grid2"><div><div class="jhead">Sample</div><div class="out">Start
+Move piece
+Move piece
+Over
+Start
+Bowl
+Bowl
+Over</div></div><div><div class="jhead">Hints</div><ol><li>Call <code>turn();</code> two times in the template.</li><li>The child code runs both times.</li></ol></div></div>
+<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">abstract class Game {
+    final void play() {
+        System.out.println("Start");
+        turn();
+        turn();
+        System.out.println("Over");
+    }
+
+    abstract void turn();
+}
+
+class Chess extends Game {
+    void turn() {
+        System.out.println("Move piece");
+    }
+}
+
+class Cricket extends Game {
+    void turn() {
+        System.out.println("Bowl");
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        new Chess().play();
+        new Cricket().play();
+    }
+}</pre></div></details></div></details>
+<details class="fold rv"><summary><b>4. Read <code>marks</code>. <code>abstract class Result</code> has <code>final void show(int m)</code>: it prints <code>Marks: m</code>, then <code>grade(m)</code> (abstract, returns a String) and a hook <code>bonus()</code> that returns 0 by default. <code>Normal</code> grades <code>A</code> for 60 or more else <code>B</code>. <code>Sports</code> does the same and its bonus is 5. <code>show</code> prints <code>Final: m + bonus()</code>.</b> <span class="pbadge">Template with a hook</span></summary><div class="body">
+<div class="grid2"><div><div class="jhead">Sample</div><div class="out jinp">58</div><div class="out">Marks: 58
+Grade: B
+Final: 58
+Marks: 58
+Grade: B
+Final: 63</div></div><div><div class="jhead">Hints</div><ol><li><code>bonus()</code> is a normal method returning 0; <code>Sports</code> overrides it.</li><li>Use <code>Result r = new Sports();</code>.</li></ol></div></div>
+<details class="fold"><summary>Show solution</summary><div class="body"><pre class="code">import java.util.*;
+
+abstract class Result {
+    final void show(int m) {
+        System.out.println("Marks: " + m);
+        System.out.println("Grade: " + grade(m));
+        System.out.println("Final: " + (m + bonus()));
+    }
+
+    abstract String grade(int m);
+
+    int bonus() {
+        return 0;
+    }
+}
+
+class Normal extends Result {
+    String grade(int m) {
+        return m &gt;= 60 ? "A" : "B";
+    }
+}
+
+class Sports extends Result {
+    String grade(int m) {
+        return m &gt;= 60 ? "A" : "B";
+    }
+
+    int bonus() {
+        return 5;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int m = sc.nextInt();
+        new Normal().show(m);
+        new Sports().show(m);
+    }
+}</pre></div></details></div></details>
+</div>
+<div class="rv" data-kc="template"></div>
 </section>
 
 </main>
@@ -1937,7 +1982,7 @@ public class Main {
 /* ===== Java Day 1 visualizer: engine (flowchart, lab, knowledge check, planner) ===== */
 (function () {
   "use strict";
-  const JV = (window.JV = { demos: {}, quiz: {}, done: {}, KEYS: ["inherit", "superkw", "order", "nomulti"] });
+  const JV = (window.JV = { demos: {}, quiz: {}, done: {}, KEYS: ["abstract", "absctor", "template"] });
   const esc = (s) => KIOT.esc(String(s)).replace(/"/g, "&quot;");
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
@@ -2123,56 +2168,43 @@ public class Main {
   /* ---------- Planner & progress ---------- */
   JV.PLAN = [
  {
-  "k": "inherit",
-  "t": "Inheritance: extends and its kinds",
+  "k": "abstract",
+  "t": "Abstract classes and methods",
   "sub": [
-   "is-a and the extends keyword",
-   "Single, multilevel, hierarchical",
-   "private / protected and Object",
+   "abstract class and abstract method",
+   "Concrete methods inside it",
+   "Why you cannot use new",
    "Practice: 4 problems"
   ],
-  "obj": "Write a child class that reuses a parent and tell the three kinds of inheritance apart.",
-  "m": 55,
-  "pr": "Vehicle and Bike · Person chain · Shape children · Savings account"
+  "obj": "Declare an abstract class, fill its gaps in children and use it as a reference type.",
+  "m": 70,
+  "pr": "Animal sounds · Shape areas · Staff bonus · Vehicle wheels"
  },
  {
-  "k": "superkw",
-  "t": "The super keyword",
+  "k": "absctor",
+  "t": "Constructors in abstract classes",
   "sub": [
-   "super(...) for constructors",
-   "super.method() and super.field",
-   "The no-matching-constructor error",
+   "super(...) from the child",
+   "Parent-first order",
+   "Shared fields and counters",
    "Practice: 4 problems"
   ],
-  "obj": "Use super to pass data up and to reuse the parent's method.",
-  "m": 45,
-  "pr": "Person/Employee · Bank rate · hidden field · Box volume"
+  "obj": "Initialise shared state through an abstract parent's constructor and predict the order.",
+  "m": 50,
+  "pr": "Person and role · Machine order · Calc two numbers · Ticket counter"
  },
  {
-  "k": "order",
-  "t": "Constructor execution order",
+  "k": "template",
+  "t": "Template-style design",
   "sub": [
-   "Parent first, always",
-   "Implicit super()",
-   "Field initialisers",
+   "Fixed order, open steps",
+   "final template and hooks",
+   "Reducing repeated code",
    "Practice: 4 problems"
   ],
-  "obj": "Predict the exact order in which a chain of constructors prints.",
-  "m": 45,
-  "pr": "Three-level chain · arguments up the chain · object counter · computed super"
- },
- {
-  "k": "nomulti",
-  "t": "Why no multiple inheritance with classes",
-  "sub": [
-   "Ambiguity and the diamond",
-   "Multilevel is fine",
-   "Interfaces as the alternative",
-   "Practice: 4 problems"
-  ],
-  "obj": "Explain why a class has one parent and choose a design that avoids the problem.",
-  "m": 35,
-  "pr": "Animal chain · Person to Manager · School siblings · Calculator chain"
+  "obj": "Write a template method whose varying steps are abstract.",
+  "m": 60,
+  "pr": "Greeter · Counter loop · Game turns · Result with hook"
  }
 ];
   const LS = "kiot-j13fn-done";
@@ -2187,7 +2219,7 @@ public class Main {
     const pp = $("#jvProg"); if (pp) pp.innerHTML = `<b>${n}</b> / ${JV.KEYS.length} done`;
     const r = $("#jvRing"); if (r) { r.style.setProperty("--p", pct); r.innerHTML = `<b>${pct}%</b>`; }
     const b = $("#jvBar"); if (b) b.style.width = pct + "%";
-    const t = $("#jvTxt"); if (t) t.innerHTML = n === JV.KEYS.length ? "All 4 topics complete. Well done: now try the problem ladders again without the hints." : `<b>${n} of ${JV.KEYS.length}</b> topics complete · about <b>${left} min</b> of learning time left`;
+    const t = $("#jvTxt"); if (t) t.innerHTML = n === JV.KEYS.length ? "All 3 topics complete. Well done: now try the problem ladders again without the hints." : `<b>${n} of ${JV.KEYS.length}</b> topics complete · about <b>${left} min</b> of learning time left`;
   };
   JV.planner = function (host) {
     host.innerHTML = `<div class="pstat"><div class="ring" id="jvRing" style="--p:0"><b>0%</b></div><div style="flex:1;min-width:220px"><div id="jvTxt" style="margin-bottom:10px"></div><div class="pbar"><i id="jvBar"></i></div><p class="note" style="margin:10px 0 0">Tick a row when you have finished the topic and its knowledge check. Your progress is saved in this browser.</p></div></div>
@@ -2231,167 +2263,109 @@ public class Main {
   H.fix = (arr) => arr.map((x) => x);
 })();
 
-/* ===== Day 13 FN demos: extends, super, constructor order, why no multiple inheritance ===== */
+/* ===== Day 13 FN demos: abstract classes, constructors in abstract classes, template-style design ===== */
 (function () {
   "use strict";
-  const JV = window.JV, H = JV.h8, esc = JV.esc, D = JV.demos, vr = H.vr, mem = H.mem;
-  const word = (s, def, max) => { const t = String(s || "").replace(/[^A-Za-z]/g, "").slice(0, max || 8); return t ? t[0].toUpperCase() + t.slice(1).toLowerCase() : def; };
-  const cl = (n, lo, hi, def) => { n = parseInt(n, 10); if (!isFinite(n)) n = def; return Math.max(lo, Math.min(hi, n)); };
-  const ref = (n, v, on) => ({ n, v, on: !!on });
-  const obj = (id, t, html, dead) => ({ id, t, html, dead: !!dead });
+  const JV = window.JV, esc = JV.esc, D = JV.demos;
   const ix = (code, s, from) => code.findIndex((l, i) => i >= (from || 0) && l.includes(s));
-  const q = (s) => (s === null ? "null" : '"' + s + '"');
-  const fld = (k, v, src, c) => `<div class="fld${c ? " " + c : ""}"><code>${esc(k)}</code> = <b>${esc(String(v))}</b>${src ? ` <small style="opacity:.65">· ${esc(src)}</small>` : ""}</div>`;
-  const part = (cls, inner) => `<div class="jhead" style="margin:6px 0 2px">${esc(cls)} part</div>${inner}`;
-  const tree = (levels, on) => `<div class="jhead">Class hierarchy (arrow points to the parent)</div>` + levels.map((row, i) => (i ? `<div style="text-align:center;opacity:.7;font-size:.8rem">▲ extends</div>` : "") + `<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">` + row.map(([n, m]) => `<div class="cframe${(on || []).includes(n) ? " on" : ""}" style="min-width:130px">${esc(n)}<small>${esc(m)}</small></div>`).join("") + `</div>`).join("");
+  const fld = (k, v, src, c) => `<div class="fld${c ? " " + c : ""}"><code>${esc(k)}</code>${v === undefined ? "" : ` = <b>${esc(String(v))}</b>`}${src ? ` <small style="opacity:.7">· ${esc(src)}</small>` : ""}</div>`;
   const frames = (list, on) => `<div class="jhead">Call stack (top = running)</div><div class="cstack">${list.map((f, i) => `<div class="cframe${i === on ? " on" : ""}">${esc(f[0])}<small>${esc(f[1])}</small></div>`).join("")}</div>`;
-  const look = (path) => `<div class="jhead">Method lookup: start in the object's own class, then go up</div><div class="cstack" style="flex-direction:row;flex-wrap:wrap;align-items:center">` + path.map((c, i) => `<div class="cframe${i === path.length - 1 ? " on" : ""}">${esc(c)}<small>${i === path.length - 1 ? "found ✓" : "not here"}</small></div>${i < path.length - 1 ? '<span style="opacity:.6">→</span>' : ""}`).join("") + `</div>`;
+  const chipRow = (arr) => `<div style="display:flex;gap:8px;flex-wrap:wrap">` + arr.map(([a, b, on]) => `<div class="cframe${on ? " on" : ""}">${esc(a)}<small>${esc(b)}</small></div>`).join("") + `</div>`;
+  const err = (cd, i, col, msg, tail) => `Main.java:${i + 1}: error: ${msg}\n${cd[i]}\n${" ".repeat(col)}^${tail ? "\n" + tail : ""}\n1 error`;
+  const word = (s, d) => { s = String(s == null ? "" : s).replace(/[^A-Za-z]/g, "").slice(0, 10); return s || d; };
 
-  /* ---------- 1. extends: single / multilevel / hierarchical ---------- */
-  const inhCode = (v) => {
-    const nm = word(v.n, "Tommy"), m = v.m;
-    const base = ["class Animal {", "    String name;", "", "    void eat() {", '        System.out.println(name + " eats");', "    }", "}", "", "class Dog extends Animal {", "    void bark() {", '        System.out.println(name + " barks");', "    }", "}", ""];
-    if (m === "single") return base.concat(["public class Main {", "    public static void main(String[] args) {", "        Dog d = new Dog();", `        d.name = "${nm}";`, "        d.eat();", "        d.bark();", "    }", "}"]);
-    if (m === "hier") return base.concat(["class Cat extends Animal {", "    void meow() {", '        System.out.println(name + " meows");', "    }", "}", "", "public class Main {", "    public static void main(String[] args) {", "        Dog d = new Dog();", `        d.name = "${nm}";`, "        Cat c = new Cat();", '        c.name = "Kitty";', "        d.eat();", "        c.eat();", "        d.bark();", "        c.meow();", "    }", "}"]);
-    return base.concat(["class Puppy extends Dog {", "    void weep() {", '        System.out.println(name + " weeps");', "    }", "}", "", "public class Main {", "    public static void main(String[] args) {", "        Puppy p = new Puppy();", `        p.name = "${nm}";`, "        p.eat();", "        p.bark();", "        p.weep();", "    }", "}"]);
+  /* ---------- 1. abstract class and abstract method ---------- */
+  const absCode = (v) => {
+    const m = ["ok", "new", "miss"].includes(v.m) ? v.m : "ok";
+    const head = ["abstract class Shape {", "    abstract double area();      // no body: only a promise", "", "    void info() {", '        System.out.println("Area = " + area());', "    }", "}", ""];
+    const circle = m === "miss" ? ["class Circle extends Shape {", "}"] : ["class Circle extends Shape {", "    int r = 2;", "", "    double area() {", "        return 3 * r * r;", "    }", "}"];
+    const main = ["", "public class Main {", "    public static void main(String[] args) {", m === "new" ? "        Shape s = new Shape();" : "        Shape s = new Circle();", "        s.info();", "    }", "}"];
+    return head.concat(circle, main);
   };
-  D.inherit = (host) => JV.lab(host, {
-    auto: 1300, extra: true,
-    inputs: [{ id: "m", type: "select", label: "Hierarchy", def: "multi", opts: [["single", "Single: Dog extends Animal"], ["multi", "Multilevel: Puppy → Dog → Animal"], ["hier", "Hierarchical: Dog and Cat extend Animal"]] }, { id: "n", type: "text", label: "name", def: "Tommy", w: 90, max: 8 }],
-    code: inhCode,
-    make: (v) => {
-      const nm = word(v.n, "Tommy"), m = v.m, S = [], cd = inhCode(v);
-      const mainAt = ix(cd, "class Main"), L = (s) => ix(cd, s, mainAt), Ld = (s) => ix(cd, s);
-      const own = { Animal: "name, eat()", Dog: "bark()", Puppy: "weep()", Cat: "meow()" };
-      const lv = m === "single" ? [[["Animal", own.Animal]], [["Dog", own.Dog]]] : m === "multi" ? [[["Animal", own.Animal]], [["Dog", own.Dog]], [["Puppy", own.Puppy]]] : [[["Animal", own.Animal]], [["Dog", own.Dog], ["Cat", own.Cat]]];
-      const leaf = m === "multi" ? "Puppy" : "Dog", var1 = m === "multi" ? "p" : "d";
-      const chainOf = (c) => (c === "Puppy" ? ["Animal", "Dog", "Puppy"] : c === "Dog" ? ["Animal", "Dog"] : ["Animal", "Cat"]);
-      const objHtml = (c, name, chg) => chainOf(c).map((k) => part(k, k === "Animal" ? fld("name", q(name), "declared in Animal", chg) : fld("(no new fields)", "—", ""))).join("");
-      const H1 = (name, chg) => obj("H1", leaf + " object", objHtml(leaf, name, chg));
-      S.push({ label: "Parent", cap: "<code>Animal</code> is the <b>parent</b> (super) class. It holds what <b>every animal</b> has: the field <code>name</code> and the method <code>eat()</code>. Written <b>once</b>.", hl: [Ld("class Animal"), 1, 3], extra: tree([[["Animal", own.Animal]]], ["Animal"]) });
-      const hlExt = [Ld("class Dog")].concat(m === "multi" ? [Ld("class Puppy")] : m === "hier" ? [Ld("class Cat")] : []);
-      S.push({ label: "extends", phase: "INIT", cap: m === "hier" ? "<code>Dog extends Animal</code> and <code>Cat extends Animal</code>: <b>hierarchical</b> inheritance, one parent with <b>many</b> children. Each child <b>is-an</b> Animal and gets <code>name</code> and <code>eat()</code> for free." : m === "multi" ? "<code>Dog extends Animal</code>, <code>Puppy extends Dog</code>: <b>multilevel</b> inheritance. A Puppy <b>is-a</b> Dog and a Dog <b>is-an</b> Animal, so a Puppy has everything above it." : "<code>class Dog extends Animal</code>: <b>single</b> inheritance. A Dog <b>is-an</b> Animal, so it <b>inherits</b> <code>name</code> and <code>eat()</code> and adds its own <code>bark()</code>.", hl: hlExt, extra: tree(lv, lv.flat().map((r) => r[0])) });
-      S.push({ label: "new " + leaf, phase: "BODY", cap: `<code>new ${leaf}()</code> builds <b>one</b> object that holds the fields of <b>every class above it</b>. The inherited <code>name</code> (declared in Animal) lives inside the ${leaf} object, default <code>null</code>.`, hl: [L("new " + leaf)], vars: [vr(var1, "@H1", leaf)], extra: mem([ref(`${var1}  (${leaf})`, "@H1", true)], [H1(null)]) });
-      S.push({ label: "name", phase: "BODY", cap: `<code>${var1}.name = "${nm}"</code>. A child object uses the parent's field exactly like its own.`, hl: [L(".name = ")], extra: mem([ref(`${var1}  (${leaf})`, "@H1", true)], [H1(nm, true)]) });
-      const out = [];
-      const call = (o, mth, path, what, who, withCat) => {
-        out.push(what);
-        const objs = withCat ? [H1(nm), obj("H2", "Cat object", objHtml("Cat", "Kitty"))] : [H1(nm)];
-        const refs = withCat ? [ref("d  (Dog)", "@H1", o === "d"), ref("c  (Cat)", "@H2", o === "c")] : [ref(who, "@H1", true)];
-        S.push({ label: `${o}.${mth}()`, phase: "BODY", cap: path.length > 1 ? `<code>${o}.${mth}()</code>: the JVM looks in <b>${path[0]}</b> first. ${path.slice(0, -1).map((c) => `<b>${c}</b> has no <code>${mth}()</code>`).join(", ")}, so it goes <b>up</b> to <b>${path[path.length - 1]}</b>, finds it there and runs it. <code>name</code> is this object's own.` : `<code>${o}.${mth}()</code> is declared in <b>${path[0]}</b> itself: found at once.`, hl: [L(`${o}.${mth}()`), Ld(`void ${mth}()`)], out: out.join("\n"), extra: look(path) + mem(refs, objs) });
-      };
-      if (m === "single") { call("d", "eat", ["Dog", "Animal"], `${nm} eats`, "d  (Dog)"); call("d", "bark", ["Dog"], `${nm} barks`, "d  (Dog)"); }
-      else if (m === "multi") { call("p", "eat", ["Puppy", "Dog", "Animal"], `${nm} eats`, "p  (Puppy)"); call("p", "bark", ["Puppy", "Dog"], `${nm} barks`, "p  (Puppy)"); call("p", "weep", ["Puppy"], `${nm} weeps`, "p  (Puppy)"); }
-      else {
-        S.push({ label: "2nd child", phase: "BODY", cap: "A <code>Cat</code> is a <b>separate</b> object with its own <code>name</code>. Dog and Cat share the <b>code</b> of Animal but never the <b>data</b>.", hl: [L("Cat c = new Cat()"), L('c.name = "Kitty"')], vars: [vr("c", "@H2", "Cat")], extra: mem([ref("d  (Dog)", "@H1"), ref("c  (Cat)", "@H2", true)], [H1(nm), obj("H2", "Cat object", objHtml("Cat", "Kitty", true))]) });
-        call("d", "eat", ["Dog", "Animal"], `${nm} eats`, "", true); call("c", "eat", ["Cat", "Animal"], "Kitty eats", "", true); call("d", "bark", ["Dog"], `${nm} barks`, "", true); call("c", "meow", ["Cat"], "Kitty meows", "", true);
-      }
-      const last = S[S.length - 1]; last.phase = "EXIT"; last.cap += " <b>Reuse:</b> <code>eat()</code> was written once, in Animal, and every descendant can use it.";
-      return S;
-    },
-  });
-
-  /* ---------- 2. super: constructor, method, field ---------- */
-  const supCode = (v) => {
-    const calls = v.s !== "replace", sp = cl(v.sp, 1, 300, 120);
-    return ["class Vehicle {", '    String type = "Vehicle";', "    int speed;", "", "    Vehicle(int speed) {", "        this.speed = speed;", '        System.out.println("Vehicle ready");', "    }", "", "    void info() {", '        System.out.println("Speed " + speed);', "    }", "}", "", "class Car extends Vehicle {", '    String type = "Car";', "", "    Car(int speed) {", "        super(speed);", '        System.out.println("Car ready");', "    }", "", "    void info() {"].concat(calls ? ["        super.info();"] : []).concat(['        System.out.println(type + " / " + super.type);', "    }", "}", "", "public class Main {", "    public static void main(String[] args) {", `        Car c = new Car(${sp});`, "        c.info();", "    }", "}"]);
-  };
-  D.superkw = (host) => JV.lab(host, {
-    auto: 1400, extra: true,
-    inputs: [{ id: "s", type: "select", label: "Car.info()", def: "calls", opts: [["calls", "calls super.info() first"], ["replace", "replaces the parent's info() completely"]] }, { id: "sp", type: "number", label: "speed", def: 120, min: 1, max: 300, w: 80 }],
-    code: supCode,
-    make: (v) => {
-      const calls = v.s !== "replace", sp = cl(v.sp, 1, 300, 120), cd = supCode(v), S = [];
-      const mainAt = ix(cd, "class Main"), L = (s) => ix(cd, s);
-      const car = (vt, spd, ct, chg) => obj("H1", "Car object", part("Vehicle", fld("type", q(vt), "Vehicle.type", chg === "v" ? "chg" : "") + fld("speed", spd, "Vehicle.speed", chg === "s" ? "chg" : "")) + part("Car", fld("type", q(ct), "Car.type (hides the parent's)", chg === "c" ? "chg" : "")));
-      const R = [ref("c  (Car)", "@H1", true)];
-      let out = "";
-      S.push({ label: "Idea", cap: "<code>super</code> means <b>the parent part of this object</b>. Three uses today: <code>super(...)</code> calls the parent <b>constructor</b>, <code>super.method()</code> calls the parent's <b>method</b>, <code>super.field</code> reads the parent's <b>field</b> when the child has one with the same name.", hl: [L("class Car"), L("super(speed)"), L("super.type")].concat(calls ? [L("super.info()")] : []), extra: tree([[["Vehicle", "type, speed, info()"]], [["Car", "type, info()"]]], ["Vehicle", "Car"]) });
-      S.push({ label: "new Car", phase: "INIT", cap: `<code>new Car(${sp})</code> allocates <b>one</b> object with <b>both</b> classes' fields, all at default values. Notice <b>two fields called <code>type</code></b>: the child's <code>type</code> <b>hides</b> the parent's, but the parent's still exists.`, hl: [L("new Car(")], vars: [vr("c", "@H1", "Car")], extra: frames([["Car(int speed)", "starts"]], 0) + mem(R, [car(null, 0, null)]) });
-      S.push({ label: "super(speed)", phase: "BODY", cap: "The <b>first line</b> of the Car constructor is <code>super(speed)</code>: it runs the <b>Vehicle</b> constructor first, passing the speed up. The parent part must be built before the child part.", hl: [L("super(speed)"), L("Vehicle(int speed)")], extra: frames([["Vehicle(int speed)", "starts"], ["Car(int speed)", "waiting at super(speed)"]], 0) + mem(R, [car(null, 0, null)]) });
-      out = "Vehicle ready";
-      S.push({ label: "Vehicle part", phase: "BODY", cap: `The Vehicle part is built: its initializer sets <code>type = "Vehicle"</code>, the constructor stores <code>speed = ${sp}</code> and prints <code>Vehicle ready</code>.`, hl: [L('String type = "Vehicle"'), L("this.speed = speed"), L('"Vehicle ready"')], out, extra: frames([["Vehicle(int speed)", "sets type and speed"], ["Car(int speed)", "waiting at super(speed)"]], 0) + mem(R, [car("Vehicle", sp, null, "v")]) });
-      out += "\nCar ready";
-      S.push({ label: "Car part", phase: "BODY", cap: `Back in the Car constructor: now the Car part is built (<code>type = "Car"</code>), then <code>Car ready</code> prints. <b>Order: parent first, child second.</b>`, hl: [L('String type = "Car"'), L('"Car ready"')], out, extra: frames([["Car(int speed)", "sets its own part"]], 0) + mem(R, [car("Vehicle", sp, "Car", "c")]) });
-      S.push({ label: "c.info()", phase: "BODY", cap: "<code>c.info()</code> runs <b>Car's</b> <code>info()</code>: the child <b>overrides</b> (replaces) the parent's version.", hl: [L("c.info()"), L("void info()", L("class Car"))], extra: frames([["Car.info()", calls ? "about to call super.info()" : "has no super.info() call"], ["main", ""]], 0) + mem(R, [car("Vehicle", sp, "Car")]) });
-      if (calls) {
-        out += `\nSpeed ${sp}`;
-        S.push({ label: "super.info()", phase: "BODY", cap: `<code>super.info()</code> runs the <b>parent's</b> version of the method on this same object, so the parent's work is <b>reused</b>, not repeated: it prints <code>Speed ${sp}</code>.`, hl: [L("super.info()"), L("void info()")], out, extra: frames([["Vehicle.info()", "prints the speed"], ["Car.info()", "waiting at super.info()"]], 0) + mem(R, [car("Vehicle", sp, "Car")]) });
-      }
-      out += "\nCar / Vehicle";
-      S.push({ label: "super.type", phase: "EXIT", cap: `In Car, plain <code>type</code> is <b>Car's</b> field (<code>"Car"</code>); <code>super.type</code> reaches the <b>hidden parent</b> field (<code>"Vehicle"</code>). Prints <code>Car / Vehicle</code>.${calls ? "" : " Because <code>super.info()</code> was not called, <code>Speed</code> never printed: the child fully replaced the parent's method."}`, hl: [L('type + " / " + super.type')], out, extra: mem(R, [car("Vehicle", sp, "Car")]) });
-      return S;
-    },
-  });
-
-  /* ---------- 3. constructor execution order ---------- */
-  const ordCode = (v) => {
-    const k = ["A", "B", "C"].includes(v.m) ? v.m : "C";
-    return ["class A {", "    A() {", '        System.out.println("A constructor");', "    }", "}", "", "class B extends A {", "    B() {", '        System.out.println("B constructor");', "    }", "}", "", "class C extends B {", "    C() {", '        System.out.println("C constructor");', "    }", "}", "", "public class Main {", "    public static void main(String[] args) {", `        ${k} obj = new ${k}();`, '        System.out.println("Object ready");', "    }", "}"];
-  };
-  D.ctorder = (host) => JV.lab(host, {
-    auto: 1300, extra: true,
-    inputs: [{ id: "m", type: "select", label: "Create", def: "C", opts: [["C", "new C()   (C extends B extends A)"], ["B", "new B()   (B extends A)"], ["A", "new A()"]] }],
-    code: ordCode,
-    make: (v) => {
-      const k = ["A", "B", "C"].includes(v.m) ? v.m : "C", cd = ordCode(v), S = [];
-      const chain = ["A", "B", "C"].slice(0, "ABC".indexOf(k) + 1);   // bottom (A) .. top-level class created
-      const hdr = (c) => ix(cd, `${c}() {`), pr = (c) => ix(cd, `"${c} constructor"`), mainNew = ix(cd, `new ${k}()`);
-      const objh = (done) => obj("H1", `${k} object`, chain.map((c) => part(c, fld("state", done.includes(c) ? "built ✓" : "not built yet", "", done.includes(c) && done[done.length - 1] === c ? "chg" : ""))).join(""));
-      const R = [ref(`obj  (${k})`, "@H1", true)];
-      let out = [], done = [];
-      const stack = (running, waiting) => frames([[running[0], running[1]]].concat(waiting.map((w) => [w + "()", "waiting at super()"])), 0);
-      S.push({ label: "Rule", cap: "<b>Rule:</b> the <b>first thing</b> every constructor does is call its <b>parent's</b> constructor. If you do not write <code>super();</code>, the compiler adds it for you. So parents are always built <b>before</b> children.", hl: [mainNew], extra: tree(chain.map((c) => [[c, c === "A" ? "extends Object" : "extends " + String.fromCharCode(c.charCodeAt(0) - 1)]]), chain) });
-      const callers = [];   // classes whose constructor is waiting
-      S.push({ label: `new ${k}()`, phase: "INIT", cap: `<code>new ${k}()</code> allocates the object with default values and starts the <b>${k}()</b> constructor.`, hl: [mainNew, hdr(k)], vars: [vr("obj", "@H1", k)], extra: stack([`${k}()`, "starts"], []) + mem(R, [objh([])]) });
-      for (let i = chain.length - 1; i >= 1; i--) {
-        const c = chain[i], p = chain[i - 1];
-        callers.push(c);
-        S.push({ label: `${c} → ${p}`, phase: "BODY", cap: `<b>${c}()</b> begins with an <b>invisible</b> <code>super();</code> (added by the compiler). It <b>pauses</b> and the parent constructor <b>${p}()</b> runs first.`, hl: [hdr(c)], extra: stack([`${p}()`, "starts"], callers.slice().reverse()) + mem(R, [objh(done)]) });
-      }
-      for (let i = 0; i < chain.length; i++) {
-        const c = chain[i];
-        out.push(`${c} constructor`); done = done.concat(c);
-        const waiting = chain.slice(i + 1).reverse();
-        S.push({ label: `${c} body`, phase: "BODY", cap: i === 0 ? `<b>A()</b> is at the top of the family (its parent is <code>Object</code>), so nothing is above it. Its body runs first: <code>A constructor</code>.` : `<b>${c}()</b> resumes after its (invisible) <code>super()</code> and runs its own body: <code>${c} constructor</code>. The parent part is already complete.`, hl: [pr(c)], out: out.join("\n"), extra: stack([`${c}()`, "runs its body"], waiting) + mem(R, [objh(done)]) });
-      }
-      out.push("Object ready");
-      S.push({ label: "Done", phase: "EXIT", cap: `The object is fully built. Output order: <b>${chain.join(" → ")}</b>, parent first. Constructors finish from the top of the family downwards.`, hl: [ix(cd, '"Object ready"')], out: out.join("\n"), extra: mem(R, [objh(chain)]) });
-      return S;
-    },
-  });
-
-  /* ---------- 4. why no multiple inheritance of classes ---------- */
-  const dmCode = (v) => v.m === "chain"
-    ? ["class Father {", "    void skill() {", '        System.out.println("Father: driving");', "    }", "}", "", "class Child extends Father {", "    void cook() {", '        System.out.println("Child: cooking");', "    }", "}", "", "public class Main {", "    public static void main(String[] args) {", "        Child c = new Child();", "        c.skill();", "        c.cook();", "    }", "}"]
-    : ["class Father {", "    void skill() {", '        System.out.println("Father: driving");', "    }", "}", "", "class Mother {", "    void skill() {", '        System.out.println("Mother: cooking");', "    }", "}", "", "class Child extends Father, Mother {   // NOT allowed", "}", "", "public class Main {", "    public static void main(String[] args) {", "        Child c = new Child();", "        c.skill();   // which skill()?", "    }", "}"];
-  D.diamond = (host) => JV.lab(host, {
+  D.abstractcls = (host) => JV.lab(host, {
     auto: 1500, extra: true,
-    inputs: [{ id: "m", type: "select", label: "Try", def: "two", opts: [["two", "class Child extends Father, Mother"], ["chain", "class Child extends Father  (one parent)"]] }],
-    code: dmCode,
+    inputs: [{ id: "m", type: "select", label: "Try", def: "ok", opts: [["ok", "Circle fills in area() (correct)"], ["new", "new Shape() (create the abstract class)"], ["miss", "Circle forgets area()"]] }],
+    code: absCode,
     make: (v) => {
-      const cd = dmCode(v), S = [], L = (s, f) => ix(cd, s, f);
-      if (v.m === "chain") {
-        S.push({ label: "One parent", cap: "A Java class may extend <b>exactly one</b> class. <code>Child extends Father</code> is fine: <code>Child</code> inherits <code>skill()</code> and adds its own <code>cook()</code>.", hl: [L("class Father"), L("class Child")], extra: tree([[["Father", "skill()"]], [["Child", "cook()"]]], ["Father", "Child"]) });
-        S.push({ label: "c.skill()", phase: "BODY", cap: "There is only <b>one path upwards</b>, so the lookup is <b>unambiguous</b>: Child has no <code>skill()</code>, Father has it.", hl: [L("c.skill()"), L("void skill()")], out: "Father: driving", extra: look(["Child", "Father"]) });
-        S.push({ label: "c.cook()", phase: "BODY", cap: "<code>cook()</code> belongs to Child itself.", hl: [L("c.cook()"), L("void cook()")], out: "Father: driving\nChild: cooking", extra: look(["Child"]) });
-        S.push({ label: "Need more?", phase: "EXIT", cap: "A chain is allowed: <code>C extends B extends A</code> (multilevel). What is <b>not</b> allowed is <b>two parents at the same level</b>. To get abilities from several sources Java uses <b>interfaces</b>: a class can <code>implement</code> many of them (Abstraction &amp; Interface topic).", hl: [L("class Child")], out: "Father: driving\nChild: cooking", extra: tree([[["Father", "skill()"]], [["Child", "cook()"]]], ["Child"]) });
+      const m = ["ok", "new", "miss"].includes(v.m) ? v.m : "ok", cd = absCode(v), L = (s, f) => ix(cd, s, f), S = [];
+      const tag = (a, b, c) => chipRow([[a, b, c]]);
+      S.push({ label: "abstract class", cap: "<code>abstract class Shape</code> is a <b>half-finished</b> class: it describes what every shape <b>has</b> and <b>can do</b>, but some parts are left for the children. You can <b>never</b> create an object of an abstract class.", hl: [L("abstract class Shape")], extra: tag("Shape", "abstract: cannot be instantiated", true) });
+      S.push({ label: "abstract method", phase: "INIT", cap: "<code>abstract double area();</code> has <b>no body</b> and ends with a semicolon. It is a <b>promise</b>: \"every real shape will tell you its area\". A shape's area depends on the kind of shape, so the parent cannot write it.", hl: [L("abstract double area()")], extra: tag("area()", "abstract: no body", true) + fld("rule", "a class with an abstract method must itself be abstract") });
+      S.push({ label: "concrete method", phase: "INIT", cap: "<code>info()</code> is a <b>normal (concrete) method</b> with a body. An abstract class can mix both: ready-made code <b>and</b> gaps. <code>info()</code> calls <code>area()</code>, which the child will fill in.", hl: [L("void info()"), L('"Area = "')], extra: chipRow([["info()", "concrete: shared code", true], ["area()", "abstract: child supplies", false]]) });
+      if (m === "new") {
+        const i = L("new Shape()");
+        S.push({ label: "new Shape()", phase: "EXIT", cap: "<code>new Shape()</code> would build an object with a <b>missing</b> method: what would <code>area()</code> do? Java refuses at <b>compile time</b>. Nothing runs.", hl: [i], out: err(cd, i, cd[i].indexOf("new Shape"), "Shape is abstract; cannot be instantiated"), extra: tag("Shape", "✗ cannot be instantiated", true) + fld("fix", "create a child: new Circle()") });
         return S;
       }
-      S.push({ label: "Two parents", cap: "Imagine <code>Father</code> and <code>Mother</code>: <b>both</b> have a method <code>skill()</code>, with <b>different</b> bodies.", hl: [L("class Father"), L("class Mother")], extra: `<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><div class="cframe">Father<small>skill() → "driving"</small></div><div class="cframe">Mother<small>skill() → "cooking"</small></div></div>` });
-      S.push({ label: "Want both", phase: "INIT", cap: "Suppose Java allowed <code>class Child extends Father, Mother</code>. The child would receive <b>two</b> versions of <code>skill()</code>.", hl: [L("class Child")], extra: `<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><div class="cframe">Father<small>skill() → "driving"</small></div><div class="cframe">Mother<small>skill() → "cooking"</small></div></div><div style="text-align:center;opacity:.7;font-size:.8rem">▲ extends &nbsp; ▲ extends</div><div style="display:flex;justify-content:center"><div class="cframe on">Child<small>inherits skill() twice?</small></div></div>` });
-      S.push({ label: "c.skill()", phase: "BODY", cap: "<code>c.skill()</code>: which one runs, Father's or Mother's? There is <b>no sensible answer</b>. This is the <b>ambiguity</b> (the diamond problem when both parents extend a common grandparent). C++ lets programmers handle it by hand; Java <b>removes the problem</b> by allowing only one class parent.", hl: [L("c.skill()")], extra: look(["Child", "Father  or  Mother ?"]) });
-      S.push({ label: "javac says no", phase: "EXIT", cap: "The compiler refuses at the <b>extends</b> line, before the program can run. The fix: pick <b>one</b> class as parent, and use an <b>interface</b> for the other ability.", hl: [L("class Child")], out: "Main.java:13: error: '{' expected\nclass Child extends Father, Mother {   // NOT allowed\n                          ^", extra: `<div class="fld bad"><code>✗ compile error</code>: only one class can follow <b>extends</b></div>` });
+      if (m === "miss") {
+        const i = L("class Circle");
+        S.push({ label: "Circle is empty", phase: "EXIT", cap: "<code>Circle extends Shape</code> inherits the <b>promise</b> to implement <code>area()</code> but never does. So <code>Circle</code> is still incomplete, and Java insists it must then be <code>abstract</code> too. The compiler stops.", hl: [i], out: err(cd, i, 0, "Circle is not abstract and does not override abstract method area() in Shape"), extra: chipRow([["Shape.area()", "abstract", false], ["Circle.area()", "✗ missing", true]]) + fld("fix", "write double area() in Circle, or make Circle abstract") });
+        return S;
+      }
+      S.push({ label: "Circle implements", phase: "BODY", cap: "<code>Circle extends Shape</code> <b>implements</b> (fills in) <code>area()</code> with a real body. Now <code>Circle</code> is a <b>complete, concrete</b> class and can be instantiated.", hl: [L("class Circle"), L("double area()", L("class Circle")), L("return 3 * r * r")], extra: chipRow([["Shape.area()", "abstract", false], ["Circle.area()", "3 * r * r", true]]) });
+      S.push({ label: "new Circle()", phase: "BODY", cap: "<code>Shape s = new Circle();</code> A <b>Shape reference</b> holds a <b>Circle object</b>. The reference type is the abstract class; the object is a concrete child. This is how abstract classes are used.", hl: [L("Shape s = new Circle()")], vars: [{ n: "s", v: "→ Circle object (r = 2)", t: "Shape" }], extra: fld("reference type", "Shape (abstract)") + fld("object type", "Circle (concrete)", "", "chg") });
+      S.push({ label: "s.info()", phase: "BODY", cap: "<code>s.info()</code> runs the <b>inherited, ready-made</b> <code>info()</code> from <code>Shape</code>. It reaches the line that calls <code>area()</code>.", hl: [L("s.info()"), L("void info()"), L('"Area = "')], vars: [{ n: "s", v: "→ Circle object", t: "Shape" }], extra: frames([["main()", "s.info()"], ["Shape.info()", "about to call area()"]], 1) });
+      S.push({ label: "area() runs", phase: "BODY", cap: "<code>area()</code> has no body in Shape, so Java uses the <b>object's real class</b>: <code>Circle.area()</code> runs and returns <code>3 * 2 * 2 = 12</code> (as a double, <code>12.0</code>). This is <b>runtime polymorphism</b>.", hl: [L("return 3 * r * r"), L("double area()", L("class Circle"))], extra: frames([["main()", "s.info()"], ["Shape.info()", "waiting for area()"], ["Circle.area()", "returns 12.0"]], 2) });
+      S.push({ label: "Output", phase: "EXIT", cap: "<code>info()</code> prints the value it received: <b>Area = 12.0</b>. One shared method (<code>info</code>), one filled-in method (<code>area</code>).", hl: [L('"Area = "')], out: "Area = 12.0", vars: [{ n: "s", v: "→ Circle object", t: "Shape" }], extra: chipRow([["Shape.info()", "shared code", false], ["Circle.area()", "child's part", true]]) });
+      return S;
+    },
+  });
+
+  /* ---------- 2. constructors in an abstract class ---------- */
+  const ctorCode = (v) => {
+    const nm = word(v.n, "Meena"), m = v.m === "nosuper" ? "nosuper" : "ok";
+    return ["abstract class Employee {", "    String name;", "", "    Employee(String name) {", "        this.name = name;", '        System.out.println("Employee ready: " + name);', "    }", "", "    abstract int salary();", "", "    void show() {", '        System.out.println(name + " earns " + salary());', "    }", "}", "", "class Manager extends Employee {", "    Manager(String name) {", m === "ok" ? "        super(name);" : "        // super(name) is missing", '        System.out.println("Manager ready");', "    }", "", "    int salary() {", "        return 90000;", "    }", "}", "", "public class Main {", "    public static void main(String[] args) {", `        Employee e = new Manager("${nm}");`, "        e.show();", "    }", "}"];
+  };
+  D.absctor = (host) => JV.lab(host, {
+    auto: 1500, extra: true,
+    inputs: [{ id: "m", type: "select", label: "Manager constructor", def: "ok", opts: [["ok", "calls super(name)"], ["nosuper", "forgets super(name)"]] }, { id: "n", type: "text", label: "name", def: "Meena", w: 110, max: 10 }],
+    code: ctorCode,
+    make: (v) => {
+      const nm = word(v.n, "Meena"), m = v.m === "nosuper" ? "nosuper" : "ok", cd = ctorCode(v), L = (s, f) => ix(cd, s, f), S = [];
+      S.push({ label: "Constructor in abstract?", cap: "An abstract class <b>can have constructors</b>, fields and normal methods. You cannot call <code>new Employee(...)</code> yourself, but the constructor <b>still runs</b>, every time a <b>child</b> object is built, to set up the parent's part.", hl: [L("abstract class Employee"), L("Employee(String name)")], extra: chipRow([["Employee", "abstract: has a constructor", true], ["Manager", "concrete child", false]]) });
+      S.push({ label: "new Manager", phase: "INIT", cap: `<code>new Manager("${nm}")</code> builds <b>one</b> object that has the Employee part and the Manager part. The Manager constructor starts.`, hl: [L("new Manager("), L("Manager(String name)")], vars: [{ n: "e", v: "(being built)", t: "Employee" }], extra: frames([["main()", "new Manager(...)"], ["Manager(String name)", "starting"]], 1) });
+      if (m === "nosuper") {
+        const i = L("Manager(String name)");
+        S.push({ label: "implicit super()", phase: "EXIT", cap: "With no <code>super(...)</code> written, Java secretly inserts <code>super();</code> (the <b>no-argument</b> parent constructor). But <code>Employee</code> only has <code>Employee(String name)</code>, so there is <b>no match</b> and compilation fails.", hl: [i, L("// super(name) is missing")], out: err(cd, i, cd[i].indexOf("{"), "constructor Employee in class Employee cannot be applied to given types;", "  required: String\n  found:    no arguments\n  reason: actual and formal argument lists differ in length"), extra: fld("Java inserted", "super();", "", "chg") + fld("Employee has", "Employee(String name) only") + fld("fix", "write super(name); as the first line") });
+        return S;
+      }
+      S.push({ label: "super(name)", phase: "BODY", cap: "<code>super(name)</code> is the <b>first line</b>: it runs the <b>Employee</b> constructor, passing the name up. The parent part of the object is built <b>before</b> the child part.", hl: [L("super(name)"), L("Employee(String name)")], extra: frames([["main()", "new Manager(...)"], ["Manager(String name)", "waiting at super(name)"], ["Employee(String name)", "running"]], 2) });
+      S.push({ label: "Employee part", phase: "BODY", cap: `The abstract class's constructor stores <code>name = "${nm}"</code> and prints. Even though <code>Employee</code> can never be created on its own, its constructor <b>did run</b>.`, hl: [L("this.name = name"), L('"Employee ready: "')], out: `Employee ready: ${nm}`, vars: [{ n: "e", v: "(being built)", t: "Employee" }], extra: fld("name", `"${nm}"`, "Employee part", "chg") + frames([["main()", "new Manager(...)"], ["Manager(String name)", "waiting at super(name)"], ["Employee(String name)", "finishing"]], 2) });
+      S.push({ label: "Manager part", phase: "BODY", cap: "Back in the Manager constructor: the parent part is ready, so the child's own lines run now: <code>Manager ready</code>. <b>Parent first, then child</b>.", hl: [L('"Manager ready"')], out: `Employee ready: ${nm}\nManager ready`, vars: [{ n: "e", v: "→ Manager object", t: "Employee" }], extra: fld("name", `"${nm}"`, "Employee part") + frames([["main()", "e = the new object"], ["Manager(String name)", "finishing"]], 1) });
+      S.push({ label: "e.show()", phase: "BODY", cap: "<code>e.show()</code> is the <b>shared</b> method in Employee. It calls <code>salary()</code>, which is abstract there, so Java runs the <b>Manager's</b> version: <code>90000</code>.", hl: [L("e.show()"), L("void show()"), L("return 90000")], out: `Employee ready: ${nm}\nManager ready`, vars: [{ n: "e", v: "→ Manager object", t: "Employee" }], extra: frames([["main()", "e.show()"], ["Employee.show()", "calls salary()"], ["Manager.salary()", "returns 90000"]], 2) });
+      S.push({ label: "Output", phase: "EXIT", cap: `Final line: <b>${nm} earns 90000</b>. Remember the order: <b>Employee constructor → Manager constructor → methods</b>. Abstract classes have constructors for exactly this reason: to initialise the shared fields.`, hl: [L('" earns "')], out: `Employee ready: ${nm}\nManager ready\n${nm} earns 90000`, vars: [{ n: "e", v: "→ Manager object", t: "Employee" }], extra: chipRow([["Employee ready", "1st", false], ["Manager ready", "2nd", false], ["show()", "3rd", true]]) });
+      return S;
+    },
+  });
+
+  /* ---------- 3. template-style design ---------- */
+  const tplCode = (v) => {
+    const k = v.m === "staff" ? "Staff" : "Sales";
+    return ["abstract class Report {", "    final void generate() {          // the template: fixed order", "        header();", "        body();", "        footer();", "    }", "", "    void header() {", '        System.out.println("== Report ==");', "    }", "", "    abstract void body();            // the step that changes", "", "    void footer() {", '        System.out.println("== End ==");', "    }", "}", "", "class SalesReport extends Report {", "    void body() {", '        System.out.println("Sales: 500");', "    }", "}", "", "class StaffReport extends Report {", "    void body() {", '        System.out.println("Staff: 12");', "    }", "}", "", "public class Main {", "    public static void main(String[] args) {", `        Report r = new ${k}Report();`, "        r.generate();", "    }", "}"];
+  };
+  D.template = (host) => JV.lab(host, {
+    auto: 1400, extra: true,
+    inputs: [{ id: "m", type: "select", label: "Report", def: "sales", opts: [["sales", "new SalesReport()"], ["staff", "new StaffReport()"]] }],
+    code: tplCode,
+    make: (v) => {
+      const staff = v.m === "staff", k = staff ? "Staff" : "Sales", bodyLine = staff ? "Staff: 12" : "Sales: 500", cd = tplCode(v), L = (s, f) => ix(cd, s, f), S = [];
+      const skel = (on) => chipRow([["header()", "fixed (in Report)", on === 1], ["body()", `varies (${k}Report)`, on === 2], ["footer()", "fixed (in Report)", on === 3]]);
+      S.push({ label: "The idea", cap: "A <b>template method</b> fixes the <b>steps and their order</b> in the abstract parent, and leaves <b>some steps abstract</b> for the children. <code>generate()</code> is the template: header, then body, then footer. It is marked <code>final</code> so no child can change the order.", hl: [L("final void generate()"), L("header();"), L("body();"), L("footer();")], extra: skel(0) });
+      S.push({ label: "new " + k + "Report", phase: "INIT", cap: `<code>Report r = new ${k}Report();</code> A <b>Report</b> reference holds a <b>${k}Report</b> object. The child supplies only the one step the parent left open: <code>body()</code>.`, hl: [L("Report r = new")], vars: [{ n: "r", v: `→ ${k}Report object`, t: "Report" }], extra: skel(0) });
+      S.push({ label: "r.generate()", phase: "BODY", cap: "<code>r.generate()</code> runs the <b>template</b> defined in <code>Report</code>. The child did not write it; it simply <b>inherits</b> it.", hl: [L("r.generate()"), L("final void generate()")], vars: [{ n: "r", v: `→ ${k}Report object`, t: "Report" }], extra: frames([["main()", "r.generate()"], ["Report.generate()", "step 1: header()"]], 1) });
+      S.push({ label: "header()", phase: "BODY", cap: "Step 1: <code>header()</code> is a <b>concrete</b> method in Report: the same for every report.", hl: [L("header();"), L('"== Report =="')], out: "== Report ==", vars: [{ n: "r", v: `→ ${k}Report object`, t: "Report" }], extra: frames([["main()", "r.generate()"], ["Report.generate()", "step 1 of 3"], ["Report.header()", "prints the title"]], 2) + skel(1) });
+      S.push({ label: "body()", phase: "BODY", cap: `Step 2: <code>body()</code> is <b>abstract</b> in Report, so the <b>object's real class</b> decides: <code>${k}Report.body()</code> runs and prints <code>${bodyLine}</code>. This is the only part that differs between reports.`, hl: [L("body();"), L("void body()", L(`class ${k}Report`)), L(`"${bodyLine}"`)], out: `== Report ==\n${bodyLine}`, vars: [{ n: "r", v: `→ ${k}Report object`, t: "Report" }], extra: frames([["main()", "r.generate()"], ["Report.generate()", "step 2 of 3"], [`${k}Report.body()`, "child's step"]], 2) + skel(2) });
+      S.push({ label: "footer()", phase: "BODY", cap: "Step 3: <code>footer()</code> is concrete again: shared by every report.", hl: [L("footer();"), L('"== End =="')], out: `== Report ==\n${bodyLine}\n== End ==`, vars: [{ n: "r", v: `→ ${k}Report object`, t: "Report" }], extra: frames([["main()", "r.generate()"], ["Report.generate()", "step 3 of 3"], ["Report.footer()", "prints the end line"]], 2) + skel(3) });
+      S.push({ label: "Why use it", phase: "EXIT", cap: "<b>Same skeleton, different middle.</b> A new <code>PdfReport</code> needs only a new <code>body()</code>: the header, the footer and the <b>order</b> are guaranteed by the parent. That is the template-style design.", out: `== Report ==\n${bodyLine}\n== End ==`, vars: [{ n: "r", v: `→ ${k}Report object`, t: "Report" }], extra: skel(0) + fld("parent controls", "the order of the steps") + fld("child controls", "the content of the open step") });
       return S;
     },
   });
 })();
 
 (function(){var Q=window.JV.quiz;
-Q["inherit"]={"mcq": [{"q": "Which keyword makes one class inherit from another?", "o": ["`implements`", "`extends`", "`inherits`", "`super`"], "a": 1, "e": "`class Dog extends Animal` links the child to its parent. (`implements` is for interfaces.)"}, {"q": "In `class Dog extends Animal`, what is `Animal` called?", "o": ["The subclass", "The superclass (parent)", "The object", "The constructor"], "a": 1, "e": "`Animal` is the **parent / superclass**; `Dog` is the **child / subclass**."}, {"q": "A Manager is an Employee, but a Car is not an Engine. Which design is right?", "o": ["`Manager extends Employee`; `Car` has an `Engine` field", "`Car extends Engine`; `Manager` has an `Employee` field", "Both use `extends`", "Neither can be written in Java"], "a": 0, "e": "Use **extends** for *is-a* and a **field** for *has-a*. A Manager *is an* Employee; a Car *has an* Engine."}, {"q": "What can the code of a child class NOT use directly from its parent?", "o": ["`public` methods", "`protected` fields", "`private` fields", "Inherited methods"], "a": 2, "e": "`private` members are hidden from the child's code. Reach them through a public getter or make them `protected`."}, {"q": "A class has no `extends` at all. Which class does it extend?", "o": ["`Main`", "`Object`", "`System`", "None"], "a": 1, "e": "Every class without an `extends` silently extends `java.lang.Object`."}], "pred": [{"q": "What is the output?", "code": "class A {\n    int n = 3;\n    void up() {\n        n += 2;\n    }\n}\nclass B extends A {\n    void twice() {\n        up();\n        up();\n    }\n}\npublic class Main {\n    public static void main(String[] args) {\n        B b = new B();\n        b.twice();\n        System.out.println(b.n);\n    }\n}", "o": ["7", "5", "3", "Compile error"], "a": 0, "e": "`up()` is inherited; each call adds 2 to the object's own `n`. 3 + 2 + 2 = 7."}, {"q": "What is the output?", "code": "class A {\n    String id = \"a\";\n}\nclass B extends A {\n}\nclass C extends B {\n}\npublic class Main {\n    public static void main(String[] args) {\n        C c = new C();\n        c.id = c.id + \"c\";\n        B b = new B();\n        System.out.println(c.id + b.id);\n    }\n}", "o": ["aca", "acaa", "aaa", "ac"], "a": 0, "e": "Each object has its own `id`. The C object becomes `ac`; the separate B object keeps `a`. Together: `aca`."}], "code": [{"t": "Read a name and a salary. `Employee` has `name` and `salary`; `Manager extends Employee` adds a method `total()` returning the salary plus a bonus of 10% of the salary. Print the name and the total.", "inp": "Meena 50000", "out": "Meena 55000", "h": "`int total() { return salary + salary / 10; }` inside Manager.", "sol": "import java.util.*;\n\nclass Employee {\n    String name;\n    int salary;\n}\n\nclass Manager extends Employee {\n    int total() {\n        return salary + salary / 10;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        Manager m = new Manager();\n        m.name = sc.next();\n        m.salary = sc.nextInt();\n        System.out.println(m.name + \" \" + m.total());\n    }\n}"}, {"t": "Read `n`. `Base` has `int square(int x)`. `Derived extends Base` has `int cube(int x)`. Create a `Derived` and print `square(n)` and `cube(n)` on one line separated by a space.", "inp": "4", "out": "16 64", "h": "One `Derived` object can call both methods.", "sol": "import java.util.*;\n\nclass Base {\n    int square(int x) {\n        return x * x;\n    }\n}\n\nclass Derived extends Base {\n    int cube(int x) {\n        return x * x * x;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        Derived d = new Derived();\n        System.out.println(d.square(n) + \" \" + d.cube(n));\n    }\n}"}], "con": {"q": "Explain **inheritance** and the **is-a** test. Use the words **parent**, **child** and **extends**.", "a": "**Inheritance** lets a **child** class take over the fields and methods of a **parent** class using **extends**, and add its own. It is used when the *is-a* test holds: a Dog **is an** Animal, so `Dog extends Animal` and Dog reuses everything written in Animal. If the relationship is *has-a* (a Car has an Engine) you use a field instead. Inheritance gives **code reuse**: write once in the parent, use in every child."}};
-Q["superkw"]={"mcq": [{"q": "What does `super(name);` do inside a child constructor?", "o": ["Creates a second object", "Calls the parent class constructor, passing `name`", "Calls the child constructor again", "Declares a variable called super"], "a": 1, "e": "`super(...)` runs the parent's constructor so the parent part of the object is built first."}, {"q": "Where must `super(...)` appear in a constructor?", "o": ["As the last line", "As the first line", "Anywhere", "Only in `main`"], "a": 1, "e": "It must be the **first statement**: the parent has to be built before the child's own code runs."}, {"q": "A parent has only `Animal(String n)`. The child has `Dog() { }`. What happens?", "o": ["It works", "Compile error: the invisible `super()` finds no matching constructor", "Runtime error", "`n` becomes null"], "a": 1, "e": "The compiler adds `super();` which does not exist in Animal. Write `super(\"...\")` explicitly."}, {"q": "What does `super.show()` do in a child method?", "o": ["Calls the parent's `show()` on this same object", "Calls `show()` of a brand new object", "Deletes `show()`", "Calls the child's `show()` again"], "a": 0, "e": "It runs the parent's version of the method, so the parent's work is reused."}, {"q": "Parent and child both declare `String tag`. How does the child read the parent's one?", "o": ["`parent.tag`", "`super.tag`", "`this.tag`", "`tag`"], "a": 1, "e": "Plain `tag` is the child's own field. `super.tag` reaches the hidden parent field."}], "pred": [{"q": "What is the output?", "code": "class A {\n    A() {\n        System.out.print(\"A \");\n    }\n    A(int n) {\n        System.out.print(\"A\" + n + \" \");\n    }\n}\nclass B extends A {\n    B() {\n        super(2);\n        System.out.print(\"B \");\n    }\n    B(int n) {\n        System.out.print(\"B\" + n + \" \");\n    }\n}\npublic class Main {\n    public static void main(String[] args) {\n        new B();\n        new B(5);\n    }\n}", "o": ["A2 B A B5", "A2 B A2 B5", "A B A B5", "A2 B B5"], "a": 0, "e": "`new B()` uses `super(2)` → `A2 B`. `new B(5)` has no explicit call, so the invisible `super()` runs A's no-arg constructor → `A B5`."}, {"q": "What is the output?", "code": "class X {\n    int v() {\n        return 3;\n    }\n}\nclass Y extends X {\n    int v() {\n        return super.v() + 4;\n    }\n    int w() {\n        return v() * 2;\n    }\n}\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println(new Y().w());\n    }\n}", "o": ["14", "6", "7", "8"], "a": 0, "e": "`w()` calls Y's own `v()` = 3 + 4 = 7. Then 7 × 2 = 14."}], "code": [{"t": "Read a name and an age. `Parent(String name)` stores the name. `Child(String name, int age)` calls `super(name)` and stores the age. Print `name age`.", "inp": "Asha 12", "out": "Asha 12", "h": "`super(name);` first, then `this.age = age;`.", "sol": "import java.util.*;\n\nclass Parent {\n    String name;\n\n    Parent(String name) {\n        this.name = name;\n    }\n}\n\nclass Child extends Parent {\n    int age;\n\n    Child(String name, int age) {\n        super(name);\n        this.age = age;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        Child c = new Child(sc.next(), sc.nextInt());\n        System.out.println(c.name + \" \" + c.age);\n    }\n}"}, {"t": "Read `x`. `Base` stores `x` and has `int value()` returning it. `Derived extends Base` overrides `value()` to return **double** the parent's value, using `super.value()`. Print `value()`.", "inp": "21", "out": "42", "h": "`return super.value() * 2;`", "sol": "import java.util.*;\n\nclass Base {\n    int x;\n\n    Base(int x) {\n        this.x = x;\n    }\n\n    int value() {\n        return x;\n    }\n}\n\nclass Derived extends Base {\n    Derived(int x) {\n        super(x);\n    }\n\n    int value() {\n        return super.value() * 2;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        Derived d = new Derived(sc.nextInt());\n        System.out.println(d.value());\n    }\n}"}], "con": {"q": "Name the three uses of the **super** keyword. Use the words **constructor**, **method** and **field**.", "a": "`super(args)` calls a parent **constructor** and must be the first line of the child's constructor. `super.name()` calls the parent's **method** even if the child has replaced it. `super.x` reads the parent's **field** when the child declared a field with the same name that hides it. In every case `super` means the parent part of the current object."}};
-Q["order"]={"mcq": [{"q": "For `new C()` where C extends B and B extends A, whose constructor body runs first?", "o": ["C's", "B's", "A's", "All at once"], "a": 2, "e": "Constructors run **top-down**: A first, then B, then C."}, {"q": "A constructor does not start with `this(...)` or `super(...)`. What does the compiler do?", "o": ["Nothing", "Inserts `super();` as the first line", "Reports an error", "Inserts `this();`"], "a": 1, "e": "The compiler adds `super();` automatically as the first statement."}, {"q": "A has only `A(int n)`. B extends A and has `B() { }`. What happens?", "o": ["Works", "Compile error: no matching `super()` in A", "A's constructor runs with 0", "Runtime error"], "a": 1, "e": "The inserted `super();` needs a no-arg constructor in A, which does not exist. B must call `super(someInt)`."}, {"q": "When is a child field like `int x = 5;` set?", "o": ["Before the parent constructor", "After `super()` returns, before the rest of the constructor body", "After the whole constructor", "Never automatically"], "a": 1, "e": "Order: `super()` → field initialisers → rest of the constructor body."}, {"q": "`new B()` where B extends A. Which statement is true?", "o": ["Only B's constructor runs", "A's constructor body runs first, then B's", "B's constructor body runs first, then A's", "A's constructor runs twice"], "a": 1, "e": "Parent first, child second. Every level of the family runs its constructor."}], "pred": [{"q": "What is the output?", "code": "class A {\n    A() {\n        System.out.print(\"1 \");\n    }\n}\nclass B extends A {\n    B() {\n        System.out.print(\"2 \");\n    }\n}\nclass C extends B {\n    C() {\n        System.out.print(\"3 \");\n    }\n}\nclass D extends C {\n    D() {\n        System.out.print(\"4 \");\n    }\n}\npublic class Main {\n    public static void main(String[] args) {\n        new C();\n    }\n}", "o": ["1 2 3", "3 2 1", "3", "1 2 3 4"], "a": 0, "e": "`new C()` builds A, B and C top-down. D is not created, so 4 never prints."}, {"q": "What is the output?", "code": "class P {\n    P() {\n        System.out.print(\"P \");\n        show();\n    }\n    void show() {\n        System.out.print(\"pshow \");\n    }\n}\nclass Q extends P {\n    Q() {\n        System.out.print(\"Q \");\n    }\n}\npublic class Main {\n    public static void main(String[] args) {\n        new Q();\n    }\n}", "o": ["P pshow Q", "Q P pshow", "P Q pshow", "P pshow"], "a": 0, "e": "P's constructor runs first (printing `P` and calling `show()`), then Q's body prints `Q`."}], "code": [{"t": "Read `n`. `Parent` prints `Parent` in its constructor and `Child extends Parent` prints `Child`. Create `n` Child objects in a loop.", "inp": "2", "out": "Parent\nChild\nParent\nChild", "h": "Each `new Child()` runs the parent constructor first.", "sol": "import java.util.*;\n\nclass Parent {\n    Parent() {\n        System.out.println(\"Parent\");\n    }\n}\n\nclass Child extends Parent {\n    Child() {\n        System.out.println(\"Child\");\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        for (int i = 0; i < n; i++) {\n            new Child();\n        }\n    }\n}"}, {"t": "Read `a` and `b`. `Parent(int x)` stores `x`. `Child(int x, int y)` passes `x` to `super` and stores `y`, with a method `sum()` returning `x + y`. Print the sum.", "inp": "3 4", "out": "7", "h": "`super(x);` then `this.y = y;`. The parent field `x` is inherited.", "sol": "import java.util.*;\n\nclass Parent {\n    int x;\n\n    Parent(int x) {\n        this.x = x;\n    }\n}\n\nclass Child extends Parent {\n    int y;\n\n    Child(int x, int y) {\n        super(x);\n        this.y = y;\n    }\n\n    int sum() {\n        return x + y;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        Child c = new Child(sc.nextInt(), sc.nextInt());\n        System.out.println(c.sum());\n    }\n}"}], "con": {"q": "In which order do the constructors of a three-level family run when you create the youngest child? Use the words **parent**, **super()** and **top-down**.", "a": "They run **top-down**. Every constructor starts with a call to its **parent's** constructor: if you do not write it, the compiler inserts `super();`. So the oldest ancestor's body finishes first, then the next one, and the youngest child's body runs last. After `super()` returns, field initialisers run, then the rest of that constructor's body."}};
-Q["nomulti"]={"mcq": [{"q": "Which declaration does NOT compile?", "o": ["`class B extends A { }`", "`class C extends A, B { }`", "`class D extends C { }`", "`class E { A a = new A(); }`"], "a": 1, "e": "A class can follow `extends` with only **one** class name."}, {"q": "Why does Java not allow a class to have two parent classes?", "o": ["It is slower", "Ambiguity: both parents may have the same method with different bodies", "Classes cannot be large", "It uses more memory"], "a": 1, "e": "If two parents both define `skill()`, the child could not know which one to inherit. Java avoids the problem by allowing one parent class."}, {"q": "Which kind of inheritance is NOT possible with classes?", "o": ["Single", "Multilevel", "Hierarchical", "Multiple"], "a": 3, "e": "Multiple (two parents) is not allowed for classes. Single, multilevel and hierarchical are."}, {"q": "How can a Java class still gain abilities from several sources?", "o": ["By extending twice", "By implementing interfaces", "By copying the code", "It cannot"], "a": 1, "e": "A class can `implement` many interfaces (covered in the next topics)."}, {"q": "C extends B and B extends A. Can a C object use A's public methods?", "o": ["No", "Yes, through the chain", "Only if C re-declares them", "Only inside `main`"], "a": 1, "e": "Multilevel inheritance passes everything accessible down the whole chain."}], "pred": [{"q": "What is the output?", "code": "class A {\n    String t() {\n        return \"A\";\n    }\n}\nclass B extends A {\n    String t() {\n        return super.t() + \"B\";\n    }\n}\nclass C extends B {\n}\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println(new C().t());\n    }\n}", "o": ["AB", "A", "B", "BA"], "a": 0, "e": "C has no `t()`, so B's runs. B calls `super.t()` (\"A\") and appends \"B\": `AB`."}, {"q": "What is the output?", "code": "class A {\n    int f() {\n        return 1;\n    }\n}\nclass B extends A {\n}\nclass C extends B {\n    int f() {\n        return 3;\n    }\n}\npublic class Main {\n    public static void main(String[] args) {\n        A a1 = new A();\n        B b1 = new B();\n        C c1 = new C();\n        System.out.println(a1.f() + b1.f() + c1.f());\n    }\n}", "o": ["5", "3", "7", "9"], "a": 0, "e": "A returns 1, B inherits A's 1, C replaces it with 3. 1 + 1 + 3 = 5."}], "code": [{"t": "Read two numbers. `A` has `int add(int x, int y)`, `B extends A` has `int sub(int x, int y)`, `C extends B` has `int mul(int x, int y)`. Create one `C` and print add, sub and mul separated by spaces.", "inp": "8 3", "out": "11 5 24", "h": "A `C` object can call all three methods.", "sol": "import java.util.*;\n\nclass A {\n    int add(int x, int y) {\n        return x + y;\n    }\n}\n\nclass B extends A {\n    int sub(int x, int y) {\n        return x - y;\n    }\n}\n\nclass C extends B {\n    int mul(int x, int y) {\n        return x * y;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int a = sc.nextInt(), b = sc.nextInt();\n        C c = new C();\n        System.out.println(c.add(a, b) + \" \" + c.sub(a, b) + \" \" + c.mul(a, b));\n    }\n}"}, {"t": "Read a word. `Printer` has `void show(String s)` printing the word. `Fancy extends Printer` has `void star(String s)` printing `* word *`. With one `Fancy` object, call both.", "inp": "Java", "out": "Java\n* Java *", "h": "`System.out.println(\"* \" + s + \" *\");`", "sol": "import java.util.*;\n\nclass Printer {\n    void show(String s) {\n        System.out.println(s);\n    }\n}\n\nclass Fancy extends Printer {\n    void star(String s) {\n        System.out.println(\"* \" + s + \" *\");\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String w = sc.next();\n        Fancy f = new Fancy();\n        f.show(w);\n        f.star(w);\n    }\n}"}], "con": {"q": "Explain why a Java class cannot extend two classes and how Java still shares abilities. Use the words **ambiguity**, **single chain** and **interface**.", "a": "If two parent classes both had the same method with different bodies, the child could not decide which one it inherits: this is the **ambiguity** (diamond) problem. Java solves it by allowing only **one parent class**, so every method lookup follows a **single chain** upwards. To get abilities from several sources a class can **implement** many **interfaces**, or hold other objects in fields."}};
+Q["abstract"]={"mcq": [{"q": "What does the keyword `abstract` on a class mean?", "o": ["The class cannot be extended", "The class cannot be instantiated with new", "The class has no fields", "The class has only static methods"], "a": 1, "e": "An abstract class is incomplete by design: you extend it and create objects of its concrete children, never `new` on the abstract class itself."}, {"q": "Which line declares a valid abstract method?", "o": ["`abstract void draw() { }`", "`abstract void draw();`", "`void abstract draw();`", "`abstract void draw() = 0;`"], "a": 1, "e": "An abstract method has **no body** and ends with a semicolon."}, {"q": "A class has one abstract method. What must be true of the class?", "o": ["It must be declared abstract", "It must be declared final", "It must have a constructor", "It must be public"], "a": 0, "e": "Any class containing an abstract method has to be marked `abstract`, otherwise it does not compile."}, {"q": "`class Circle extends Shape` forgets to implement Shape's abstract `area()`. What happens?", "o": ["Compile error unless Circle is abstract", "area() returns 0 automatically", "A run-time exception only when area() is called", "Nothing: the parent's version is used"], "a": 0, "e": "A concrete child must implement **all** inherited abstract methods; the compiler reports *is not abstract and does not override abstract method*."}, {"q": "Which statement about an abstract class is true?", "o": ["It can contain both abstract and normal methods", "It can contain only abstract methods", "It cannot contain fields", "It cannot be used as a reference type"], "a": 0, "e": "Mixing ready-made code with gaps is the main strength of an abstract class. It can also hold fields and be used as a reference type."}], "pred": [{"q": "What is the output?", "code": "abstract class A {\n    abstract String name();\n\n    void hi() {\n        System.out.println(\"Hi \" + name());\n    }\n}\nclass B extends A {\n    String name() {\n        return \"B\";\n    }\n}\nclass C extends A {\n    String name() {\n        return \"C\";\n    }\n}\npublic class Main {\n    public static void main(String[] args) {\n        A[] list = { new C(), new B(), new C() };\n        for (A x : list) {\n            x.hi();\n        }\n    }\n}", "o": ["Hi C\nHi B\nHi C", "Hi B\nHi C\nHi B", "Hi A\nHi A\nHi A", "Compile error"], "a": 0, "e": "`hi()` is inherited, but `name()` is chosen by the real object each time: C, B, C."}, {"q": "What is the output?", "code": "abstract class Counter {\n    int n = 3;\n\n    abstract int step();\n\n    int next() {\n        n += step();\n        return n;\n    }\n}\nclass Two extends Counter {\n    int step() {\n        return 2;\n    }\n}\npublic class Main {\n    public static void main(String[] args) {\n        Counter c = new Two();\n        c.next();\n        System.out.println(c.next());\n    }\n}", "o": ["7", "5", "3", "Compile error"], "a": 0, "e": "`n` starts at 3, each `next()` adds 2: 5, then 7. The second call returns 7."}], "code": [{"t": "Read `r`. `abstract class Shape` has `abstract int perimeter()`. `Square(side)` returns `4 * side`. Create a Square with the number you read through a `Shape` variable and print its perimeter.", "inp": "7", "out": "28", "h": "`Shape s = new Square(r);` then `s.perimeter()`.", "sol": "import java.util.*;\n\nabstract class Shape {\n    abstract int perimeter();\n}\n\nclass Square extends Shape {\n    int side;\n\n    Square(int side) {\n        this.side = side;\n    }\n\n    int perimeter() {\n        return 4 * side;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        Shape s = new Square(sc.nextInt());\n        System.out.println(s.perimeter());\n    }\n}"}, {"t": "`abstract class Animal` has `abstract String sound()` and `void speak()` printing the sound. Read a word: `dog` gives a Dog (`Woof`), anything else a Cat (`Meow`). Call `speak()` on an `Animal` variable.", "inp": "dog", "out": "Woof", "h": "Choose the object with an `if / else`, then call `speak()`. Compare with `equals`.", "sol": "import java.util.*;\n\nabstract class Animal {\n    abstract String sound();\n\n    void speak() {\n        System.out.println(sound());\n    }\n}\n\nclass Dog extends Animal {\n    String sound() {\n        return \"Woof\";\n    }\n}\n\nclass Cat extends Animal {\n    String sound() {\n        return \"Meow\";\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        Animal a;\n        if (sc.next().equals(\"dog\")) {\n            a = new Dog();\n        } else {\n            a = new Cat();\n        }\n        a.speak();\n    }\n}"}], "con": {"q": "What is an **abstract class** and when do you use it? Use the words **abstract method**, **instantiate** and **concrete child**.", "a": "An **abstract class** is a class marked `abstract` that is meant to be a general idea, not a complete thing. It cannot be **instantiated** with `new`. It can hold normal fields and methods that all children share, plus **abstract methods** (no body) that describe what every child must do. A **concrete child** extends it and implements all the abstract methods, and only then can an object be created. Use it when several classes share code and state but each must supply its own version of certain behaviour."}};
+Q["absctor"]={"mcq": [{"q": "Can an abstract class have a constructor?", "o": ["Yes", "No, abstract classes have no constructors", "Only a private one", "Only if it has no fields"], "a": 0, "e": "Yes. It cannot be called with `new`, but it runs whenever a child object is created."}, {"q": "How does a child constructor run its abstract parent's constructor?", "o": ["`super(...)`", "`parent(...)`", "`this(...)`", "`new Parent(...)`"], "a": 0, "e": "`super(...)` as the first line of the child constructor runs the parent's constructor."}, {"q": "The child constructor has no `super(...)` call and the abstract parent has only `Parent(int x)`. What happens?", "o": ["Compile error", "x is set to 0", "A run-time exception", "The parent constructor is skipped"], "a": 0, "e": "Java inserts `super();`, which does not exist in the parent: *constructor cannot be applied to given types*."}, {"q": "In what order do the constructors run for `new Child()`?", "o": ["Abstract parent first, then the child", "Child first, then the parent", "Only the child", "In random order"], "a": 0, "e": "The parent part of the object is always built first."}, {"q": "Where must `super(...)` appear in a constructor?", "o": ["As the first statement", "As the last statement", "Anywhere", "Inside a loop"], "a": 0, "e": "Java requires `super(...)` to be the very first statement."}], "pred": [{"q": "What is the output?", "code": "abstract class X {\n    X() {\n        System.out.print(\"X \");\n    }\n}\nclass Y extends X {\n    Y() {\n        System.out.print(\"Y \");\n    }\n    Y(int a) {\n        this();\n        System.out.print(\"Y\" + a + \" \");\n    }\n}\npublic class Main {\n    public static void main(String[] args) {\n        new Y(5);\n    }\n}", "o": ["X Y Y5 ", "Y5 Y X ", "X Y5 ", "Y X Y5 "], "a": 0, "e": "`Y(int)` calls `this()`, which runs `Y()`; that one first runs the abstract parent `X()`. So: X, Y, then Y5."}, {"q": "What is the output?", "code": "abstract class Box {\n    int w;\n\n    Box(int w) {\n        this.w = w;\n    }\n\n    abstract int area();\n}\nclass Cube extends Box {\n    Cube(int w) {\n        super(w);\n    }\n\n    int area() {\n        return 6 * w * w;\n    }\n}\npublic class Main {\n    public static void main(String[] args) {\n        Box b = new Cube(3);\n        System.out.println(b.area());\n    }\n}", "o": ["54", "18", "9", "Compile error"], "a": 0, "e": "`w = 3`, so `6 * 3 * 3 = 54`."}], "code": [{"t": "Read `a b`. `abstract class Pair` stores both numbers in its constructor and has `abstract int combine()`. `Sum extends Pair` returns the sum. Create a Sum and print `combine()`.", "inp": "6 9", "out": "15", "h": "`Sum(int a, int b) { super(a, b); }`", "sol": "import java.util.*;\n\nabstract class Pair {\n    int a, b;\n\n    Pair(int a, int b) {\n        this.a = a;\n        this.b = b;\n    }\n\n    abstract int combine();\n}\n\nclass Sum extends Pair {\n    Sum(int a, int b) {\n        super(a, b);\n    }\n\n    int combine() {\n        return a + b;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        Pair p = new Sum(sc.nextInt(), sc.nextInt());\n        System.out.println(p.combine());\n    }\n}"}, {"t": "An abstract `Base` constructor prints `Base`. `Derived` constructor prints `Derived`. Read a number `n` and create `n` Derived objects in a loop. Print all the lines produced.", "inp": "2", "out": "Base\nDerived\nBase\nDerived", "h": "Each `new Derived()` prints the parent line first.", "sol": "import java.util.*;\n\nabstract class Base {\n    Base() {\n        System.out.println(\"Base\");\n    }\n}\n\nclass Derived extends Base {\n    Derived() {\n        System.out.println(\"Derived\");\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        for (int i = 0; i < n; i++) {\n            new Derived();\n        }\n    }\n}"}], "con": {"q": "Why does an **abstract class** have a **constructor** if you can never call `new` on it? Use the words **super**, **child object** and **shared fields**.", "a": "An abstract class still holds **shared fields** that every object of its children needs. Whenever a **child object** is created, the child's constructor calls the parent's constructor through **super** (explicitly, or implicitly as `super()`), so those fields are initialised before the child's own code runs. The constructor is never used with `new` on the abstract class itself, but it is how the parent part of every child object is built."}};
+Q["template"]={"mcq": [{"q": "What is a template method?", "o": ["A concrete method that fixes the order of steps, some of which are abstract", "A method that has no body", "A static method in an interface", "A method that returns a class"], "a": 0, "e": "It writes the algorithm once in the abstract parent and leaves the varying steps to the children."}, {"q": "Why is the template method usually declared `final`?", "o": ["So children cannot change the order of the steps", "So it runs faster", "So it can be called without an object", "So it becomes abstract"], "a": 0, "e": "`final` prevents overriding, so every child follows the same skeleton."}, {"q": "In the template pattern, who decides which version of an abstract step runs?", "o": ["The real class of the object", "The reference type", "The order of declaration", "The compiler's guess"], "a": 0, "e": "Dynamic dispatch: the object's actual class provides the step."}, {"q": "A step is the same for most children and different for just one. What fits best?", "o": ["A normal method with a default body that the one child overrides", "An abstract method that every child must write", "A static method", "A private method"], "a": 0, "e": "Such an optional step is a **hook**: a default body in the parent, overridden only where needed."}, {"q": "What is the main benefit of the template style?", "o": ["Shared steps are written once and variations add only what differs", "It removes the need for classes", "It makes objects smaller", "It allows multiple inheritance"], "a": 0, "e": "Less repetition, and the overall order is guaranteed by the parent."}], "pred": [{"q": "What is the output?", "code": "abstract class Op {\n    final void run() {\n        System.out.print(\"[\");\n        mid();\n        System.out.print(\"]\");\n    }\n\n    abstract void mid();\n}\npublic class Main {\n    public static void main(String[] args) {\n        Op a = new Op() {\n            void mid() {\n                System.out.print(\"x\");\n            }\n        };\n        a.run();\n    }\n}", "o": ["[x]", "x[]", "[]x", "Compile error"], "a": 0, "e": "An anonymous class supplies the abstract `mid()` on the spot. The template prints `[`, then the step `x`, then `]`."}, {"q": "What is the output?", "code": "abstract class Page {\n    final void show() {\n        System.out.println(title());\n        if (hasFooter()) {\n            System.out.println(\"-- footer --\");\n        }\n    }\n\n    abstract String title();\n\n    boolean hasFooter() {\n        return true;\n    }\n}\nclass Home extends Page {\n    String title() {\n        return \"Home\";\n    }\n}\nclass Help extends Page {\n    String title() {\n        return \"Help\";\n    }\n\n    boolean hasFooter() {\n        return false;\n    }\n}\npublic class Main {\n    public static void main(String[] args) {\n        new Home().show();\n        new Help().show();\n    }\n}", "o": ["Home\n-- footer --\nHelp", "Home\nHelp", "Home\n-- footer --\nHelp\n-- footer --", "Compile error"], "a": 0, "e": "Home keeps the default hook (`true`), so it prints the footer. Help overrides the hook to `false`, so it does not."}], "code": [{"t": "Write a template `abstract class Job` with `final void run()` printing `start`, then calling `abstract void work()`, then printing `end`. Make `Print extends Job` whose work prints `printing`. Run it.", "inp": "", "out": "start\nprinting\nend", "h": "The three prints are in `run()`; only `work()` is in the child.", "sol": "abstract class Job {\n    final void run() {\n        System.out.println(\"start\");\n        work();\n        System.out.println(\"end\");\n    }\n\n    abstract void work();\n}\n\nclass Print extends Job {\n    void work() {\n        System.out.println(\"printing\");\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        new Print().run();\n    }\n}"}, {"t": "Read `n`. `abstract class Loop` has `final void go(int n)` that calls `abstract void body(int i)` for `i = 1..n`. `Evens extends Loop` prints `i` only when `i` is even (space separated). Print a newline at the end.", "inp": "8", "out": "2 4 6 8 ", "h": "Put the loop in the parent; put the `if (i % 2 == 0)` in the child.", "sol": "import java.util.*;\n\nabstract class Loop {\n    final void go(int n) {\n        for (int i = 1; i <= n; i++) {\n            body(i);\n        }\n        System.out.println();\n    }\n\n    abstract void body(int i);\n}\n\nclass Evens extends Loop {\n    void body(int i) {\n        if (i % 2 == 0) {\n            System.out.print(i + \" \");\n        }\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        new Evens().go(sc.nextInt());\n    }\n}"}], "con": {"q": "Explain the **template-style design** with an example. Use the words **order of steps**, **abstract step** and **final**.", "a": "In a template-style design the abstract parent has a method that fixes the **order of steps** of an algorithm (for example boil water, brew, pour, add extras). Steps that never change are written once in the parent; steps that differ are declared as an **abstract step** that each child implements (brew tea or brew coffee). The template method is usually marked **final** so no child can reorder or skip the steps. Callers just call the template method and get the same skeleton with different behaviour in the middle."}};
 })();
 </script>
 </body>

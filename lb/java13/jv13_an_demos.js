@@ -1,173 +1,163 @@
-/* ===== Day 13 AN demos: overloading, dispatch, @Override, upcasting, final ===== */
+/* ===== Day 13 AN demos: interface & implements, multiple inheritance via interfaces, default & static, abstract class vs interface ===== */
 (function () {
   "use strict";
-  const JV = window.JV, H = JV.h8, esc = JV.esc, D = JV.demos, vr = H.vr, mem = H.mem;
-  const ref = (n, v, on) => ({ n, v, on: !!on });
-  const obj = (id, t, html, dead) => ({ id, t, html, dead: !!dead });
+  const JV = window.JV, esc = JV.esc, D = JV.demos;
   const ix = (code, s, from) => code.findIndex((l, i) => i >= (from || 0) && l.includes(s));
-  const fl = (k, v, c) => `<div class="fld${c ? " " + c : ""}"><code>${esc(k)}</code>${v === undefined ? "" : ` → <b>${esc(String(v))}</b>`}</div>`;
-  const chips = (arr) => `<div style="display:flex;gap:8px;flex-wrap:wrap">` + arr.map(([a, b, on]) => `<div class="cframe${on ? " on" : ""}">${esc(a)}<small>${esc(b)}</small></div>`).join("") + `</div>`;
+  const fld = (k, v, src, c) => `<div class="fld${c ? " " + c : ""}"><code>${esc(k)}</code>${v === undefined ? "" : ` = <b>${esc(String(v))}</b>`}${src ? ` <small style="opacity:.7">· ${esc(src)}</small>` : ""}</div>`;
+  const chipRow = (arr) => `<div style="display:flex;gap:8px;flex-wrap:wrap">` + arr.map(([a, b, on]) => `<div class="cframe${on ? " on" : ""}">${esc(a)}<small>${esc(b)}</small></div>`).join("") + `</div>`;
+  const head = (t) => `<div class="jhead" style="margin:6px 0 4px">${esc(t)}</div>`;
+  const err = (cd, i, col, msg, tail) => `Main.java:${i + 1}: error: ${msg}\n${cd[i]}\n${" ".repeat(col)}^${tail ? "\n" + tail : ""}\n1 error`;
 
-  /* ---------- 1. overloading: compile-time method choice ---------- */
-  const CANDS = [["int", "int"], ["double", "double"], ["int", "int", "int"], ["String", "String"]];
-  const RET = ["int", "double", "int", "String"];
-  const sigOf = (i) => `${RET[i]} add(${CANDS[i].join(", ")})`;
-  const OV = {
-    i2: { call: "c.add(2, 3)", types: ["int", "int"], res: "5" },
-    id: { call: "c.add(2, 3.5)", types: ["int", "double"], res: "5.5" },
-    i3: { call: "c.add(2, 3, 4)", types: ["int", "int", "int"], res: "9" },
-    s: { call: 'c.add("Hi", "!")', types: ["String", "String"], res: "Hi!" },
-    ch: { call: "c.add('A', 1)", types: ["char", "int"], res: "66" },
-    l: { call: "c.add(2L, 3)", types: ["long", "int"], res: "5.0" },
+  /* ---------- 1. interface and implements ---------- */
+  const ifCode = (v) => {
+    const m = ["ok", "weak", "miss", "new"].includes(v.m) ? v.m : "ok";
+    const a = ["interface Payment {", "    void pay(int amount);        // implicitly public abstract", "}", ""];
+    const upi = ["class Upi implements Payment {", m === "weak" ? "    void pay(int amount) {" : "    public void pay(int amount) {", '        System.out.println("UPI paid " + amount);', "    }", "}", ""];
+    const card = m === "miss" ? ["class Card implements Payment {", "}", ""] : ["class Card implements Payment {", "    public void pay(int amount) {", '        System.out.println("Card paid " + amount);', "    }", "}", ""];
+    const main = m === "new" ? ["public class Main {", "    public static void main(String[] args) {", "        Payment p = new Payment();", "        p.pay(500);", "    }", "}"]
+      : ["public class Main {", "    public static void main(String[] args) {", "        Payment[] list = { new Upi(), new Card() };", "        for (Payment p : list) {", "            p.pay(500);", "        }", "    }", "}"];
+    return a.concat(upi, card, main);
   };
-  const RANK = { char: 1, int: 2, long: 3, double: 4 };
-  const fit = (a, p) => (a === p ? 0 : RANK[a] && RANK[p] && RANK[a] < RANK[p] ? RANK[p] - RANK[a] : null);
-  const ovCode = (v) => ["class Calc {", "    int add(int a, int b) {", "        return a + b;", "    }", "", "    double add(double a, double b) {", "        return a + b;", "    }", "", "    int add(int a, int b, int c) {", "        return a + b + c;", "    }", "", "    String add(String a, String b) {", "        return a + b;", "    }", "}", "", "public class Main {", "    public static void main(String[] args) {", "        Calc c = new Calc();", `        System.out.println(${(OV[v.m] || OV.i2).call});`, "    }", "}"];
-  D.overload = (host) => JV.lab(host, {
+  D.iface = (host) => JV.lab(host, {
     auto: 1500, extra: true,
-    inputs: [{ id: "m", type: "select", label: "Call", def: "id", opts: [["i2", "c.add(2, 3)"], ["id", "c.add(2, 3.5)"], ["i3", "c.add(2, 3, 4)"], ["s", 'c.add("Hi", "!")'], ["ch", "c.add('A', 1)"], ["l", "c.add(2L, 3)"]] }],
-    code: ovCode,
+    inputs: [{ id: "m", type: "select", label: "Try", def: "ok", opts: [["ok", "Both classes implement pay() correctly"], ["weak", "Upi forgets public on pay()"], ["miss", "Card forgets pay()"], ["new", "new Payment() (create the interface)"]] }],
+    code: ifCode,
     make: (v) => {
-      const o = OV[v.m] || OV.i2, cd = ovCode(v), S = [];
-      const decl = [ix(cd, "int add(int a, int b) {"), ix(cd, "double add("), ix(cd, "int add(int a, int b, int c) {"), ix(cd, "String add(")];
-      const callLine = ix(cd, "System.out.println(c.add");
-      const n = o.types.length;
-      // evaluate candidates
-      const ev = CANDS.map((ps, i) => {
-        if (ps.length !== n) return { i, st: "count", why: `needs ${ps.length} argument${ps.length > 1 ? "s" : ""}, call has ${n}` };
-        let tot = 0, notes = [];
-        for (let k = 0; k < n; k++) { const f = fit(o.types[k], ps[k]); if (f === null) return { i, st: "type", why: `${o.types[k]} cannot become ${ps[k]}` }; tot += f; notes.push(f === 0 ? `${o.types[k]} = ${ps[k]}` : `${o.types[k]} → ${ps[k]} (widening)`); }
-        return { i, st: "ok", d: tot, why: notes.join(", ") };
-      });
-      const ok = ev.filter((e) => e.st === "ok").sort((a, b) => a.d - b.d), pick = ok[0].i;
-      const tbl = (mode) => `<div class="jhead">Candidate methods named add (the compiler decides, before the program runs)</div>` + ev.map((e) => {
-        let c = "", note = "";
-        if (mode >= 1 && e.st === "count") { c = "bad"; note = "✗ " + e.why; }
-        if (mode >= 2 && e.st === "type") { c = "bad"; note = "✗ " + e.why; }
-        if (mode >= 2 && e.st === "ok") note = "✓ fits: " + e.why;
-        if (mode >= 3 && e.st === "ok") { if (e.i === pick) { c = "chg"; note = "★ BEST MATCH: " + e.why; } else { c = "bad"; note = "fits, but needs more widening"; } }
-        return `<div class="fld${c ? " " + c : ""}"><code>${esc(sigOf(e.i))}</code> <small style="opacity:.85">${esc(note)}</small></div>`;
-      }).join("");
-      S.push({ label: "Same name", cap: "<b>Overloading</b>: one class has <b>several methods with the same name</b> but <b>different parameter lists</b> (number, types or order). Four <code>add</code> methods here. Java picks one <b>at compile time</b>, from the call's arguments.", hl: decl, extra: tbl(0) });
-      S.push({ label: "The call", phase: "INIT", cap: `The call is <code>${o.call}</code>. The compiler looks at the <b>types of the arguments</b>: <b>(${o.types.join(", ")})</b>. The return type is <b>not</b> used to choose.`, hl: [callLine], extra: tbl(0) });
-      S.push({ label: "Count", phase: "CHECK", cap: `Step 1: keep only methods with <b>${n} parameter${n > 1 ? "s" : ""}</b>. The others are out.`, hl: [callLine], extra: tbl(1) });
-      S.push({ label: "Types", phase: "CHECK", cap: "Step 2: for each remaining method, can every argument be passed as the parameter's type? <b>Exact</b> match is best; a <b>widening</b> conversion (<code>char→int→long→double</code>) is allowed; anything narrower is not.", hl: [callLine], extra: tbl(2) });
-      S.push({ label: "Best match", phase: "CHECK", cap: ok.length > 1 ? `More than one method fits. Java chooses the <b>closest</b>: the one that needs the <b>least widening</b>. Winner: <code>${sigOf(pick)}</code>.` : `Exactly one method fits: <code>${sigOf(pick)}</code>. (An exact match always beats a widening one.)`, hl: [callLine, decl[pick]], extra: tbl(3) });
-      S.push({ label: "Run", phase: "EXIT", cap: `The chosen method runs and returns <code>${o.res}</code>, printed by <code>println</code>.${v.m === "l" ? " Note the <b>5.0</b>: the double version was used." : ""}${v.m === "ch" ? " <code>'A'</code> is 65, so 65 + 1 = 66." : ""}`, hl: [callLine, decl[pick], decl[pick] + 1], out: o.res, extra: tbl(3) });
-      return S;
-    },
-  });
-
-  /* ---------- 2. runtime polymorphism: dispatch over an array ---------- */
-  const ZN = { D: "Dog", C: "Cat", A: "Animal" }, ZS = { D: "Woof", C: "Meow", A: "Some sound" };
-  const zoo = (s) => { const t = String(s || "").toUpperCase().replace(/[^DCA]/g, "").slice(0, 4); return t || "DCA"; };
-  const dispCode = (v) => ["class Animal {", "    void sound() {", '        System.out.println("Some sound");', "    }", "}", "", "class Dog extends Animal {", "    @Override", "    void sound() {", '        System.out.println("Woof");', "    }", "}", "", "class Cat extends Animal {", "    @Override", "    void sound() {", '        System.out.println("Meow");', "    }", "}", "", "public class Main {", "    public static void main(String[] args) {", `        Animal[] zoo = { ${zoo(v.z).split("").map((c) => "new " + ZN[c] + "()").join(", ")} };`, "        for (Animal a : zoo) {", "            a.sound();", "        }", "    }", "}"];
-  D.dispatch = (host) => JV.lab(host, {
-    auto: 1400, extra: true,
-    inputs: [{ id: "z", type: "text", label: "objects (D=Dog C=Cat A=Animal)", def: "DCA", w: 90, max: 4 }],
-    code: dispCode,
-    make: (v) => {
-      const z = zoo(v.z), cd = dispCode(v), S = [], out = [];
-      const sndLine = { D: ix(cd, '"Woof"'), C: ix(cd, '"Meow"'), A: ix(cd, '"Some sound"') };
-      const arrLine = ix(cd, "Animal[] zoo"), forLine = ix(cd, "for (Animal a"), callLine = ix(cd, "a.sound()");
-      const objs = (cur) => z.split("").map((c, i) => obj("H" + (i + 1), ZN[c] + " object", fl("sound()", ZS[c], cur === i ? "chg" : "")));
-      const refs = (cur) => z.split("").map((c, i) => ref(`zoo[${i}]  (Animal)`, "@H" + (i + 1), false)).concat(cur >= 0 ? [ref("a  (Animal)", "@H" + (cur + 1), true)] : []);
-      S.push({ label: "Overriding", cap: "<code>Dog</code> and <code>Cat</code> <b>override</b> <code>sound()</code>: same name, same parameters, <b>new body</b>. <code>Animal</code> keeps its own version.", hl: [ix(cd, "void sound()"), ix(cd, "void sound()", 7), ix(cd, "void sound()", 14)], extra: chips([["Animal.sound()", '"Some sound"'], ["Dog.sound()", '"Woof"'], ["Cat.sound()", '"Meow"']]) });
-      S.push({ label: "Array", phase: "INIT", cap: `An <code>Animal[]</code> can hold <b>any</b> kind of animal, because a Dog <b>is an</b> Animal. The array holds ${z.length} objects of different classes, but every slot has type <b>Animal</b>.`, hl: [arrLine], vars: [vr("zoo", "Animal[" + z.length + "]")], extra: mem(refs(-1), objs(-1)) });
-      z.split("").forEach((c, i) => {
-        S.push({ label: `a = zoo[${i}]`, phase: "BODY", cap: `The loop puts slot ${i} into <code>a</code>. The <b>reference type</b> of <code>a</code> is always <b>Animal</b>; the <b>object</b> it points to is a <b>${ZN[c]}</b>.`, hl: [forLine], vars: [vr("a", "@H" + (i + 1), "Animal")], extra: chips([["Reference type", "Animal (known to the compiler)"], ["Object type", ZN[c] + " (known only at run time)", true]]) + mem(refs(i), objs(i)) });
-        out.push(ZS[c]);
-        S.push({ label: `a.sound()`, phase: "BODY", cap: `<code>a.sound()</code>: the compiler only checked that <b>Animal</b> has a <code>sound()</code>. <b>At run time</b> the JVM looks at the <b>real object</b> (${ZN[c]}) and runs <b>${ZN[c]}'s</b> version: <code>${ZS[c]}</code>. This is <b>dynamic method dispatch</b>.`, hl: [callLine, sndLine[c]], out: out.join("\n"), extra: chips([["Looks at", "the object, not the reference", true], ["Runs", ZN[c] + ".sound()"]]) + mem(refs(i), objs(i)) });
-      });
-      S[S.length - 1].phase = "EXIT"; S[S.length - 1].cap += " <b>One line, many behaviours</b>: that is <b>polymorphism</b> (many forms).";
-      return S;
-    },
-  });
-
-  /* ---------- 3. @Override: real override vs silent mistakes ---------- */
-  const ovrCode = (v) => {
-    const m = v.m || "ok";
-    const head = ["class Animal {", "    void sound() {", '        System.out.println("Some sound");', "    }", "}", "", "class Dog extends Animal {"];
-    const meth = m === "ok" ? ["    @Override", "    void sound() {"] : m === "typo" ? ["    // @Override here would be rejected by javac", "    void Sound() {"] : ["    // @Override here would be rejected by javac", "    void sound(int times) {"];
-    return head.concat(meth, ['        System.out.println("Woof");', "    }", "}", "", "public class Main {", "    public static void main(String[] args) {", "        Animal a = new Dog();", "        a.sound();", "    }", "}"]);
-  };
-  D.override = (host) => JV.lab(host, {
-    auto: 1500, extra: true,
-    inputs: [{ id: "m", type: "select", label: "Dog's method", def: "typo", opts: [["ok", "void sound()  with @Override"], ["typo", "void Sound()  (capital S, no @Override)"], ["params", "void sound(int times)  (no @Override)"]] }],
-    code: ovrCode,
-    make: (v) => {
-      const m = v.m || "ok", cd = ovrCode(v), S = [], good = m === "ok";
-      const dogDecl = ix(cd, good ? "void sound()" : m === "typo" ? "void Sound()" : "void sound(int times)", 7);
-      const table = (hit) => `<div class="jhead">Methods a Dog object can answer to</div>` + (good ? fl("sound()", "Dog's body: Woof", hit ? "chg" : "") + fl("(Animal's sound() is replaced)", undefined, "bad") : m === "typo" ? fl("sound()", "Animal's body: Some sound", hit ? "chg" : "") + fl("Sound()", "Dog's body: Woof (a different name!)", "") : fl("sound()", "Animal's body: Some sound", hit ? "chg" : "") + fl("sound(int)", "Dog's body: Woof (a different signature!)", ""));
-      const R = [ref("a  (Animal)", "@H1", true)], O = obj("H1", "Dog object", good ? fl("sound()", "Woof") : fl("sound()", "Some sound") + (m === "typo" ? fl("Sound()", "Woof") : fl("sound(int)", "Woof")));
-      S.push({ label: "Parent", cap: "<code>Animal</code> has <code>void sound()</code> that prints <code>Some sound</code>.", hl: [1, 2], extra: table(false).replace(/[\s\S]*/, chips([["Animal.sound()", "no parameters"]])) });
-      S.push({ label: "Dog's method", phase: "INIT", cap: good ? "Dog writes <code>sound()</code> with the <b>same name and the same parameter list</b>: this is a real <b>override</b>. <code>@Override</code> asks the compiler to <b>check</b> that it really overrides something." : m === "typo" ? "Dog writes <code>Sound()</code>. Java is <b>case-sensitive</b>, so this is a <b>brand-new method</b>, not an override. It compiles because there is no <code>@Override</code> to complain." : "Dog writes <code>sound(int times)</code>. A <b>different parameter list</b> makes it an <b>overload</b> (a second method), not an override. It compiles because there is no <code>@Override</code> to complain.", hl: [dogDecl - 1, dogDecl], extra: table(false) });
-      S.push({ label: "new Dog()", phase: "BODY", cap: "<code>Animal a = new Dog();</code> The reference is an <code>Animal</code> but the object is a <b>Dog</b>.", hl: [ix(cd, "new Dog()")], vars: [vr("a", "@H1", "Animal")], extra: mem(R, [O]) });
-      S.push({ label: "a.sound()", phase: "BODY", cap: good ? "The call is <code>sound()</code> with no arguments. The JVM finds <code>sound()</code> in the <b>Dog</b> and runs <b>Dog's</b> body." : `The call is <code>sound()</code> with no arguments. The Dog object's <code>sound()</code> is still <b>Animal's</b>, because Dog never replaced it. The ${m === "typo" ? "<code>Sound()</code>" : "<code>sound(int)</code>"} method is never called.`, hl: [ix(cd, "a.sound()"), good ? dogDecl + 1 : 2], out: good ? "Woof" : "Some sound", extra: table(true) + mem(R, [O]) });
-      S.push({ label: good ? "Safety net" : "The fix", phase: "EXIT", cap: good ? "Because of <code>@Override</code>, a typo such as <code>Sound()</code> here would stop the build with <code>error: method does not override or implement a method from a supertype</code>. <b>Always write @Override.</b>" : "A silent bug: no error, wrong output. With <code>@Override</code> above this method the compiler would stop with <code>error: method does not override or implement a method from a supertype</code>. Rename it to <code>void sound()</code> and add <code>@Override</code>.", hl: [dogDecl - 1], out: good ? "Woof" : "Some sound", extra: `<div class="fld ${good ? "chg" : "bad"}"><code>${good ? "✓ checked by the compiler" : "✗ compiles, but behaves wrongly"}</code></div>` });
-      return S;
-    },
-  });
-
-  /* ---------- 4. upcasting, downcasting, instanceof ---------- */
-  const upCode = (v) => {
-    const head = ["class Animal {", "    void sound() {", '        System.out.println("Some sound");', "    }", "}", "", "class Dog extends Animal {", "    @Override", "    void sound() {", '        System.out.println("Woof");', "    }", "", "    void fetch() {", '        System.out.println("Dog fetches");', "    }", "}", "", "class Cat extends Animal {", "    void purr() {", '        System.out.println("Cat purrs");', "    }", "}", "", "public class Main {", "    public static void main(String[] args) {", "        Animal a = new Dog();       // upcasting: automatic", "        a.sound();", "        // a.fetch();              // compile error: cannot find symbol"];
-    const act = v.m === "safe" ? ["        if (a instanceof Dog) {", "            Dog d = (Dog) a;", "            d.fetch();", "        }"] : v.m === "guard" ? ["        if (a instanceof Cat) {", "            ((Cat) a).purr();", "        } else {", '            System.out.println("Not a Cat");', "        }"] : ["        ((Dog) a).fetch();          // downcasting: needs a cast"];
-    return head.concat(act, ["    }", "}"]);
-  };
-  D.upcast = (host) => JV.lab(host, {
-    auto: 1500, extra: true,
-    inputs: [{ id: "m", type: "select", label: "Then", def: "down", opts: [["down", "((Dog) a).fetch();"], ["safe", "if (a instanceof Dog) { Dog d = (Dog) a; … }"], ["guard", "if (a instanceof Cat) { … } else { … }"]] }],
-    code: upCode,
-    make: (v) => {
-      const m = v.m || "down", cd = upCode(v), S = [];
-      const R = [ref("a  (Animal)", "@H1", true)], O = obj("H1", "Dog object", fl("sound()", "Woof") + fl("fetch()", "Dog fetches"));
-      const view = (t, ms, hid) => `<div class="jhead">What the <b>${t}</b> reference lets you call</div>` + chips(ms.map((x) => [x, "callable", true]).concat((hid || []).map((x) => [x, "hidden from this reference", false])));
-      S.push({ label: "Upcast", phase: "INIT", cap: "<code>Animal a = new Dog();</code> A Dog <b>is an</b> Animal, so Java converts automatically. This is <b>upcasting</b> (child → parent). The object is still a full <b>Dog</b>; only the <b>reference</b> is of the parent type.", hl: [ix(cd, "Animal a = new Dog()")], vars: [vr("a", "@H1", "Animal")], extra: view("Animal", ["sound()"], ["fetch()"]) + mem(R, [O]) });
-      S.push({ label: "a.sound()", phase: "BODY", cap: "<code>sound()</code> exists in Animal, so the call compiles. At run time the <b>Dog's</b> overriding version runs: <code>Woof</code>.", hl: [ix(cd, "a.sound()"), 8, 9], out: "Woof", extra: view("Animal", ["sound()"], ["fetch()"]) + mem(R, [O]) });
-      S.push({ label: "a.fetch() ✗", phase: "CHECK", cap: "<code>a.fetch()</code> is <b>commented out</b> because it does not compile: <code>error: cannot find symbol: method fetch() location: variable a of type Animal</code>. The compiler checks the <b>reference type</b> (Animal), and Animal has no <code>fetch()</code>, even though the object really is a Dog.", hl: [ix(cd, "// a.fetch()")], out: "Woof", extra: `<div class="fld bad"><code>✗ compile error</code>: the reference type decides what you may call</div>` + view("Animal", ["sound()"], ["fetch()"]) });
-      if (m === "down") {
-        S.push({ label: "Downcast", phase: "BODY", cap: "<code>(Dog) a</code> is a <b>cast</b>: you tell the compiler \"trust me, this object is really a Dog\". It is <b>downcasting</b> (parent → child). Java checks it at run time. For the next call the reference is seen as <b>Dog</b>, so <code>fetch()</code> is allowed.", hl: [ix(cd, "((Dog) a).fetch()")], out: "Woof\nDog fetches", extra: view("(Dog) a", ["sound()", "fetch()"]) + mem(R, [O]) });
-      } else if (m === "safe") {
-        S.push({ label: "instanceof", phase: "CHECK", cap: "<code>a instanceof Dog</code> asks: <b>is the object really a Dog?</b> It is, so the answer is <b>true</b>. Checking first makes the cast <b>safe</b>.", hl: [ix(cd, "a instanceof Dog")], out: "Woof", extra: `<div class="fld chg"><code>a instanceof Dog</code> → <b>true</b></div>` + mem(R, [O]) });
-        S.push({ label: "Cast + call", phase: "BODY", cap: "<code>Dog d = (Dog) a;</code> gives a <b>Dog-typed</b> reference to the same object, so <code>d.fetch()</code> is allowed and runs.", hl: [ix(cd, "Dog d = (Dog) a"), ix(cd, "d.fetch()")], vars: [vr("d", "@H1", "Dog")], out: "Woof\nDog fetches", extra: view("Dog", ["sound()", "fetch()"]) + mem([ref("a  (Animal)", "@H1"), ref("d  (Dog)", "@H1", true)], [O]) });
-      } else {
-        S.push({ label: "instanceof", phase: "CHECK", cap: "<code>a instanceof Cat</code>: is the object really a Cat? <b>No</b>, it is a Dog, so the answer is <b>false</b>. Without this check, <code>(Cat) a</code> would crash at run time with <b>ClassCastException</b>.", hl: [ix(cd, "a instanceof Cat")], out: "Woof", extra: `<div class="fld bad"><code>a instanceof Cat</code> → <b>false</b></div>` + mem(R, [O]) });
-        S.push({ label: "else", phase: "BODY", cap: "The guard is false, so the dangerous cast is <b>skipped</b> and the <code>else</code> branch runs.", hl: [ix(cd, '"Not a Cat"')], out: "Woof\nNot a Cat", extra: mem(R, [O]) });
+      const m = ["ok", "weak", "miss", "new"].includes(v.m) ? v.m : "ok", cd = ifCode(v), L = (s, f) => ix(cd, s, f), S = [];
+      S.push({ label: "interface", cap: "An <b>interface</b> is a pure <b>contract</b>: it lists <b>what</b> a class must be able to do (method signatures) and nothing about <b>how</b>. <code>pay(int)</code> has no body; it is automatically <code>public abstract</code>.", hl: [L("interface Payment"), L("void pay(int amount)")], extra: chipRow([["Payment", "interface: the contract", true]]) + fld("pay(int)", "public abstract", "implicit") });
+      if (m === "new") {
+        const i = L("new Payment()");
+        S.push({ label: "new Payment()", phase: "EXIT", cap: "An interface has <b>no code</b> for <code>pay</code>, so there is nothing to run. Like an abstract class, an interface <b>cannot be instantiated</b>. The compiler stops.", hl: [i], out: err(cd, i, cd[i].indexOf("new Payment"), "Payment is abstract; cannot be instantiated"), extra: chipRow([["Payment", "✗ cannot be instantiated", true]]) + fld("fix", "new Upi() or new Card()", "a class that implements it") });
+        return S;
       }
-      const fin = S[S.length - 1]; fin.phase = "EXIT";
-      fin.cap += " <b>Rule:</b> upcast is automatic and always safe; downcast needs a cast and should be guarded with <code>instanceof</code>.";
+      if (m === "weak") {
+        const i = L("void pay(int amount) {", L("class Upi"));
+        S.push({ label: "implements", phase: "INIT", cap: "<code>class Upi implements Payment</code> signs the contract: Upi promises to provide <code>pay(int)</code>.", hl: [L("class Upi implements")], extra: chipRow([["Upi", "implements Payment", true]]) });
+        S.push({ label: "weaker access", phase: "EXIT", cap: "The interface method is <b>public</b>. Upi wrote <code>void pay(...)</code> with <b>no modifier</b> (package-private), which is <b>weaker</b>. An implementing method may never reduce access, so the compiler refuses.", hl: [i], out: err(cd, i, cd[i].indexOf("pay"), "pay(int) in Upi cannot implement pay(int) in Payment", "  attempting to assign weaker access privileges; was public"), extra: fld("contract says", "public void pay(int)") + fld("Upi wrote", "void pay(int)", "not public", "chg") + fld("fix", "write public void pay(int amount)") });
+        return S;
+      }
+      if (m === "miss") {
+        const i = L("class Card implements");
+        S.push({ label: "implements", phase: "INIT", cap: "<code>implements</code> is how a class <b>signs</b> an interface. After signing, it must supply <b>every</b> abstract method.", hl: [L("class Upi implements")], extra: chipRow([["Upi", "implements Payment", true]]) });
+        S.push({ label: "Card is empty", phase: "EXIT", cap: "<code>Card</code> signed the contract but <b>never wrote <code>pay</code></b>. A class that does not keep every promise must be <code>abstract</code>. The compiler stops.", hl: [i], out: err(cd, i, 0, "Card is not abstract and does not override abstract method pay(int) in Payment"), extra: chipRow([["Payment.pay(int)", "promised", false], ["Card.pay(int)", "✗ missing", true]]) + fld("fix", "write public void pay(int amount) in Card") });
+        return S;
+      }
+      S.push({ label: "Upi implements", phase: "INIT", cap: "<code>class Upi implements Payment</code> signs the contract and provides a body for <code>pay(int)</code>. It must be <b>public</b>, because the interface method is public.", hl: [L("class Upi implements"), L("public void pay(int amount)"), L('"UPI paid "')], extra: chipRow([["Upi", "implements Payment", true], ["Card", "", false]]) });
+      S.push({ label: "Card implements", phase: "INIT", cap: "<code>Card</code> signs the <b>same</b> contract with its <b>own</b> body. The two classes are <b>unrelated</b> (no common parent), yet both are <b>Payments</b>.", hl: [L("class Card implements"), L("public void pay(int amount)", L("class Card")), L('"Card paid "')], extra: chipRow([["Upi", "implements Payment", false], ["Card", "implements Payment", true]]) });
+      S.push({ label: "Payment[]", phase: "BODY", cap: "An array of the <b>interface type</b> can hold objects of <b>any class that implements it</b>. Interface references work exactly like abstract-class references.", hl: [L("Payment[] list")], vars: [{ n: "list", v: "[ Upi, Card ]", t: "Payment[]" }], extra: fld("list[0]", "Upi object") + fld("list[1]", "Card object") });
+      S.push({ label: "p = Upi", phase: "CHECK", cap: "Loop, first turn: <code>p</code> refers to the <b>Upi</b> object. Through <code>p</code> you can call only what the <b>interface</b> offers: <code>pay(int)</code>.", hl: [L("for (Payment p : list)")], vars: [{ n: "p", v: "→ Upi object", t: "Payment" }], extra: chipRow([["reference", "Payment", false], ["object", "Upi", true]]) });
+      S.push({ label: "p.pay(500)", phase: "BODY", cap: "The <b>real object</b> decides which body runs: <code>Upi.pay</code> prints <code>UPI paid 500</code>.", hl: [L("p.pay(500)"), L('"UPI paid "')], out: "UPI paid 500", vars: [{ n: "p", v: "→ Upi object", t: "Payment" }], extra: chipRow([["reference", "Payment", false], ["object", "Upi", true]]) });
+      S.push({ label: "p = Card", phase: "UPDATE", cap: "Second turn: the <b>same line</b> <code>p.pay(500)</code> now meets a <b>Card</b> object.", hl: [L("for (Payment p : list)")], out: "UPI paid 500", vars: [{ n: "p", v: "→ Card object", t: "Payment" }], extra: chipRow([["reference", "Payment", false], ["object", "Card", true]]) });
+      S.push({ label: "p.pay(500)", phase: "BODY", cap: "<code>Card.pay</code> runs: <code>Card paid 500</code>. One call, many behaviours: <b>polymorphism through an interface</b>.", hl: [L("p.pay(500)"), L('"Card paid "')], out: "UPI paid 500\nCard paid 500", vars: [{ n: "p", v: "→ Card object", t: "Payment" }], extra: chipRow([["reference", "Payment", false], ["object", "Card", true]]) });
+      S.push({ label: "Done", phase: "EXIT", cap: "The loop ends. The code in <code>main</code> never mentions <code>Upi</code> or <code>Card</code> inside the loop: adding a <code>Wallet</code> class later needs <b>no change</b> there.", out: "UPI paid 500\nCard paid 500", extra: chipRow([["Payment", "the contract", true], ["Upi", "plug-in 1", false], ["Card", "plug-in 2", false]]) });
       return S;
     },
   });
 
-  /* ---------- 5. final variable / method / class ---------- */
-  const finCode = (v) => {
-    if (v.m === "method") return ["class Bank {", "    final void rules() {", '        System.out.println("Rules: no overdraft");', "    }", "", "    void greet() {", '        System.out.println("Welcome");', "    }", "}", "", "class SBI extends Bank {", "    // void rules() { }   // compile error: rules() in SBI cannot override rules() in Bank", "    @Override", "    void greet() {", '        System.out.println("Welcome to SBI");', "    }", "}", "", "public class Main {", "    public static void main(String[] args) {", "        SBI s = new SBI();", "        s.rules();", "        s.greet();", "    }", "}"];
-    if (v.m === "class") return ["final class Config {", '    String mode = "ON";', "}", "", "// class MyConfig extends Config { }   // compile error: cannot inherit from final Config", "", "public class Main {", "    public static void main(String[] args) {", "        Config c = new Config();", "        System.out.println(c.mode);", "    }", "}"];
-    return ["public class Main {", "    static final double PI = 3.14;", "", "    public static void main(String[] args) {", "        final int MAX = 100;", '        System.out.println(MAX + " " + PI);', "        // MAX = 200;   // compile error: cannot assign a value to final variable MAX", "    }", "}"];
+  /* ---------- 2. multiple inheritance via interfaces ---------- */
+  const mulCode = (v) => {
+    const m = ["both", "narrow", "mix"].includes(v.m) ? v.m : "both";
+    const dev = m === "mix" ? ["class Device {", "    void charge() {", '        System.out.println("Charging");', "    }", "}", ""] : [];
+    const ifs = ["interface Camera {", "    void shoot();", "}", "", "interface Player {", "    void play();", "}", ""];
+    const ph = [m === "mix" ? "class Phone extends Device implements Camera, Player {" : "class Phone implements Camera, Player {", "    public void shoot() {", '        System.out.println("Click");', "    }", "", "    public void play() {", '        System.out.println("Playing");', "    }", "}", ""];
+    let main;
+    if (m === "mix") main = ["public class Main {", "    public static void main(String[] args) {", "        Phone p = new Phone();", "        p.charge();", "        p.shoot();", "        p.play();", "    }", "}"];
+    else main = ["public class Main {", "    public static void main(String[] args) {", "        Phone p = new Phone();", "        Camera c = p;", "        Player pl = p;", "        c.shoot();", m === "narrow" ? "        c.play();" : "        pl.play();", "    }", "}"];
+    return dev.concat(ifs, ph, main);
   };
-  D.finalkw = (host) => JV.lab(host, {
-    auto: 1600, extra: true,
-    inputs: [{ id: "m", type: "select", label: "final on a", def: "var", opts: [["var", "variable"], ["method", "method"], ["class", "class"]] }],
-    code: finCode,
+  D.multi = (host) => JV.lab(host, {
+    auto: 1500, extra: true,
+    inputs: [{ id: "m", type: "select", label: "Example", def: "both", opts: [["both", "One class, two interfaces"], ["narrow", "Call play() through a Camera reference"], ["mix", "extends a class AND implements two interfaces"]] }],
+    code: mulCode,
     make: (v) => {
-      const m = v.m || "var", cd = finCode(v), S = [];
-      const bad = (msg) => `<div class="fld bad"><code>✗ ${esc(msg)}</code></div>`;
-      if (m === "var") {
-        S.push({ label: "final variable", cap: "<code>final</code> on a variable means: <b>assign once, never change</b>. <code>MAX</code> gets 100 and keeps it. <code>static final</code> makes a shared <b>constant</b> such as <code>PI</code> (written in UPPER_CASE by convention).", hl: [ix(cd, "static final"), ix(cd, "final int MAX")], vars: [vr("MAX", 100, "final int")], extra: chips([["MAX", "100 (locked)", true], ["PI", "3.14 (locked, shared)", true]]) });
-        S.push({ label: "Use it", phase: "BODY", cap: "Reading a final variable is normal: it prints <code>100 3.14</code>.", hl: [ix(cd, "println")], out: "100 3.14", extra: chips([["MAX", "100 (locked)", true], ["PI", "3.14 (locked, shared)", true]]) });
-        S.push({ label: "Change it ✗", phase: "EXIT", cap: "Removing the <code>//</code> from <code>MAX = 200;</code> gives <b>error: cannot assign a value to final variable MAX</b>. The compiler refuses, so the value can <b>never</b> change by accident.", hl: [ix(cd, "// MAX = 200")], out: "100 3.14", extra: bad("cannot assign a value to final variable MAX") });
-      } else if (m === "method") {
-        S.push({ label: "final method", cap: "<code>final void rules()</code> in <code>Bank</code> means: <b>children may use it but never override it</b>. Use it for rules that must stay the same in every subclass.", hl: [ix(cd, "final void rules()")], extra: chips([["Bank.rules()", "final: locked", true], ["Bank.greet()", "normal: may be overridden"]]) });
-        S.push({ label: "Child overrides greet", phase: "BODY", cap: "<code>SBI</code> overrides the normal method <code>greet()</code>. That is allowed.", hl: [ix(cd, "void greet()", 9), ix(cd, "@Override")], extra: chips([["SBI.greet()", "overrides Bank.greet()", true]]) });
-        S.push({ label: "Run", phase: "BODY", cap: "<code>s.rules()</code> runs Bank's locked method; <code>s.greet()</code> runs SBI's replacement.", hl: [ix(cd, "s.rules()"), ix(cd, "s.greet()")], out: "Rules: no overdraft\nWelcome to SBI", extra: chips([["s.rules()", "Bank's body"], ["s.greet()", "SBI's body", true]]) });
-        S.push({ label: "Override rules ✗", phase: "EXIT", cap: "Removing the <code>//</code> in SBI gives <b>error: rules() in SBI cannot override rules() in Bank — overridden method is final</b>.", hl: [ix(cd, "// void rules()")], out: "Rules: no overdraft\nWelcome to SBI", extra: bad("rules() in SBI cannot override rules() in Bank (overridden method is final)") });
-      } else {
-        S.push({ label: "final class", cap: "<code>final class Config</code> means: <b>nobody can extend this class</b>. Java's own <code>String</code>, <code>Integer</code> and <code>Math</code> are final classes, so nobody can change how they behave by inheriting.", hl: [0], extra: chips([["Config", "final: cannot be extended", true]]) });
-        S.push({ label: "Use it", phase: "BODY", cap: "A final class can still be <b>used</b> normally: create objects and read fields.", hl: [ix(cd, "new Config()"), ix(cd, "c.mode")], out: "ON", extra: chips([["Config object", 'mode = "ON"', true]]) });
-        S.push({ label: "Extend it ✗", phase: "EXIT", cap: "Removing the <code>//</code> from <code>class MyConfig extends Config</code> gives <b>error: cannot inherit from final Config</b>.", hl: [ix(cd, "// class MyConfig")], out: "ON", extra: bad("cannot inherit from final Config") });
+      const m = ["both", "narrow", "mix"].includes(v.m) ? v.m : "both", cd = mulCode(v), L = (s, f) => ix(cd, s, f), S = [];
+      S.push({ label: "The problem", cap: "A class can have <b>only one parent class</b> (<code>extends</code>), yesterday's rule. But a class can <b>implement any number of interfaces</b>. That is how Java gives you the <b>benefit</b> of multiple inheritance (many abilities) without the <b>danger</b> (two parents with clashing code).", hl: [L("class Phone")], extra: chipRow([["extends", "one class only", false], ["implements", "as many interfaces as you like", true]]) });
+      S.push({ label: "Two contracts", phase: "INIT", cap: "<code>Camera</code> and <code>Player</code> are two <b>independent</b> abilities, each a list of method signatures only: there is no code to clash.", hl: [L("interface Camera"), L("interface Player")], extra: chipRow([["Camera", "shoot()", true], ["Player", "play()", true]]) });
+      S.push({ label: "implements A, B", phase: "INIT", cap: m === "mix" ? "<code>Phone extends Device implements Camera, Player</code>: <b>one parent class</b> for what it <b>is</b> (a Device, with <code>charge()</code>) and <b>any number of interfaces</b> for what it <b>can do</b>. <code>extends</code> comes first, then <code>implements</code>." : "<code>class Phone implements Camera, Player</code> separates the interfaces with a <b>comma</b>. Phone must now supply <b>both</b> <code>shoot()</code> and <code>play()</code>.", hl: [L("class Phone"), L("public void shoot()"), L("public void play()")], extra: chipRow(m === "mix" ? [["Device", "parent class", true], ["Camera", "interface", true], ["Player", "interface", true]] : [["Phone", "is a Camera", true], ["Phone", "is a Player", true]]) });
+      if (m === "mix") {
+        S.push({ label: "new Phone()", phase: "BODY", cap: "One object of the class <code>Phone</code>. Through it you can use the <b>inherited</b> method (<code>charge</code>) and the <b>implemented</b> ones (<code>shoot</code>, <code>play</code>).", hl: [L("Phone p = new Phone()")], vars: [{ n: "p", v: "→ Phone object", t: "Phone" }], extra: chipRow([["Device part", "charge()", false], ["Phone part", "shoot(), play()", true]]) });
+        S.push({ label: "p.charge()", phase: "BODY", cap: "<code>charge()</code> comes from the parent <b>class</b> <code>Device</code>.", hl: [L("p.charge()"), L("void charge()")], out: "Charging", vars: [{ n: "p", v: "→ Phone object", t: "Phone" }], extra: chipRow([["Device.charge()", "inherited", true]]) });
+        S.push({ label: "p.shoot()", phase: "BODY", cap: "<code>shoot()</code> implements the <b>Camera</b> contract.", hl: [L("p.shoot()"), L('"Click"')], out: "Charging\nClick", vars: [{ n: "p", v: "→ Phone object", t: "Phone" }], extra: chipRow([["Camera.shoot()", "implemented in Phone", true]]) });
+        S.push({ label: "p.play()", phase: "EXIT", cap: "<code>play()</code> implements the <b>Player</b> contract. One object, <b>three roles</b>: Device, Camera, Player.", hl: [L("p.play()"), L('"Playing"')], out: "Charging\nClick\nPlaying", vars: [{ n: "p", v: "→ Phone object", t: "Phone" }], extra: chipRow([["Device", "charge()", false], ["Camera", "shoot()", false], ["Player", "play()", true]]) });
+        return S;
       }
+      S.push({ label: "new Phone()", phase: "BODY", cap: "One <b>Phone</b> object is created and stored in <code>p</code>.", hl: [L("Phone p = new Phone()")], vars: [{ n: "p", v: "→ Phone object", t: "Phone" }], extra: chipRow([["Phone object", "shoot() and play()", true]]) });
+      S.push({ label: "Two views", phase: "BODY", cap: "The <b>same object</b> is now seen through two <b>narrower</b> references: <code>c</code> (a Camera) and <code>pl</code> (a Player). A reference of an interface type shows <b>only that interface's methods</b>.", hl: [L("Camera c = p"), L("Player pl = p")], vars: [{ n: "p", v: "→ Phone object", t: "Phone" }, { n: "c", v: "→ same object", t: "Camera" }, { n: "pl", v: "→ same object", t: "Player" }], extra: chipRow([["c (Camera)", "can call shoot()", true], ["pl (Player)", "can call play()", true]]) });
+      S.push({ label: "c.shoot()", phase: "BODY", cap: "<code>shoot()</code> is in the Camera contract: allowed. Phone's body runs.", hl: [L("c.shoot()"), L('"Click"')], out: "Click", vars: [{ n: "c", v: "→ Phone object", t: "Camera" }], extra: chipRow([["c (Camera)", "shoot() ✓", true]]) });
+      if (m === "narrow") {
+        const i = L("c.play()");
+        S.push({ label: "c.play()", phase: "EXIT", cap: "<code>c</code> is a <b>Camera</b> reference, and Camera has no <code>play()</code>. The object does have one, but through <code>c</code> the compiler <b>cannot see it</b>. Fix: use <code>pl.play()</code>, or cast.", hl: [i], out: err(cd, i, cd[i].indexOf("."), "cannot find symbol", "  symbol:   method play()\n  location: variable c of type Camera"), extra: chipRow([["c (Camera)", "play() ✗", true]]) + fld("the object has", "shoot() and play()") + fld("the reference shows", "shoot() only") });
+        return S;
+      }
+      S.push({ label: "pl.play()", phase: "EXIT", cap: "<code>pl.play()</code> is in the Player contract: allowed. Both abilities of <b>one object</b>, each through its own interface.", hl: [L("pl.play()"), L('"Playing"')], out: "Click\nPlaying", vars: [{ n: "pl", v: "→ Phone object", t: "Player" }], extra: chipRow([["c (Camera)", "shoot() ✓", false], ["pl (Player)", "play() ✓", true]]) });
+      return S;
+    },
+  });
+
+  /* ---------- 3. default and static methods ---------- */
+  const dsCode = (v) => {
+    const m = ["run", "viaobj", "clash", "fix"].includes(v.m) ? v.m : "run";
+    if (m === "clash" || m === "fix") {
+      return ["interface Camera {", "    default void start() {", '        System.out.println("Camera on");', "    }", "}", "", "interface Player {", "    default void start() {", '        System.out.println("Player on");', "    }", "}", "", "class Phone implements Camera, Player {"]
+        .concat(m === "fix" ? ["    public void start() {", "        Camera.super.start();", "        Player.super.start();", "    }"] : [])
+        .concat(["}", "", "public class Main {", "    public static void main(String[] args) {", "        new Phone().start();", "    }", "}"]);
+    }
+    return ["interface Vehicle {", "    int wheels();", "", "    default void describe() {", '        System.out.println("I have " + wheels() + " wheels");', "    }", "", "    static void rules() {", '        System.out.println("Drive safe");', "    }", "}", "", "class Bike implements Vehicle {", "    public int wheels() {", "        return 2;", "    }", "}", "", "class Car implements Vehicle {", "    public int wheels() {", "        return 4;", "    }", "", "    public void describe() {", '        System.out.println("Car: " + wheels() + " wheels");', "    }", "}", "", "public class Main {", "    public static void main(String[] args) {"]
+      .concat(m === "viaobj" ? ["        Vehicle v = new Bike();", "        v.rules();"] : ["        new Bike().describe();", "        new Car().describe();", "        Vehicle.rules();"]).concat(["    }", "}"]);
+  };
+  D.defstat = (host) => JV.lab(host, {
+    auto: 1500, extra: true,
+    inputs: [{ id: "m", type: "select", label: "Example", def: "run", opts: [["run", "default (inherited and overridden) and static"], ["viaobj", "calling a static method through an object"], ["clash", "two interfaces with the same default"], ["fix", "...fixed by overriding and choosing"]] }],
+    code: dsCode,
+    make: (v) => {
+      const m = ["run", "viaobj", "clash", "fix"].includes(v.m) ? v.m : "run", cd = dsCode(v), L = (s, f) => ix(cd, s, f), S = [];
+      if (m === "clash" || m === "fix") {
+        S.push({ label: "Two defaults", cap: "Since Java 8 an interface method may have a body if it is marked <code>default</code>. Here <b>both</b> interfaces give <code>start()</code> a default body.", hl: [L("interface Camera"), L("interface Player"), L("default void start()"), L("default void start()", L("interface Player"))], extra: chipRow([["Camera.start()", "default: Camera on", true], ["Player.start()", "default: Player on", true]]) });
+        S.push({ label: "implements both", phase: "INIT", cap: "<code>Phone implements Camera, Player</code>. If <code>Phone</code> does not say which <code>start()</code> it wants, Java cannot guess: <b>this is the diamond problem</b>.", hl: [L("class Phone")], extra: chipRow([["Phone", "inherits two start()", true]]) });
+        if (m === "clash") {
+          const i = L("class Phone");
+          S.push({ label: "javac says no", phase: "EXIT", cap: "The compiler refuses: Phone <b>inherits unrelated defaults</b> for <code>start()</code>. The rule: when two defaults clash, the class <b>must override</b> the method itself.", hl: [i], out: err(cd, i, 0, "types Camera and Player are incompatible;", "  class Phone inherits unrelated defaults for start() from types Camera and Player"), extra: chipRow([["Camera.start()", "Camera on", false], ["Player.start()", "Player on", false], ["Phone.start()", "✗ must be written", true]]) + fld("fix", "override start() in Phone") });
+          return S;
+        }
+        S.push({ label: "Phone overrides", phase: "BODY", cap: "<code>Phone</code> <b>overrides</b> <code>start()</code>, so there is no ambiguity any more. Its own version wins. Inside it, <code>Interface.super.start()</code> can still call a particular interface's default.", hl: [L("public void start()"), L("Camera.super.start()"), L("Player.super.start()")], extra: chipRow([["Phone.start()", "the version that wins", true]]) });
+        S.push({ label: "new Phone().start()", phase: "BODY", cap: "<code>Phone.start()</code> runs. It first calls <code>Camera.super.start()</code> (prints <code>Camera on</code>)...", hl: [L("new Phone().start()"), L("Camera.super.start()")], out: "Camera on", extra: chipRow([["Camera.super.start()", "Camera on", true], ["Player.super.start()", "next", false]]) });
+        S.push({ label: "Player.super", phase: "EXIT", cap: "...then <code>Player.super.start()</code> (prints <code>Player on</code>). The class stays in control and reuses <b>both</b> defaults.", hl: [L("Player.super.start()")], out: "Camera on\nPlayer on", extra: chipRow([["Camera.super.start()", "Camera on", false], ["Player.super.start()", "Player on", true]]) });
+        return S;
+      }
+      S.push({ label: "Three kinds", cap: "An interface can contain: an <b>abstract</b> method (no body: <code>wheels()</code>), a <b>default</b> method (has a body, inherited by implementers: <code>describe()</code>) and a <b>static</b> method (has a body, belongs to the interface itself: <code>rules()</code>).", hl: [L("int wheels()"), L("default void describe()"), L("static void rules()")], extra: chipRow([["wheels()", "abstract: must implement", true], ["describe()", "default: inherited", true], ["rules()", "static: on the interface", true]]) });
+      if (m === "viaobj") {
+        const i = L("v.rules()");
+        S.push({ label: "Vehicle v", phase: "INIT", cap: "A <code>Vehicle</code> reference holds a <code>Bike</code> object.", hl: [L("Vehicle v = new Bike()")], vars: [{ n: "v", v: "→ Bike object", t: "Vehicle" }], extra: chipRow([["reference", "Vehicle", false], ["object", "Bike", true]]) });
+        S.push({ label: "v.rules()", phase: "EXIT", cap: "A <b>static</b> interface method belongs to the <b>interface</b>, not to objects, and it is <b>not inherited</b> by implementing classes. It must be called as <code>Vehicle.rules()</code>. Calling it through <code>v</code> is an error.", hl: [i], out: err(cd, i, cd[i].indexOf("(", cd[i].indexOf("rules")), "illegal static interface method call", "  the receiver expression should be replaced with the type qualifier 'Vehicle'"), extra: fld("correct call", "Vehicle.rules()") + fld("wrong", "v.rules()  /  Bike.rules()", "static interface methods are not inherited", "chg") });
+        return S;
+      }
+      S.push({ label: "Bike implements", phase: "INIT", cap: "<code>Bike</code> implements the only abstract method <code>wheels()</code> and writes <b>nothing</b> about <code>describe()</code>: it will <b>inherit the default</b>.", hl: [L("class Bike"), L("return 2")], extra: chipRow([["Bike.wheels()", "2", true], ["Bike.describe()", "not written: inherits default", false]]) });
+      S.push({ label: "Bike.describe()", phase: "BODY", cap: "<code>new Bike().describe()</code>: Bike has no <code>describe</code>, so Java uses the <b>default</b> from <code>Vehicle</code>. That default calls <code>wheels()</code>, which resolves to <b>Bike's</b> version (2).", hl: [L("new Bike().describe()"), L("default void describe()"), L('"I have "')], out: "I have 2 wheels", extra: chipRow([["Vehicle.describe()", "default used", true], ["Bike.wheels()", "2", false]]) });
+      S.push({ label: "Car overrides", phase: "INIT", cap: "<code>Car</code> is not happy with the default and <b>overrides</b> <code>describe()</code> with its own body (it must be <code>public</code>).", hl: [L("class Car"), L("public void describe()")], extra: chipRow([["Car.describe()", "own version", true], ["Vehicle.describe()", "default: not used for Car", false]]) });
+      S.push({ label: "Car.describe()", phase: "BODY", cap: "<code>new Car().describe()</code> runs <b>Car's</b> version: the class always beats the interface default.", hl: [L("new Car().describe()"), L('"Car: "')], out: "I have 2 wheels\nCar: 4 wheels", extra: chipRow([["Car.describe()", "wins", true]]) });
+      S.push({ label: "Vehicle.rules()", phase: "EXIT", cap: "<code>static</code> methods are called on the <b>interface name</b>: <code>Vehicle.rules()</code>. No object is needed. They are good for helper code that belongs with the interface.", hl: [L("Vehicle.rules()"), L('"Drive safe"')], out: "I have 2 wheels\nCar: 4 wheels\nDrive safe", extra: chipRow([["Vehicle.rules()", "called on the interface", true]]) });
+      return S;
+    },
+  });
+
+  /* ---------- 4. abstract class or interface? ---------- */
+  const SC = {
+    emp: { title: "Employees with a name, an ID and a different pay formula", q: [["Shared fields (state)?", "yes: name, id", true], ["Needs a constructor?", "yes", true], ["More than one parent?", "no", false]], pick: "abstract class", why: "Employees share <b>fields and a constructor</b>. Only an abstract class can hold them.", code: ["abstract class Employee {", "    String name;", "    int id;", "", "    Employee(String name, int id) {", "        this.name = name;", "        this.id = id;", "    }", "", "    abstract int pay();", "}"], hl: [[1, 2], [4], [], [0, 9]] },
+    fly: { title: "Birds and planes can both fly (they are unrelated)", q: [["Shared fields (state)?", "no", false], ["Needs a constructor?", "no", false], ["More than one parent?", "may need to: a Bird is also an Animal", true]], pick: "interface", why: "<b>Unrelated</b> classes sharing one <b>ability</b>: an interface can be added to any class, even one that already has a parent.", code: ["interface Flyable {", "    void fly();", "}", "", "class Bird extends Animal implements Flyable {", "    public void fly() { }", "}", "", "class Plane implements Flyable {", "    public void fly() { }", "}"], hl: [[], [], [4], [0, 1]] },
+    two: { title: "A phone must act as both a Camera and a Player", q: [["Shared fields (state)?", "no", false], ["Needs a constructor?", "no", false], ["More than one parent?", "yes: two abilities", true]], pick: "interfaces", why: "A class can <code>extend</code> only <b>one</b> class but <code>implement</code> <b>many</b> interfaces.", code: ["interface Camera {", "    void shoot();", "}", "", "interface Player {", "    void play();", "}", "", "class Phone implements Camera, Player {", "    public void shoot() { }", "    public void play() { }", "}"], hl: [[], [], [8], [0, 4]] },
+    tpl: { title: "A fixed algorithm where only some steps change", q: [["Shared fields (state)?", "maybe", false], ["Needs a constructor?", "maybe", false], ["Ready-made code with gaps?", "yes: the fixed steps", true]], pick: "abstract class", why: "A <b>template method</b> needs a <b>concrete</b> method that calls abstract steps, with full freedom over its access and its state.", code: ["abstract class Report {", "    final void generate() {", "        header();", "        body();", "    }", "", "    void header() { }", "    abstract void body();", "}"], hl: [[], [], [1, 2, 3], [1, 7]] },
+    api: { title: "Add a new method to an old interface without breaking the classes that already implement it", q: [["Shared fields (state)?", "no", false], ["Needs a constructor?", "no", false], ["Add code without breaking implementers?", "yes", true]], pick: "interface with a default method", why: "A <code>default</code> method gives every existing implementer a working version at once; nobody has to change.", code: ["interface Logger {", "    void log(String msg);", "", "    default void warn(String msg) {", '        log("WARN " + msg);', "    }", "}"], hl: [[], [], [3, 4], [3]] },
+  };
+  D.vs = (host) => JV.lab(host, {
+    auto: 2000, extra: true,
+    inputs: [{ id: "s", type: "select", label: "Situation", def: "emp", opts: [["emp", "Employees with name, id and pay"], ["fly", "Bird and Plane can fly"], ["two", "Phone is Camera and Player"], ["tpl", "Fixed algorithm, open steps"], ["api", "Add a method to an old interface"]] }],
+    code: (v) => (SC[v.s] || SC.emp).code,
+    make: (v) => {
+      const s = SC[v.s] || SC.emp, S = [];
+      const board = (n) => head("Questions to ask") + s.q.slice(0, n).map((x) => fld(x[0], x[1], "", x[2] ? "chg" : "")).join("");
+      S.push({ label: "The situation", cap: `<b>${s.title}</b>. Should the shared type be an <b>abstract class</b> or an <b>interface</b>? Ask three questions.`, extra: head("Situation") + `<div class="callout"><b>${s.title}</b></div>` });
+      s.q.forEach((x, i) => S.push({ label: `Question ${i + 1}`, phase: "CHECK", cap: `<b>${x[0]}</b> Answer here: <b>${x[1]}</b>.`, hl: s.hl[i], extra: board(i + 1) }));
+      S.push({ label: "Decision", phase: "EXIT", cap: `Use an <b>${s.pick}</b>. ${s.why}`, hl: s.hl[3], extra: board(3) + head("Decision") + chipRow([[s.pick, "the better fit", true]]) });
       return S;
     },
   });
