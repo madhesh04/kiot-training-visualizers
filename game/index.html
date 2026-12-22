@@ -71,6 +71,7 @@ body.busy #top button:not(#bSound):not(#bUndo){pointer-events:none;opacity:.6}
 </style>
 <section class="v" id="vTeams">
 <div class="bar"><h2 style="margin-right:auto">Meet the squads</h2>
+<label class="bar" style="gap:6px">Questions <select id="nQ" style="min-height:44px;border:4px solid var(--ink);padding:4px 10px;background:#fff;max-width:100%"></select></label>
 <label class="bar" style="gap:6px">Teams <select id="nT" style="min-height:44px;border:4px solid var(--ink);padding:4px 10px;background:#fff"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option selected>9</option></select></label>
 <button id="bList">Class list</button><button id="bShuf">Shuffle teams</button><button id="bCus" aria-pressed="false">Custom teams</button><button id="bMove" aria-pressed="false">Move a student</button><button class="go" id="bStart">Start the battle</button></div>
 <p id="tHelp" style="margin:8px 0 0;font-size:18px"></p>
@@ -251,7 +252,7 @@ function deal(n,r){ // each skill group is dealt one per team, so teams stay eve
 }
 function fresh(n=9,r,keep){
   const gold=shuf([...Array(36).keys()].filter(i=>i%6>0)).slice(0,4);
-  return {id:localDay()+'-'+Date.now().toString(36),at:0,view:'Teams',teams:deal(n,r).map((m,i)=>({n:keep?.[i]||TEAMS[i][0],m,s:0,fire:0,pw:{dbl:1,half:1,time:1}})),off:{},turn:0,used:{},gold,st:{},cur:null,fin:0,on:false};
+  return {id:localDay()+'-'+Date.now().toString(36),at:0,view:'Teams',teams:deal(n,r).map((m,i)=>({n:keep?.[i]||TEAMS[i][0],m,s:0,fire:0,pw:{dbl:1,half:1,time:1}})),off:{},turn:0,used:{},gold,st:{},cur:null,fin:0,on:false,set:S?S.set||0:SETS.length-1};
 }
 let seed=22;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
 S=fresh(9,rnd);
@@ -261,7 +262,8 @@ const mark=()=>{hist.push(JSON.stringify(S));if(hist.length>60)hist.shift()};
 function note(t){$('note').textContent=t;$('note').hidden=false;clearTimeout(note.t);note.t=setTimeout(()=>$('note').hidden=true,5000)}
 const here=i=>S.teams[i].m.filter(k=>!S.off[k]);
 const stat=k=>S.st[k]||(S.st[k]={a:0,c:0,p:0});
-const Qat=i=>CATS[Math.floor(i/6)].qs[i%6];
+const qset=()=>SETS[S.set||0]||SETS[0];
+const Qat=i=>qset().cats[Math.floor(i/6)].qs[i%6];
 
 // ---- Sound and confetti
 // ---- Sound: every effect is made here, no audio files
@@ -329,7 +331,7 @@ let mv=null; // null | 'pick' | roll number
 function teams(){
   const P=S.pool;$('bCus').hidden=!!S.on;$('bCus').textContent=P?'Back to random teams':'Custom teams';$('bMove').hidden=$('bShuf').hidden=!!P;$('bStart').hidden=!!P;$('tray').hidden=!P;
   if(P)$('tray').innerHTML=`<div class="bar"><h3>${P.length?P.length+' students to place':'Everyone is placed'}</h3><button id="trF" ${P.length?'':'disabled'}>Place the rest randomly</button><button class="go" id="trD">Teams are ready</button></div><div class="st">${P.map(k=>`<button data-k="${esc(k)}">${esc(NAME[k])}<small>${esc(k.slice(-3))}</small></button>`).join('')}</div>`;
-  if(act>=S.teams.length)act=0;$('nT').value=S.teams.length;$('nT').disabled=S.on;$('bShuf').disabled=S.on;$('bList').disabled=S.on;$('bStart').textContent=S.on?'Back to the board':'Start the battle';
+  if(act>=S.teams.length)act=0;$('nQ').value=S.set||0;$('nQ').disabled=S.on;$('nT').value=S.teams.length;$('nT').disabled=S.on;$('bShuf').disabled=S.on;$('bList').disabled=S.on;$('bStart').textContent=S.on?'Back to the board':'Start the battle';
   $('bMove').textContent=mv?'Cancel move':'Move a student';$('bMove').setAttribute('aria-pressed',!!mv);
   const out=Object.keys(S.off).filter(k=>S.off[k]&&NAME[k]).length;
   $('tHelp').textContent=P?`Adding to ${S.teams[act].n}. Tap a name to add it, or tap another team card to switch. Tap a name in a team to take it out.`:mv==='pick'?'Tap the student you want to move.':mv?`Now tap the new team for ${NAME[mv]}.`:`Tap a name to mark a student absent. ${ROLL.length-out} playing, ${out} absent. Team names can be edited.${isSample()?' These are sample names: use Class list to load yours.':''}`;
@@ -338,7 +340,7 @@ function teams(){
 function board(){
   const t=S.teams[S.turn],left=36-Object.keys(S.used).length;
   $('turn').innerHTML=`<div class="w"><div class="h">${mon(S.turn)}</div><div class="b"><svg viewBox="0 0 40 30" width="40" height="30" aria-hidden="true"><path d="M40 2L2 26 40 24" fill="#fff" stroke="#16110d" stroke-width="5" stroke-linejoin="round"/></svg><h2>${esc(t.n)}${left?', pick a mission!':', the board is clear!'}</h2>${TEAMS[S.turn][2]} is ready. ${left} missions left.</div><div class="bar"><button id="bSkip">Skip turn</button><button class="go" id="bFinal">${S.fin?'See the podium':'Final showdown'}</button></div></div>`;
-  $('board').innerHTML=CATS.map(c=>`<h3>${esc(c.name)}</h3>`).join('')+PTS.map((p,r)=>CATS.map((c,k)=>{const i=k*6+r,u=S.used[i];return `<button data-q="${i}" style="${u===undefined?'background:'+TONE[r]+';':''}animation-delay:${(r+k)*.04}s" ${u!==undefined?'disabled':''} aria-label="${esc(c.name)} for ${p}">${u===undefined?p:u>=0?mon(u):''}</button>`}).join('')).join('');
+  $('board').innerHTML=qset().cats.map(c=>`<h3>${esc(c.name)}</h3>`).join('')+PTS.map((p,r)=>qset().cats.map((c,k)=>{const i=k*6+r,u=S.used[i];return `<button data-q="${i}" style="${u===undefined?'background:'+TONE[r]+';':''}animation-delay:${(r+k)*.04}s" ${u!==undefined?'disabled':''} aria-label="${esc(c.name)} for ${p}">${u===undefined?p:u>=0?mon(u):''}</button>`}).join('')).join('');
   $('bSkip').onclick=()=>{mark();next();save();draw();announce()};$('bFinal').onclick=()=>S.fin?go('Marks',true):finalAsk();
 }
 // Turn order: each round every team plays once, in a fresh random order, and no team plays twice in a row
@@ -490,7 +492,7 @@ function question(){
   $('qs').style.background=TEAMS[c.t][1];
   $('qs').innerHTML=`<div class="nb"><h2>${esc(t.n)}</h2><div id="who"><small>${c.first!==undefined&&c.ph!=='steal'?'Stealing':'Answering'}</small><span id="whoN">${esc(NAME[c.by]||'Whole team')}</span></div></div><div class="hb ${fresh?'enter':done&&c.won&&!c.ex?'leap':''}">${mon(c.t)}</div>`+
    (live?`<div class="ctl"><div class="t"><div id="tm"></div><div id="tb"><i></i></div></div><button id="bWho">Pick someone else</button>${steal?'':`<div class="pw"><button data-p="dbl" style="background:#ff7a1a" ${t.pw.dbl?'':'disabled'}>Double or lose</button><button data-p="half" style="background:#1fb6e0" ${t.pw.half?'':'disabled'}>X-ray: remove two</button><button data-p="time" style="background:#c9bcff" ${t.pw.time?'':'disabled'}>Freeze: 30 seconds</button></div>`}</div>`:'');
-  $('qm').innerHTML=`<div class="m"><span class="val">${steal?worth(c)/2:worth(c)} points</span>${esc(CATS[Math.floor(c.i/6)].name)}${S.gold.includes(c.i)?'<span class="val" style="background:var(--org)">Golden mission</span>':''}${c.dbl?'<span class="val" style="background:var(--cy)">Double or lose</span>':''}<button id="bU2" style="margin-left:auto">Undo</button></div><div class="card">
+  $('qm').innerHTML=`<div class="m"><span class="val">${steal?worth(c)/2:worth(c)} points</span>${esc(qset().cats[Math.floor(c.i/6)].name)}${S.gold.includes(c.i)?'<span class="val" style="background:var(--org)">Golden mission</span>':''}${c.dbl?'<span class="val" style="background:var(--cy)">Double or lose</span>':''}<button id="bU2" style="margin-left:auto">Undo</button></div><div class="card">
    <h2 id="qt">${esc(q.q)}</h2>${q.c?`<pre>${esc(q.c)}</pre>`:''}</div>
    <div id="op">${c.ord.map((o,k)=>`<button data-o="${o}" style="background:${OC[k]}" class="${done&&o===0?'r':c.out.includes(o)?'x':''}" ${live&&!c.out.includes(o)?'':'disabled'}><b>${'ABCD'[k]}</b><span>${esc(q.o[o])}</span></button>`).join('')}</div>`+
    (live?`<div class="bar"><button id="bNo">No answer</button><button id="bPause">Stop the clock</button></div>`:'')+
@@ -549,7 +551,7 @@ $('bList').onclick=()=>{
 };
 function ask(h,p,yes,f){dlg.innerHTML=`<h2>${esc(h)}</h2><p>${esc(p)}</p><div class="bar"><button class="go" id="dY">${esc(yes)}</button><button id="dN">Cancel</button></div>`;dlg.showModal();$('dY').onclick=()=>{dlg.close();f()};$('dN').onclick=()=>dlg.close()}
 function finalAsk(){
-  const q=FINALS[Math.floor(Math.random()*FINALS.length)],ord=shuf([0,1,2,3]);
+  const F=qset().finals,q=F[Math.floor(Math.random()*F.length)],ord=shuf([0,1,2,3]);
   dlg.innerHTML=`<h2>Final showdown</h2><p>Each team bets up to its full score before seeing the question.</p>${S.teams.map((t,i)=>`<label class="wg"><b>${esc(t.n)}</b><span>${t.s}</span><input id="w${i}" type="number" inputmode="numeric" min="0" max="${t.s}" value="0"></label>`).join('')}<div class="bar"><button class="go" id="fQ">Show the question</button><button id="fC">Cancel</button></div>`;
   dlg.style.maxWidth='';dlg.showModal();$('fC').onclick=()=>dlg.close();
   $('fQ').onclick=()=>{
@@ -577,7 +579,9 @@ $('tg').onclick=e=>{
 };
 $('tg').oninput=e=>{if(/^tn\d/.test(e.target.id)){S.teams[+e.target.id.slice(2)].n=e.target.value.trim()||'Team '+(+e.target.id.slice(2)+1);save();towers()}};
 function reshuffle(n){mark();const o=S.off,k=S.teams.map(t=>t.n);S={...fresh(n,undefined,k),off:o,st:S.st,wh:S.wh&&{...S.wh,src:'all',done:{...S.wh.done,t:[]},ord:{},res:null}};mv=null;save();sfx.gold();confetti(40);draw()}
-$('bShuf').onclick=()=>reshuffle(S.teams.length);$('nT').onchange=e=>S.pool?customTeams(+e.target.value):reshuffle(+e.target.value);
+$('bShuf').onclick=()=>reshuffle(S.teams.length);$('nQ').innerHTML=SETS.map((x,i)=>`<option value="${i}">${esc(x.name)}</option>`).join('');
+$('nQ').onchange=e=>{mark();S.set=+e.target.value;save();draw()};
+$('nT').onchange=e=>S.pool?customTeams(+e.target.value):reshuffle(+e.target.value);
 $('bMove').onclick=()=>{mv=mv?null:'pick';teams()};
 $('bStart').onclick=()=>{if(!S.on){mark();const g=ready();if(g.length<2)return note('You need at least two teams with students.');S.on=true;delete S.pool;S.turn=shuf(g)[0];S.bag=g.filter(i=>i!==S.turn);confetti();go('Board');return announce()}go('Board')};
 $('bTeams').onclick=()=>go('Teams');$('bBoard').onclick=()=>S.on?go('Board'):$('bStart').click();$('bMarks').onclick=()=>go('Marks');$('bPicker').onclick=()=>go('Picker');

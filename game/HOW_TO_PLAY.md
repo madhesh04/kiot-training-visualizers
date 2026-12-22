@@ -1,6 +1,6 @@
 # Java Hero League: how to run the game
 
-A comic-book team quiz for the projector. Each team fights with its own hero. It covers classes and objects, constructors, encapsulation, inheritance and polymorphism. The trainer runs everything from one computer. Students need only paper for the final question.
+A comic-book team quiz for the projector. Each team fights with its own hero. It covers classes and objects, constructors, encapsulation, inheritance, polymorphism, abstraction and interfaces. The trainer runs everything from one computer. Students need only paper for the final question.
 
 **Allow 45 to 60 minutes.** You do not have to clear the board: start the final showdown whenever time is nearly up.
 
@@ -27,7 +27,16 @@ Press **Class list**, then paste the names or choose **Open a file** (.txt or .c
 
 Put stronger students first. The game deals students out in that order, so every team gets a similar mix. Press **Use this list**. This also starts a new game, so load the list before you play.
 
-## 2. Check the teams
+## 2. Choose the questions and check the teams
+
+On the **Heroes** screen, pick a set under **Questions**. Each set fills the whole board: 36 questions plus 2 for the final showdown.
+
+| Question set | Topics on the board |
+|---|---|
+| **OOPs to Polymorphism** | Classes & objects, Constructors, Encapsulation, Inheritance, Polymorphism, Bug hunt |
+| **Overriding, Abstraction & Interface** | Overriding & dispatch, Upcasting & final, Abstract classes, Interfaces, Comparable & lambda, Bug hunt |
+
+You can change the set until the battle starts. **New game** keeps the set you used last.
 
 ![Hero line-up and teams](screenshots/01-heroes.png)
 
@@ -166,7 +175,7 @@ Use the wheel to choose a student, a team or anything else at random. You can op
 
 ## Changing the questions
 
-All questions are in [`questions.js`](questions.js), six per topic from easy to hard. Put the correct option **first** in each list: the page shuffles them. This file is public, so students who look for it can read the answers. Change some questions if you reuse the game.
+All questions are in [`questions.js`](questions.js), six per topic from easy to hard. The sets are listed at the end of the file under `SETS`. Put the correct option **first** in each list: the page shuffles them. This file is public, so students who look for it can read the answers. Change some questions if you reuse the game.
 
 ## Putting it online
 
