@@ -26,6 +26,10 @@ Each topic follows the same flow: **Concept → Technical → Real-world (ECE/EE
 
 Each assessment page has the problem, a step-by-step run you can drive with your own input, the full solution, a line-by-line explanation, every test case and the mistake each test catches. Source and verified C solutions are in `src-assess/`.
 
+## Class game
+
+**Java monster league** is a projector team quiz on Java OOP (Days 10 and 13). It lives in [`game/`](game/). See [how to run it](game/HOW_TO_PLAY.md).
+
 Every page ends with a **Logic Building** topic: a six-step method, pattern cards, a step-by-step Pattern Lab and a six-problem ladder. See [LOGIC_BUILDING.md](LOGIC_BUILDING.md).
 
 Open `index.html` in any browser. Each page is a single self-contained HTML file (styles and scripts inlined) with no build step, and it works offline. Use ← / → to step through the animation on screen.
