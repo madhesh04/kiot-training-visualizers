@@ -1,0 +1,25 @@
+:root{--bg:#0b1210;--card:#121c18;--code:#0a100e;--line:#25362e;--ink:#ecf4ee;--ink2:#b3c4ba;--brand:#34d399;--trap:#fbbf24;--kw:#c4b5fd;--ty:#67e8f9;--nu:#fcd34d;--st:#bef264;--cm:#8aa396;--an:#f0abfc;--mono:"JetBrains Mono","Cascadia Code",Consolas,"DejaVu Sans Mono",monospace}
+html[data-theme=light]{--bg:#f4f8f5;--card:#fff;--code:#f3f7f4;--line:#d3e2d8;--ink:#10201a;--ink2:#3f5a4c;--brand:#047857;--trap:#b45309;--kw:#6d28d9;--ty:#0e7490;--nu:#b45309;--st:#3f6212;--cm:#64786d;--an:#a21caf}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.55 "Inter","Segoe UI",system-ui,Roboto,sans-serif}
+.bar{position:sticky;top:0;z-index:5;display:flex;gap:12px;align-items:center;padding:10px 24px;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar nav{display:flex;gap:4px;overflow-x:auto;flex:1}.bar a{color:var(--ink2);text-decoration:none;padding:6px 10px;border-radius:8px;white-space:nowrap;font-weight:600;font-size:14px}
+.bar a:hover{color:var(--ink);background:var(--card)}.bar .btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 12px;border-radius:8px;font:600 14px inherit;cursor:pointer}
+main{max-width:1500px;margin:0 auto;padding:24px}.top h1{margin:0;font-size:34px;letter-spacing:-.5px}.top p{margin:4px 0 0;color:var(--ink2)}
+h2{font-size:24px;margin:36px 0 14px;padding-bottom:8px;border-bottom:2px solid var(--brand)}h2 span{color:var(--brand);margin-right:12px}
+.cards{columns:3 420px;column-gap:16px}.card{break-inside:avoid;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 16px}
+h3{margin:0 0 8px;font-size:17px}ul{margin:8px 0 0;padding-left:18px}li{margin:3px 0}
+code,pre{font-family:Inconsolata,var(--mono)}code{font-size:.97em;color:var(--ty)}h3 code{color:inherit}
+pre{margin:0;font-size:14.4px;line-height:1.5;white-space:pre-wrap;overflow-wrap:break-word}.card>pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+pre i{font-style:normal}.kw{color:var(--kw)}.ty{color:var(--ty)}.nu{color:var(--nu)}.st{color:var(--st)}.cm{color:var(--cm)}.an{color:var(--an)}
+.out{display:flex;gap:10px;margin:6px 0 0;padding:5px 12px;align-items:baseline}.out span{font-size:12px;font-weight:700;color:var(--brand);min-width:46px}
+table{width:100%;border-collapse:collapse;margin:6px 0 0;font-size:14px}th,td{text-align:left;vertical-align:top;padding:4px 8px 4px 0;border-bottom:1px solid var(--line)}th{color:var(--ink2);font-size:13px}td code{overflow-wrap:break-word}
+.trap{margin:8px 0 0}.trap>b:first-child{color:var(--trap);margin-right:4px}.note{margin:6px 0 0;color:var(--ink2);font-size:13px}
+.wrap{table-layout:fixed}.wrap th:nth-child(1){width:32%}.wrap th:nth-child(3){width:27%}.wrap code{overflow-wrap:anywhere}
+@media(max-width:600px){main{padding:16px}.bar{padding:8px 12px}.home{display:none}.cards{columns:1}}
+@page{size:A4;margin:10mm 9mm 12mm}
+@media print{html,html[data-theme]{--bg:#fff;--card:#fff;--code:#f4f6f5;--line:#c5cfc9;--ink:#111;--ink2:#444;--brand:#047857;--trap:#a33c00;--kw:#5b21b6;--ty:#0b5c73;--nu:#92400e;--st:#3f6212;--cm:#5b6b62;--an:#86198f}
+.bar{display:none}body{font-size:9.6pt;line-height:1.38}main{max-width:none;padding:0}.top h1{font-size:19pt}.top p{font-size:9.6pt}
+h2{font-size:13pt;margin:10pt 0 6pt;padding-bottom:3pt;break-after:avoid}.cards{columns:auto}main{columns:2;column-gap:8pt}.top{column-span:all;margin-bottom:6pt}section:first-of-type h2{margin-top:0}.card{padding:6pt 7pt;margin:0 0 7pt;border-radius:4pt}
+h3{font-size:10.6pt;margin-bottom:4pt}pre,code{font-family:Inconsolata,monospace}pre{font-size:9pt;line-height:1.26}code{font-size:1em}.card>pre{padding:4pt 6pt;border-radius:3pt}ul{margin-top:4pt;padding-left:12pt}li{margin:1pt 0}
+table{font-size:9pt;margin-top:3pt}th{font-size:8.6pt}th,td{padding:1.6pt 5pt 1.6pt 0}.out{padding:2pt 6pt;margin-top:2pt}.out span{font-size:8pt;min-width:32pt}.trap{margin-top:4pt}.note{font-size:8.6pt;margin-top:3pt}}

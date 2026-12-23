@@ -450,8 +450,8 @@ html[data-theme="light"] .predict .q::before{color:#b45309}
     <h1>Learn C &amp; Java by <span class="g">watching the machine think</span></h1>
     <p>Every topic on this site comes as a short story: the idea in plain words, the technical rule, a real ECE/EEE example, an animation of the logic, and a worked program. Before an animation plays, try to <b>predict</b> the output first.</p>
     <div class="stats">
-      <div class="stat"><b>15</b><span>training days</span></div>
-      <div class="stat"><b>30</b><span>sessions (FN + AN)</span></div>
+      <div class="stat"><b>14</b><span>training days</span></div>
+      <div class="stat"><b>28</b><span>sessions (FN + AN)</span></div>
       <div class="stat"><b>234</b><span>planned problems</span></div>
       <div class="stat"><b>2</b><span>cumulative assessments</span></div>
     </div>
@@ -464,10 +464,10 @@ html[data-theme="light"] .predict .q::before{color:#b45309}
   <div class="track">🧱 <b>Track 1 — C Programming</b><span class="bar"></span><span class="muted mono">Day 1–7</span></div>
   <div class="days" id="cTrack"></div>
 
-  <div class="track">☕ <b>Track 2 — Java Programming</b><span class="bar"></span><span class="muted mono">Day 7–15</span></div>
+  <div class="track">☕ <b>Track 2 — Java Programming</b><span class="bar"></span><span class="muted mono">Day 7–14</span></div>
   <div class="days" id="jTrack"></div>
 
-  <div class="track">📝 <b>Weekly Assessments</b><span class="bar"></span><span class="muted mono">Questions &amp; solutions</span></div>
+  <div class="track">📝 <b>Weekly Assessments &amp; Revision</b><span class="bar"></span><span class="muted mono">Questions &amp; solutions</span></div>
   <div class="days" id="aTrack"></div>
 
   <div class="track">🎮 <b>Class Games</b><span class="bar"></span><span class="muted mono">Team quiz</span></div>
@@ -722,8 +722,7 @@ const DAYS = [
   {d:11,track:"j", st:"soon", fn:"Topics to be added", an:"Topics to be added"},
   {d:12,track:"j", st:"live", fn:"Inheritance: extends, super, Constructor Order & No Multiple Inheritance", an:"Polymorphism: Overloading, Overriding, Upcasting & final", path:"day-12/"},
   {d:13,track:"j", st:"live", fn:"Abstraction: Abstract Classes, Constructors & Template Design", an:"Interface: implements, Multiple Inheritance, default & static, Abstract Class vs Interface", path:"day-13/"},
-  {d:14,track:"j", st:"soon", fn:"Collections — List & Set", an:"Collections — HashMap"},
-  {d:15,track:"j", st:"soon", fn:"Refresh, Missouts & Interview Qs", an:"Java Cumulative Assessment", test:true},
+  {d:14,track:"j", st:"soon", fn:"Interface (contd.): Comparable, Comparator, Functional Interface & Lambda + Revision", an:"Java Cumulative Assessment", test:true},
 ];
 function card(x){
   const live = x.st === "live";
@@ -739,6 +738,7 @@ document.getElementById("cTrack").innerHTML = DAYS.filter(x=>x.d<=6).map(card).j
 document.getElementById("jTrack").innerHTML = DAYS.filter(x=>x.d>=7).map(card).join("");
 /* weekly assessments: kept separate from the day cards */
 const ASSESS = [
+  {w:2, title:"Java Cheat Sheet", when:"Days 7–14 · for the Thu 24 Dec 2026 assessment", paper:"20 MCQs · 4 coding problems", topics:"fundamentals, arrays, strings, OOPs, interfaces, Comparable, Comparator, lambda", path:"cheatsheet/", pdf:"cheatsheet/Java_Cheat_Sheet_Day_7_to_14.pdf"},
   {w:1, title:"C Weekly Assessment", when:"Days 1–6 · Mon 14 Dec 2026", paper:"Easy ×2 · Medium ×2 · Hard ×1", topics:"arrays, loops, patterns, strings, strlen / strcmp / strcpy, char arrays", path:"assessments/week-1.html"},
 ];
 document.getElementById("aTrack").innerHTML = ASSESS.map(x=>`<div class="day live rv"><span class="st live">● Live</span><div class="d">WEEK ${String(x.w).padStart(2,"0")}</div>
@@ -746,7 +746,7 @@ document.getElementById("aTrack").innerHTML = ASSESS.map(x=>`<div class="day liv
     <div class="s"><b>ON</b><span>${x.when}</span></div>
     <div class="s"><b>QS</b><span>${x.paper}</span></div>
     <div class="s"><b>TOP</b><span>${x.topics}</span></div>
-    <div class="links"><a class="btn sm primary" href="${x.path}">Open ▶</a></div></div>`).join("");
+    <div class="links"><a class="btn sm primary" href="${x.path}">Open ▶</a>${x.pdf ? `<a class="btn sm" href="${x.pdf}" download>PDF</a>` : ""}</div></div>`).join("");
 /* class games: projector quizzes run by the trainer */
 const GAMES = [
   {n:1, title:"Java Hero League", when:"OOPs to Polymorphism · Abstraction & Interface", play:"9 heroes · 2 sets of 36 questions · steals · power-ups · final showdown · name wheel", topics:"classes, constructors, encapsulation, inheritance, polymorphism, abstraction, interfaces, lambda, bug hunt", path:"game/", guide:"https://github.com/madhesh04/kiot-training-visualizers/blob/main/game/HOW_TO_PLAY.md"},

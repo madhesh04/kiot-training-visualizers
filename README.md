@@ -19,6 +19,10 @@ Each topic follows the same flow: **Concept → Technical → Real-world (ECE/EE
 | [Day 12](day-12/) | [Inheritance, super, constructor order](day-12/fn.html) | [Polymorphism, overriding, upcasting, final](day-12/an.html) |
 | [Day 13](day-13/) | [Abstraction: abstract classes, constructors, template design](day-13/fn.html) | [Interface: implements, multiple inheritance, default & static, abstract vs interface](day-13/an.html) |
 
+## Java cheat sheet
+
+[Days 7–14, on screen](cheatsheet/) · [A4 PDF](cheatsheet/Java_Cheat_Sheet_Day_7_to_14.pdf). Built by `lb/cheatsheet/build.py`, which runs every snippet on real Java.
+
 ## Weekly assessments
 
 | Week | Paper | Page |
