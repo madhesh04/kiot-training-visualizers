@@ -35,6 +35,16 @@ Each assessment page has the problem, a step-by-step run you can drive with your
 
 **Java Hero League** is a comic-book projector team quiz on Java OOP, from classes and objects to abstraction and interfaces. It lives in [`game/`](game/). See [how to run it](game/HOW_TO_PLAY.md).
 
+## Practice MCQs
+
+| Quiz | Questions | Topics |
+|---|---|---|
+| [Java Arcade](practice/java-arcade.html) | 30 | Basics, operators, loops, strings, jagged arrays, two pointers |
+| [OOP Arcade](practice/oop-arcade.html) | 20 | Objects, constructors, encapsulation, static |
+| [Shonen Arena](practice/shonen-arena.html) | 20 | Inheritance, polymorphism, upcasting, downcasting, dynamic dispatch |
+
+Every question shows the correct answer with an explanation.
+
 Every page ends with a **Logic Building** topic: a six-step method, pattern cards, a step-by-step Pattern Lab and a six-problem ladder. See [LOGIC_BUILDING.md](LOGIC_BUILDING.md).
 
 Open `index.html` in any browser. Each page is a single self-contained HTML file (styles and scripts inlined) with no build step, and it works offline. Use ← / → to step through the animation on screen.

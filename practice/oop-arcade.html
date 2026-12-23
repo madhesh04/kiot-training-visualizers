@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OOP Arcade quiz</title>
+<meta name="claude:search" content="A team quiz game in an arcade-cabinet style for six teams, with twenty multiple-choice questions on Java object creation, constructors, overloading, copy constructors, getters and setters, private access, static members and encapsulation. A host runs it on a projector; teams answer against a timer, use 50:50 and double-points power-ups, and every missed question shows the correct answer with an explanation. Ends with a podium, rankings and an answer key. Similar to a buzzer quiz show or Kahoot-style classroom game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rubik:wght@400;600;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#2443c9,#13287f);--scr:light-dark(#fff9ef,#1c1e2c);--ink:light-dark(#17171f,#f3f1ea);--soft:light-dark(#5b5a66,#b9b7c6);--line:light-dark(#e8dfcf,#2f3246);--coral:#ff5a4f;--mint:light-dark(#0f9e84,#2fd3b2);--code:light-dark(#f3ece0,#121320)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg) radial-gradient(rgba(255,255,255,.09) 1.5px,transparent 1.6px) 0 0/22px 22px;color:var(--ink);font:17px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.px{font-family:"Press Start 2P",monospace;letter-spacing:0;line-height:1.4}
+pre,.scroll{overflow-x:auto}code,pre{font-family:"JetBrains Mono",ui-monospace,monospace}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.cab{max-width:1240px;margin:0 auto;padding:16px 16px 40px}
+.marq{background:var(--coral);color:#fff;border-radius:22px 22px 0 0;padding:18px 22px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;box-shadow:inset 0 -6px 0 rgba(0,0,0,.18)}
+.marq h1{margin:0;font-size:clamp(20px,3.6vw,36px);text-shadow:3px 3px 0 #7a1e19}
+.marq p{margin:0;font-weight:600;opacity:.95;flex:1 1 220px}
+.marq .tools{display:flex;gap:8px}
+.marq .tools button{background:rgba(255,255,255,.2);color:#fff;padding:0 14px;font-weight:600}
+.bezel{background:#0d0e16;padding:14px;border-radius:0 0 22px 22px;box-shadow:0 18px 0 rgba(0,0,0,.25)}
+.screen{background:var(--scr);border-radius:14px;padding:clamp(14px,2.4vw,28px);min-height:560px}
+</style>
+<div class="cab">
+  <header class="marq">
+    <h1 class="px">OOP ARCADE</h1>
+    <p>Objects · constructors · overloading · copy constructors · getters &amp; setters · private · static · encapsulation</p>
+    <div class="tools"><a href="../index.html" style="display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;background:rgba(255,255,255,.2);color:#fff;font-size:14px;font-weight:600;text-decoration:none">← All days</a><button id="mute" type="button" aria-pressed="false">Sound on</button><button id="restart" type="button">New game</button></div>
+  </header>
+  <div class="bezel">
+    <div id="board"></div>
+    <main id="screen" class="screen" aria-live="polite"><p class="px" style="font-size:14px">Loading…</p></main>
+  </div>
+</div>
+
+<style>
+#board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:12px}
+#board:empty{display:none}
+.pod{background:#1b1d2c;color:#fff;border-radius:12px;padding:8px 6px 10px;text-align:center;border:3px solid transparent;transition:transform .2s,border-color .2s;position:relative}
+.pod svg{width:44px;height:52px;display:block;margin:0 auto 2px;image-rendering:pixelated}
+.pod .nm{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pod .sc{font-size:13px;margin-top:4px}
+.pod .pw{font-size:12px;opacity:.8;margin-top:4px}
+.pod.on{border-color:var(--tc);transform:translateY(-4px)}
+.pod.on svg{animation:hop .6s infinite alternate ease-in-out}
+.pod.pick{cursor:pointer}.pod.pick:hover{border-color:#fff}
+.pod .fire{position:absolute;top:6px;right:8px;font-size:11px;color:#ffd23f}
+@keyframes hop{to{transform:translateY(-5px)}}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.pod.bad{animation:shake .3s 2}
+@media(max-width:760px){#board{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+
+<style>
+.setup h2,.end h2{margin:0 0 6px;font-size:clamp(16px,2.4vw,22px)}
+.lead{color:var(--soft);margin:0 0 18px;max-width:70ch}
+.teams{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.tcard{display:flex;align-items:center;gap:10px;background:var(--code);border-radius:14px;padding:10px 12px;border-left:6px solid var(--tc)}
+.tcard svg{width:40px;height:48px;flex:none;image-rendering:pixelated}
+.tcard label{font-size:13px;color:var(--soft);display:block}
+.tcard input{width:100%;border:2px solid var(--line);background:var(--scr);border-radius:10px;padding:8px 10px;font-size:16px;font-weight:600}
+.opts{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-start;margin-bottom:22px}
+.opts fieldset{border:0;margin:0;padding:0}
+.opts legend{font-weight:800;margin-bottom:6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg label{display:flex;align-items:center;gap:6px;background:var(--code);border-radius:10px;padding:8px 12px;min-height:44px;cursor:pointer}
+.opts select{border:2px solid var(--line);background:var(--scr);border-radius:10px;padding:8px 10px;min-height:44px;font-size:16px}
+.go{background:var(--coral);color:#fff;padding:14px 28px;font-size:15px;box-shadow:0 5px 0 #a8302a}
+.go:active{transform:translateY(3px);box-shadow:0 2px 0 #a8302a}
+.rules{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:24px}
+.rules div{background:var(--code);border-radius:12px;padding:12px}
+.rules b{display:block;font-size:13px;margin-bottom:4px}
+.rules span{font-size:14px;color:var(--soft)}
+@media(max-width:760px){.teams{grid-template-columns:minmax(0,1fr)}.rules{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+
+<style>
+.qhead{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:12px}
+.qno{font-size:13px}
+.tag{background:var(--ink);color:var(--scr);border-radius:99px;padding:4px 12px;font-size:14px;font-weight:600}
+.who{font-weight:800;display:flex;align-items:center;gap:8px}
+.who i{width:14px;height:14px;border-radius:4px;background:var(--tc);display:inline-block}
+.timer{flex:1 1 180px;height:16px;background:var(--line);border-radius:99px;overflow:hidden;position:relative}
+.timer b{display:block;height:100%;background:var(--mint);transition:width .1s linear}
+.timer.low b{background:var(--coral)}
+.tsec{font-size:14px;width:4ch;text-align:end}
+.q{font-size:clamp(20px,2.5vw,29px);font-weight:800;line-height:1.3;margin:6px 0 14px;max-width:62ch}
+.q code{background:var(--code);padding:1px 6px;border-radius:6px;font-size:.85em}
+pre.src{background:#14152099;background:#141520;color:#e9e6dc;border-radius:12px;padding:14px 16px;margin:0 0 16px;font-size:clamp(14px,1.5vw,17px);line-height:1.5}
+.src .k{color:#ff8a7f}.src .s{color:#7fe0c3}.src .c{color:#8d8ba0}
+.ans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ans button{display:flex;gap:12px;align-items:center;text-align:start;background:var(--code);border:3px solid var(--line);padding:12px 14px;font-size:clamp(16px,1.7vw,19px);font-weight:600;min-height:64px;transition:transform .12s,border-color .12s}
+.ans button:hover:not(:disabled){border-color:var(--ink);transform:translateY(-2px)}
+.ans button:disabled{cursor:default}
+.ans .l{flex:none;width:36px;height:36px;border-radius:9px;display:grid;place-items:center;background:var(--ink);color:var(--scr);font-size:13px}
+.ans button.gone{opacity:.25}
+.ans button.right{border-color:var(--mint);background:color-mix(in srgb,var(--mint) 18%,var(--code))}
+.ans button.right .l{background:var(--mint)}
+.ans button.wrong{border-color:var(--coral);background:color-mix(in srgb,var(--coral) 16%,var(--code))}
+.ans button.wrong .l{background:var(--coral)}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.ctrl button{background:var(--code);border:2px solid var(--line);padding:0 16px;font-weight:600}
+.ctrl button.pu{border-color:var(--tc,var(--line))}
+.ctrl button.pu[aria-pressed=true]{background:var(--ink);color:var(--scr)}
+.ctrl .sp{flex:1}
+.hint{color:var(--soft);font-size:14px}
+.buzz{background:var(--ink);color:var(--scr);border-radius:12px;padding:10px 14px;font-weight:600;margin-bottom:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.buzz button{background:var(--tc);color:#111;padding:0 12px;font-weight:800}
+@media(max-width:640px){.ans{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<style>
+.reveal{margin-top:16px;border-radius:16px;padding:16px 18px;border:3px solid var(--mint);background:color-mix(in srgb,var(--mint) 10%,var(--scr));animation:pop .25s ease-out}
+.reveal.no{border-color:var(--coral);background:color-mix(in srgb,var(--coral) 8%,var(--scr))}
+.reveal h3{margin:0 0 6px;font-size:clamp(15px,2vw,19px)}
+.reveal .pts{font-size:13px;color:var(--mint);margin-bottom:8px}
+.reveal.no .pts{color:var(--coral)}
+.reveal .key{font-weight:800;margin:0 0 6px}
+.reveal p{margin:0;max-width:75ch}
+.reveal .next{margin-top:14px}
+@keyframes pop{from{transform:scale(.96);opacity:0}}
+</style>
+
+<style>
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end;max-width:720px;margin:10px auto 26px;text-align:center}
+.step{border-radius:14px 14px 0 0;color:#fff;padding:12px 8px;background:var(--tc)}
+.step svg{width:64px;height:76px;image-rendering:pixelated;display:block;margin:-60px auto 6px;animation:hop .7s infinite alternate}
+.step .nm{font-weight:800;color:#111}
+.step .sc{font-size:14px;color:#111;margin-top:6px}
+.step .pl{font-size:22px;color:#111;margin-top:8px}
+.rank{display:grid;gap:8px;margin-bottom:22px}
+.row{display:grid;grid-template-columns:2.5ch minmax(0,10em) minmax(0,1fr) 7ch;gap:10px;align-items:center}
+.row .bar{height:26px;border-radius:8px;background:var(--line);overflow:hidden}
+.row .bar b{display:block;height:100%;background:var(--tc);border-radius:8px}
+.row .sc{text-align:end;font-size:13px}
+.row .acc{grid-column:2/-1;font-size:13px;color:var(--soft);margin-top:-6px}
+details{background:var(--code);border-radius:14px;padding:12px 16px;margin-top:10px}
+summary{cursor:pointer;font-weight:800;min-height:28px}
+.keylist{margin:10px 0 0;padding-left:1.4em}
+.keylist li{margin-bottom:10px}
+.keylist small{color:var(--soft);display:block}
+.confetti{position:fixed;top:-12px;width:10px;height:14px;z-index:9;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+</style>
+
+<script>
+{
+const Q=[
+{t:"Object creation",q:"What does the <code>new</code> keyword do in <code>Student s = new Student();</code>?",o:["Creates a variable on the stack and nothing else","Reserves memory for an object on the heap and runs the constructor","Copies an existing Student object","Declares a new class called Student"],a:1,w:"<code>new</code> reserves heap memory for a brand-new object, runs its constructor to set it up, and hands back a reference. The variable <code>s</code> (on the stack) only stores that reference."},
+{t:"Object creation",q:"What is printed?",c:"Student s1 = new Student();\nStudent s2 = s1;\ns2.name = \"Ravi\";\nSystem.out.println(s1.name);",o:["null","Ravi","Compile error","An empty line"],a:1,w:"<code>s2 = s1</code> copies the <b>reference</b>, not the object. Both variables point to the same Student, so a change through s2 is seen through s1."},
+{t:"Constructors",q:"Which statement about constructors is TRUE?",o:["A constructor must return void","It has the same name as the class and no return type","A constructor must be declared static","You call it like a method: s.Student()"],a:1,w:"A constructor is named exactly like its class and has <b>no return type</b>, not even void. It runs automatically when <code>new</code> creates the object."},
+{t:"Default constructor",q:"<code>Car</code> has only this constructor. What happens on the last line?",c:"class Car {\n    String brand;\n    Car(String b) { brand = b; }\n}\n\nCar c = new Car();",o:["An object is created with brand = null","Compile error: no Car() constructor","Runtime exception","Java adds Car() automatically, so it works"],a:1,w:"Java adds the default no-argument constructor <b>only when a class has no constructor at all</b>. Once you write <code>Car(String)</code>, you must also write <code>Car()</code> yourself to call <code>new Car()</code>."},
+{t:"Overloading",q:"What is printed?",c:"class Box {\n    Box()             { System.out.println(\"No size\"); }\n    Box(int s)        { System.out.println(\"Cube \" + s); }\n    Box(int l, int w) { System.out.println(\"Rect \" + l + \"x\" + w); }\n}\n\nnew Box(5);",o:["No size","Cube 5","Rect 5x5","Compile error: ambiguous call"],a:1,w:"This is <b>constructor overloading</b>: same name, different parameter lists. One int argument matches <code>Box(int s)</code> exactly, so it prints Cube 5."},
+{t:"Overloading",q:"What happens when this class is compiled?",c:"class Calc {\n    int    add(int a, int b) { return a + b; }\n    double add(int a, int b) { return a + b; }\n}",o:["Valid overloading","Compile error: add(int,int) is already defined","It compiles, and Java picks the double version","Runtime error when add is called"],a:1,w:"Overloading needs a different <b>number, type or order of parameters</b>. A different return type alone is not enough, so Java reports that <code>add(int,int)</code> is already defined."},
+{t:"this() chaining",q:"What is printed?",c:"class Demo {\n    Demo()      { this(5); System.out.print(\"A\"); }\n    Demo(int x) { System.out.print(\"B\" + x); }\n}\n\nnew Demo();",o:["AB5","B5A","A","B5"],a:1,w:"<code>this(5)</code> runs the other constructor <b>first</b>, which prints B5. Then control comes back and prints A, so the output is B5A."},
+{t:"this() chaining",q:"Why does this class NOT compile?",c:"class Demo {\n    int x;\n    Demo()      { x = 1; this(5); }\n    Demo(int v) { x = v; }\n}",o:["A class can't have two constructors","this(5) must be the first statement in the constructor","x must be private","Constructors can't assign fields"],a:1,w:"A call to <code>this(...)</code> must be the <b>very first statement</b> of a constructor. The compiler error is: call to this must be first statement in constructor."},
+{t:"this keyword",q:"What is printed?",c:"class Student {\n    String name;\n    Student(String name) { name = name; }\n}\n\nSystem.out.println(new Student(\"Divya\").name);",o:["Divya","null","Compile error","An empty line"],a:1,w:"Inside the constructor, <code>name</code> means the <b>parameter</b>, so <code>name = name</code> just assigns the parameter to itself. The field stays null. The fix is <code>this.name = name;</code>."},
+{t:"Copy constructor",q:"What is printed?",c:"class Point {\n    int x;\n    Point(int x)   { this.x = x; }\n    Point(Point p) { this.x = p.x; }   // copy constructor\n}\n\nPoint p1 = new Point(10);\nPoint p2 = new Point(p1);\np2.x = 99;\nSystem.out.println(p1.x + \" \" + p2.x);",o:["99 99","10 99","10 10","Compile error"],a:1,w:"The copy constructor builds a <b>new, separate object</b> with the same values. Changing p2 later leaves p1 untouched: 10 99."},
+{t:"Copy vs reference",q:"Same Point class, but no copy constructor is used. What is printed?",c:"Point p1 = new Point(10);\nPoint p2 = p1;\np2.x = 99;\nSystem.out.println(p1.x + \" \" + p2.x);",o:["10 99","99 99","10 10","99 10"],a:1,w:"<code>p2 = p1</code> creates <b>no new object</b>. Both variables point to the same Point, so changing p2.x also changes what p1 sees: 99 99. Compare this with the copy constructor question."},
+{t:"private",q:"What happens when <code>Main</code> runs this line?",c:"class Account {\n    private double balance = 500;\n}\n\n// inside class Main:\nAccount acc = new Account();\nacc.balance = 1000000;",o:["balance becomes 1000000","Compile error: balance has private access","Runtime exception","balance stays 500 with a warning"],a:1,w:"A <code>private</code> member can be used <b>only inside its own class</b>. Other classes can't even compile code that touches it, which is exactly what protects the data."},
+{t:"Getters & setters",q:"For a <code>private boolean active</code> field, which pair follows standard Java naming?",o:["getActive() and putActive(boolean)","isActive() and setActive(boolean)","active() and active(boolean)","readActive() and writeActive(boolean)"],a:1,w:"Getters start with <b>get</b> (or <b>is</b> for a boolean) and setters with <b>set</b>. Frameworks such as Spring and Hibernate look for exactly these names."},
+{t:"Setter validation",q:"What is printed?",c:"class Student {\n    private int marks = 70;\n    public void setMarks(int m) {\n        if (m >= 0 && m <= 100) marks = m;\n    }\n    public int getMarks() { return marks; }\n}\n\nStudent s = new Student();\ns.setMarks(85);\ns.setMarks(150);\nSystem.out.println(s.getMarks());",o:["150","85","70","0"],a:1,w:"85 passes the check and is stored. 150 fails it and is <b>ignored</b>, so marks stays 85. This is why fields are private: every change must go through the setter's check."},
+{t:"Encapsulation",q:"Which best describes encapsulation?",o:["One class inheriting fields from another","Keeping data private inside a class and allowing access only through its public methods","Writing many methods with the same name","Hiding a whole class from other packages"],a:1,w:"Encapsulation <b>bundles data with the methods that use it</b> and hides the data (private), exposing only controlled access (getters, setters, other methods)."},
+{t:"Why encapsulation",q:"Why make <code>balance</code> private and offer only <code>deposit()</code> and <code>withdraw()</code>?",o:["It makes the program run faster","Every change goes through methods that can validate it, and the inside can change without breaking other code","Java doesn't allow public fields","It saves memory"],a:1,w:"With private data, <b>no one can set an invalid value</b> (such as a negative deposit), and you can change how balance is stored later without breaking any class that uses it."},
+{t:"static",q:"What is printed?",c:"class Ticket {\n    static int count = 0;\n    Ticket() { count++; }\n}\n\nnew Ticket();\nnew Ticket();\nTicket t = new Ticket();\nSystem.out.println(Ticket.count);",o:["1","3","0","Compile error"],a:1,w:"A <code>static</code> field has <b>one copy shared by all objects</b>. Each constructor call adds 1 to that same counter, so after three objects it is 3."},
+{t:"static access",q:"Why does this class NOT compile?",c:"class Counter {\n    int value = 5;\n    static void show() {\n        System.out.println(value);\n    }\n}",o:["value must be final","A static method can't use an instance field directly","println can't print an int","show() must be public"],a:1,w:"A static method belongs to the class and runs <b>without any object</b>, so there is no <code>value</code> to read. Error: non-static variable value cannot be referenced from a static context."},
+{t:"static access",q:"What is printed?",c:"class Student {\n    String name;\n    static String college = \"KIOT\";\n    Student(String n) { name = n; }\n}\n\nStudent s1 = new Student(\"Asha\");\nStudent s2 = new Student(\"Bala\");\ns2.college = \"KIOT Salem\";\nSystem.out.println(s1.college);",o:["KIOT","KIOT Salem","null","Compile error"],a:1,w:"There is only <b>one</b> <code>college</code> for the whole class. Changing it through s2 changes it for every Student, so s1 sees KIOT Salem. Writing <code>Student.college</code> makes this clearer."},
+{t:"Object memory",q:"How many Student objects are created?",c:"Student a = new Student();\nStudent b = a;\nStudent c = new Student();\nStudent d = c;",o:["4","2","1","0"],a:1,w:"Objects are created only by <code>new</code>, which appears twice. <code>b = a</code> and <code>d = c</code> just copy references. Four variables on the stack, two objects on the heap."}
+];
+const NAMES=["Constructors","Getters","Setters","Statics","Objects","Encapsulators"];
+const COL=["#ff5a4f","#ffd23f","#2ec4b6","#a07cff","#8ac926","#3fa7ff"];
+const HATS=[["......A.....",".....AAA...."],["...HHHHHH...","..HHHHHHHH.."],["..A......A..","...A....A..."],[".....HH.....","....HHHH...."],["....AAAA....","...A....A..."],["..HH....HH..","..HHH..HHH.."]];
+const BODY=["...XXXXXX...","..XXXXXXXX..",".XXWWXXWWXX.",".XXWKXXWKXX.",".XXXXXXXXXX.",".XXXXMMXXXX.","..XXXXXXXX..","..XX.XX.XX..","..X..X..X..."];
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fresh=()=>({phase:"setup",names:NAMES.slice(),mode:"turns",secs:30,shuffle:false,teams:[],order:[],qi:0,turn:null,hidden:[],dbl:false,remain:30,paused:false,res:null,log:[],ord:[0,1,2,3]});
+let S=fresh();
+
+function sprite(i){
+  const rows=HATS[i].concat(BODY),c=COL[i],m={X:c,W:"#fff",K:"#111",M:"#111",A:"#111",H:"#fff"};
+  let r="";rows.forEach((row,y)=>[...row].forEach((ch,x)=>{if(m[ch])r+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${m[ch]}"/>`}));
+  return `<svg viewBox="0 0 12 11" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`;
+}
+function hl(src){
+  return esc(src).replace(/(\/\/.*)$/gm,'<span class="c">$1</span>').replace(/(&quot;.*?&quot;)/g,'<span class="s">$1</span>')
+    .replace(/\b(class|new|static|private|public|void|int|double|boolean|String|return|if|this|final)\b(?![^<]*<\/span>)/g,'<span class="k">$1</span>');
+}
+
+/* ---------- sound ---------- */
+let ac=null,muted=false;
+function beep(notes,type="square",len=.09){
+  if(muted)return;
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    notes.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*len;
+      o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+len*.95);
+      o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len);});}catch(e){}
+}
+
+/* ---------- state helpers ---------- */
+const cur=()=>Q[S.order[S.qi]];
+const openRound=()=>S.mode==="buzzer"||S.qi>=18;
+function save(){try{localStorage.setItem("oopArcade",JSON.stringify(S))}catch(e){}}
+function startGame(){
+  S.teams=S.names.map((n,i)=>({name:n.trim()||NAMES[i],score:0,ok:0,tried:0,streak:0,fifty:true,dbl:true}));
+  S.order=Q.map((_,i)=>i);
+  if(S.shuffle)for(let i=S.order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[S.order[i],S.order[j]]=[S.order[j],S.order[i]];}
+  S.qi=0;S.log=[];beginQ();
+}
+function beginQ(){
+  S.phase="play";S.hidden=[];S.dbl=false;S.res=null;S.remain=S.secs;S.paused=false;
+  S.ord=[0,1,2,3];for(let i=3;i>0;i--){const j=Math.floor(Math.random()*(i+1));[S.ord[i],S.ord[j]]=[S.ord[j],S.ord[i]];}
+  S.turn=openRound()?null:S.qi%6;
+  render();beep([523,659],"square",.07);
+}
+function pickTeam(i){
+  if(S.phase!=="play"||!openRound()||S.turn!==null)return;
+  S.turn=i;beep([880],"square",.08);render();
+}
+function answer(k){
+  if(S.phase!=="play")return;
+  if(S.turn===null){flashBuzz();return;}
+  const q=cur(),t=S.teams[S.turn],ok=k===q.a;
+  let pts=0;t.tried++;
+  if(ok){pts=100+Math.round(S.remain/S.secs*50);if(t.streak>=2)pts+=25;if(S.dbl)pts*=2;t.ok++;t.streak++;t.score+=pts;beep([523,659,784,1047],"square",.08);}
+  else{t.streak=0;beep([220,160],"sawtooth",.18);}
+  S.res={ok,pick:k,pts,team:S.turn,timeout:false};
+  S.log.push({q:S.order[S.qi],team:S.turn,ok});
+  S.phase="reveal";render();
+  if(!ok){const p=document.querySelector(`.pod[data-i="${S.turn}"]`);p&&p.classList.add("bad");}
+}
+function timeout(){
+  if(S.phase!=="play")return;
+  if(S.turn!==null){const t=S.teams[S.turn];t.tried++;t.streak=0;}
+  S.res={ok:false,pick:null,pts:0,team:S.turn,timeout:true};
+  S.log.push({q:S.order[S.qi],team:S.turn,ok:false});
+  S.phase="reveal";beep([300,200,140],"sawtooth",.15);render();
+}
+function skip(){
+  if(S.phase!=="play")return;
+  S.res={ok:false,pick:null,pts:0,team:null,timeout:false,skipped:true};
+  S.log.push({q:S.order[S.qi],team:null,ok:false});
+  S.phase="reveal";render();
+}
+function next(){
+  if(S.phase!=="reveal")return;
+  if(S.qi>=Q.length-1){S.phase="end";render();party();beep([523,659,784,1047,1319],"square",.12);return;}
+  S.qi++;beginQ();
+}
+function fifty(){
+  const t=S.teams[S.turn];if(S.turn===null||!t.fifty||S.phase!=="play")return;
+  const wrong=[0,1,2,3].filter(i=>i!==cur().a);wrong.sort(()=>Math.random()-.5);
+  S.hidden=wrong.slice(0,2);t.fifty=false;beep([440,330],"triangle",.08);render();
+}
+function double(){
+  const t=S.teams[S.turn];if(S.turn===null||!t.dbl||S.phase!=="play")return;
+  S.dbl=true;t.dbl=false;beep([660,880],"triangle",.08);render();
+}
+function flashBuzz(){const b=document.querySelector(".buzz");if(b){b.classList.remove("bad");void b.offsetWidth;b.style.animation="shake .3s 2";setTimeout(()=>b.style.animation="",700);}}
+
+/* ---------- render ---------- */
+function renderBoard(){
+  if(S.phase==="setup"){$("board").innerHTML="";return;}
+  const pick=S.phase==="play"&&openRound()&&S.turn===null;
+  $("board").innerHTML=S.teams.map((t,i)=>`<div class="pod${S.turn===i&&S.phase!=="end"?" on":""}${pick?" pick":""}" data-i="${i}" style="--tc:${COL[i]}" ${pick?`role="button" tabindex="0" aria-label="${esc(t.name)} buzzed"`:""}>
+    ${t.streak>=2?`<span class="fire px" title="Streak bonus active">★${t.streak}</span>`:""}
+    ${sprite(i)}<div class="nm">${esc(t.name)}</div><div class="sc px">${t.score}</div>
+    <div class="pw">${t.fifty?"50:50":"<s>50:50</s>"} · ${t.dbl?"x2":"<s>x2</s>"}</div></div>`).join("");
+}
+function renderSetup(){
+  $("screen").innerHTML=`<section class="setup">
+    <h2 class="px">Name your 6 teams</h2>
+    <p class="lead">20 questions on Java objects, constructors, encapsulation and static. The host reads each question aloud; the team on turn picks an answer before the timer runs out. A missed question shows the right answer and why.</p>
+    <div class="teams">${S.names.map((n,i)=>`<div class="tcard" style="--tc:${COL[i]}">${sprite(i)}<div style="flex:1"><label for="team${i}">Team ${i+1}</label><input id="team${i}" value="${esc(n)}" maxlength="18" autocomplete="off"></div></div>`).join("")}</div>
+    <div class="opts">
+      <fieldset><legend>Play mode</legend><div class="seg">
+        <label><input type="radio" name="mode" value="turns" ${S.mode==="turns"?"checked":""}> Take turns (last 2 are open buzzer)</label>
+        <label><input type="radio" name="mode" value="buzzer" ${S.mode==="buzzer"?"checked":""}> Buzzer for every question</label></div></fieldset>
+      <fieldset><legend><label for="secs">Time per question</label></legend>
+        <select id="secs">${[20,30,45,60].map(s=>`<option value="${s}" ${S.secs===s?"selected":""}>${s} seconds</option>`).join("")}</select></fieldset>
+      <fieldset><legend>Order</legend><div class="seg"><label><input type="checkbox" id="shuf" ${S.shuffle?"checked":""}> Shuffle questions</label></div></fieldset>
+    </div>
+    <button class="go px" id="start" type="button">INSERT COIN · START</button>
+    <div class="rules">
+      <div><b class="px">+100</b><span>for a right answer, plus up to +50 for speed</span></div>
+      <div><b class="px">+25</b><span>streak bonus from the 3rd right answer in a row</span></div>
+      <div><b class="px">50:50</b><span>removes two wrong options, once per team</span></div>
+      <div><b class="px">x2</b><span>doubles this question's points, once per team; no penalty if wrong</span></div>
+    </div></section>`;
+}
+function renderPlay(){
+  const q=cur(),rev=S.phase==="reveal",t=S.turn!==null?S.teams[S.turn]:null,r=S.res;
+  const L="ABCD";
+  let head=`<div class="qhead"><span class="qno px">Q ${S.qi+1}/${Q.length}</span><span class="tag">${esc(q.t)}</span>
+    ${t?`<span class="who" style="--tc:${COL[S.turn]}"><i></i>${esc(t.name)}${S.dbl?" · x2":""}</span>`:`<span class="who">Open buzzer</span>`}
+    <div class="timer${S.remain<=5?" low":""}" role="progressbar" aria-label="Time left" aria-valuemin="0" aria-valuemax="${S.secs}" aria-valuenow="${Math.ceil(S.remain)}"><b id="tbar" style="width:${S.remain/S.secs*100}%"></b></div>
+    <span class="tsec px" id="tsec">${Math.ceil(S.remain)}</span></div>`;
+  let buzz=(!rev&&openRound()&&S.turn===null)?`<div class="buzz">Who buzzed first? Tap a team above or press 1–6:
+    ${S.teams.map((x,i)=>`<button type="button" data-team="${i}" style="--tc:${COL[i]}">${i+1}</button>`).join("")}</div>`:"";
+  let opts=`<div class="ans">${S.ord.map((i,p)=>{const o=q.o[i];
+    let cls=S.hidden.includes(i)?"gone":"";
+    if(rev){if(i===q.a)cls="right";else if(r.pick===i)cls="wrong";}
+    return `<button type="button" class="${cls}" data-opt="${i}" ${rev||S.hidden.includes(i)?"disabled":""}><span class="l px">${L[p]}</span><span>${esc(o)}</span></button>`;}).join("")}</div>`;
+  let ctrl=rev?"":`<div class="ctrl" style="--tc:${t?COL[S.turn]:"var(--line)"}">
+    <button type="button" class="pu" id="p50" ${!t||!t.fifty||S.hidden.length?"disabled":""}>50:50</button>
+    <button type="button" class="pu" id="p2" aria-pressed="${S.dbl}" ${!t||!t.dbl||S.dbl?"disabled":""}>Double x2</button>
+    <span class="sp"></span><span class="hint">Keys: A–D answer · P pause</span>
+    <button type="button" id="pause">${S.paused?"Resume":"Pause"}</button><button type="button" id="skip">Reveal / skip</button></div>`;
+  let rv="";
+  if(rev){
+    const who=r.team!==null?S.teams[r.team].name:"";
+    const title=r.ok?`Correct, ${esc(who)}!`:r.timeout?(who?`Time's up, ${esc(who)}`:"Time's up, no one buzzed"):r.skipped?"Answer revealed":`Not quite, ${esc(who)}`;
+    rv=`<div class="reveal${r.ok?"":" no"}"><h3 class="px">${title}</h3>
+      <div class="pts px">${r.ok?"+"+r.pts+" points":"+0 points"}</div>
+      <p class="key">Answer: ${L[S.ord.indexOf(q.a)]}. ${esc(q.o[q.a])}</p><p>${q.w}</p>
+      <button class="go px next" id="next" type="button">${S.qi>=Q.length-1?"SEE RESULTS":"NEXT QUESTION"} ▸</button></div>`;
+  }
+  $("screen").innerHTML=head+buzz+`<p class="q">${q.q}</p>`+(q.c?`<pre class="src"><code>${hl(q.c)}</code></pre>`:"")+opts+ctrl+rv;
+  if(rev)setTimeout(()=>$("next")?.focus(),50);
+}
+function renderEnd(){
+  const ranked=S.teams.map((t,i)=>({...t,i})).sort((a,b)=>b.score-a.score);
+  const max=Math.max(1,ranked[0].score),pod=[ranked[1],ranked[0],ranked[2]],h=[110,150,80],pl=["2nd","1st","3rd"];
+  $("screen").innerHTML=`<section class="end">
+    <h2 class="px" style="text-align:center">${esc(ranked[0].name)} win${ranked[0].name.endsWith("s")?"":"s"}!</h2>
+    <p class="lead" style="text-align:center;margin-inline:auto">Final scores after ${Q.length} questions.</p>
+    <div class="podium">${pod.map((t,k)=>`<div><div class="step" style="--tc:${COL[t.i]};height:${h[k]+60}px;padding-top:${h[k]-40}px">${sprite(t.i)}<div class="nm">${esc(t.name)}</div><div class="sc px">${t.score}</div><div class="pl px">${pl[k]}</div></div></div>`).join("")}</div>
+    <div class="rank">${ranked.map((t,k)=>`<div class="row" style="--tc:${COL[t.i]}"><span class="px">${k+1}</span><b>${esc(t.name)}</b><div class="bar"><b style="width:${t.score/max*100}%"></b></div><span class="sc px">${t.score}</span>
+      <span class="acc">${t.ok} of ${t.tried} answered correctly</span></div>`).join("")}</div>
+    <div class="ctrl"><button class="go px" id="again" type="button">PLAY AGAIN · SAME TEAMS</button></div>
+    <details><summary>Answer key with explanations (all ${Q.length} questions)</summary><ol class="keylist">
+      ${Q.map(q=>`<li><b>${esc(q.t)}:</b> ${q.q.replace(/<[^>]+>/g,"")}<br>Answer: ${esc(q.o[q.a])}<small>${q.w.replace(/<[^>]+>/g,"")}</small></li>`).join("")}</ol></details>
+  </section>`;
+}
+function render(){
+  renderBoard();
+  if(S.phase==="setup")renderSetup();else if(S.phase==="end")renderEnd();else renderPlay();
+  save();
+}
+function party(){
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  for(let i=0;i<90;i++){const d=document.createElement("div");d.className="confetti";
+    d.style.left=Math.random()*100+"vw";d.style.background=COL[i%6];d.style.animationDuration=(2+Math.random()*2.5)+"s";d.style.animationDelay=Math.random()*.8+"s";
+    document.body.appendChild(d);setTimeout(()=>d.remove(),5500);}
+}
+
+/* ---------- timer ---------- */
+let last=performance.now();
+setInterval(()=>{
+  const now=performance.now(),dt=(now-last)/1000;last=now;
+  if(S.phase!=="play"||S.paused)return;
+  const before=Math.ceil(S.remain);
+  S.remain=Math.max(0,S.remain-dt);
+  const bar=$("tbar"),sec=$("tsec");
+  if(bar){bar.style.width=S.remain/S.secs*100+"%";bar.parentElement.classList.toggle("low",S.remain<=5);bar.parentElement.setAttribute("aria-valuenow",Math.ceil(S.remain));}
+  if(sec)sec.textContent=Math.ceil(S.remain);
+  if(Math.ceil(S.remain)<before&&S.remain<=5&&S.remain>0)beep([1200],"square",.04);
+  if(S.remain<=0)timeout();
+},100);
+
+/* ---------- events ---------- */
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button,.pod.pick");if(!b)return;
+  if(b.id==="start")startGame();
+  else if(b.id==="next")next();
+  else if(b.id==="skip")skip();
+  else if(b.id==="pause"){S.paused=!S.paused;render();}
+  else if(b.id==="p50")fifty();
+  else if(b.id==="p2")double();
+  else if(b.id==="again"){S.names=S.teams.map(t=>t.name);startGame();}
+  else if(b.dataset.opt!==undefined)answer(+b.dataset.opt);
+  else if(b.dataset.team!==undefined)pickTeam(+b.dataset.team);
+  else if(b.classList.contains("pod"))pickTeam(+b.dataset.i);
+});
+document.addEventListener("input",e=>{
+  const el=e.target;
+  if(el.id&&el.id.startsWith("team"))S.names[+el.id.slice(4)]=el.value;
+  else if(el.name==="mode")S.mode=el.value;
+  else if(el.id==="secs"){S.secs=+el.value;S.remain=S.secs;}
+  else if(el.id==="shuf")S.shuffle=el.checked;
+  save();
+});
+document.addEventListener("keydown",e=>{
+  if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+  const k=e.key.toLowerCase();
+  if(S.phase==="play"){
+    const p="abcd".indexOf(k),i=p>=0?S.ord[p]:-1;
+    if(p>=0&&k.length===1&&!S.hidden.includes(i)){answer(i);e.preventDefault();}
+    else if(/^[1-6]$/.test(k))pickTeam(+k-1);
+    else if(k==="p"){S.paused=!S.paused;render();}
+  }else if(S.phase==="reveal"&&(k==="enter"||k===" ")&&e.target.id!=="next"){next();e.preventDefault();}
+  if(e.target.classList?.contains("pod")&&(k==="enter"||k===" ")){pickTeam(+e.target.dataset.i);e.preventDefault();}
+});
+$("mute").addEventListener("click",()=>{muted=!muted;$("mute").textContent=muted?"Sound off":"Sound on";$("mute").setAttribute("aria-pressed",muted);});
+$("restart").addEventListener("click",()=>{
+  if(S.phase!=="setup"&&!$("restart").dataset.sure){$("restart").dataset.sure=1;$("restart").textContent="Tap again to reset";setTimeout(()=>{delete $("restart").dataset.sure;$("restart").textContent="New game";},2500);return;}
+  delete $("restart").dataset.sure;$("restart").textContent="New game";
+  const names=S.teams.length?S.teams.map(t=>t.name):S.names;S=fresh();S.names=names;render();
+});
+addEventListener("claude:export",e=>e.detail.setRows(".keylist",Q.map((q,n)=>({"No.":n+1,Topic:q.t,Question:q.q.replace(/<[^>]+>/g,""),Code:q.c||"",Answer:q.o[q.a],Explanation:q.w.replace(/<[^>]+>/g,"")}))));
+
+/* ---------- boot ---------- */
+function start(d){
+  let saved=d&&d.phase?d:null;
+  if(!saved){try{const j=JSON.parse(localStorage.getItem("oopArcade")||"null");if(j&&j.phase)saved=j;}catch(e){}}
+  if(saved&&Array.isArray(saved.names))S=Object.assign(fresh(),saved,{paused:saved.phase==="play"?true:saved.paused});
+  window.claude?.hot?.snapshot(()=>S);
+  render();
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
