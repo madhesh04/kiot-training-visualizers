@@ -473,6 +473,9 @@ html[data-theme="light"] .predict .q::before{color:#b45309}
   <div class="track">🎮 <b>Class Games</b><span class="bar"></span><span class="muted mono">Team quiz</span></div>
   <div class="days" id="gTrack"></div>
 
+  <div class="track">🧠 <b>Practice MCQs</b><span class="bar"></span><span class="muted mono">Answers &amp; explanations</span></div>
+  <div class="days" id="pTrack"></div>
+
   <footer>Built for the KIOT Salem C &amp; Java training (Dec 2026) · Trainer: Madhesh P · iamneo<br>
     Tip: use <kbd>←</kbd> <kbd>→</kbd> to step through the animation on screen.</footer>
 </main>
@@ -757,6 +760,18 @@ document.getElementById("gTrack").innerHTML = GAMES.map(x=>`<div class="day live
     <div class="s"><b>HOW</b><span>${x.play}</span></div>
     <div class="s"><b>TOP</b><span>${x.topics}</span></div>
     <div class="links"><a class="btn sm primary" href="${x.path}">Play ▶</a><a class="btn sm" href="${x.guide}">Guide</a></div></div>`).join("");
+/* practice MCQs: gamified quizzes with an explanation for every answer */
+const PRACTICE = [
+  {n:1, title:"Java Arcade", when:"Java fundamentals to two pointers", play:"30 MCQs · solo or 2–4 teams · 6 levels · 25 s timer", topics:"basics, operators, loops, strings, jagged arrays, two pointers", path:"practice/java-arcade.html"},
+  {n:2, title:"OOP Arcade", when:"Classes, constructors & encapsulation", play:"20 MCQs · 6 teams · turns or buzzer · answer key", topics:"objects, constructors, overloading, copy constructor, getters & setters, private, static", path:"practice/oop-arcade.html"},
+  {n:3, title:"Shonen Arena", when:"Inheritance & polymorphism", play:"20 MCQs · 6 teams · boss battle · answer key", topics:"inheritance, super, overriding, upcasting, downcasting, dynamic dispatch, final", path:"practice/shonen-arena.html"},
+];
+document.getElementById("pTrack").innerHTML = PRACTICE.map(x=>`<div class="day live rv"><span class="st live">● Live</span><div class="d">MCQ ${String(x.n).padStart(2,"0")}</div>
+    <h3>${x.title}</h3>
+    <div class="s"><b>ON</b><span>${x.when}</span></div>
+    <div class="s"><b>HOW</b><span>${x.play}</span></div>
+    <div class="s"><b>TOP</b><span>${x.topics}</span></div>
+    <div class="links"><a class="btn sm primary" href="${x.path}">Practise ▶</a></div></div>`).join("");
 </script>
 </body>
 </html>
