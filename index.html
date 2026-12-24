@@ -741,7 +741,7 @@ document.getElementById("cTrack").innerHTML = DAYS.filter(x=>x.d<=6).map(card).j
 document.getElementById("jTrack").innerHTML = DAYS.filter(x=>x.d>=7).map(card).join("");
 /* weekly assessments: kept separate from the day cards */
 const ASSESS = [
-  {w:2, title:"Java Cheat Sheet", when:"Days 7–14 · for the Thu 24 Dec 2026 assessment", paper:"20 MCQs · 4 coding problems", topics:"fundamentals, arrays, strings, OOPs, interfaces, Comparable, Comparator, lambda", path:"cheatsheet/", pdf:"cheatsheet/Java_Cheat_Sheet_Day_7_to_14.pdf"},
+  {w:2, title:"Java Cheat Sheet", when:"Days 7–14 · for the Thu 24 Dec 2026 assessment", paper:"20 MCQs · 5 coding problems", topics:"fundamentals, arrays, strings, OOPs, interfaces, Comparable, Comparator, lambda", path:"cheatsheet/", pdf:"cheatsheet/Java_Cheat_Sheet_Day_7_to_14.pdf"},
   {w:1, title:"C Weekly Assessment", when:"Days 1–6 · Mon 14 Dec 2026", paper:"Easy ×2 · Medium ×2 · Hard ×1", topics:"arrays, loops, patterns, strings, strlen / strcmp / strcpy, char arrays", path:"assessments/week-1.html"},
 ];
 document.getElementById("aTrack").innerHTML = ASSESS.map(x=>`<div class="day live rv"><span class="st live">● Live</span><div class="d">WEEK ${String(x.w).padStart(2,"0")}</div>

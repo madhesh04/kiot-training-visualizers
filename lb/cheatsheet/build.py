@@ -558,11 +558,88 @@ for (int j = 0; j < m[0].length; j++) {
     System.out.println();
 }''')),
 ]
+ESS = [
+ card("Printing with printf", F('''
+int total = 17, n = 4;
+double avg = (double) total / n;
+System.out.printf("%.2f%n", avg);
+System.out.printf("%d items, %s%n", n, "ok");
+System.out.printf("Discount: %.1f%%%n", 12.5);'''),
+   ul("`%d` whole number, `%.2f` two decimals, `%s` text", "`%n` new line, `%%` prints a `%` sign")),
+ card("Long running product", F('''
+int[] a = {2000, 3000, 4000};
+long product = 1;  // start at 1, not 0
+int wrong = 1;
+for (int x : a) { product *= x; wrong *= x; }
+System.out.println(product);
+System.out.println(wrong);  // int overflow''')),
+ card("Reading line by line", FULL('''
+import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        String title = sc.nextLine();
+        String city = sc.nextLine();
+        double price =
+            Double.parseDouble(sc.nextLine());
+        System.out.println("[" + title + "]");
+        System.out.println(city + " " + price);
+    }
+}''', "\nNew Delhi\n45.5"), trap("`next()` skips blank lines, so an empty value is lost. Use `nextLine()` for every line.")),
+ card("null and empty checks", M('''
+static String check(String s) {
+    if (s == null || s.isEmpty()) return "missing";
+    else return "ok";
+}''', '''
+System.out.println(check(null));
+System.out.println(check(""));
+System.out.println(check("A1"));'''), ul("Check `null` first. `s.isEmpty()` on `null` throws an exception.", "To check in order, use `if / else if`: the first failed rule wins.")),
+ card("Flag: is it in a set of characters?", F('''
+String marks = ".,;?";
+String s = "Hello, world";
+boolean found = false;
+for (int i = 0; i < s.length(); i++)
+    if (marks.indexOf(s.charAt(i)) >= 0) {
+        found = true;
+        break;
+    }
+System.out.println(found);''')),
+ card("Collect characters, or print -1", F('''
+String s = "code";
+String digits = "0123456789";
+StringBuilder out = new StringBuilder();
+for (char c : s.toCharArray())
+    if (digits.indexOf(c) >= 0) out.append(c);
+if (out.length() == 0) System.out.println(-1);
+else System.out.println(out);''')),
+ card("Filter into new rows (jagged)", F('''
+int[][] a = {{5, 8, 15}, {1, 2}};
+int[][] b = new int[a.length][];
+for (int i = 0; i < a.length; i++) {
+    int count = 0;  // 1. count the matches
+    for (int x : a[i]) if (x % 5 == 0) count++;
+    b[i] = new int[count];  // 2. exact size
+    int k = 0;              // 3. copy them
+    for (int x : a[i])
+        if (x % 5 == 0) b[i][k++] = x;
+}
+for (int[] row : b) {
+    if (row.length == 0) System.out.print(-1);
+    for (int j = 0; j < row.length; j++)
+        {
+        if (j > 0) System.out.print(" ");
+        System.out.print(row[j]);
+    }
+    System.out.println();
+}'''), ul("`x % 2 == 0` means even. A row can have size 0.", "Print the space **before** every value except the first, so no space trails.")),
+]
+sec("ess", "Exam essentials", "Input, output and checks", *ESS)
 sec("last", "Final revision", "Traps and templates",
  card("What does it print?", tbl(["Expression", "Prints", "Why"], TR)),
  card("Compile errors", tbl(["Cause", "javac says", "Fix"], [[a, f"`{b}`", c] for a, b, c in E], "wrap")),
  card("Runtime exceptions", tbl(["Cause", "Exception", "Fix"], [[a, f"`{b}`", c] for a, b, c in R], "wrap")),
- card("In the exam", ul("**MCQs**: trace on paper. Check int division, `==` on Strings, missing `break`, and which object a reference really points to.", "**Coding**: read the input and output format twice, then write the skeleton first: Scanner, input loop, logic, print.", "Match the output exactly: spaces, new lines and capital letters.", "Test n = 1, all equal, negatives and zero.", "Class must be `Main`, and the constructor name must match the class name.")),
+ card("In the exam", ul("**MCQs**: trace on paper. Check int division, `==` on Strings, missing `break`, and which object a reference really points to.", "**Coding**: read the input and output format twice, then write the skeleton first: Scanner, input loop, logic, print.", "Match the output exactly: spaces, new lines and capital letters.", "Test n = 1, all equal, negatives and zero.", "Use the class name the question or platform asks for (usually `Main`). A constructor's name must match its class.")),
  *[card(t, b) for t, b in P])
 
 CSS = open(os.path.join(HERE, "style.css"), encoding="utf8").read()
@@ -574,7 +651,7 @@ page = f'''<!DOCTYPE html>
 <html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Java Cheat Sheet: Day 7 to 14 | KIOT Training</title><style>{FONT}{CSS}</style></head><body>
 <header class="bar"><a class="home" href="../index.html">← All days</a><nav>{nav}</nav><a class="btn" href="{PDF}" download>PDF</a><button class="btn" id="th" aria-label="Light or dark theme">◐</button></header>
-<main><div class="top"><h1>Java Cheat Sheet</h1><p>KIOT Batch 2028 · Day 7 to Day 14 · Assessment: 20 MCQs + 4 coding problems, 50 marks</p></div>
+<main><div class="top"><h1>Java Cheat Sheet</h1><p>KIOT Batch 2028 · Day 7 to Day 14 · Assessment: 20 MCQs + 5 coding problems, 50 marks</p></div>
 {"".join(f'<section id="{i}"><h2><span>{d}</span>{t}</h2><div class="cards">{b}</div></section>' for i, d, t, b in SECS)}
 </main><script>
 (function(){{var r=document.documentElement;try{{var s=localStorage.getItem("cs-theme");if(s)r.dataset.theme=s}}catch(e){{}}
